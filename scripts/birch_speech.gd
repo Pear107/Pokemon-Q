@@ -381,7 +381,8 @@ func _tick_fade() -> void:
 # ---- 阶段：主菜单（原版 main_menu.c：CONTINUE / NEW GAME）--------------------
 func _has_continue_save() -> bool:
     if save_path_override != "":
-        return bool(GameSystemsScript.read_save(save_path_override).get("ok", false))
+        # JSON 主/备 或 同名原版卡带 .sav（或直接指定 .sav）均视为可 CONTINUE
+        return GameSystemsScript.has_valid_save(save_path_override)
     return GameSystemsScript.list_saves().size() > 0
 
 func refresh_main_menu_save() -> bool:

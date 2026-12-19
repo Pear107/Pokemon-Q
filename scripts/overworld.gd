@@ -189,6 +189,8 @@ var _save_result_frames: int = 0
 var _save_target_slot: int = 1
 var save_menu_path_override: String = ""   # 测试用：F5 存档菜单写入路径（空=user://saves/save_1.json）
 var save_auto_path_override: String = ""   # 测试用：殿堂自动存档写入路径（空=user://saves/save_1.json）
+var _encryption_key: int = 0               # 原版 SaveBlock2.encryptionKey（加密字段 XOR 密钥，随地图/战斗轮换）
+var save_companion_sav: bool = true          # 存档时同步导出原版 128 KiB .sav 卡带文件（同名 .sav）
 var auto_save_on_hof: bool = true          # 真实运行（change_scene_on_close）时通关自动存档
 var _species_abilities: Dictionary = {} # SPECIES_* -> [特性名...]
 var _species_types: Dictionary = {}     # SPECIES_* -> [属性名...]
@@ -826,6 +828,9 @@ func start_map(map_name: String, opts: Dictionary = {}) -> bool:
     var data := _get_map(map_name)
     if data.is_empty():
         return false
+    # 原版 DoMapLoadLoop → ResetMirageTowerAndSaveBlockPtrs → MoveSaveBlocks_ResetHeap：
+    # 地图加载时生成新 encryptionKey 并重加密（本项目明文在内存，落盘/卡带导出用当前密钥）
+    _rotate_encryption_key()
     _cur_name = map_name
     _reset_map_layout()
     _reset_gym_map_state(map_name)
@@ -3497,8 +3502,15 @@ func _finish_script() -> void:
         elif was_wild or not _pending_wild_battle_req.is_empty():
             _enter_battle("wild")
 
+func _rotate_encryption_key() -> int:
+    _encryption_key = GameSystemsScript.generate_encryption_key()
+    return _encryption_key
+
+
 func _enter_battle(kind: String = "") -> void:
     _battle_entered = true
+    # 原版 CB2_InitBattle → MoveSaveBlocks_ResetHeap：战斗初始化轮换加密密钥
+    _rotate_encryption_key()
     var enc := _build_battle_encounter(kind)
     if enc.is_empty():
         _battle_entered = false
@@ -8974,6 +8986,12 @@ func system_save_time() -> String:
     return GameSystemsScript.play_time_text(_gs)
 
 
+func _ensure_encryption_key() -> int:
+    if _encryption_key == 0:
+        _encryption_key = GameSystemsScript.generate_encryption_key()
+    return _encryption_key
+
+
 ## 生成存档负载：顶层保留兼容镜像键，同时按原版分区写入 SaveBlock2 / SaveBlock1 /
 ## PokemonStorage / HallOfFame（字段语义映射；本项目为 JSON 快照，不是 C 结构体字节镜像）。
 func _save_build_payload(slot: int) -> Dictionary:
@@ -8985,6 +9003,7 @@ func _save_build_payload(slot: int) -> Dictionary:
     var party_copy: Array = player_party.duplicate(true)
     var bag_copy: Dictionary = (_vm.bag.duplicate(true) if _vm != null else {})
     var money_now := int(_vm.money) if _vm != null else 3000
+    var coins_now := int(_vm.coins) if _vm != null else 0
     var vars_copy: Dictionary = _vars.duplicate(true)
     var flags_copy: Dictionary = _flags.duplicate(true)
     var boxes_copy: Array = (pc.get("boxes", []) as Array).duplicate(true)
@@ -9009,26 +9028,30 @@ func _save_build_payload(slot: int) -> Dictionary:
         "frontier": (systems_copy.get("frontier", {}) as Dictionary).duplicate(true),
         "special_save_warp_flags": special_flags,
         "rng_state": str(_gs_rng.state),
+        "encryption_key": _ensure_encryption_key(),
     }
     var save_block1 := {
         "map": _cur_name, "x": _ptile.x, "y": _ptile.y, "dir": _pdir,
         "vars": vars_copy, "flags": flags_copy, "party": party_copy,
-        "bag": bag_copy, "money": money_now, "starter_choice": starter_choice,
+        "bag": bag_copy, "money": money_now, "coins": coins_now, "starter_choice": starter_choice,
         "systems": sb1_systems,
     }
     var storage_block := {
         "current_box": int(pc.get("current_box", 0)),
         "boxes": boxes_copy,
     }
+    var hof_teams: Array = (_gs.get("hall_of_fame", []) as Array).duplicate(true) if (_gs.get("hall_of_fame") is Array) else []
     var hof_block := {
         "records": records_copy,
         "flag_game_clear": bool(_flags.get("FLAG_SYS_GAME_CLEAR", false)),
     }
+    if not hof_teams.is_empty():
+        hof_block["teams"] = hof_teams
     return {
         "slot": slot, "player_name": player_name, "player_gender": player_gender,
         "map": _cur_name, "x": _ptile.x, "y": _ptile.y, "dir": _pdir,
         "vars": vars_copy, "flags": flags_copy, "party": party_copy,
-        "bag": bag_copy, "money": money_now,
+        "bag": bag_copy, "money": money_now, "coins": coins_now,
         "player_trainer_id": player_trainer_id,
         "play_time": system_save_time(),
         "starter_choice": starter_choice,
@@ -9046,6 +9069,99 @@ func system_save_game(slot: int = 1, path: String = "") -> Dictionary:
     var res := GameSystemsScript.write_save(p, payload)
     if bool(res.get("ok", false)):
         Engine.set_meta("overworld_gs", _gs.duplicate(true))
+        if save_companion_sav:
+            var sav_res := _export_companion_sav(p, int(res.get("counter", 1)))
+            res["sav_ok"] = bool(sav_res.get("ok", false))
+            res["sav_path"] = str(sav_res.get("path", GameSystemsScript.sav_path_for(p)))
+            res["sav_error"] = str(sav_res.get("error", ""))
+            if bool(sav_res.get("ok", false)):
+                res["sav_bytes"] = int(sav_res.get("bytes", 0))
+                res["sav_slot"] = int(sav_res.get("slot", 0))
+                res["sav_backup_slot"] = int(sav_res.get("backup_slot", 0))
+                res["hof_written"] = bool(sav_res.get("hof_written", false))
+    return res
+
+
+## 存档同步写同名原版卡带 .sav：主槽由刚写入的 JSON 文档生成，counter>1 时旧主档
+## （.bak）写入另一物理槽，等价于原版双槽轮转（HandleSavingData）。
+func _export_companion_sav(json_path: String, counter: int) -> Dictionary:
+    var sav_path := GameSystemsScript.sav_path_for(json_path)
+    var rdoc := GameSystemsScript.read_save(json_path)
+    if not bool(rdoc.get("ok", false)):
+        return {"ok": false, "error": "read_failed", "path": sav_path}
+    var doc: Dictionary = rdoc["data"] as Dictionary
+    var opts := {"counter": maxi(1, counter)}
+    if counter > 1:
+        var bak_path := json_path + GameSystemsScript.SAVE_BACKUP_SUFFIX
+        if FileAccess.file_exists(bak_path):
+            var bdoc := GameSystemsScript.read_save(bak_path)
+            if bool(bdoc.get("ok", false)):
+                opts["backup"] = bdoc["data"] as Dictionary
+    var out := GameSystemsScript.write_sav_file(sav_path, doc, opts)
+    out["path"] = sav_path
+    return out
+
+
+## 手动导出卡带 .sav：默认读取当前 slot 的 JSON 存档（可指定 json_path / sav_path）；
+## 若存在 .bak 上一份存档则一并写入另一物理槽。
+func system_export_sav(slot: int = 1, json_path: String = "", sav_path: String = "", opts: Dictionary = {}) -> Dictionary:
+    var jp := json_path if json_path != "" else GameSystemsScript.save_path(slot)
+    var rdoc := GameSystemsScript.read_save(jp)
+    if not bool(rdoc.get("ok", false)):
+        return {"ok": false, "error": str(rdoc.get("error", "not_found")), "path": jp}
+    var doc: Dictionary = rdoc["data"] as Dictionary
+    var sp := sav_path if sav_path != "" else GameSystemsScript.sav_path_for(jp)
+    var eopts: Dictionary = opts.duplicate(true)
+    if not eopts.has("counter"):
+        eopts["counter"] = maxi(1, int(doc.get("counter", 1)))
+    if not eopts.has("backup") and int(eopts.get("counter", 1)) > 1:
+        var bak_path := jp + GameSystemsScript.SAVE_BACKUP_SUFFIX
+        if FileAccess.file_exists(bak_path):
+            var bdoc := GameSystemsScript.read_save(bak_path)
+            if bool(bdoc.get("ok", false)):
+                eopts["backup"] = bdoc["data"] as Dictionary
+    var out := GameSystemsScript.write_sav_file(sp, doc, eopts)
+    out["source"] = jp
+    out["sav_path"] = sp
+    return out
+
+
+## 从原版卡带 .sav 读取并恢复运行态（enter_map=true 时落到存档地图/坐标）。
+## 不覆盖已有 JSON 存档；如需同时落成 JSON 槽位用 system_import_sav。
+func system_load_sav(sav_path: String, slot: int = 1, enter_map: bool = true) -> Dictionary:
+    var imp := GameSystemsScript.read_sav_file(sav_path)
+    if not bool(imp.get("ok", false)):
+        return imp
+    var data: Dictionary = imp["data"] as Dictionary
+    var out := _apply_save_document(data, slot, sav_path, false)
+    out["source"] = "gba_sav"
+    out["counter"] = int(imp.get("counter", 0))
+    out["sav_encryption_key"] = int(imp.get("encryption_key", 0))
+    var target_map := str(out.get("map", ""))
+    if enter_map and target_map != "":
+        var mopts := {"run_scripts": true, "dir": int(out.get("dir", DIR_S))}
+        var sx := int(out.get("x", -1))
+        var sy := int(out.get("y", -1))
+        if sx >= 0 and sy >= 0:
+            mopts["x"] = sx
+            mopts["y"] = sy
+        start_map(target_map, mopts)
+    return out
+
+
+## 把原版卡带 .sav 导入为项目 v2 JSON 存档（默认写入 slot 对应 JSON 路径）。
+func system_import_sav(sav_path: String, slot: int = 1, json_path: String = "") -> Dictionary:
+    var jp := json_path if json_path != "" else GameSystemsScript.save_path(slot)
+    var res := GameSystemsScript.import_sav_to_json(sav_path, jp)
+    if bool(res.get("ok", false)) and save_companion_sav:
+        var sp := GameSystemsScript.sav_path_for(jp)
+        if sp != sav_path:
+            # 源 .sav 已经是卡带镜像；复制到伴随路径以便主菜单/列表统一识别
+            var bytes := FileAccess.get_file_as_bytes(sav_path)
+            var f := FileAccess.open(sp, FileAccess.WRITE)
+            if f != null:
+                f.store_buffer(bytes)
+                f.close()
     return res
 
 
@@ -9078,12 +9194,15 @@ func _apply_save_document(data: Dictionary, slot: int, path: String, from_backup
             "boxes": ((pst.get("boxes", []) as Array) as Array).duplicate(true),
         }
     _gs = GameSystemsScript.normalize_state(sys_src)
+    if data.get("HallOfFame") is Dictionary and (data["HallOfFame"] as Dictionary).get("teams") is Array:
+        _gs["hall_of_fame"] = ((data["HallOfFame"] as Dictionary)["teams"] as Array).duplicate(true)
     _pdx_bind_gs_maps()
     _pdx_seeded = false
     if sb2.has("rng_state"):
         var rs := int(str(sb2.get("rng_state", "0")))
         if rs != 0:
             _gs_rng.state = rs
+    _encryption_key = int(sb2.get("encryption_key", 0)) & 0xFFFFFFFF
     if sb2.has("player_trainer_id"):
         player_trainer_id = int(sb2.get("player_trainer_id", player_trainer_id))
     elif data.has("player_trainer_id"):
@@ -9114,6 +9233,7 @@ func _apply_save_document(data: Dictionary, slot: int, path: String, from_backup
     elif data.get("bag") is Dictionary:
         bag_src = data["bag"] as Dictionary
     var money_val := int(sb1.get("money", data.get("money", 3000 if _vm == null else _vm.money)))
+    var coins_val := int(sb1.get("coins", data.get("coins", 0 if _vm == null else _vm.coins)))
     if data.get("starter_choice") != null or sb1.get("starter_choice") != null:
         starter_choice = int(sb1.get("starter_choice", data.get("starter_choice", -1)))
     var special: Dictionary = {}
@@ -9129,6 +9249,7 @@ func _apply_save_document(data: Dictionary, slot: int, path: String, from_backup
         _vm.player_gender = player_gender
         _vm.player_trainer_id = player_trainer_id
         _vm.money = money_val
+        _vm.coins = coins_val
         _vm.party = player_party.duplicate(true)
         _vm.bag.clear()
         for k in bag_src.keys():
@@ -9142,17 +9263,34 @@ func _apply_save_document(data: Dictionary, slot: int, path: String, from_backup
     var sdir := int(sb1.get("dir", data.get("dir", DIR_S)))
     return {"ok": true, "slot": int(data.get("slot", slot)), "map": target_map,
         "systems": true, "counter": int(data.get("counter", 0)), "from_backup": from_backup,
-        "x": sx, "y": sy, "dir": sdir, "money": money_val}
+        "x": sx, "y": sy, "dir": sdir, "money": money_val, "coins": coins_val}
 
 
 func system_load_game(slot: int = 1, path: String = "", enter_map: bool = true) -> Dictionary:
     var p := path if path != "" else GameSystemsScript.save_path(slot)
-    var r := GameSystemsScript.read_save(p)
+    var r: Dictionary = {}
+    if p.to_lower().ends_with(".sav"):
+        r = GameSystemsScript.read_sav_file(p)
+    else:
+        r = GameSystemsScript.read_save(p)
+        if not bool(r.get("ok", false)):
+            # JSON 主/备均不可用 → 回退同名原版卡带 .sav（仍保留错误信息供汇报）
+            var sp := GameSystemsScript.sav_path_for(p)
+            if FileAccess.file_exists(sp):
+                var sr := GameSystemsScript.read_sav_file(sp)
+                if bool(sr.get("ok", false)):
+                    sr["fallback_error"] = str(r.get("error", ""))
+                    sr["from_sav"] = true
+                    r = sr
     if not bool(r.get("ok", false)):
         return r
     var data: Dictionary = r["data"] as Dictionary
     var from_bak := bool(r.get("from_backup", false))
     var out := _apply_save_document(data, slot, p, from_bak)
+    if bool(r.get("from_sav", false)):
+        out["from_sav"] = true
+    if r.has("counter"):
+        out["counter"] = int(r.get("counter", 0))
     var target_map := str(out.get("map", ""))
     if enter_map and target_map != "":
         var opts := {"run_scripts": true, "dir": int(out.get("dir", DIR_S))}
@@ -9752,6 +9890,27 @@ func _vm_special_game_clear(vm) -> int:
     if ribbon_got:
         recs["champion_ribbons"] = int(recs.get("champion_ribbons", 0)) + 1
     _gs["records"] = recs
+    # 原版 Task_Hof_InitTeamSaveData：追加当前队伍到殿堂队伍列表（最多 50 队，满则移最旧）
+    var hof_teams: Array = (_gs.get("hall_of_fame", []) as Array).duplicate(true) if (_gs.get("hall_of_fame") is Array) else []
+    var hof_team: Array = []
+    for mon_v in player_party:
+        if not (mon_v is Dictionary):
+            continue
+        var hmon := mon_v as Dictionary
+        var hsp := str(hmon.get("species", ""))
+        if hsp == "":
+            continue
+        hof_team.append({
+            "tid": int(hmon.get("ot_id", player_trainer_id)),
+            "personality": int(hmon.get("personality", 0)),
+            "species": hsp, "level": int(hmon.get("level", 1)),
+            "nickname": str(hmon.get("nickname", hsp)),
+        })
+    if not hof_team.is_empty():
+        hof_teams.append(hof_team)
+        while hof_teams.size() > 50:
+            hof_teams.pop_front()
+        _gs["hall_of_fame"] = hof_teams
     _vm._emit_log({"kind": "info", "text": "GAME CLEAR：冠军殿堂记录完成（FLAG_SYS_GAME_CLEAR=1%s）" % ("，队伍获得 CHAMPION_RIBBON" if ribbon_got else "")})
     # 原版 HallOfFame 在展示后保存（TrySavingData(SAVE_HALL_OF_FAME)）；真实运行链路同步写通关存档。
     if change_scene_on_close and auto_save_on_hof:
@@ -9921,6 +10080,7 @@ func system_new_game(opts: Dictionary = {}) -> Dictionary:
     _fade_mode = "none"
     _fade_alpha = 0.0
     _champion_savewarp = false
+    _encryption_key = 0
     _save_menu_active = false
     _save_menu_cursor = 0
     _save_result_text = ""

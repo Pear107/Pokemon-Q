@@ -2,6 +2,7 @@ extends RefCounted
 
 const BattleSimScript = preload("res://scripts/battle_sim.gd")
 const BattleSim2Script = preload("res://scripts/battle_sim2.gd")
+const SaveBinaryScript = preload("res://scripts/save_binary.gd")
 
 ## 绿宝石系统层（GameSystems）：与场景无关的纯逻辑状态与规则
 ## 覆盖：PC 电脑 / 14 箱存储、时钟、树果种植生长、孵蛋与培育屋、方块制作与喂养、
@@ -138,6 +139,7 @@ static func default_state() -> Dictionary:
         "trade_log": [],
         "shiny_rolls": [],
         "ecard": {"scanned": [], "visiting": "", "battles": 0, "wins": 0, "turns": 0},
+        "hall_of_fame": [],
     }
 
 
@@ -1986,6 +1988,7 @@ static func delete_save(path: String) -> bool:
 static func list_saves(dir_path: String = "") -> Array:
     var d := dir_path if dir_path != "" else save_dir()
     var out: Array = []
+    var seen_slots := {}
     var da := DirAccess.open(d)
     if da == null:
         return out
@@ -1996,12 +1999,129 @@ static func list_saves(dir_path: String = "") -> Array:
         var r := _read_save_file(fp)
         if bool(r.get("ok", false)):
             var data: Dictionary = r["data"] as Dictionary
+            var slot_n := int(str(fn).replace("save_", "").replace(".json", ""))
+            seen_slots[slot_n] = true
             out.append({
-                "file": fn, "path": fp, "slot": int(str(fn).replace("save_", "").replace(".json", "")),
+                "file": fn, "path": fp, "slot": slot_n,
                 "saved_at": str(data.get("saved_at", "")), "player_name": str(data.get("player_name", "")),
                 "map": str(data.get("map", "")), "play_time": str(data.get("play_time", "")),
                 "counter": int(data.get("counter", 0)), "version": int(data.get("version", 1)),
                 "has_backup": FileAccess.file_exists(fp + SAVE_BACKUP_SUFFIX),
+                "has_sav": FileAccess.file_exists(sav_path_for(fp)),
+                "sav_path": sav_path_for(fp), "from_sav": false,
             })
+    # 仅存在原版卡带 .sav（没有对应 JSON）的槽也纳入列表（CONTINUE 可直接读取）
+    for fn2 in da.get_files():
+        if not fn2.begins_with("save_") or not fn2.ends_with(".sav"):
+            continue
+        var slot2 := int(str(fn2).replace("save_", "").replace(".sav", ""))
+        if slot2 <= 0 or seen_slots.has(slot2):
+            continue
+        var sp := d.path_join(fn2)
+        var sr := read_sav_file(sp)
+        if not bool(sr.get("ok", false)):
+            continue
+        var jp := sav_path_for(sp).replace(".sav", ".json")
+        var lim: Dictionary = (sr.get("data", {}) as Dictionary)
+        var lpt: Dictionary = ((lim.get("SaveBlock2", {}) as Dictionary).get("play_time", {}) as Dictionary) \
+            if ((lim.get("SaveBlock2", {}) as Dictionary).get("play_time") is Dictionary) else {}
+        out.append({
+            "file": jp.get_file(), "path": jp, "slot": slot2,
+            "saved_at": "", "player_name": str(sr.get("player_name", "")),
+            "map": str(sr.get("map", "")),
+            "play_time": "%d:%02d" % [int(lpt.get("hours", 0)), int(lpt.get("minutes", 0))],
+            "counter": int(sr.get("counter", 0)), "version": 2,
+            "has_backup": false, "has_sav": true, "sav_path": sp, "from_sav": true,
+        })
     out.sort_custom(func(a, b): return int(a["slot"]) < int(b["slot"]))
     return out
+
+
+# ---------------------------------------------------------------------------
+# 原版 GBA 卡带存档（128 KiB .sav）辅助与加密密钥
+# ---------------------------------------------------------------------------
+## 生成原版口径的 32 位非零 encryptionKey（src/load_save.c: (Random() << 16) + Random()）。
+static func generate_encryption_key() -> int:
+    var k := 0
+    while k == 0:
+        k = (((randi() & 0xFFFF) << 16) | (randi() & 0xFFFF)) & 0xFFFFFFFF
+    return k
+
+
+## JSON 存档对应的卡带 .sav 伴随路径（save_1.json → save_1.sav）。
+static func sav_path_for(json_path: String) -> String:
+    if json_path.to_lower().ends_with(".sav"):
+        return json_path
+    if json_path.to_lower().ends_with(".json"):
+        return json_path.substr(0, json_path.length() - 5) + ".sav"
+    return json_path + ".sav"
+
+
+## 把 JSON 存档文档导出为原版 128 KiB .sav（原子写入：.tmp → 目标）。
+static func write_sav_file(path: String, doc: Dictionary, opts: Dictionary = {}) -> Dictionary:
+    var ex := SaveBinaryScript.export_sav(doc, opts)
+    if not bool(ex.get("ok", false)):
+        return ex
+    var dir_path := path.get_base_dir()
+    if dir_path != "":
+        DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir_path))
+    var tmp := path + ".tmp"
+    var f := FileAccess.open(tmp, FileAccess.WRITE)
+    if f == null:
+        return {"ok": false, "error": "open_failed", "path": path}
+    f.store_buffer(ex["bytes"] as PackedByteArray)
+    f.close()
+    var gp := ProjectSettings.globalize_path(path)
+    var gtmp := ProjectSettings.globalize_path(tmp)
+    if FileAccess.file_exists(path):
+        DirAccess.remove_absolute(gp)
+    if DirAccess.rename_absolute(gtmp, gp) != OK:
+        return {"ok": false, "error": "rename_failed", "path": path}
+    return {
+        "ok": true, "path": path, "bytes": int(ex.get("size", 0)),
+        "counter": int(ex.get("counter", 1)), "slot": int(ex.get("slot", 1)),
+        "backup_slot": int(ex.get("backup_slot", 0)),
+        "encryption_key": int(ex.get("encryption_key", 0)),
+        "hof_written": bool(ex.get("hof_written", false)),
+    }
+
+
+## 读取原版 128 KiB .sav 并解码为 JSON 存档文档（含双槽校验 / 回退）。
+static func read_sav_file(path: String) -> Dictionary:
+    if not FileAccess.file_exists(path):
+        return {"ok": false, "error": "not_found", "path": path}
+    var bytes := FileAccess.get_file_as_bytes(path)
+    var imp := SaveBinaryScript.import_sav(bytes)
+    imp["path"] = path
+    imp["bytes"] = bytes.size()
+    return imp
+
+
+## 判断某路径是否存在可继续的有效存档（JSON 主/备 或 原版 .sav / 伴随 .sav）。
+static func has_valid_save(path: String) -> bool:
+    if path == "":
+        return list_saves().size() > 0
+    if path.to_lower().ends_with(".sav"):
+        return bool(read_sav_file(path).get("ok", false))
+    if bool(read_save(path).get("ok", false)):
+        return true
+    var sp := sav_path_for(path)
+    if FileAccess.file_exists(sp):
+        return bool(read_sav_file(sp).get("ok", false))
+    return false
+
+
+## 把原版 .sav 导入并落成项目 v2 JSON 存档文件（保持当前 slot 文件命名）。
+static func import_sav_to_json(sav_path: String, json_path: String) -> Dictionary:
+    var imp := read_sav_file(sav_path)
+    if not bool(imp.get("ok", false)):
+        return imp
+    var doc: Dictionary = (imp["data"] as Dictionary).duplicate(true)
+    doc["source"] = "gba_sav"
+    var w := write_save(json_path, doc)
+    w["import"] = {
+        "counter": int(imp.get("counter", 0)), "sav_slot": int(imp.get("slot", 1)),
+        "encryption_key": int(imp.get("encryption_key", 0)),
+    }
+    w["player_name"] = str(imp.get("player_name", ""))
+    return w

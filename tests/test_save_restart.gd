@@ -24,7 +24,7 @@ func _check(cond: bool, msg: String) -> void:
 		print("  FAIL ", msg)
 
 func _clean() -> void:
-	for p in [SAVE_PATH, SAVE_PATH + ".bak", SAVE_PATH + ".tmp"]:
+	for p in [SAVE_PATH, SAVE_PATH + ".bak", SAVE_PATH + ".tmp", SAVE_PATH.get_basename() + ".sav"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 
