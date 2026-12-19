@@ -1,0 +1,1298 @@
+{
+ "source": "pokeemerald src/berry.c gBerries[] + data/items.json",
+ "count": 43,
+ "order": [
+  "CHERI_BERRY",
+  "CHESTO_BERRY",
+  "PECHA_BERRY",
+  "RAWST_BERRY",
+  "ASPEAR_BERRY",
+  "LEPPA_BERRY",
+  "ORAN_BERRY",
+  "PERSIM_BERRY",
+  "LUM_BERRY",
+  "SITRUS_BERRY",
+  "FIGY_BERRY",
+  "WIKI_BERRY",
+  "MAGO_BERRY",
+  "AGUAV_BERRY",
+  "IAPAPA_BERRY",
+  "RAZZ_BERRY",
+  "BLUK_BERRY",
+  "NANAB_BERRY",
+  "WEPEAR_BERRY",
+  "PINAP_BERRY",
+  "POMEG_BERRY",
+  "KELPSY_BERRY",
+  "QUALOT_BERRY",
+  "HONDEW_BERRY",
+  "GREPA_BERRY",
+  "TAMATO_BERRY",
+  "CORNN_BERRY",
+  "MAGOST_BERRY",
+  "RABUTA_BERRY",
+  "NOMEL_BERRY",
+  "SPELON_BERRY",
+  "PAMTRE_BERRY",
+  "WATMEL_BERRY",
+  "DURIN_BERRY",
+  "BELUE_BERRY",
+  "LIECHI_BERRY",
+  "GANLON_BERRY",
+  "SALAC_BERRY",
+  "PETAYA_BERRY",
+  "APICOT_BERRY",
+  "LANSAT_BERRY",
+  "STARF_BERRY",
+  "ENIGMA_BERRY"
+ ],
+ "berries": {
+  "CHERI_BERRY": {
+   "key": "CHERI_BERRY",
+   "name": "CHERI",
+   "firmness": 2,
+   "size": 20,
+   "max_yield": 3,
+   "min_yield": 2,
+   "description1": "Blooms with delicate pretty flowers.",
+   "description2": "The bright red BERRY is very spicy.",
+   "flavors": {
+    "spicy": true,
+    "dry": false,
+    "sweet": false,
+    "bitter": false,
+    "sour": false
+   },
+   "flavor_values": {
+    "spicy": 10,
+    "dry": 0,
+    "sweet": 0,
+    "bitter": 0,
+    "sour": 0
+   },
+   "smoothness": 25,
+   "stage_duration": 3,
+   "id": 1,
+   "item_id": 133,
+   "firmness_name": "Soft"
+  },
+  "CHESTO_BERRY": {
+   "key": "CHESTO_BERRY",
+   "name": "CHESTO",
+   "firmness": 5,
+   "size": 80,
+   "max_yield": 3,
+   "min_yield": 2,
+   "description1": "The BERRY's thick skin and fruit are",
+   "description2": "very tough. It is dry-tasting all over.",
+   "flavors": {
+    "spicy": false,
+    "dry": true,
+    "sweet": false,
+    "bitter": false,
+    "sour": false
+   },
+   "flavor_values": {
+    "spicy": 0,
+    "dry": 10,
+    "sweet": 0,
+    "bitter": 0,
+    "sour": 0
+   },
+   "smoothness": 25,
+   "stage_duration": 3,
+   "id": 2,
+   "item_id": 134,
+   "firmness_name": "Super hard"
+  },
+  "PECHA_BERRY": {
+   "key": "PECHA_BERRY",
+   "name": "PECHA",
+   "firmness": 1,
+   "size": 40,
+   "max_yield": 3,
+   "min_yield": 2,
+   "description1": "Very sweet and delicious.",
+   "description2": "Also very tender - handle with care.",
+   "flavors": {
+    "spicy": false,
+    "dry": false,
+    "sweet": true,
+    "bitter": false,
+    "sour": false
+   },
+   "flavor_values": {
+    "spicy": 0,
+    "dry": 0,
+    "sweet": 10,
+    "bitter": 0,
+    "sour": 0
+   },
+   "smoothness": 25,
+   "stage_duration": 3,
+   "id": 3,
+   "item_id": 135,
+   "firmness_name": "Very soft"
+  },
+  "RAWST_BERRY": {
+   "key": "RAWST_BERRY",
+   "name": "RAWST",
+   "firmness": 3,
+   "size": 32,
+   "max_yield": 3,
+   "min_yield": 2,
+   "description1": "If the leaves grow long and curly,",
+   "description2": "the BERRY seems to grow very bitter.",
+   "flavors": {
+    "spicy": false,
+    "dry": false,
+    "sweet": false,
+    "bitter": true,
+    "sour": false
+   },
+   "flavor_values": {
+    "spicy": 0,
+    "dry": 0,
+    "sweet": 0,
+    "bitter": 10,
+    "sour": 0
+   },
+   "smoothness": 25,
+   "stage_duration": 3,
+   "id": 4,
+   "item_id": 136,
+   "firmness_name": "Hard"
+  },
+  "ASPEAR_BERRY": {
+   "key": "ASPEAR_BERRY",
+   "name": "ASPEAR",
+   "firmness": 5,
+   "size": 50,
+   "max_yield": 3,
+   "min_yield": 2,
+   "description1": "The hard BERRY is dense with a rich",
+   "description2": "juice. It is quite sour.",
+   "flavors": {
+    "spicy": false,
+    "dry": false,
+    "sweet": false,
+    "bitter": false,
+    "sour": true
+   },
+   "flavor_values": {
+    "spicy": 0,
+    "dry": 0,
+    "sweet": 0,
+    "bitter": 0,
+    "sour": 10
+   },
+   "smoothness": 25,
+   "stage_duration": 3,
+   "id": 5,
+   "item_id": 137,
+   "firmness_name": "Super hard"
+  },
+  "LEPPA_BERRY": {
+   "key": "LEPPA_BERRY",
+   "name": "LEPPA",
+   "firmness": 4,
+   "size": 28,
+   "max_yield": 3,
+   "min_yield": 2,
+   "description1": "Grows slower than CHERI and others.",
+   "description2": "The smaller the BERRY, the tastier.",
+   "flavors": {
+    "spicy": true,
+    "dry": false,
+    "sweet": true,
+    "bitter": true,
+    "sour": true
+   },
+   "flavor_values": {
+    "spicy": 10,
+    "dry": 0,
+    "sweet": 10,
+    "bitter": 10,
+    "sour": 10
+   },
+   "smoothness": 20,
+   "stage_duration": 4,
+   "id": 6,
+   "item_id": 138,
+   "firmness_name": "Very hard"
+  },
+  "ORAN_BERRY": {
+   "key": "ORAN_BERRY",
+   "name": "ORAN",
+   "firmness": 5,
+   "size": 35,
+   "max_yield": 3,
+   "min_yield": 2,
+   "description1": "A peculiar BERRY with a mix of flavors.",
+   "description2": "BERRIES grow in half a day.",
+   "flavors": {
+    "spicy": true,
+    "dry": true,
+    "sweet": true,
+    "bitter": true,
+    "sour": true
+   },
+   "flavor_values": {
+    "spicy": 10,
+    "dry": 10,
+    "sweet": 10,
+    "bitter": 10,
+    "sour": 10
+   },
+   "smoothness": 20,
+   "stage_duration": 3,
+   "id": 7,
+   "item_id": 139,
+   "firmness_name": "Super hard"
+  },
+  "PERSIM_BERRY": {
+   "key": "PERSIM_BERRY",
+   "name": "PERSIM",
+   "firmness": 3,
+   "size": 47,
+   "max_yield": 3,
+   "min_yield": 2,
+   "description1": "Loves sunlight. The BERRY's color",
+   "description2": "grows vivid when exposed to the sun.",
+   "flavors": {
+    "spicy": true,
+    "dry": true,
+    "sweet": true,
+    "bitter": true,
+    "sour": true
+   },
+   "flavor_values": {
+    "spicy": 10,
+    "dry": 10,
+    "sweet": 10,
+    "bitter": 10,
+    "sour": 10
+   },
+   "smoothness": 20,
+   "stage_duration": 3,
+   "id": 8,
+   "item_id": 140,
+   "firmness_name": "Hard"
+  },
+  "LUM_BERRY": {
+   "key": "LUM_BERRY",
+   "name": "LUM",
+   "firmness": 5,
+   "size": 34,
+   "max_yield": 2,
+   "min_yield": 1,
+   "description1": "Slow to grow. If raised with loving",
+   "description2": "care, it may grow two BERRIES.",
+   "flavors": {
+    "spicy": true,
+    "dry": true,
+    "sweet": true,
+    "bitter": true,
+    "sour": true
+   },
+   "flavor_values": {
+    "spicy": 10,
+    "dry": 10,
+    "sweet": 10,
+    "bitter": 10,
+    "sour": 10
+   },
+   "smoothness": 20,
+   "stage_duration": 12,
+   "id": 9,
+   "item_id": 141,
+   "firmness_name": "Super hard"
+  },
+  "SITRUS_BERRY": {
+   "key": "SITRUS_BERRY",
+   "name": "SITRUS",
+   "firmness": 4,
+   "size": 95,
+   "max_yield": 3,
+   "min_yield": 2,
+   "description1": "Closely related to ORAN. The large",
+   "description2": "BERRY has a well-rounded flavor.",
+   "flavors": {
+    "spicy": true,
+    "dry": true,
+    "sweet": true,
+    "bitter": true,
+    "sour": true
+   },
+   "flavor_values": {
+    "spicy": 10,
+    "dry": 10,
+    "sweet": 10,
+    "bitter": 10,
+    "sour": 10
+   },
+   "smoothness": 20,
+   "stage_duration": 6,
+   "id": 10,
+   "item_id": 142,
+   "firmness_name": "Very hard"
+  },
+  "FIGY_BERRY": {
+   "key": "FIGY_BERRY",
+   "name": "FIGY",
+   "firmness": 2,
+   "size": 100,
+   "max_yield": 3,
+   "min_yield": 2,
+   "description1": "The BERRY, which looks chewed up,",
+   "description2": "brims with spicy substances.",
+   "flavors": {
+    "spicy": true,
+    "dry": false,
+    "sweet": false,
+    "bitter": false,
+    "sour": false
+   },
+   "flavor_values": {
+    "spicy": 10,
+    "dry": 0,
+    "sweet": 0,
+    "bitter": 0,
+    "sour": 0
+   },
+   "smoothness": 25,
+   "stage_duration": 6,
+   "id": 11,
+   "item_id": 143,
+   "firmness_name": "Soft"
+  },
+  "WIKI_BERRY": {
+   "key": "WIKI_BERRY",
+   "name": "WIKI",
+   "firmness": 3,
+   "size": 115,
+   "max_yield": 3,
+   "min_yield": 2,
+   "description1": "The BERRY is said to have grown lumpy",
+   "description2": "to help POKéMON grip it.",
+   "flavors": {
+    "spicy": false,
+    "dry": true,
+    "sweet": false,
+    "bitter": false,
+    "sour": false
+   },
+   "flavor_values": {
+    "spicy": 0,
+    "dry": 10,
+    "sweet": 0,
+    "bitter": 0,
+    "sour": 0
+   },
+   "smoothness": 25,
+   "stage_duration": 6,
+   "id": 12,
+   "item_id": 144,
+   "firmness_name": "Hard"
+  },
+  "MAGO_BERRY": {
+   "key": "MAGO_BERRY",
+   "name": "MAGO",
+   "firmness": 3,
+   "size": 126,
+   "max_yield": 3,
+   "min_yield": 2,
+   "description1": "The BERRY turns curvy as it grows.",
+   "description2": "The curvier, the sweeter and tastier.",
+   "flavors": {
+    "spicy": false,
+    "dry": false,
+    "sweet": true,
+    "bitter": false,
+    "sour": false
+   },
+   "flavor_values": {
+    "spicy": 0,
+    "dry": 0,
+    "sweet": 10,
+    "bitter": 0,
+    "sour": 0
+   },
+   "smoothness": 25,
+   "stage_duration": 6,
+   "id": 13,
+   "item_id": 145,
+   "firmness_name": "Hard"
+  },
+  "AGUAV_BERRY": {
+   "key": "AGUAV_BERRY",
+   "name": "AGUAV",
+   "firmness": 5,
+   "size": 64,
+   "max_yield": 3,
+   "min_yield": 2,
+   "description1": "The flower is dainty. It is rare in its",
+   "description2": "ability to grow without light.",
+   "flavors": {
+    "spicy": false,
+    "dry": false,
+    "sweet": false,
+    "bitter": true,
+    "sour": false
+   },
+   "flavor_values": {
+    "spicy": 0,
+    "dry": 0,
+    "sweet": 0,
+    "bitter": 10,
+    "sour": 0
+   },
+   "smoothness": 25,
+   "stage_duration": 6,
+   "id": 14,
+   "item_id": 146,
+   "firmness_name": "Super hard"
+  },
+  "IAPAPA_BERRY": {
+   "key": "IAPAPA_BERRY",
+   "name": "IAPAPA",
+   "firmness": 2,
+   "size": 223,
+   "max_yield": 3,
+   "min_yield": 2,
+   "description1": "The BERRY is very big and sour.",
+   "description2": "It takes at least a day to grow.",
+   "flavors": {
+    "spicy": false,
+    "dry": false,
+    "sweet": false,
+    "bitter": false,
+    "sour": true
+   },
+   "flavor_values": {
+    "spicy": 0,
+    "dry": 0,
+    "sweet": 0,
+    "bitter": 0,
+    "sour": 10
+   },
+   "smoothness": 25,
+   "stage_duration": 6,
+   "id": 15,
+   "item_id": 147,
+   "firmness_name": "Soft"
+  },
+  "RAZZ_BERRY": {
+   "key": "RAZZ_BERRY",
+   "name": "RAZZ",
+   "firmness": 4,
+   "size": 120,
+   "max_yield": 6,
+   "min_yield": 3,
+   "description1": "The red BERRY tastes slightly spicy.",
+   "description2": "It grows quickly in just four hours.",
+   "flavors": {
+    "spicy": true,
+    "dry": true,
+    "sweet": false,
+    "bitter": false,
+    "sour": false
+   },
+   "flavor_values": {
+    "spicy": 10,
+    "dry": 10,
+    "sweet": 0,
+    "bitter": 0,
+    "sour": 0
+   },
+   "smoothness": 20,
+   "stage_duration": 1,
+   "id": 16,
+   "item_id": 148,
+   "firmness_name": "Very hard"
+  },
+  "BLUK_BERRY": {
+   "key": "BLUK_BERRY",
+   "name": "BLUK",
+   "firmness": 2,
+   "size": 108,
+   "max_yield": 6,
+   "min_yield": 3,
+   "description1": "The BERRY is blue on the outside, but",
+   "description2": "it blackens the mouth when eaten.",
+   "flavors": {
+    "spicy": false,
+    "dry": true,
+    "sweet": true,
+    "bitter": false,
+    "sour": false
+   },
+   "flavor_values": {
+    "spicy": 0,
+    "dry": 10,
+    "sweet": 10,
+    "bitter": 0,
+    "sour": 0
+   },
+   "smoothness": 20,
+   "stage_duration": 1,
+   "id": 17,
+   "item_id": 149,
+   "firmness_name": "Soft"
+  },
+  "NANAB_BERRY": {
+   "key": "NANAB_BERRY",
+   "name": "NANAB",
+   "firmness": 4,
+   "size": 77,
+   "max_yield": 6,
+   "min_yield": 3,
+   "description1": "This BERRY was the seventh",
+   "description2": "discovered in the world. It is sweet.",
+   "flavors": {
+    "spicy": false,
+    "dry": false,
+    "sweet": true,
+    "bitter": true,
+    "sour": false
+   },
+   "flavor_values": {
+    "spicy": 0,
+    "dry": 0,
+    "sweet": 10,
+    "bitter": 10,
+    "sour": 0
+   },
+   "smoothness": 20,
+   "stage_duration": 1,
+   "id": 18,
+   "item_id": 150,
+   "firmness_name": "Very hard"
+  },
+  "WEPEAR_BERRY": {
+   "key": "WEPEAR_BERRY",
+   "name": "WEPEAR",
+   "firmness": 5,
+   "size": 74,
+   "max_yield": 6,
+   "min_yield": 3,
+   "description1": "The flower is small and white. It has a",
+   "description2": "delicate balance of bitter and sour.",
+   "flavors": {
+    "spicy": false,
+    "dry": false,
+    "sweet": false,
+    "bitter": true,
+    "sour": true
+   },
+   "flavor_values": {
+    "spicy": 0,
+    "dry": 0,
+    "sweet": 0,
+    "bitter": 10,
+    "sour": 10
+   },
+   "smoothness": 20,
+   "stage_duration": 1,
+   "id": 19,
+   "item_id": 151,
+   "firmness_name": "Super hard"
+  },
+  "PINAP_BERRY": {
+   "key": "PINAP_BERRY",
+   "name": "PINAP",
+   "firmness": 3,
+   "size": 80,
+   "max_yield": 6,
+   "min_yield": 3,
+   "description1": "Weak against wind and cold.",
+   "description2": "The fruit is spicy and the skin, sour.",
+   "flavors": {
+    "spicy": true,
+    "dry": false,
+    "sweet": false,
+    "bitter": false,
+    "sour": true
+   },
+   "flavor_values": {
+    "spicy": 10,
+    "dry": 0,
+    "sweet": 0,
+    "bitter": 0,
+    "sour": 10
+   },
+   "smoothness": 20,
+   "stage_duration": 1,
+   "id": 20,
+   "item_id": 152,
+   "firmness_name": "Hard"
+  },
+  "POMEG_BERRY": {
+   "key": "POMEG_BERRY",
+   "name": "POMEG",
+   "firmness": 4,
+   "size": 135,
+   "max_yield": 6,
+   "min_yield": 2,
+   "description1": "However much it is watered,",
+   "description2": "it only grows up to six BERRIES.",
+   "flavors": {
+    "spicy": true,
+    "dry": false,
+    "sweet": true,
+    "bitter": true,
+    "sour": false
+   },
+   "flavor_values": {
+    "spicy": 10,
+    "dry": 0,
+    "sweet": 10,
+    "bitter": 10,
+    "sour": 0
+   },
+   "smoothness": 20,
+   "stage_duration": 3,
+   "id": 21,
+   "item_id": 153,
+   "firmness_name": "Very hard"
+  },
+  "KELPSY_BERRY": {
+   "key": "KELPSY_BERRY",
+   "name": "KELPSY",
+   "firmness": 3,
+   "size": 150,
+   "max_yield": 6,
+   "min_yield": 2,
+   "description1": "A rare variety shaped like a root.",
+   "description2": "Grows a very large flower.",
+   "flavors": {
+    "spicy": false,
+    "dry": true,
+    "sweet": false,
+    "bitter": true,
+    "sour": true
+   },
+   "flavor_values": {
+    "spicy": 0,
+    "dry": 10,
+    "sweet": 0,
+    "bitter": 10,
+    "sour": 10
+   },
+   "smoothness": 20,
+   "stage_duration": 3,
+   "id": 22,
+   "item_id": 154,
+   "firmness_name": "Hard"
+  },
+  "QUALOT_BERRY": {
+   "key": "QUALOT_BERRY",
+   "name": "QUALOT",
+   "firmness": 3,
+   "size": 110,
+   "max_yield": 6,
+   "min_yield": 2,
+   "description1": "Loves water. Grows strong even in",
+   "description2": "locations with constant rainfall.",
+   "flavors": {
+    "spicy": true,
+    "dry": false,
+    "sweet": true,
+    "bitter": false,
+    "sour": true
+   },
+   "flavor_values": {
+    "spicy": 10,
+    "dry": 0,
+    "sweet": 10,
+    "bitter": 0,
+    "sour": 10
+   },
+   "smoothness": 20,
+   "stage_duration": 3,
+   "id": 23,
+   "item_id": 155,
+   "firmness_name": "Hard"
+  },
+  "HONDEW_BERRY": {
+   "key": "HONDEW_BERRY",
+   "name": "HONDEW",
+   "firmness": 3,
+   "size": 162,
+   "max_yield": 6,
+   "min_yield": 2,
+   "description1": "A BERRY that is very valuable and",
+   "description2": "rarely seen. It is very delicious.",
+   "flavors": {
+    "spicy": true,
+    "dry": true,
+    "sweet": false,
+    "bitter": true,
+    "sour": false
+   },
+   "flavor_values": {
+    "spicy": 10,
+    "dry": 10,
+    "sweet": 0,
+    "bitter": 10,
+    "sour": 0
+   },
+   "smoothness": 20,
+   "stage_duration": 3,
+   "id": 24,
+   "item_id": 156,
+   "firmness_name": "Hard"
+  },
+  "GREPA_BERRY": {
+   "key": "GREPA_BERRY",
+   "name": "GREPA",
+   "firmness": 2,
+   "size": 149,
+   "max_yield": 6,
+   "min_yield": 2,
+   "description1": "Despite its tenderness and round",
+   "description2": "shape, the BERRY is unimaginably sour.",
+   "flavors": {
+    "spicy": false,
+    "dry": true,
+    "sweet": true,
+    "bitter": false,
+    "sour": true
+   },
+   "flavor_values": {
+    "spicy": 0,
+    "dry": 10,
+    "sweet": 10,
+    "bitter": 0,
+    "sour": 10
+   },
+   "smoothness": 20,
+   "stage_duration": 3,
+   "id": 25,
+   "item_id": 157,
+   "firmness_name": "Soft"
+  },
+  "TAMATO_BERRY": {
+   "key": "TAMATO_BERRY",
+   "name": "TAMATO",
+   "firmness": 2,
+   "size": 200,
+   "max_yield": 4,
+   "min_yield": 2,
+   "description1": "The BERRY is lip-bendingly spicy.",
+   "description2": "It takes time to grow.",
+   "flavors": {
+    "spicy": true,
+    "dry": true,
+    "sweet": false,
+    "bitter": false,
+    "sour": false
+   },
+   "flavor_values": {
+    "spicy": 20,
+    "dry": 10,
+    "sweet": 0,
+    "bitter": 0,
+    "sour": 0
+   },
+   "smoothness": 30,
+   "stage_duration": 6,
+   "id": 26,
+   "item_id": 158,
+   "firmness_name": "Soft"
+  },
+  "CORNN_BERRY": {
+   "key": "CORNN_BERRY",
+   "name": "CORNN",
+   "firmness": 3,
+   "size": 75,
+   "max_yield": 4,
+   "min_yield": 2,
+   "description1": "A BERRY from an ancient era. May not",
+   "description2": "grow unless planted in quantity.",
+   "flavors": {
+    "spicy": false,
+    "dry": true,
+    "sweet": true,
+    "bitter": false,
+    "sour": false
+   },
+   "flavor_values": {
+    "spicy": 0,
+    "dry": 20,
+    "sweet": 10,
+    "bitter": 0,
+    "sour": 0
+   },
+   "smoothness": 30,
+   "stage_duration": 6,
+   "id": 27,
+   "item_id": 159,
+   "firmness_name": "Hard"
+  },
+  "MAGOST_BERRY": {
+   "key": "MAGOST_BERRY",
+   "name": "MAGOST",
+   "firmness": 3,
+   "size": 140,
+   "max_yield": 4,
+   "min_yield": 2,
+   "description1": "A BERRY that is widely said to have",
+   "description2": "a finely balanced flavor.",
+   "flavors": {
+    "spicy": false,
+    "dry": false,
+    "sweet": true,
+    "bitter": true,
+    "sour": false
+   },
+   "flavor_values": {
+    "spicy": 0,
+    "dry": 0,
+    "sweet": 20,
+    "bitter": 10,
+    "sour": 0
+   },
+   "smoothness": 30,
+   "stage_duration": 6,
+   "id": 28,
+   "item_id": 160,
+   "firmness_name": "Hard"
+  },
+  "RABUTA_BERRY": {
+   "key": "RABUTA_BERRY",
+   "name": "RABUTA",
+   "firmness": 2,
+   "size": 226,
+   "max_yield": 4,
+   "min_yield": 2,
+   "description1": "A rare variety that is overgrown with",
+   "description2": "hair. It is quite bitter.",
+   "flavors": {
+    "spicy": false,
+    "dry": false,
+    "sweet": false,
+    "bitter": true,
+    "sour": true
+   },
+   "flavor_values": {
+    "spicy": 0,
+    "dry": 0,
+    "sweet": 0,
+    "bitter": 20,
+    "sour": 10
+   },
+   "smoothness": 30,
+   "stage_duration": 6,
+   "id": 29,
+   "item_id": 161,
+   "firmness_name": "Soft"
+  },
+  "NOMEL_BERRY": {
+   "key": "NOMEL_BERRY",
+   "name": "NOMEL",
+   "firmness": 5,
+   "size": 285,
+   "max_yield": 4,
+   "min_yield": 2,
+   "description1": "Quite sour. Just one bite makes it",
+   "description2": "impossible to taste for three days.",
+   "flavors": {
+    "spicy": true,
+    "dry": false,
+    "sweet": false,
+    "bitter": false,
+    "sour": true
+   },
+   "flavor_values": {
+    "spicy": 10,
+    "dry": 0,
+    "sweet": 0,
+    "bitter": 0,
+    "sour": 20
+   },
+   "smoothness": 30,
+   "stage_duration": 6,
+   "id": 30,
+   "item_id": 162,
+   "firmness_name": "Super hard"
+  },
+  "SPELON_BERRY": {
+   "key": "SPELON_BERRY",
+   "name": "SPELON",
+   "firmness": 2,
+   "size": 133,
+   "max_yield": 2,
+   "min_yield": 1,
+   "description1": "The vividly red BERRY is very spicy.",
+   "description2": "Its warts secrete a spicy substance.",
+   "flavors": {
+    "spicy": true,
+    "dry": true,
+    "sweet": false,
+    "bitter": false,
+    "sour": false
+   },
+   "flavor_values": {
+    "spicy": 40,
+    "dry": 10,
+    "sweet": 0,
+    "bitter": 0,
+    "sour": 0
+   },
+   "smoothness": 70,
+   "stage_duration": 18,
+   "id": 31,
+   "item_id": 163,
+   "firmness_name": "Soft"
+  },
+  "PAMTRE_BERRY": {
+   "key": "PAMTRE_BERRY",
+   "name": "PAMTRE",
+   "firmness": 1,
+   "size": 244,
+   "max_yield": 2,
+   "min_yield": 1,
+   "description1": "Drifts on the sea from somewhere.",
+   "description2": "It is thought to grow elsewhere.",
+   "flavors": {
+    "spicy": false,
+    "dry": true,
+    "sweet": true,
+    "bitter": false,
+    "sour": false
+   },
+   "flavor_values": {
+    "spicy": 0,
+    "dry": 40,
+    "sweet": 10,
+    "bitter": 0,
+    "sour": 0
+   },
+   "smoothness": 70,
+   "stage_duration": 18,
+   "id": 32,
+   "item_id": 164,
+   "firmness_name": "Very soft"
+  },
+  "WATMEL_BERRY": {
+   "key": "WATMEL_BERRY",
+   "name": "WATMEL",
+   "firmness": 2,
+   "size": 250,
+   "max_yield": 2,
+   "min_yield": 1,
+   "description1": "A huge BERRY, with some over 20",
+   "description2": "inches discovered. Exceedingly sweet.",
+   "flavors": {
+    "spicy": false,
+    "dry": false,
+    "sweet": true,
+    "bitter": true,
+    "sour": false
+   },
+   "flavor_values": {
+    "spicy": 0,
+    "dry": 0,
+    "sweet": 40,
+    "bitter": 10,
+    "sour": 0
+   },
+   "smoothness": 70,
+   "stage_duration": 18,
+   "id": 33,
+   "item_id": 165,
+   "firmness_name": "Soft"
+  },
+  "DURIN_BERRY": {
+   "key": "DURIN_BERRY",
+   "name": "DURIN",
+   "firmness": 3,
+   "size": 280,
+   "max_yield": 2,
+   "min_yield": 1,
+   "description1": "Bitter to even look at. It is so",
+   "description2": "bitter, no one has ever eaten it as is.",
+   "flavors": {
+    "spicy": false,
+    "dry": false,
+    "sweet": false,
+    "bitter": true,
+    "sour": true
+   },
+   "flavor_values": {
+    "spicy": 0,
+    "dry": 0,
+    "sweet": 0,
+    "bitter": 40,
+    "sour": 10
+   },
+   "smoothness": 70,
+   "stage_duration": 18,
+   "id": 34,
+   "item_id": 166,
+   "firmness_name": "Hard"
+  },
+  "BELUE_BERRY": {
+   "key": "BELUE_BERRY",
+   "name": "BELUE",
+   "firmness": 1,
+   "size": 300,
+   "max_yield": 2,
+   "min_yield": 1,
+   "description1": "It is glossy and looks delicious, but",
+   "description2": "it is awfully sour. Takes time to grow.",
+   "flavors": {
+    "spicy": true,
+    "dry": false,
+    "sweet": false,
+    "bitter": false,
+    "sour": true
+   },
+   "flavor_values": {
+    "spicy": 10,
+    "dry": 0,
+    "sweet": 0,
+    "bitter": 0,
+    "sour": 40
+   },
+   "smoothness": 70,
+   "stage_duration": 18,
+   "id": 35,
+   "item_id": 167,
+   "firmness_name": "Very soft"
+  },
+  "LIECHI_BERRY": {
+   "key": "LIECHI_BERRY",
+   "name": "LIECHI",
+   "firmness": 4,
+   "size": 111,
+   "max_yield": 2,
+   "min_yield": 1,
+   "description1": "A mysterious BERRY. It is rumored to",
+   "description2": "contain the power of the sea.",
+   "flavors": {
+    "spicy": true,
+    "dry": false,
+    "sweet": true,
+    "bitter": false,
+    "sour": true
+   },
+   "flavor_values": {
+    "spicy": 40,
+    "dry": 0,
+    "sweet": 40,
+    "bitter": 0,
+    "sour": 10
+   },
+   "smoothness": 80,
+   "stage_duration": 24,
+   "id": 36,
+   "item_id": 168,
+   "firmness_name": "Very hard"
+  },
+  "GANLON_BERRY": {
+   "key": "GANLON_BERRY",
+   "name": "GANLON",
+   "firmness": 4,
+   "size": 33,
+   "max_yield": 2,
+   "min_yield": 1,
+   "description1": "A mysterious BERRY. It is rumored to",
+   "description2": "contain the power of the land.",
+   "flavors": {
+    "spicy": false,
+    "dry": true,
+    "sweet": false,
+    "bitter": true,
+    "sour": false
+   },
+   "flavor_values": {
+    "spicy": 0,
+    "dry": 40,
+    "sweet": 0,
+    "bitter": 40,
+    "sour": 0
+   },
+   "smoothness": 80,
+   "stage_duration": 24,
+   "id": 37,
+   "item_id": 169,
+   "firmness_name": "Very hard"
+  },
+  "SALAC_BERRY": {
+   "key": "SALAC_BERRY",
+   "name": "SALAC",
+   "firmness": 4,
+   "size": 95,
+   "max_yield": 2,
+   "min_yield": 1,
+   "description1": "A mysterious BERRY. It is rumored to",
+   "description2": "contain the power of the sky.",
+   "flavors": {
+    "spicy": false,
+    "dry": false,
+    "sweet": true,
+    "bitter": false,
+    "sour": true
+   },
+   "flavor_values": {
+    "spicy": 0,
+    "dry": 0,
+    "sweet": 40,
+    "bitter": 0,
+    "sour": 40
+   },
+   "smoothness": 80,
+   "stage_duration": 24,
+   "id": 38,
+   "item_id": 170,
+   "firmness_name": "Very hard"
+  },
+  "PETAYA_BERRY": {
+   "key": "PETAYA_BERRY",
+   "name": "PETAYA",
+   "firmness": 4,
+   "size": 237,
+   "max_yield": 2,
+   "min_yield": 1,
+   "description1": "A mysterious BERRY. It is rumored to",
+   "description2": "contain the power of all living things.",
+   "flavors": {
+    "spicy": true,
+    "dry": false,
+    "sweet": false,
+    "bitter": true,
+    "sour": false
+   },
+   "flavor_values": {
+    "spicy": 40,
+    "dry": 0,
+    "sweet": 0,
+    "bitter": 40,
+    "sour": 0
+   },
+   "smoothness": 80,
+   "stage_duration": 24,
+   "id": 39,
+   "item_id": 171,
+   "firmness_name": "Very hard"
+  },
+  "APICOT_BERRY": {
+   "key": "APICOT_BERRY",
+   "name": "APICOT",
+   "firmness": 3,
+   "size": 75,
+   "max_yield": 2,
+   "min_yield": 1,
+   "description1": "A very mystifying BERRY. No telling",
+   "description2": "what may happen or how it can be used.",
+   "flavors": {
+    "spicy": false,
+    "dry": true,
+    "sweet": false,
+    "bitter": false,
+    "sour": true
+   },
+   "flavor_values": {
+    "spicy": 0,
+    "dry": 40,
+    "sweet": 0,
+    "bitter": 0,
+    "sour": 40
+   },
+   "smoothness": 80,
+   "stage_duration": 24,
+   "id": 40,
+   "item_id": 172,
+   "firmness_name": "Hard"
+  },
+  "LANSAT_BERRY": {
+   "key": "LANSAT_BERRY",
+   "name": "LANSAT",
+   "firmness": 2,
+   "size": 97,
+   "max_yield": 2,
+   "min_yield": 1,
+   "description1": "Said to be a legendary BERRY.",
+   "description2": "Holding it supposedly brings joy.",
+   "flavors": {
+    "spicy": true,
+    "dry": true,
+    "sweet": true,
+    "bitter": true,
+    "sour": true
+   },
+   "flavor_values": {
+    "spicy": 10,
+    "dry": 10,
+    "sweet": 10,
+    "bitter": 10,
+    "sour": 10
+   },
+   "smoothness": 30,
+   "stage_duration": 24,
+   "id": 41,
+   "item_id": 173,
+   "firmness_name": "Soft"
+  },
+  "STARF_BERRY": {
+   "key": "STARF_BERRY",
+   "name": "STARF",
+   "firmness": 5,
+   "size": 153,
+   "max_yield": 2,
+   "min_yield": 1,
+   "description1": "So strong, it was abandoned at the",
+   "description2": "world's edge. Considered a mirage.",
+   "flavors": {
+    "spicy": true,
+    "dry": true,
+    "sweet": true,
+    "bitter": true,
+    "sour": true
+   },
+   "flavor_values": {
+    "spicy": 10,
+    "dry": 10,
+    "sweet": 10,
+    "bitter": 10,
+    "sour": 10
+   },
+   "smoothness": 30,
+   "stage_duration": 24,
+   "id": 42,
+   "item_id": 174,
+   "firmness_name": "Super hard"
+  },
+  "ENIGMA_BERRY": {
+   "key": "ENIGMA_BERRY",
+   "name": "ENIGMA",
+   "firmness": 0,
+   "size": 0,
+   "max_yield": 2,
+   "min_yield": 1,
+   "description1": "A completely enigmatic BERRY.",
+   "description2": "Appears to have the power of stars.",
+   "flavors": {
+    "spicy": true,
+    "dry": true,
+    "sweet": true,
+    "bitter": true,
+    "sour": true
+   },
+   "flavor_values": {
+    "spicy": 40,
+    "dry": 40,
+    "sweet": 40,
+    "bitter": 40,
+    "sour": 40
+   },
+   "smoothness": 40,
+   "stage_duration": 24,
+   "id": 43,
+   "item_id": 175,
+   "firmness_name": ""
+  }
+ }
+}

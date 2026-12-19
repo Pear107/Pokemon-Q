@@ -1,0 +1,2330 @@
+{
+ "source": "pret/pokeemerald src/data/contest_moves.h + data/text/contest_strings.inc",
+ "categories": [
+  "COOL",
+  "BEAUTY",
+  "CUTE",
+  "SMART",
+  "TOUGH"
+ ],
+ "effects": {
+  "0": {
+   "name": "CONTEST_EFFECT_HIGHLY_APPEALING",
+   "description": "A highly appealing move."
+  },
+  "1": {
+   "name": "CONTEST_EFFECT_USER_MORE_EASILY_STARTLED",
+   "description": "After this move, the user is\nmore easily startled."
+  },
+  "2": {
+   "name": "CONTEST_EFFECT_GREAT_APPEAL_BUT_NO_MORE_MOVES",
+   "description": "Makes a great appeal, but\nallows no more to the end."
+  },
+  "3": {
+   "name": "CONTEST_EFFECT_REPETITION_NOT_BORING",
+   "description": "Can be repeatedly used\nwithout boring the JUDGE."
+  },
+  "4": {
+   "name": "CONTEST_EFFECT_AVOID_STARTLE_ONCE",
+   "description": "Can avoid being startled\nby others once."
+  },
+  "5": {
+   "name": "CONTEST_EFFECT_AVOID_STARTLE",
+   "description": "Can avoid being startled\nby others."
+  },
+  "6": {
+   "name": "CONTEST_EFFECT_AVOID_STARTLE_SLIGHTLY",
+   "description": "Can avoid being startled\nby others a little."
+  },
+  "7": {
+   "name": "CONTEST_EFFECT_USER_LESS_EASILY_STARTLED",
+   "description": "After this move, the user is\nless likely to be startled."
+  },
+  "8": {
+   "name": "CONTEST_EFFECT_STARTLE_FRONT_MON",
+   "description": "Slightly startles the\nPOKéMON in front."
+  },
+  "9": {
+   "name": "CONTEST_EFFECT_SLIGHTLY_STARTLE_PREV_MONS",
+   "description": "Slightly startles those\nthat have made appeals."
+  },
+  "10": {
+   "name": "CONTEST_EFFECT_STARTLE_PREV_MON",
+   "description": "Startles the POKéMON that\nappealed before the user."
+  },
+  "11": {
+   "name": "CONTEST_EFFECT_STARTLE_PREV_MONS",
+   "description": "Startles all POKéMON that\nhave done their appeals."
+  },
+  "12": {
+   "name": "CONTEST_EFFECT_BADLY_STARTLE_FRONT_MON",
+   "description": "Badly startles the\nPOKéMON in front."
+  },
+  "13": {
+   "name": "CONTEST_EFFECT_BADLY_STARTLE_PREV_MONS",
+   "description": "Badly startles those that\nhave made appeals."
+  },
+  "14": {
+   "name": "CONTEST_EFFECT_STARTLE_PREV_MON_2",
+   "description": "Startles the POKéMON that\nappealed before the user."
+  },
+  "15": {
+   "name": "CONTEST_EFFECT_STARTLE_PREV_MONS_2",
+   "description": "Startles all POKéMON that\nhave done their appeals."
+  },
+  "16": {
+   "name": "CONTEST_EFFECT_SHIFT_JUDGE_ATTENTION",
+   "description": "Shifts the JUDGE's\nattention from others."
+  },
+  "17": {
+   "name": "CONTEST_EFFECT_STARTLE_MON_WITH_JUDGES_ATTENTION",
+   "description": "Startles the POKéMON that\nhas the JUDGE's attention."
+  },
+  "18": {
+   "name": "CONTEST_EFFECT_JAMS_OTHERS_BUT_MISS_ONE_TURN",
+   "description": "Jams the others, and misses\none turn of appeals."
+  },
+  "19": {
+   "name": "CONTEST_EFFECT_STARTLE_MONS_SAME_TYPE_APPEAL",
+   "description": "Startles POKéMON that\nmade a same-type appeal."
+  },
+  "20": {
+   "name": "CONTEST_EFFECT_STARTLE_MONS_COOL_APPEAL",
+   "description": "Badly startles POKéMON\nthat made COOL appeals."
+  },
+  "21": {
+   "name": "CONTEST_EFFECT_STARTLE_MONS_BEAUTY_APPEAL",
+   "description": "Badly startles POKéMON\nthat made BEAUTY appeals."
+  },
+  "22": {
+   "name": "CONTEST_EFFECT_STARTLE_MONS_CUTE_APPEAL",
+   "description": "Badly startles POKéMON\nthat made CUTE appeals."
+  },
+  "23": {
+   "name": "CONTEST_EFFECT_STARTLE_MONS_SMART_APPEAL",
+   "description": "Badly startles POKéMON\nthat made SMART appeals."
+  },
+  "24": {
+   "name": "CONTEST_EFFECT_STARTLE_MONS_TOUGH_APPEAL",
+   "description": "Badly startles POKéMON\nthat made TOUGH appeals."
+  },
+  "25": {
+   "name": "CONTEST_EFFECT_MAKE_FOLLOWING_MON_NERVOUS",
+   "description": "Makes one POKéMON after\nthe user nervous."
+  },
+  "26": {
+   "name": "CONTEST_EFFECT_MAKE_FOLLOWING_MONS_NERVOUS",
+   "description": "Makes all POKéMON after\nthe user nervous."
+  },
+  "27": {
+   "name": "CONTEST_EFFECT_WORSEN_CONDITION_OF_PREV_MONS",
+   "description": "Worsens the condition of\nthose that made appeals."
+  },
+  "28": {
+   "name": "CONTEST_EFFECT_BADLY_STARTLES_MONS_IN_GOOD_CONDITION",
+   "description": "Badly startles POKéMON in\ngood condition."
+  },
+  "29": {
+   "name": "CONTEST_EFFECT_BETTER_IF_FIRST",
+   "description": "The appeal works great if\nperformed first."
+  },
+  "30": {
+   "name": "CONTEST_EFFECT_BETTER_IF_LAST",
+   "description": "The appeal works great if\nperformed last."
+  },
+  "31": {
+   "name": "CONTEST_EFFECT_APPEAL_AS_GOOD_AS_PREV_ONES",
+   "description": "Makes the appeal as good\nas those before it."
+  },
+  "32": {
+   "name": "CONTEST_EFFECT_APPEAL_AS_GOOD_AS_PREV_ONE",
+   "description": "Makes the appeal as good\nas the one before it."
+  },
+  "33": {
+   "name": "CONTEST_EFFECT_BETTER_WHEN_LATER",
+   "description": "The appeal works better\nthe later it is performed."
+  },
+  "34": {
+   "name": "CONTEST_EFFECT_QUALITY_DEPENDS_ON_TIMING",
+   "description": "The appeal's quality varies\ndepending on its timing."
+  },
+  "35": {
+   "name": "CONTEST_EFFECT_BETTER_IF_SAME_TYPE",
+   "description": "Works well if it's the same\ntype as the one before."
+  },
+  "36": {
+   "name": "CONTEST_EFFECT_BETTER_IF_DIFF_TYPE",
+   "description": "Works well if different in\ntype than the one before."
+  },
+  "37": {
+   "name": "CONTEST_EFFECT_AFFECTED_BY_PREV_APPEAL",
+   "description": "Affected by how well the\nappeal in front goes."
+  },
+  "38": {
+   "name": "CONTEST_EFFECT_IMPROVE_CONDITION_PREVENT_NERVOUSNESS",
+   "description": "Ups the user's condition.\nHelps prevent nervousness."
+  },
+  "39": {
+   "name": "CONTEST_EFFECT_BETTER_WITH_GOOD_CONDITION",
+   "description": "The appeal works well if the\nuser's condition is good."
+  },
+  "40": {
+   "name": "CONTEST_EFFECT_NEXT_APPEAL_EARLIER",
+   "description": "The next appeal can be\nmade earlier next turn."
+  },
+  "41": {
+   "name": "CONTEST_EFFECT_NEXT_APPEAL_LATER",
+   "description": "The next appeal can be\nmade later next turn."
+  },
+  "42": {
+   "name": "CONTEST_EFFECT_MAKE_SCRAMBLING_TURN_ORDER_EASIER",
+   "description": "Makes the next turn's order\nmore easily scrambled."
+  },
+  "43": {
+   "name": "CONTEST_EFFECT_SCRAMBLE_NEXT_TURN_ORDER",
+   "description": "Scrambles the order of\nappeals on the next turn."
+  },
+  "44": {
+   "name": "CONTEST_EFFECT_EXCITE_AUDIENCE_IN_ANY_CONTEST",
+   "description": "An appeal that excites the\naudience in any CONTEST."
+  },
+  "45": {
+   "name": "CONTEST_EFFECT_BADLY_STARTLE_MONS_WITH_GOOD_APPEALS",
+   "description": "Badly startles all POKéMON\nthat made good appeals."
+  },
+  "46": {
+   "name": "CONTEST_EFFECT_BETTER_WHEN_AUDIENCE_EXCITED",
+   "description": "The appeal works best the\nmore the crowd is excited."
+  },
+  "47": {
+   "name": "CONTEST_EFFECT_DONT_EXCITE_AUDIENCE",
+   "description": "Temporarily stops the\ncrowd from growing excited."
+  }
+ },
+ "moves": {
+  "POUND": {
+   "category": "TOUGH",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "KARATE_CHOP": {
+   "category": "TOUGH",
+   "effect": 37,
+   "appeal": 3,
+   "jam": 0
+  },
+  "DOUBLE_SLAP": {
+   "category": "TOUGH",
+   "effect": 17,
+   "appeal": 2,
+   "jam": 1
+  },
+  "COMET_PUNCH": {
+   "category": "TOUGH",
+   "effect": 35,
+   "appeal": 2,
+   "jam": 0
+  },
+  "MEGA_PUNCH": {
+   "category": "TOUGH",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "PAY_DAY": {
+   "category": "SMART",
+   "effect": 46,
+   "appeal": 1,
+   "jam": 0
+  },
+  "FIRE_PUNCH": {
+   "category": "BEAUTY",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "ICE_PUNCH": {
+   "category": "BEAUTY",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "THUNDER_PUNCH": {
+   "category": "COOL",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "SCRATCH": {
+   "category": "TOUGH",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "VICE_GRIP": {
+   "category": "TOUGH",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "GUILLOTINE": {
+   "category": "COOL",
+   "effect": 45,
+   "appeal": 2,
+   "jam": 1
+  },
+  "RAZOR_WIND": {
+   "category": "COOL",
+   "effect": 37,
+   "appeal": 3,
+   "jam": 0
+  },
+  "SWORDS_DANCE": {
+   "category": "BEAUTY",
+   "effect": 38,
+   "appeal": 1,
+   "jam": 0
+  },
+  "CUT": {
+   "category": "COOL",
+   "effect": 45,
+   "appeal": 2,
+   "jam": 1
+  },
+  "GUST": {
+   "category": "SMART",
+   "effect": 43,
+   "appeal": 3,
+   "jam": 0
+  },
+  "WING_ATTACK": {
+   "category": "COOL",
+   "effect": 35,
+   "appeal": 2,
+   "jam": 0
+  },
+  "WHIRLWIND": {
+   "category": "SMART",
+   "effect": 43,
+   "appeal": 3,
+   "jam": 0
+  },
+  "FLY": {
+   "category": "SMART",
+   "effect": 5,
+   "appeal": 1,
+   "jam": 0
+  },
+  "BIND": {
+   "category": "TOUGH",
+   "effect": 47,
+   "appeal": 3,
+   "jam": 0
+  },
+  "SLAM": {
+   "category": "TOUGH",
+   "effect": 19,
+   "appeal": 2,
+   "jam": 1
+  },
+  "VINE_WHIP": {
+   "category": "COOL",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "STOMP": {
+   "category": "TOUGH",
+   "effect": 12,
+   "appeal": 1,
+   "jam": 4
+  },
+  "DOUBLE_KICK": {
+   "category": "COOL",
+   "effect": 35,
+   "appeal": 2,
+   "jam": 0
+  },
+  "MEGA_KICK": {
+   "category": "COOL",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "JUMP_KICK": {
+   "category": "COOL",
+   "effect": 1,
+   "appeal": 6,
+   "jam": 0
+  },
+  "ROLLING_KICK": {
+   "category": "COOL",
+   "effect": 13,
+   "appeal": 1,
+   "jam": 3
+  },
+  "SAND_ATTACK": {
+   "category": "CUTE",
+   "effect": 17,
+   "appeal": 2,
+   "jam": 1
+  },
+  "HEADBUTT": {
+   "category": "TOUGH",
+   "effect": 10,
+   "appeal": 2,
+   "jam": 3
+  },
+  "HORN_ATTACK": {
+   "category": "COOL",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "FURY_ATTACK": {
+   "category": "COOL",
+   "effect": 17,
+   "appeal": 2,
+   "jam": 1
+  },
+  "HORN_DRILL": {
+   "category": "COOL",
+   "effect": 45,
+   "appeal": 2,
+   "jam": 1
+  },
+  "TACKLE": {
+   "category": "TOUGH",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "BODY_SLAM": {
+   "category": "TOUGH",
+   "effect": 12,
+   "appeal": 1,
+   "jam": 4
+  },
+  "WRAP": {
+   "category": "TOUGH",
+   "effect": 47,
+   "appeal": 3,
+   "jam": 0
+  },
+  "TAKE_DOWN": {
+   "category": "TOUGH",
+   "effect": 1,
+   "appeal": 6,
+   "jam": 0
+  },
+  "THRASH": {
+   "category": "TOUGH",
+   "effect": 18,
+   "appeal": 4,
+   "jam": 4
+  },
+  "DOUBLE_EDGE": {
+   "category": "TOUGH",
+   "effect": 1,
+   "appeal": 6,
+   "jam": 0
+  },
+  "TAIL_WHIP": {
+   "category": "CUTE",
+   "effect": 30,
+   "appeal": 2,
+   "jam": 0
+  },
+  "POISON_STING": {
+   "category": "SMART",
+   "effect": 10,
+   "appeal": 2,
+   "jam": 3
+  },
+  "TWINEEDLE": {
+   "category": "COOL",
+   "effect": 10,
+   "appeal": 2,
+   "jam": 3
+  },
+  "PIN_MISSILE": {
+   "category": "COOL",
+   "effect": 17,
+   "appeal": 2,
+   "jam": 1
+  },
+  "LEER": {
+   "category": "COOL",
+   "effect": 47,
+   "appeal": 3,
+   "jam": 0
+  },
+  "BITE": {
+   "category": "TOUGH",
+   "effect": 13,
+   "appeal": 1,
+   "jam": 3
+  },
+  "GROWL": {
+   "category": "CUTE",
+   "effect": 30,
+   "appeal": 2,
+   "jam": 0
+  },
+  "ROAR": {
+   "category": "COOL",
+   "effect": 43,
+   "appeal": 3,
+   "jam": 0
+  },
+  "SING": {
+   "category": "CUTE",
+   "effect": 26,
+   "appeal": 2,
+   "jam": 0
+  },
+  "SUPERSONIC": {
+   "category": "SMART",
+   "effect": 43,
+   "appeal": 3,
+   "jam": 0
+  },
+  "SONIC_BOOM": {
+   "category": "COOL",
+   "effect": 35,
+   "appeal": 2,
+   "jam": 0
+  },
+  "DISABLE": {
+   "category": "SMART",
+   "effect": 26,
+   "appeal": 2,
+   "jam": 0
+  },
+  "ACID": {
+   "category": "SMART",
+   "effect": 12,
+   "appeal": 1,
+   "jam": 4
+  },
+  "EMBER": {
+   "category": "BEAUTY",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "FLAMETHROWER": {
+   "category": "BEAUTY",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "MIST": {
+   "category": "BEAUTY",
+   "effect": 5,
+   "appeal": 1,
+   "jam": 0
+  },
+  "WATER_GUN": {
+   "category": "CUTE",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "HYDRO_PUMP": {
+   "category": "BEAUTY",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "SURF": {
+   "category": "BEAUTY",
+   "effect": 37,
+   "appeal": 3,
+   "jam": 0
+  },
+  "ICE_BEAM": {
+   "category": "BEAUTY",
+   "effect": 19,
+   "appeal": 2,
+   "jam": 1
+  },
+  "BLIZZARD": {
+   "category": "BEAUTY",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "PSYBEAM": {
+   "category": "BEAUTY",
+   "effect": 43,
+   "appeal": 3,
+   "jam": 0
+  },
+  "BUBBLE_BEAM": {
+   "category": "BEAUTY",
+   "effect": 13,
+   "appeal": 1,
+   "jam": 3
+  },
+  "AURORA_BEAM": {
+   "category": "BEAUTY",
+   "effect": 19,
+   "appeal": 2,
+   "jam": 1
+  },
+  "HYPER_BEAM": {
+   "category": "COOL",
+   "effect": 18,
+   "appeal": 4,
+   "jam": 4
+  },
+  "PECK": {
+   "category": "COOL",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "DRILL_PECK": {
+   "category": "COOL",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "SUBMISSION": {
+   "category": "COOL",
+   "effect": 1,
+   "appeal": 6,
+   "jam": 0
+  },
+  "LOW_KICK": {
+   "category": "TOUGH",
+   "effect": 12,
+   "appeal": 1,
+   "jam": 4
+  },
+  "COUNTER": {
+   "category": "TOUGH",
+   "effect": 4,
+   "appeal": 2,
+   "jam": 0
+  },
+  "SEISMIC_TOSS": {
+   "category": "TOUGH",
+   "effect": 19,
+   "appeal": 2,
+   "jam": 1
+  },
+  "STRENGTH": {
+   "category": "TOUGH",
+   "effect": 19,
+   "appeal": 2,
+   "jam": 1
+  },
+  "ABSORB": {
+   "category": "SMART",
+   "effect": 10,
+   "appeal": 2,
+   "jam": 3
+  },
+  "MEGA_DRAIN": {
+   "category": "SMART",
+   "effect": 12,
+   "appeal": 1,
+   "jam": 4
+  },
+  "LEECH_SEED": {
+   "category": "SMART",
+   "effect": 11,
+   "appeal": 2,
+   "jam": 2
+  },
+  "GROWTH": {
+   "category": "BEAUTY",
+   "effect": 38,
+   "appeal": 1,
+   "jam": 0
+  },
+  "RAZOR_LEAF": {
+   "category": "COOL",
+   "effect": 37,
+   "appeal": 3,
+   "jam": 0
+  },
+  "SOLAR_BEAM": {
+   "category": "COOL",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "POISON_POWDER": {
+   "category": "SMART",
+   "effect": 27,
+   "appeal": 3,
+   "jam": 0
+  },
+  "STUN_SPORE": {
+   "category": "SMART",
+   "effect": 45,
+   "appeal": 2,
+   "jam": 1
+  },
+  "SLEEP_POWDER": {
+   "category": "SMART",
+   "effect": 13,
+   "appeal": 1,
+   "jam": 3
+  },
+  "PETAL_DANCE": {
+   "category": "BEAUTY",
+   "effect": 18,
+   "appeal": 4,
+   "jam": 4
+  },
+  "STRING_SHOT": {
+   "category": "SMART",
+   "effect": 10,
+   "appeal": 2,
+   "jam": 3
+  },
+  "DRAGON_RAGE": {
+   "category": "COOL",
+   "effect": 33,
+   "appeal": 1,
+   "jam": 0
+  },
+  "FIRE_SPIN": {
+   "category": "BEAUTY",
+   "effect": 47,
+   "appeal": 3,
+   "jam": 0
+  },
+  "THUNDER_SHOCK": {
+   "category": "COOL",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "THUNDERBOLT": {
+   "category": "COOL",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "THUNDER_WAVE": {
+   "category": "COOL",
+   "effect": 45,
+   "appeal": 2,
+   "jam": 1
+  },
+  "THUNDER": {
+   "category": "COOL",
+   "effect": 11,
+   "appeal": 2,
+   "jam": 2
+  },
+  "ROCK_THROW": {
+   "category": "TOUGH",
+   "effect": 35,
+   "appeal": 2,
+   "jam": 0
+  },
+  "EARTHQUAKE": {
+   "category": "TOUGH",
+   "effect": 13,
+   "appeal": 1,
+   "jam": 3
+  },
+  "FISSURE": {
+   "category": "TOUGH",
+   "effect": 45,
+   "appeal": 2,
+   "jam": 1
+  },
+  "DIG": {
+   "category": "SMART",
+   "effect": 5,
+   "appeal": 1,
+   "jam": 0
+  },
+  "TOXIC": {
+   "category": "SMART",
+   "effect": 27,
+   "appeal": 3,
+   "jam": 0
+  },
+  "CONFUSION": {
+   "category": "SMART",
+   "effect": 10,
+   "appeal": 2,
+   "jam": 3
+  },
+  "PSYCHIC": {
+   "category": "SMART",
+   "effect": 13,
+   "appeal": 1,
+   "jam": 3
+  },
+  "HYPNOSIS": {
+   "category": "SMART",
+   "effect": 13,
+   "appeal": 1,
+   "jam": 3
+  },
+  "MEDITATE": {
+   "category": "BEAUTY",
+   "effect": 38,
+   "appeal": 1,
+   "jam": 0
+  },
+  "AGILITY": {
+   "category": "COOL",
+   "effect": 40,
+   "appeal": 3,
+   "jam": 0
+  },
+  "QUICK_ATTACK": {
+   "category": "COOL",
+   "effect": 40,
+   "appeal": 3,
+   "jam": 0
+  },
+  "RAGE": {
+   "category": "COOL",
+   "effect": 3,
+   "appeal": 3,
+   "jam": 0
+  },
+  "TELEPORT": {
+   "category": "COOL",
+   "effect": 5,
+   "appeal": 1,
+   "jam": 0
+  },
+  "NIGHT_SHADE": {
+   "category": "SMART",
+   "effect": 19,
+   "appeal": 2,
+   "jam": 1
+  },
+  "MIMIC": {
+   "category": "CUTE",
+   "effect": 32,
+   "appeal": 1,
+   "jam": 0
+  },
+  "SCREECH": {
+   "category": "SMART",
+   "effect": 13,
+   "appeal": 1,
+   "jam": 3
+  },
+  "DOUBLE_TEAM": {
+   "category": "COOL",
+   "effect": 4,
+   "appeal": 2,
+   "jam": 0
+  },
+  "RECOVER": {
+   "category": "SMART",
+   "effect": 19,
+   "appeal": 2,
+   "jam": 1
+  },
+  "HARDEN": {
+   "category": "TOUGH",
+   "effect": 4,
+   "appeal": 2,
+   "jam": 0
+  },
+  "MINIMIZE": {
+   "category": "CUTE",
+   "effect": 4,
+   "appeal": 2,
+   "jam": 0
+  },
+  "SMOKESCREEN": {
+   "category": "SMART",
+   "effect": 16,
+   "appeal": 3,
+   "jam": 0
+  },
+  "CONFUSE_RAY": {
+   "category": "SMART",
+   "effect": 43,
+   "appeal": 3,
+   "jam": 0
+  },
+  "WITHDRAW": {
+   "category": "CUTE",
+   "effect": 5,
+   "appeal": 1,
+   "jam": 0
+  },
+  "DEFENSE_CURL": {
+   "category": "CUTE",
+   "effect": 4,
+   "appeal": 2,
+   "jam": 0
+  },
+  "BARRIER": {
+   "category": "COOL",
+   "effect": 5,
+   "appeal": 1,
+   "jam": 0
+  },
+  "LIGHT_SCREEN": {
+   "category": "BEAUTY",
+   "effect": 5,
+   "appeal": 1,
+   "jam": 0
+  },
+  "HAZE": {
+   "category": "BEAUTY",
+   "effect": 27,
+   "appeal": 3,
+   "jam": 0
+  },
+  "REFLECT": {
+   "category": "SMART",
+   "effect": 5,
+   "appeal": 1,
+   "jam": 0
+  },
+  "FOCUS_ENERGY": {
+   "category": "COOL",
+   "effect": 13,
+   "appeal": 1,
+   "jam": 3
+  },
+  "BIDE": {
+   "category": "TOUGH",
+   "effect": 5,
+   "appeal": 1,
+   "jam": 0
+  },
+  "METRONOME": {
+   "category": "CUTE",
+   "effect": 3,
+   "appeal": 3,
+   "jam": 0
+  },
+  "MIRROR_MOVE": {
+   "category": "SMART",
+   "effect": 32,
+   "appeal": 1,
+   "jam": 0
+  },
+  "SELF_DESTRUCT": {
+   "category": "BEAUTY",
+   "effect": 2,
+   "appeal": 8,
+   "jam": 0
+  },
+  "EGG_BOMB": {
+   "category": "TOUGH",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "LICK": {
+   "category": "TOUGH",
+   "effect": 12,
+   "appeal": 1,
+   "jam": 4
+  },
+  "SMOG": {
+   "category": "TOUGH",
+   "effect": 13,
+   "appeal": 1,
+   "jam": 3
+  },
+  "SLUDGE": {
+   "category": "TOUGH",
+   "effect": 12,
+   "appeal": 1,
+   "jam": 4
+  },
+  "BONE_CLUB": {
+   "category": "TOUGH",
+   "effect": 17,
+   "appeal": 2,
+   "jam": 1
+  },
+  "FIRE_BLAST": {
+   "category": "BEAUTY",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "WATERFALL": {
+   "category": "TOUGH",
+   "effect": 30,
+   "appeal": 2,
+   "jam": 0
+  },
+  "CLAMP": {
+   "category": "TOUGH",
+   "effect": 47,
+   "appeal": 3,
+   "jam": 0
+  },
+  "SWIFT": {
+   "category": "COOL",
+   "effect": 29,
+   "appeal": 2,
+   "jam": 0
+  },
+  "SKULL_BASH": {
+   "category": "TOUGH",
+   "effect": 12,
+   "appeal": 1,
+   "jam": 4
+  },
+  "SPIKE_CANNON": {
+   "category": "COOL",
+   "effect": 17,
+   "appeal": 2,
+   "jam": 1
+  },
+  "CONSTRICT": {
+   "category": "TOUGH",
+   "effect": 10,
+   "appeal": 2,
+   "jam": 3
+  },
+  "AMNESIA": {
+   "category": "CUTE",
+   "effect": 38,
+   "appeal": 1,
+   "jam": 0
+  },
+  "KINESIS": {
+   "category": "SMART",
+   "effect": 47,
+   "appeal": 3,
+   "jam": 0
+  },
+  "SOFT_BOILED": {
+   "category": "BEAUTY",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "HI_JUMP_KICK": {
+   "category": "COOL",
+   "effect": 1,
+   "appeal": 6,
+   "jam": 0
+  },
+  "GLARE": {
+   "category": "TOUGH",
+   "effect": 13,
+   "appeal": 1,
+   "jam": 3
+  },
+  "DREAM_EATER": {
+   "category": "SMART",
+   "effect": 11,
+   "appeal": 2,
+   "jam": 2
+  },
+  "POISON_GAS": {
+   "category": "SMART",
+   "effect": 27,
+   "appeal": 3,
+   "jam": 0
+  },
+  "BARRAGE": {
+   "category": "TOUGH",
+   "effect": 35,
+   "appeal": 2,
+   "jam": 0
+  },
+  "LEECH_LIFE": {
+   "category": "SMART",
+   "effect": 10,
+   "appeal": 2,
+   "jam": 3
+  },
+  "LOVELY_KISS": {
+   "category": "BEAUTY",
+   "effect": 13,
+   "appeal": 1,
+   "jam": 3
+  },
+  "SKY_ATTACK": {
+   "category": "COOL",
+   "effect": 37,
+   "appeal": 3,
+   "jam": 0
+  },
+  "TRANSFORM": {
+   "category": "SMART",
+   "effect": 3,
+   "appeal": 3,
+   "jam": 0
+  },
+  "BUBBLE": {
+   "category": "CUTE",
+   "effect": 11,
+   "appeal": 2,
+   "jam": 2
+  },
+  "DIZZY_PUNCH": {
+   "category": "COOL",
+   "effect": 12,
+   "appeal": 1,
+   "jam": 4
+  },
+  "SPORE": {
+   "category": "BEAUTY",
+   "effect": 13,
+   "appeal": 1,
+   "jam": 3
+  },
+  "FLASH": {
+   "category": "BEAUTY",
+   "effect": 16,
+   "appeal": 3,
+   "jam": 0
+  },
+  "PSYWAVE": {
+   "category": "SMART",
+   "effect": 45,
+   "appeal": 2,
+   "jam": 1
+  },
+  "SPLASH": {
+   "category": "CUTE",
+   "effect": 30,
+   "appeal": 2,
+   "jam": 0
+  },
+  "ACID_ARMOR": {
+   "category": "TOUGH",
+   "effect": 38,
+   "appeal": 1,
+   "jam": 0
+  },
+  "CRABHAMMER": {
+   "category": "TOUGH",
+   "effect": 37,
+   "appeal": 3,
+   "jam": 0
+  },
+  "EXPLOSION": {
+   "category": "BEAUTY",
+   "effect": 2,
+   "appeal": 8,
+   "jam": 0
+  },
+  "FURY_SWIPES": {
+   "category": "TOUGH",
+   "effect": 17,
+   "appeal": 2,
+   "jam": 1
+  },
+  "BONEMERANG": {
+   "category": "TOUGH",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "REST": {
+   "category": "CUTE",
+   "effect": 4,
+   "appeal": 2,
+   "jam": 0
+  },
+  "ROCK_SLIDE": {
+   "category": "TOUGH",
+   "effect": 13,
+   "appeal": 1,
+   "jam": 3
+  },
+  "HYPER_FANG": {
+   "category": "COOL",
+   "effect": 12,
+   "appeal": 1,
+   "jam": 4
+  },
+  "SHARPEN": {
+   "category": "CUTE",
+   "effect": 38,
+   "appeal": 1,
+   "jam": 0
+  },
+  "CONVERSION": {
+   "category": "BEAUTY",
+   "effect": 35,
+   "appeal": 2,
+   "jam": 0
+  },
+  "TRI_ATTACK": {
+   "category": "BEAUTY",
+   "effect": 11,
+   "appeal": 2,
+   "jam": 2
+  },
+  "SUPER_FANG": {
+   "category": "TOUGH",
+   "effect": 45,
+   "appeal": 2,
+   "jam": 1
+  },
+  "SLASH": {
+   "category": "COOL",
+   "effect": 37,
+   "appeal": 3,
+   "jam": 0
+  },
+  "SUBSTITUTE": {
+   "category": "SMART",
+   "effect": 4,
+   "appeal": 2,
+   "jam": 0
+  },
+  "STRUGGLE": {
+   "category": "COOL",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "SKETCH": {
+   "category": "SMART",
+   "effect": 32,
+   "appeal": 1,
+   "jam": 0
+  },
+  "TRIPLE_KICK": {
+   "category": "COOL",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "THIEF": {
+   "category": "TOUGH",
+   "effect": 31,
+   "appeal": 1,
+   "jam": 0
+  },
+  "SPIDER_WEB": {
+   "category": "SMART",
+   "effect": 26,
+   "appeal": 2,
+   "jam": 0
+  },
+  "MIND_READER": {
+   "category": "SMART",
+   "effect": 47,
+   "appeal": 3,
+   "jam": 0
+  },
+  "NIGHTMARE": {
+   "category": "SMART",
+   "effect": 13,
+   "appeal": 1,
+   "jam": 3
+  },
+  "FLAME_WHEEL": {
+   "category": "BEAUTY",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "SNORE": {
+   "category": "CUTE",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "CURSE": {
+   "category": "TOUGH",
+   "effect": 41,
+   "appeal": 3,
+   "jam": 0
+  },
+  "FLAIL": {
+   "category": "CUTE",
+   "effect": 33,
+   "appeal": 1,
+   "jam": 0
+  },
+  "CONVERSION_2": {
+   "category": "BEAUTY",
+   "effect": 35,
+   "appeal": 2,
+   "jam": 0
+  },
+  "AEROBLAST": {
+   "category": "COOL",
+   "effect": 37,
+   "appeal": 3,
+   "jam": 0
+  },
+  "COTTON_SPORE": {
+   "category": "BEAUTY",
+   "effect": 17,
+   "appeal": 2,
+   "jam": 1
+  },
+  "REVERSAL": {
+   "category": "COOL",
+   "effect": 30,
+   "appeal": 2,
+   "jam": 0
+  },
+  "SPITE": {
+   "category": "TOUGH",
+   "effect": 33,
+   "appeal": 1,
+   "jam": 0
+  },
+  "POWDER_SNOW": {
+   "category": "BEAUTY",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "PROTECT": {
+   "category": "CUTE",
+   "effect": 5,
+   "appeal": 1,
+   "jam": 0
+  },
+  "MACH_PUNCH": {
+   "category": "COOL",
+   "effect": 40,
+   "appeal": 3,
+   "jam": 0
+  },
+  "SCARY_FACE": {
+   "category": "TOUGH",
+   "effect": 17,
+   "appeal": 2,
+   "jam": 1
+  },
+  "FAINT_ATTACK": {
+   "category": "SMART",
+   "effect": 29,
+   "appeal": 2,
+   "jam": 0
+  },
+  "SWEET_KISS": {
+   "category": "CUTE",
+   "effect": 26,
+   "appeal": 2,
+   "jam": 0
+  },
+  "BELLY_DRUM": {
+   "category": "CUTE",
+   "effect": 38,
+   "appeal": 1,
+   "jam": 0
+  },
+  "SLUDGE_BOMB": {
+   "category": "TOUGH",
+   "effect": 17,
+   "appeal": 2,
+   "jam": 1
+  },
+  "MUD_SLAP": {
+   "category": "CUTE",
+   "effect": 17,
+   "appeal": 2,
+   "jam": 1
+  },
+  "OCTAZOOKA": {
+   "category": "TOUGH",
+   "effect": 17,
+   "appeal": 2,
+   "jam": 1
+  },
+  "SPIKES": {
+   "category": "SMART",
+   "effect": 26,
+   "appeal": 2,
+   "jam": 0
+  },
+  "ZAP_CANNON": {
+   "category": "COOL",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "FORESIGHT": {
+   "category": "SMART",
+   "effect": 27,
+   "appeal": 3,
+   "jam": 0
+  },
+  "DESTINY_BOND": {
+   "category": "SMART",
+   "effect": 2,
+   "appeal": 8,
+   "jam": 0
+  },
+  "PERISH_SONG": {
+   "category": "BEAUTY",
+   "effect": 45,
+   "appeal": 2,
+   "jam": 1
+  },
+  "ICY_WIND": {
+   "category": "BEAUTY",
+   "effect": 13,
+   "appeal": 1,
+   "jam": 3
+  },
+  "DETECT": {
+   "category": "COOL",
+   "effect": 4,
+   "appeal": 2,
+   "jam": 0
+  },
+  "BONE_RUSH": {
+   "category": "TOUGH",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "LOCK_ON": {
+   "category": "SMART",
+   "effect": 47,
+   "appeal": 3,
+   "jam": 0
+  },
+  "OUTRAGE": {
+   "category": "COOL",
+   "effect": 18,
+   "appeal": 4,
+   "jam": 4
+  },
+  "SANDSTORM": {
+   "category": "TOUGH",
+   "effect": 43,
+   "appeal": 3,
+   "jam": 0
+  },
+  "GIGA_DRAIN": {
+   "category": "SMART",
+   "effect": 17,
+   "appeal": 2,
+   "jam": 1
+  },
+  "ENDURE": {
+   "category": "TOUGH",
+   "effect": 4,
+   "appeal": 2,
+   "jam": 0
+  },
+  "CHARM": {
+   "category": "CUTE",
+   "effect": 19,
+   "appeal": 2,
+   "jam": 1
+  },
+  "ROLLOUT": {
+   "category": "TOUGH",
+   "effect": 47,
+   "appeal": 3,
+   "jam": 0
+  },
+  "FALSE_SWIPE": {
+   "category": "COOL",
+   "effect": 13,
+   "appeal": 1,
+   "jam": 3
+  },
+  "SWAGGER": {
+   "category": "CUTE",
+   "effect": 29,
+   "appeal": 2,
+   "jam": 0
+  },
+  "MILK_DRINK": {
+   "category": "CUTE",
+   "effect": 35,
+   "appeal": 2,
+   "jam": 0
+  },
+  "SPARK": {
+   "category": "COOL",
+   "effect": 12,
+   "appeal": 1,
+   "jam": 4
+  },
+  "FURY_CUTTER": {
+   "category": "COOL",
+   "effect": 3,
+   "appeal": 3,
+   "jam": 0
+  },
+  "STEEL_WING": {
+   "category": "COOL",
+   "effect": 35,
+   "appeal": 2,
+   "jam": 0
+  },
+  "MEAN_LOOK": {
+   "category": "BEAUTY",
+   "effect": 26,
+   "appeal": 2,
+   "jam": 0
+  },
+  "ATTRACT": {
+   "category": "CUTE",
+   "effect": 26,
+   "appeal": 2,
+   "jam": 0
+  },
+  "SLEEP_TALK": {
+   "category": "CUTE",
+   "effect": 3,
+   "appeal": 3,
+   "jam": 0
+  },
+  "HEAL_BELL": {
+   "category": "BEAUTY",
+   "effect": 30,
+   "appeal": 2,
+   "jam": 0
+  },
+  "RETURN": {
+   "category": "CUTE",
+   "effect": 44,
+   "appeal": 1,
+   "jam": 0
+  },
+  "PRESENT": {
+   "category": "CUTE",
+   "effect": 3,
+   "appeal": 3,
+   "jam": 0
+  },
+  "FRUSTRATION": {
+   "category": "CUTE",
+   "effect": 44,
+   "appeal": 1,
+   "jam": 0
+  },
+  "SAFEGUARD": {
+   "category": "BEAUTY",
+   "effect": 5,
+   "appeal": 1,
+   "jam": 0
+  },
+  "PAIN_SPLIT": {
+   "category": "SMART",
+   "effect": 12,
+   "appeal": 1,
+   "jam": 4
+  },
+  "SACRED_FIRE": {
+   "category": "BEAUTY",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "MAGNITUDE": {
+   "category": "TOUGH",
+   "effect": 46,
+   "appeal": 1,
+   "jam": 0
+  },
+  "DYNAMIC_PUNCH": {
+   "category": "COOL",
+   "effect": 17,
+   "appeal": 2,
+   "jam": 1
+  },
+  "MEGAHORN": {
+   "category": "COOL",
+   "effect": 35,
+   "appeal": 2,
+   "jam": 0
+  },
+  "DRAGON_BREATH": {
+   "category": "COOL",
+   "effect": 13,
+   "appeal": 1,
+   "jam": 3
+  },
+  "BATON_PASS": {
+   "category": "CUTE",
+   "effect": 26,
+   "appeal": 2,
+   "jam": 0
+  },
+  "ENCORE": {
+   "category": "CUTE",
+   "effect": 26,
+   "appeal": 2,
+   "jam": 0
+  },
+  "PURSUIT": {
+   "category": "SMART",
+   "effect": 45,
+   "appeal": 2,
+   "jam": 1
+  },
+  "RAPID_SPIN": {
+   "category": "COOL",
+   "effect": 4,
+   "appeal": 2,
+   "jam": 0
+  },
+  "SWEET_SCENT": {
+   "category": "CUTE",
+   "effect": 13,
+   "appeal": 1,
+   "jam": 3
+  },
+  "IRON_TAIL": {
+   "category": "COOL",
+   "effect": 12,
+   "appeal": 1,
+   "jam": 4
+  },
+  "METAL_CLAW": {
+   "category": "COOL",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "VITAL_THROW": {
+   "category": "COOL",
+   "effect": 41,
+   "appeal": 3,
+   "jam": 0
+  },
+  "MORNING_SUN": {
+   "category": "BEAUTY",
+   "effect": 34,
+   "appeal": 1,
+   "jam": 0
+  },
+  "SYNTHESIS": {
+   "category": "SMART",
+   "effect": 34,
+   "appeal": 1,
+   "jam": 0
+  },
+  "MOONLIGHT": {
+   "category": "BEAUTY",
+   "effect": 34,
+   "appeal": 1,
+   "jam": 0
+  },
+  "HIDDEN_POWER": {
+   "category": "SMART",
+   "effect": 3,
+   "appeal": 3,
+   "jam": 0
+  },
+  "CROSS_CHOP": {
+   "category": "COOL",
+   "effect": 37,
+   "appeal": 3,
+   "jam": 0
+  },
+  "TWISTER": {
+   "category": "COOL",
+   "effect": 43,
+   "appeal": 3,
+   "jam": 0
+  },
+  "RAIN_DANCE": {
+   "category": "TOUGH",
+   "effect": 46,
+   "appeal": 1,
+   "jam": 0
+  },
+  "SUNNY_DAY": {
+   "category": "BEAUTY",
+   "effect": 46,
+   "appeal": 1,
+   "jam": 0
+  },
+  "CRUNCH": {
+   "category": "TOUGH",
+   "effect": 12,
+   "appeal": 1,
+   "jam": 4
+  },
+  "MIRROR_COAT": {
+   "category": "BEAUTY",
+   "effect": 4,
+   "appeal": 2,
+   "jam": 0
+  },
+  "PSYCH_UP": {
+   "category": "SMART",
+   "effect": 35,
+   "appeal": 2,
+   "jam": 0
+  },
+  "EXTREME_SPEED": {
+   "category": "COOL",
+   "effect": 40,
+   "appeal": 3,
+   "jam": 0
+  },
+  "ANCIENT_POWER": {
+   "category": "TOUGH",
+   "effect": 38,
+   "appeal": 1,
+   "jam": 0
+  },
+  "SHADOW_BALL": {
+   "category": "SMART",
+   "effect": 16,
+   "appeal": 3,
+   "jam": 0
+  },
+  "FUTURE_SIGHT": {
+   "category": "SMART",
+   "effect": 47,
+   "appeal": 3,
+   "jam": 0
+  },
+  "ROCK_SMASH": {
+   "category": "TOUGH",
+   "effect": 39,
+   "appeal": 1,
+   "jam": 0
+  },
+  "WHIRLPOOL": {
+   "category": "BEAUTY",
+   "effect": 47,
+   "appeal": 3,
+   "jam": 0
+  },
+  "BEAT_UP": {
+   "category": "SMART",
+   "effect": 45,
+   "appeal": 2,
+   "jam": 1
+  },
+  "FAKE_OUT": {
+   "category": "CUTE",
+   "effect": 19,
+   "appeal": 2,
+   "jam": 1
+  },
+  "UPROAR": {
+   "category": "CUTE",
+   "effect": 43,
+   "appeal": 3,
+   "jam": 0
+  },
+  "STOCKPILE": {
+   "category": "TOUGH",
+   "effect": 4,
+   "appeal": 2,
+   "jam": 0
+  },
+  "SPIT_UP": {
+   "category": "TOUGH",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "SWALLOW": {
+   "category": "TOUGH",
+   "effect": 38,
+   "appeal": 1,
+   "jam": 0
+  },
+  "HEAT_WAVE": {
+   "category": "BEAUTY",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "HAIL": {
+   "category": "BEAUTY",
+   "effect": 13,
+   "appeal": 1,
+   "jam": 3
+  },
+  "TORMENT": {
+   "category": "TOUGH",
+   "effect": 26,
+   "appeal": 2,
+   "jam": 0
+  },
+  "FLATTER": {
+   "category": "SMART",
+   "effect": 26,
+   "appeal": 2,
+   "jam": 0
+  },
+  "WILL_O_WISP": {
+   "category": "BEAUTY",
+   "effect": 12,
+   "appeal": 1,
+   "jam": 4
+  },
+  "MEMENTO": {
+   "category": "TOUGH",
+   "effect": 2,
+   "appeal": 8,
+   "jam": 0
+  },
+  "FACADE": {
+   "category": "CUTE",
+   "effect": 30,
+   "appeal": 2,
+   "jam": 0
+  },
+  "FOCUS_PUNCH": {
+   "category": "TOUGH",
+   "effect": 41,
+   "appeal": 3,
+   "jam": 0
+  },
+  "SMELLING_SALT": {
+   "category": "SMART",
+   "effect": 10,
+   "appeal": 2,
+   "jam": 3
+  },
+  "FOLLOW_ME": {
+   "category": "CUTE",
+   "effect": 47,
+   "appeal": 3,
+   "jam": 0
+  },
+  "NATURE_POWER": {
+   "category": "BEAUTY",
+   "effect": 46,
+   "appeal": 1,
+   "jam": 0
+  },
+  "CHARGE": {
+   "category": "SMART",
+   "effect": 35,
+   "appeal": 2,
+   "jam": 0
+  },
+  "TAUNT": {
+   "category": "SMART",
+   "effect": 26,
+   "appeal": 2,
+   "jam": 0
+  },
+  "HELPING_HAND": {
+   "category": "SMART",
+   "effect": 26,
+   "appeal": 2,
+   "jam": 0
+  },
+  "TRICK": {
+   "category": "SMART",
+   "effect": 35,
+   "appeal": 2,
+   "jam": 0
+  },
+  "ROLE_PLAY": {
+   "category": "CUTE",
+   "effect": 31,
+   "appeal": 1,
+   "jam": 0
+  },
+  "WISH": {
+   "category": "CUTE",
+   "effect": 47,
+   "appeal": 3,
+   "jam": 0
+  },
+  "ASSIST": {
+   "category": "CUTE",
+   "effect": 34,
+   "appeal": 1,
+   "jam": 0
+  },
+  "INGRAIN": {
+   "category": "SMART",
+   "effect": 5,
+   "appeal": 1,
+   "jam": 0
+  },
+  "SUPERPOWER": {
+   "category": "TOUGH",
+   "effect": 1,
+   "appeal": 6,
+   "jam": 0
+  },
+  "MAGIC_COAT": {
+   "category": "BEAUTY",
+   "effect": 5,
+   "appeal": 1,
+   "jam": 0
+  },
+  "RECYCLE": {
+   "category": "SMART",
+   "effect": 3,
+   "appeal": 3,
+   "jam": 0
+  },
+  "REVENGE": {
+   "category": "TOUGH",
+   "effect": 41,
+   "appeal": 3,
+   "jam": 0
+  },
+  "BRICK_BREAK": {
+   "category": "COOL",
+   "effect": 12,
+   "appeal": 1,
+   "jam": 4
+  },
+  "YAWN": {
+   "category": "CUTE",
+   "effect": 26,
+   "appeal": 2,
+   "jam": 0
+  },
+  "KNOCK_OFF": {
+   "category": "SMART",
+   "effect": 12,
+   "appeal": 1,
+   "jam": 4
+  },
+  "ENDEAVOR": {
+   "category": "TOUGH",
+   "effect": 30,
+   "appeal": 2,
+   "jam": 0
+  },
+  "ERUPTION": {
+   "category": "BEAUTY",
+   "effect": 33,
+   "appeal": 1,
+   "jam": 0
+  },
+  "SKILL_SWAP": {
+   "category": "SMART",
+   "effect": 31,
+   "appeal": 1,
+   "jam": 0
+  },
+  "IMPRISON": {
+   "category": "SMART",
+   "effect": 27,
+   "appeal": 3,
+   "jam": 0
+  },
+  "REFRESH": {
+   "category": "CUTE",
+   "effect": 38,
+   "appeal": 1,
+   "jam": 0
+  },
+  "GRUDGE": {
+   "category": "TOUGH",
+   "effect": 33,
+   "appeal": 1,
+   "jam": 0
+  },
+  "SNATCH": {
+   "category": "SMART",
+   "effect": 45,
+   "appeal": 2,
+   "jam": 1
+  },
+  "SECRET_POWER": {
+   "category": "SMART",
+   "effect": 39,
+   "appeal": 1,
+   "jam": 0
+  },
+  "DIVE": {
+   "category": "BEAUTY",
+   "effect": 4,
+   "appeal": 2,
+   "jam": 0
+  },
+  "ARM_THRUST": {
+   "category": "TOUGH",
+   "effect": 17,
+   "appeal": 2,
+   "jam": 1
+  },
+  "CAMOUFLAGE": {
+   "category": "SMART",
+   "effect": 37,
+   "appeal": 3,
+   "jam": 0
+  },
+  "TAIL_GLOW": {
+   "category": "BEAUTY",
+   "effect": 38,
+   "appeal": 1,
+   "jam": 0
+  },
+  "LUSTER_PURGE": {
+   "category": "SMART",
+   "effect": 10,
+   "appeal": 2,
+   "jam": 3
+  },
+  "MIST_BALL": {
+   "category": "SMART",
+   "effect": 12,
+   "appeal": 1,
+   "jam": 4
+  },
+  "FEATHER_DANCE": {
+   "category": "BEAUTY",
+   "effect": 30,
+   "appeal": 2,
+   "jam": 0
+  },
+  "TEETER_DANCE": {
+   "category": "CUTE",
+   "effect": 18,
+   "appeal": 4,
+   "jam": 4
+  },
+  "BLAZE_KICK": {
+   "category": "BEAUTY",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "MUD_SPORT": {
+   "category": "CUTE",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "ICE_BALL": {
+   "category": "BEAUTY",
+   "effect": 47,
+   "appeal": 3,
+   "jam": 0
+  },
+  "NEEDLE_ARM": {
+   "category": "SMART",
+   "effect": 12,
+   "appeal": 1,
+   "jam": 4
+  },
+  "SLACK_OFF": {
+   "category": "CUTE",
+   "effect": 33,
+   "appeal": 1,
+   "jam": 0
+  },
+  "HYPER_VOICE": {
+   "category": "COOL",
+   "effect": 13,
+   "appeal": 1,
+   "jam": 3
+  },
+  "POISON_FANG": {
+   "category": "SMART",
+   "effect": 27,
+   "appeal": 3,
+   "jam": 0
+  },
+  "CRUSH_CLAW": {
+   "category": "COOL",
+   "effect": 12,
+   "appeal": 1,
+   "jam": 4
+  },
+  "BLAST_BURN": {
+   "category": "BEAUTY",
+   "effect": 18,
+   "appeal": 4,
+   "jam": 4
+  },
+  "HYDRO_CANNON": {
+   "category": "BEAUTY",
+   "effect": 18,
+   "appeal": 4,
+   "jam": 4
+  },
+  "METEOR_MASH": {
+   "category": "COOL",
+   "effect": 35,
+   "appeal": 2,
+   "jam": 0
+  },
+  "ASTONISH": {
+   "category": "SMART",
+   "effect": 10,
+   "appeal": 2,
+   "jam": 3
+  },
+  "WEATHER_BALL": {
+   "category": "SMART",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "AROMATHERAPY": {
+   "category": "SMART",
+   "effect": 30,
+   "appeal": 2,
+   "jam": 0
+  },
+  "FAKE_TEARS": {
+   "category": "SMART",
+   "effect": 30,
+   "appeal": 2,
+   "jam": 0
+  },
+  "AIR_CUTTER": {
+   "category": "COOL",
+   "effect": 19,
+   "appeal": 2,
+   "jam": 1
+  },
+  "OVERHEAT": {
+   "category": "BEAUTY",
+   "effect": 1,
+   "appeal": 6,
+   "jam": 0
+  },
+  "ODOR_SLEUTH": {
+   "category": "SMART",
+   "effect": 27,
+   "appeal": 3,
+   "jam": 0
+  },
+  "ROCK_TOMB": {
+   "category": "SMART",
+   "effect": 47,
+   "appeal": 3,
+   "jam": 0
+  },
+  "SILVER_WIND": {
+   "category": "BEAUTY",
+   "effect": 38,
+   "appeal": 1,
+   "jam": 0
+  },
+  "METAL_SOUND": {
+   "category": "SMART",
+   "effect": 13,
+   "appeal": 1,
+   "jam": 3
+  },
+  "GRASS_WHISTLE": {
+   "category": "SMART",
+   "effect": 13,
+   "appeal": 1,
+   "jam": 3
+  },
+  "TICKLE": {
+   "category": "CUTE",
+   "effect": 27,
+   "appeal": 3,
+   "jam": 0
+  },
+  "COSMIC_POWER": {
+   "category": "COOL",
+   "effect": 38,
+   "appeal": 1,
+   "jam": 0
+  },
+  "WATER_SPOUT": {
+   "category": "BEAUTY",
+   "effect": 33,
+   "appeal": 1,
+   "jam": 0
+  },
+  "SIGNAL_BEAM": {
+   "category": "BEAUTY",
+   "effect": 43,
+   "appeal": 3,
+   "jam": 0
+  },
+  "SHADOW_PUNCH": {
+   "category": "SMART",
+   "effect": 29,
+   "appeal": 2,
+   "jam": 0
+  },
+  "EXTRASENSORY": {
+   "category": "COOL",
+   "effect": 12,
+   "appeal": 1,
+   "jam": 4
+  },
+  "SKY_UPPERCUT": {
+   "category": "COOL",
+   "effect": 19,
+   "appeal": 2,
+   "jam": 1
+  },
+  "SAND_TOMB": {
+   "category": "SMART",
+   "effect": 47,
+   "appeal": 3,
+   "jam": 0
+  },
+  "SHEER_COLD": {
+   "category": "BEAUTY",
+   "effect": 45,
+   "appeal": 2,
+   "jam": 1
+  },
+  "MUDDY_WATER": {
+   "category": "TOUGH",
+   "effect": 17,
+   "appeal": 2,
+   "jam": 1
+  },
+  "BULLET_SEED": {
+   "category": "COOL",
+   "effect": 45,
+   "appeal": 2,
+   "jam": 1
+  },
+  "AERIAL_ACE": {
+   "category": "COOL",
+   "effect": 29,
+   "appeal": 2,
+   "jam": 0
+  },
+  "ICICLE_SPEAR": {
+   "category": "BEAUTY",
+   "effect": 19,
+   "appeal": 2,
+   "jam": 1
+  },
+  "IRON_DEFENSE": {
+   "category": "TOUGH",
+   "effect": 5,
+   "appeal": 1,
+   "jam": 0
+  },
+  "BLOCK": {
+   "category": "CUTE",
+   "effect": 26,
+   "appeal": 2,
+   "jam": 0
+  },
+  "HOWL": {
+   "category": "COOL",
+   "effect": 38,
+   "appeal": 1,
+   "jam": 0
+  },
+  "DRAGON_CLAW": {
+   "category": "COOL",
+   "effect": 19,
+   "appeal": 2,
+   "jam": 1
+  },
+  "FRENZY_PLANT": {
+   "category": "COOL",
+   "effect": 18,
+   "appeal": 4,
+   "jam": 4
+  },
+  "BULK_UP": {
+   "category": "BEAUTY",
+   "effect": 38,
+   "appeal": 1,
+   "jam": 0
+  },
+  "BOUNCE": {
+   "category": "CUTE",
+   "effect": 5,
+   "appeal": 1,
+   "jam": 0
+  },
+  "MUD_SHOT": {
+   "category": "TOUGH",
+   "effect": 13,
+   "appeal": 1,
+   "jam": 3
+  },
+  "POISON_TAIL": {
+   "category": "SMART",
+   "effect": 27,
+   "appeal": 3,
+   "jam": 0
+  },
+  "COVET": {
+   "category": "CUTE",
+   "effect": 31,
+   "appeal": 1,
+   "jam": 0
+  },
+  "VOLT_TACKLE": {
+   "category": "COOL",
+   "effect": 1,
+   "appeal": 6,
+   "jam": 0
+  },
+  "MAGICAL_LEAF": {
+   "category": "BEAUTY",
+   "effect": 29,
+   "appeal": 2,
+   "jam": 0
+  },
+  "WATER_SPORT": {
+   "category": "CUTE",
+   "effect": 0,
+   "appeal": 4,
+   "jam": 0
+  },
+  "CALM_MIND": {
+   "category": "SMART",
+   "effect": 4,
+   "appeal": 2,
+   "jam": 0
+  },
+  "LEAF_BLADE": {
+   "category": "COOL",
+   "effect": 37,
+   "appeal": 3,
+   "jam": 0
+  },
+  "DRAGON_DANCE": {
+   "category": "COOL",
+   "effect": 38,
+   "appeal": 1,
+   "jam": 0
+  },
+  "ROCK_BLAST": {
+   "category": "TOUGH",
+   "effect": 35,
+   "appeal": 2,
+   "jam": 0
+  },
+  "SHOCK_WAVE": {
+   "category": "COOL",
+   "effect": 29,
+   "appeal": 2,
+   "jam": 0
+  },
+  "WATER_PULSE": {
+   "category": "BEAUTY",
+   "effect": 43,
+   "appeal": 3,
+   "jam": 0
+  },
+  "DOOM_DESIRE": {
+   "category": "COOL",
+   "effect": 47,
+   "appeal": 3,
+   "jam": 0
+  },
+  "PSYCHO_BOOST": {
+   "category": "SMART",
+   "effect": 1,
+   "appeal": 6,
+   "jam": 0
+  }
+ }
+}

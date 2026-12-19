@@ -1,0 +1,328 @@
+{
+ "pal_bg0": [
+  [
+   0,
+   0,
+   0
+  ],
+  [
+   255,
+   255,
+   164
+  ],
+  [
+   255,
+   255,
+   106
+  ],
+  [
+   222,
+   222,
+   90
+  ],
+  [
+   189,
+   189,
+   74
+  ],
+  [
+   156,
+   156,
+   57
+  ],
+  [
+   123,
+   123,
+   49
+  ],
+  [
+   90,
+   90,
+   32
+  ],
+  [
+   57,
+   57,
+   16
+  ],
+  [
+   197,
+   255,
+   205
+  ],
+  [
+   123,
+   255,
+   131
+  ],
+  [
+   115,
+   222,
+   106
+  ],
+  [
+   106,
+   189,
+   90
+  ],
+  [
+   98,
+   156,
+   65
+  ],
+  [
+   90,
+   123,
+   49
+  ],
+  [
+   0,
+   0,
+   0
+  ]
+ ],
+ "pal_bg1": [
+  [
+   0,
+   0,
+   0
+  ],
+  [
+   255,
+   255,
+   164
+  ],
+  [
+   255,
+   255,
+   106
+  ],
+  [
+   222,
+   222,
+   90
+  ],
+  [
+   189,
+   189,
+   74
+  ],
+  [
+   156,
+   156,
+   57
+  ],
+  [
+   123,
+   123,
+   49
+  ],
+  [
+   90,
+   90,
+   32
+  ],
+  [
+   57,
+   57,
+   16
+  ],
+  [
+   197,
+   255,
+   205
+  ],
+  [
+   123,
+   255,
+   131
+  ],
+  [
+   115,
+   222,
+   106
+  ],
+  [
+   106,
+   189,
+   90
+  ],
+  [
+   98,
+   156,
+   65
+  ],
+  [
+   90,
+   123,
+   49
+  ],
+  [
+   0,
+   0,
+   0
+  ]
+ ],
+ "pal_gradient": [
+  [
+   255,
+   255,
+   164
+  ],
+  [
+   255,
+   255,
+   106
+  ],
+  [
+   222,
+   222,
+   90
+  ],
+  [
+   189,
+   189,
+   74
+  ],
+  [
+   156,
+   156,
+   57
+  ],
+  [
+   123,
+   123,
+   49
+  ],
+  [
+   90,
+   90,
+   32
+  ],
+  [
+   57,
+   57,
+   16
+  ],
+  [
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0
+  ]
+ ],
+ "platform_pal_indices": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "wait_birch_frames": 208,
+ "fade_sprite_delay": 10,
+ "welcome_hold_frames": 80,
+ "platform_fade_delay_1": 20,
+ "platform_fade_delay_2": 2,
+ "platform_slide_step": 2,
+ "platform_slide_target": -60,
+ "player_fade_delay": 2,
+ "player_slide_step": 4,
+ "player_reveal_x": 180,
+ "player_reveal_y": 60,
+ "player_ready_x": 120,
+ "shrink_delay": 64,
+ "shrink_frames": 48,
+ "shrink_step": -2,
+ "male_names": [
+  "STU",
+  "MILTON",
+  "TOM",
+  "KENNY",
+  "REID",
+  "JUDE",
+  "JAXSON",
+  "EASTON",
+  "WALKER",
+  "TERU",
+  "JOHNNY",
+  "BRETT",
+  "SETH",
+  "TERRY",
+  "CASEY",
+  "DARREN",
+  "LANDON",
+  "COLLIN",
+  "STANLEY",
+  "QUINCY"
+ ],
+ "female_names": [
+  "KIMMY",
+  "TIARA",
+  "BELLA",
+  "JAYLA",
+  "ALLIE",
+  "LIANNA",
+  "SARA",
+  "MONICA",
+  "CAMILA",
+  "AUBREE",
+  "RUTHIE",
+  "HAZEL",
+  "NADINE",
+  "TANJA",
+  "YASMIN",
+  "NICOLA",
+  "LILLIE",
+  "TERRA",
+  "LUCY",
+  "HALIE"
+ ],
+ "texts": {
+  "welcome": "Hi! Sorry to keep you waiting!\\pWelcome to the world of POKéMON!\\pMy name is BIRCH.\\pBut everyone calls me the POKéMON\\nPROFESSOR.\\p",
+  "this_is_pokemon": "This is what we call a “POKéMON.”\\p",
+  "main_speech": "This world is widely inhabited by\\ncreatures known as POKéMON.\\pWe humans live alongside POKéMON,\\nat times as friendly playmates, and\\lat times as cooperative workmates.\\pAnd sometimes, we band together\\nand battle others like us.\\pBut despite our closeness, we don't\\nknow everything about POKéMON.\\pIn fact, there are many, many\\nsecrets surrounding POKéMON.\\pTo unravel POKéMON mysteries,\\nI've been undertaking research.\\lThat's what I do.\\p",
+  "and_you_are": "And you are?",
+  "boy_or_girl": "Are you a boy?\\nOr are you a girl?",
+  "whats_your_name": "All right.\\nWhat's your name?",
+  "so_its_player": "So it's {PLAYER}?",
+  "youre_player": "Ah, okay!\\pYou're {PLAYER} who's moving to my\\nhometown of LITTLEROOT.\\lI get it now!\\p",
+  "are_you_ready": "All right, are you ready?\\pYour very own adventure is about\\nto unfold.\\pTake courage, and leap into the\\nworld of POKéMON where dreams,\\ladventure, and friendships await!\\pWell, I'll be expecting you later.\\nCome see me in my POKéMON LAB.\\p"
+ }
+}

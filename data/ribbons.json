@@ -1,0 +1,231 @@
+{
+ "source": "pret/pokeemerald include/constants/pokemon.h + data/text/ribbon_descriptions.h",
+ "order": [
+  "CHAMPION_RIBBON",
+  "COOL_RIBBON_NORMAL",
+  "COOL_RIBBON_SUPER",
+  "COOL_RIBBON_HYPER",
+  "COOL_RIBBON_MASTER",
+  "BEAUTY_RIBBON_NORMAL",
+  "BEAUTY_RIBBON_SUPER",
+  "BEAUTY_RIBBON_HYPER",
+  "BEAUTY_RIBBON_MASTER",
+  "CUTE_RIBBON_NORMAL",
+  "CUTE_RIBBON_SUPER",
+  "CUTE_RIBBON_HYPER",
+  "CUTE_RIBBON_MASTER",
+  "SMART_RIBBON_NORMAL",
+  "SMART_RIBBON_SUPER",
+  "SMART_RIBBON_HYPER",
+  "SMART_RIBBON_MASTER",
+  "TOUGH_RIBBON_NORMAL",
+  "TOUGH_RIBBON_SUPER",
+  "TOUGH_RIBBON_HYPER",
+  "TOUGH_RIBBON_MASTER",
+  "WINNING_RIBBON",
+  "VICTORY_RIBBON",
+  "ARTIST_RIBBON",
+  "EFFORT_RIBBON",
+  "MARINE_RIBBON",
+  "LAND_RIBBON",
+  "SKY_RIBBON",
+  "COUNTRY_RIBBON",
+  "NATIONAL_RIBBON",
+  "EARTH_RIBBON",
+  "WORLD_RIBBON"
+ ],
+ "ribbons": {
+  "CHAMPION_RIBBON": {
+   "id": 0,
+   "name": "CHAMPION RIBBON",
+   "desc": "CHAMPION-beating, HALL\nOF FAME Member RIBBON",
+   "icon": "ribbons/CHAMPION_RIBBON.png"
+  },
+  "COOL_RIBBON_NORMAL": {
+   "id": 1,
+   "name": "COOL RIBBON",
+   "desc": "COOL CONTEST\nNormal Rank winner!",
+   "icon": "ribbons/COOL_RIBBON_NORMAL.png"
+  },
+  "COOL_RIBBON_SUPER": {
+   "id": 2,
+   "name": "COOL RIBBON",
+   "desc": "COOL CONTEST\nSuper Rank winner!",
+   "icon": "ribbons/COOL_RIBBON_SUPER.png"
+  },
+  "COOL_RIBBON_HYPER": {
+   "id": 3,
+   "name": "COOL RIBBON",
+   "desc": "COOL CONTEST\nHyper Rank winner!",
+   "icon": "ribbons/COOL_RIBBON_HYPER.png"
+  },
+  "COOL_RIBBON_MASTER": {
+   "id": 4,
+   "name": "COOL RIBBON",
+   "desc": "COOL CONTEST\nMaster Rank winner!",
+   "icon": "ribbons/COOL_RIBBON_MASTER.png"
+  },
+  "BEAUTY_RIBBON_NORMAL": {
+   "id": 5,
+   "name": "BEAUTY RIBBON",
+   "desc": "BEAUTY CONTEST\nNormal Rank winner!",
+   "icon": "ribbons/BEAUTY_RIBBON_NORMAL.png"
+  },
+  "BEAUTY_RIBBON_SUPER": {
+   "id": 6,
+   "name": "BEAUTY RIBBON",
+   "desc": "BEAUTY CONTEST\nSuper Rank winner!",
+   "icon": "ribbons/BEAUTY_RIBBON_SUPER.png"
+  },
+  "BEAUTY_RIBBON_HYPER": {
+   "id": 7,
+   "name": "BEAUTY RIBBON",
+   "desc": "BEAUTY CONTEST\nHyper Rank winner!",
+   "icon": "ribbons/BEAUTY_RIBBON_HYPER.png"
+  },
+  "BEAUTY_RIBBON_MASTER": {
+   "id": 8,
+   "name": "BEAUTY RIBBON",
+   "desc": "BEAUTY CONTEST\nMaster Rank winner!",
+   "icon": "ribbons/BEAUTY_RIBBON_MASTER.png"
+  },
+  "CUTE_RIBBON_NORMAL": {
+   "id": 9,
+   "name": "CUTE RIBBON",
+   "desc": "CUTE CONTEST\nNormal Rank winner!",
+   "icon": "ribbons/CUTE_RIBBON_NORMAL.png"
+  },
+  "CUTE_RIBBON_SUPER": {
+   "id": 10,
+   "name": "CUTE RIBBON",
+   "desc": "CUTE CONTEST\nSuper Rank winner!",
+   "icon": "ribbons/CUTE_RIBBON_SUPER.png"
+  },
+  "CUTE_RIBBON_HYPER": {
+   "id": 11,
+   "name": "CUTE RIBBON",
+   "desc": "CUTE CONTEST\nHyper Rank winner!",
+   "icon": "ribbons/CUTE_RIBBON_HYPER.png"
+  },
+  "CUTE_RIBBON_MASTER": {
+   "id": 12,
+   "name": "CUTE RIBBON",
+   "desc": "CUTE CONTEST\nMaster Rank winner!",
+   "icon": "ribbons/CUTE_RIBBON_MASTER.png"
+  },
+  "SMART_RIBBON_NORMAL": {
+   "id": 13,
+   "name": "SMART RIBBON",
+   "desc": "SMART CONTEST\nNormal Rank winner!",
+   "icon": "ribbons/SMART_RIBBON_NORMAL.png"
+  },
+  "SMART_RIBBON_SUPER": {
+   "id": 14,
+   "name": "SMART RIBBON",
+   "desc": "SMART CONTEST\nSuper Rank winner!",
+   "icon": "ribbons/SMART_RIBBON_SUPER.png"
+  },
+  "SMART_RIBBON_HYPER": {
+   "id": 15,
+   "name": "SMART RIBBON",
+   "desc": "SMART CONTEST\nHyper Rank winner!",
+   "icon": "ribbons/SMART_RIBBON_HYPER.png"
+  },
+  "SMART_RIBBON_MASTER": {
+   "id": 16,
+   "name": "SMART RIBBON",
+   "desc": "SMART CONTEST\nMaster Rank winner!",
+   "icon": "ribbons/SMART_RIBBON_MASTER.png"
+  },
+  "TOUGH_RIBBON_NORMAL": {
+   "id": 17,
+   "name": "TOUGH RIBBON",
+   "desc": "TOUGH CONTEST\nNormal Rank winner!",
+   "icon": "ribbons/TOUGH_RIBBON_NORMAL.png"
+  },
+  "TOUGH_RIBBON_SUPER": {
+   "id": 18,
+   "name": "TOUGH RIBBON",
+   "desc": "TOUGH CONTEST\nSuper Rank winner!",
+   "icon": "ribbons/TOUGH_RIBBON_SUPER.png"
+  },
+  "TOUGH_RIBBON_HYPER": {
+   "id": 19,
+   "name": "TOUGH RIBBON",
+   "desc": "TOUGH CONTEST\nHyper Rank winner!",
+   "icon": "ribbons/TOUGH_RIBBON_HYPER.png"
+  },
+  "TOUGH_RIBBON_MASTER": {
+   "id": 20,
+   "name": "TOUGH RIBBON",
+   "desc": "TOUGH CONTEST\nMaster Rank winner!",
+   "icon": "ribbons/TOUGH_RIBBON_MASTER.png"
+  },
+  "WINNING_RIBBON": {
+   "id": 21,
+   "name": "WINNING RIBBON",
+   "desc": "For clearing LV50\nat the BATTLE TOWER.",
+   "icon": "ribbons/WINNING_RIBBON.png"
+  },
+  "VICTORY_RIBBON": {
+   "id": 22,
+   "name": "VICTORY RIBBON",
+   "desc": "For clearing Open Level\nat the BATTLE TOWER.",
+   "icon": "ribbons/VICTORY_RIBBON.png"
+  },
+  "ARTIST_RIBBON": {
+   "id": 23,
+   "name": "ARTIST RIBBON",
+   "desc": "RIBBON for being chosen\nas a super sketch model.",
+   "icon": "ribbons/ARTIST_RIBBON.png"
+  },
+  "EFFORT_RIBBON": {
+   "id": 24,
+   "name": "EFFORT RIBBON",
+   "desc": "RIBBON awarded for\nbeing a hard worker.",
+   "icon": "ribbons/EFFORT_RIBBON.png"
+  },
+  "MARINE_RIBBON": {
+   "id": 25,
+   "name": "MARINE RIBBON",
+   "desc": "A commemorative RIBBON\nfor a loved POKéMON.",
+   "icon": "ribbons/MARINE_RIBBON.png"
+  },
+  "LAND_RIBBON": {
+   "id": 26,
+   "name": "LAND RIBBON",
+   "desc": "A commemorative RIBBON\nfor a loved POKéMON.",
+   "icon": "ribbons/LAND_RIBBON.png"
+  },
+  "SKY_RIBBON": {
+   "id": 27,
+   "name": "SKY RIBBON",
+   "desc": "A commemorative RIBBON\nfor a loved POKéMON.",
+   "icon": "ribbons/SKY_RIBBON.png"
+  },
+  "COUNTRY_RIBBON": {
+   "id": 28,
+   "name": "COUNTRY RIBBON",
+   "desc": "A commemorative RIBBON\nfor a loved POKéMON.",
+   "icon": "ribbons/COUNTRY_RIBBON.png"
+  },
+  "NATIONAL_RIBBON": {
+   "id": 29,
+   "name": "NATIONAL RIBBON",
+   "desc": "A commemorative RIBBON\nfor a loved POKéMON.",
+   "icon": "ribbons/NATIONAL_RIBBON.png"
+  },
+  "EARTH_RIBBON": {
+   "id": 30,
+   "name": "EARTH RIBBON",
+   "desc": "A commemorative RIBBON\nfor a loved POKéMON.",
+   "icon": "ribbons/EARTH_RIBBON.png"
+  },
+  "WORLD_RIBBON": {
+   "id": 31,
+   "name": "WORLD RIBBON",
+   "desc": "A commemorative RIBBON\nfor a loved POKéMON.",
+   "icon": "ribbons/WORLD_RIBBON.png"
+  }
+ }
+}

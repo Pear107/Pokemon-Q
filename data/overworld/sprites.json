@@ -1,0 +1,1302 @@
+{
+ "fallback": "OBJ_EVENT_GFX_BOY_1",
+ "sprites": {
+  "OBJ_EVENT_GFX_AQUA_MEMBER_F": {
+   "file": "sprites/aqua_member_f.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/team_aqua/aqua_member_f.png",
+   "info": "AquaMemberF"
+  },
+  "OBJ_EVENT_GFX_AQUA_MEMBER_M": {
+   "file": "sprites/aqua_member_m.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/team_aqua/aqua_member_m.png",
+   "info": "AquaMemberM"
+  },
+  "OBJ_EVENT_GFX_ARCHIE": {
+   "file": "sprites/archie.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/team_aqua/archie.png",
+   "info": "Archie"
+  },
+  "OBJ_EVENT_GFX_ARTIST": {
+   "file": "sprites/artist.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/artist.png",
+   "info": "Artist"
+  },
+  "OBJ_EVENT_GFX_AZUMARILL": {
+   "file": "sprites/azumarill.png",
+   "width": 16,
+   "height": 16,
+   "frames": 3,
+   "source": "graphics/object_events/pics/pokemon/azumarill.png",
+   "info": "Azumarill"
+  },
+  "OBJ_EVENT_GFX_AZURILL": {
+   "file": "sprites/azurill.png",
+   "width": 16,
+   "height": 16,
+   "frames": 3,
+   "source": "graphics/object_events/pics/pokemon/azurill.png",
+   "info": "Azurill"
+  },
+  "OBJ_EVENT_GFX_BEAUTY": {
+   "file": "sprites/beauty.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/beauty.png",
+   "info": "Beauty"
+  },
+  "OBJ_EVENT_GFX_BERRY_TREE": {
+   "file": "sprites/berry_tree.png",
+   "width": 16,
+   "height": 16,
+   "frames": 6,
+   "source": "graphics/object_events/pics/berry_trees/pecha.png",
+   "info": "BerryTree"
+  },
+  "OBJ_EVENT_GFX_BIRCHS_BAG": {
+   "file": "sprites/birchs_bag.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "source": "graphics/object_events/pics/misc/birchs_bag.png",
+   "info": "BirchsBag"
+  },
+  "OBJ_EVENT_GFX_BLACK_BELT": {
+   "file": "sprites/black_belt.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/black_belt.png",
+   "info": "BlackBelt"
+  },
+  "OBJ_EVENT_GFX_BOY_1": {
+   "file": "sprites/boy_1.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/boy_1.png",
+   "info": "Boy1"
+  },
+  "OBJ_EVENT_GFX_BOY_2": {
+   "file": "sprites/boy_2.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/boy_2.png",
+   "info": "Boy2"
+  },
+  "OBJ_EVENT_GFX_BOY_3": {
+   "file": "sprites/boy_3.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/boy_3.png",
+   "info": "Boy3"
+  },
+  "OBJ_EVENT_GFX_BRANDON": {
+   "file": "sprites/brandon.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/frontier_brains/brandon.png",
+   "info": "Brandon"
+  },
+  "OBJ_EVENT_GFX_BRAWLY": {
+   "file": "sprites/brawly.png",
+   "width": 16,
+   "height": 32,
+   "frames": 3,
+   "source": "graphics/object_events/pics/people/gym_leaders/brawly.png",
+   "info": "Brawly"
+  },
+  "OBJ_EVENT_GFX_BREAKABLE_ROCK": {
+   "file": "sprites/breakable_rock.png",
+   "width": 16,
+   "height": 16,
+   "frames": 4,
+   "source": "graphics/object_events/pics/misc/breakable_rock.png",
+   "info": "BreakableRock"
+  },
+  "OBJ_EVENT_GFX_BRENDAN_NORMAL": {
+   "file": "sprites/brendan_normal.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/brendan/walking.png",
+   "info": "BrendanNormal"
+  },
+  "OBJ_EVENT_GFX_BUG_CATCHER": {
+   "file": "sprites/bug_catcher.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/bug_catcher.png",
+   "info": "BugCatcher"
+  },
+  "OBJ_EVENT_GFX_CABLE_CAR": {
+   "file": "sprites/cable_car.png",
+   "width": 64,
+   "height": 64,
+   "frames": 1,
+   "source": "graphics/object_events/pics/misc/cable_car.png",
+   "info": "CableCar"
+  },
+  "OBJ_EVENT_GFX_CAMERAMAN": {
+   "file": "sprites/cameraman.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/cameraman.png",
+   "info": "Cameraman"
+  },
+  "OBJ_EVENT_GFX_CAMPER": {
+   "file": "sprites/camper.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/camper.png",
+   "info": "Camper"
+  },
+  "OBJ_EVENT_GFX_CONTEST_JUDGE": {
+   "file": "sprites/contest_judge.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/contest_judge.png",
+   "info": "ContestJudge"
+  },
+  "OBJ_EVENT_GFX_COOK": {
+   "file": "sprites/cook.png",
+   "width": 16,
+   "height": 32,
+   "frames": 3,
+   "source": "graphics/object_events/pics/people/cook.png",
+   "info": "Cook"
+  },
+  "OBJ_EVENT_GFX_CUTTABLE_TREE": {
+   "file": "sprites/cuttable_tree.png",
+   "width": 16,
+   "height": 16,
+   "frames": 4,
+   "source": "graphics/object_events/pics/misc/cuttable_tree.png",
+   "info": "CuttableTree"
+  },
+  "OBJ_EVENT_GFX_CYCLING_TRIATHLETE_F": {
+   "file": "sprites/cycling_triathlete_f.png",
+   "width": 32,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/cycling_triathlete_f.png",
+   "info": "CyclingTriathleteF"
+  },
+  "OBJ_EVENT_GFX_CYCLING_TRIATHLETE_M": {
+   "file": "sprites/cycling_triathlete_m.png",
+   "width": 32,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/cycling_triathlete_m.png",
+   "info": "CyclingTriathleteM"
+  },
+  "OBJ_EVENT_GFX_DEOXYS": {
+   "file": "sprites/deoxys.png",
+   "width": 32,
+   "height": 32,
+   "frames": 2,
+   "source": "graphics/object_events/pics/pokemon/deoxys.png",
+   "info": "Deoxys"
+  },
+  "OBJ_EVENT_GFX_DEOXYS_TRIANGLE": {
+   "file": "sprites/deoxys_triangle.png",
+   "width": 32,
+   "height": 32,
+   "frames": 1,
+   "source": "graphics/object_events/pics/misc/birth_island_stone.png",
+   "info": "BirthIslandStone"
+  },
+  "OBJ_EVENT_GFX_DEVON_EMPLOYEE": {
+   "file": "sprites/devon_employee.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/devon_employee.png",
+   "info": "DevonEmployee"
+  },
+  "OBJ_EVENT_GFX_DRAKE": {
+   "file": "sprites/drake.png",
+   "width": 16,
+   "height": 32,
+   "frames": 3,
+   "source": "graphics/object_events/pics/people/elite_four/drake.png",
+   "info": "Drake"
+  },
+  "OBJ_EVENT_GFX_DUSCLOPS": {
+   "file": "sprites/dusclops.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/pokemon/dusclops.png",
+   "info": "Dusclops"
+  },
+  "OBJ_EVENT_GFX_EXPERT_F": {
+   "file": "sprites/expert_f.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/expert_f.png",
+   "info": "ExpertF"
+  },
+  "OBJ_EVENT_GFX_EXPERT_M": {
+   "file": "sprites/expert_m.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/expert_m.png",
+   "info": "ExpertM"
+  },
+  "OBJ_EVENT_GFX_FAT_MAN": {
+   "file": "sprites/fat_man.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/fat_man.png",
+   "info": "FatMan"
+  },
+  "OBJ_EVENT_GFX_FISHERMAN": {
+   "file": "sprites/fisherman.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/fisherman.png",
+   "info": "Fisherman"
+  },
+  "OBJ_EVENT_GFX_FLANNERY": {
+   "file": "sprites/flannery.png",
+   "width": 16,
+   "height": 32,
+   "frames": 3,
+   "source": "graphics/object_events/pics/people/gym_leaders/flannery.png",
+   "info": "Flannery"
+  },
+  "OBJ_EVENT_GFX_FOSSIL": {
+   "file": "sprites/fossil.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "source": "graphics/object_events/pics/misc/fossil.png",
+   "info": "Fossil"
+  },
+  "OBJ_EVENT_GFX_GAMEBOY_KID": {
+   "file": "sprites/gameboy_kid.png",
+   "width": 16,
+   "height": 32,
+   "frames": 3,
+   "source": "graphics/object_events/pics/people/gameboy_kid.png",
+   "info": "GameboyKid"
+  },
+  "OBJ_EVENT_GFX_GENTLEMAN": {
+   "file": "sprites/gentleman.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/gentleman.png",
+   "info": "Gentleman"
+  },
+  "OBJ_EVENT_GFX_GIRL_1": {
+   "file": "sprites/girl_1.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/girl_1.png",
+   "info": "Girl1"
+  },
+  "OBJ_EVENT_GFX_GIRL_2": {
+   "file": "sprites/girl_2.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/girl_2.png",
+   "info": "Girl2"
+  },
+  "OBJ_EVENT_GFX_GIRL_3": {
+   "file": "sprites/girl_3.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/girl_3.png",
+   "info": "Girl3"
+  },
+  "OBJ_EVENT_GFX_GLACIA": {
+   "file": "sprites/glacia.png",
+   "width": 16,
+   "height": 32,
+   "frames": 3,
+   "source": "graphics/object_events/pics/people/elite_four/glacia.png",
+   "info": "Glacia"
+  },
+  "OBJ_EVENT_GFX_GROUDON_ASLEEP": {
+   "file": "sprites/groudon_asleep.png",
+   "width": 32,
+   "height": 32,
+   "frames": 4,
+   "source": "graphics/object_events/pics/pokemon/groudon.png",
+   "info": "GroudonAsleep"
+  },
+  "OBJ_EVENT_GFX_GROUDON_FRONT": {
+   "file": "sprites/groudon_front.png",
+   "width": 32,
+   "height": 32,
+   "frames": 4,
+   "source": "graphics/object_events/pics/pokemon/groudon.png",
+   "info": "GroudonFront"
+  },
+  "OBJ_EVENT_GFX_GROUDON_SIDE": {
+   "file": "sprites/groudon_side.png",
+   "width": 32,
+   "height": 32,
+   "frames": 4,
+   "source": "graphics/object_events/pics/pokemon/groudon.png",
+   "info": "GroudonSide"
+  },
+  "OBJ_EVENT_GFX_HEX_MANIAC": {
+   "file": "sprites/hex_maniac.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/hex_maniac.png",
+   "info": "HexManiac"
+  },
+  "OBJ_EVENT_GFX_HIKER": {
+   "file": "sprites/hiker.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/hiker.png",
+   "info": "Hiker"
+  },
+  "OBJ_EVENT_GFX_HOOH": {
+   "file": "sprites/hooh.png",
+   "width": 32,
+   "height": 32,
+   "frames": 2,
+   "source": "graphics/object_events/pics/pokemon/ho_oh.png",
+   "info": "HoOh"
+  },
+  "OBJ_EVENT_GFX_HOT_SPRINGS_OLD_WOMAN": {
+   "file": "sprites/hot_springs_old_woman.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/hot_springs_old_woman.png",
+   "info": "HotSpringsOldWoman"
+  },
+  "OBJ_EVENT_GFX_ITEM_BALL": {
+   "file": "sprites/item_ball.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "source": "graphics/object_events/pics/misc/item_ball.png",
+   "info": "ItemBall"
+  },
+  "OBJ_EVENT_GFX_JUAN": {
+   "file": "sprites/juan.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/gym_leaders/juan.png",
+   "info": "Juan"
+  },
+  "OBJ_EVENT_GFX_KECLEON": {
+   "file": "sprites/kecleon.png",
+   "width": 16,
+   "height": 16,
+   "frames": 3,
+   "source": "graphics/object_events/pics/pokemon/kecleon.png",
+   "info": "Kecleon"
+  },
+  "OBJ_EVENT_GFX_KECLEON_BRIDGE_SHADOW": {
+   "file": "sprites/kecleon_bridge_shadow.png",
+   "width": 16,
+   "height": 16,
+   "frames": 3,
+   "source": "graphics/object_events/pics/pokemon/kecleon.png",
+   "info": "KecleonBridgeShadow"
+  },
+  "OBJ_EVENT_GFX_KIRLIA": {
+   "file": "sprites/kirlia.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/pokemon/kirlia.png",
+   "info": "Kirlia"
+  },
+  "OBJ_EVENT_GFX_KYOGRE_ASLEEP": {
+   "file": "sprites/kyogre_asleep.png",
+   "width": 32,
+   "height": 32,
+   "frames": 4,
+   "source": "graphics/object_events/pics/pokemon/kyogre.png",
+   "info": "KyogreAsleep"
+  },
+  "OBJ_EVENT_GFX_KYOGRE_FRONT": {
+   "file": "sprites/kyogre_front.png",
+   "width": 32,
+   "height": 32,
+   "frames": 4,
+   "source": "graphics/object_events/pics/pokemon/kyogre.png",
+   "info": "KyogreFront"
+  },
+  "OBJ_EVENT_GFX_KYOGRE_SIDE": {
+   "file": "sprites/kyogre_side.png",
+   "width": 32,
+   "height": 32,
+   "frames": 4,
+   "source": "graphics/object_events/pics/pokemon/kyogre.png",
+   "info": "KyogreSide"
+  },
+  "OBJ_EVENT_GFX_LASS": {
+   "file": "sprites/lass.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/lass.png",
+   "info": "Lass"
+  },
+  "OBJ_EVENT_GFX_LINK_RECEPTIONIST": {
+   "file": "sprites/link_receptionist.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/link_receptionist.png",
+   "info": "LinkReceptionist"
+  },
+  "OBJ_EVENT_GFX_LITTLE_BOY": {
+   "file": "sprites/little_boy.png",
+   "width": 16,
+   "height": 16,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/little_boy.png",
+   "info": "LittleBoy"
+  },
+  "OBJ_EVENT_GFX_LITTLE_GIRL": {
+   "file": "sprites/little_girl.png",
+   "width": 16,
+   "height": 16,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/little_girl.png",
+   "info": "LittleGirl"
+  },
+  "OBJ_EVENT_GFX_LIZA": {
+   "file": "sprites/liza.png",
+   "width": 16,
+   "height": 32,
+   "frames": 3,
+   "source": "graphics/object_events/pics/people/gym_leaders/liza.png",
+   "info": "Liza"
+  },
+  "OBJ_EVENT_GFX_LUGIA": {
+   "file": "sprites/lugia.png",
+   "width": 32,
+   "height": 32,
+   "frames": 2,
+   "source": "graphics/object_events/pics/pokemon/lugia.png",
+   "info": "Lugia"
+  },
+  "OBJ_EVENT_GFX_MAGMA_MEMBER_F": {
+   "file": "sprites/magma_member_f.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/team_magma/magma_member_f.png",
+   "info": "MagmaMemberF"
+  },
+  "OBJ_EVENT_GFX_MAGMA_MEMBER_M": {
+   "file": "sprites/magma_member_m.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/team_magma/magma_member_m.png",
+   "info": "MagmaMemberM"
+  },
+  "OBJ_EVENT_GFX_MANIAC": {
+   "file": "sprites/maniac.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/maniac.png",
+   "info": "Maniac"
+  },
+  "OBJ_EVENT_GFX_MAN_1": {
+   "file": "sprites/man_1.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/man_1.png",
+   "info": "Man1"
+  },
+  "OBJ_EVENT_GFX_MAN_2": {
+   "file": "sprites/man_2.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/man_2.png",
+   "info": "Man2"
+  },
+  "OBJ_EVENT_GFX_MAN_3": {
+   "file": "sprites/man_3.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/man_3.png",
+   "info": "Man3"
+  },
+  "OBJ_EVENT_GFX_MAN_4": {
+   "file": "sprites/man_4.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/man_4.png",
+   "info": "Man4"
+  },
+  "OBJ_EVENT_GFX_MAN_5": {
+   "file": "sprites/man_5.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/man_5.png",
+   "info": "Man5"
+  },
+  "OBJ_EVENT_GFX_MART_EMPLOYEE": {
+   "file": "sprites/mart_employee.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/mart_employee.png",
+   "info": "MartEmployee"
+  },
+  "OBJ_EVENT_GFX_MAXIE": {
+   "file": "sprites/maxie.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/team_magma/maxie.png",
+   "info": "Maxie"
+  },
+  "OBJ_EVENT_GFX_MAY_NORMAL": {
+   "file": "sprites/may_normal.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/may/walking.png",
+   "info": "MayNormal"
+  },
+  "OBJ_EVENT_GFX_MEW": {
+   "file": "sprites/mew.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/pokemon/mew.png",
+   "info": "Mew"
+  },
+  "OBJ_EVENT_GFX_MOM": {
+   "file": "sprites/mom.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/mom.png",
+   "info": "Mom"
+  },
+  "OBJ_EVENT_GFX_MOVING_BOX": {
+   "file": "sprites/moving_box.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "source": "graphics/object_events/pics/misc/moving_box.png",
+   "info": "MovingBox"
+  },
+  "OBJ_EVENT_GFX_MR_BRINEYS_BOAT": {
+   "file": "sprites/mr_brineys_boat.png",
+   "width": 32,
+   "height": 32,
+   "frames": 3,
+   "source": "graphics/object_events/pics/misc/mr_brineys_boat.png",
+   "info": "MrBrineysBoat"
+  },
+  "OBJ_EVENT_GFX_MUDKIP_DOLL": {
+   "file": "sprites/mudkip_doll.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "source": "graphics/object_events/pics/dolls/mudkip_doll.png",
+   "info": "MudkipDoll"
+  },
+  "OBJ_EVENT_GFX_MYSTERY_GIFT_MAN": {
+   "file": "sprites/mystery_gift_man.png",
+   "width": 16,
+   "height": 32,
+   "frames": 3,
+   "source": "graphics/object_events/pics/people/mystery_event_deliveryman.png",
+   "info": "MysteryEventDeliveryman"
+  },
+  "OBJ_EVENT_GFX_NINJA_BOY": {
+   "file": "sprites/ninja_boy.png",
+   "width": 16,
+   "height": 16,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/ninja_boy.png",
+   "info": "NinjaBoy"
+  },
+  "OBJ_EVENT_GFX_NORMAN": {
+   "file": "sprites/norman.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/gym_leaders/norman.png",
+   "info": "Norman"
+  },
+  "OBJ_EVENT_GFX_NURSE": {
+   "file": "sprites/nurse.png",
+   "width": 16,
+   "height": 32,
+   "frames": 4,
+   "source": "graphics/object_events/pics/people/nurse.png",
+   "info": "Nurse"
+  },
+  "OBJ_EVENT_GFX_OLD_MAN": {
+   "file": "sprites/old_man.png",
+   "width": 16,
+   "height": 32,
+   "frames": 3,
+   "source": "graphics/object_events/pics/people/old_man.png",
+   "info": "OldMan"
+  },
+  "OBJ_EVENT_GFX_OLD_WOMAN": {
+   "file": "sprites/old_woman.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/old_woman.png",
+   "info": "OldWoman"
+  },
+  "OBJ_EVENT_GFX_PHOEBE": {
+   "file": "sprites/phoebe.png",
+   "width": 16,
+   "height": 32,
+   "frames": 3,
+   "source": "graphics/object_events/pics/people/elite_four/phoebe.png",
+   "info": "Phoebe"
+  },
+  "OBJ_EVENT_GFX_PICHU_DOLL": {
+   "file": "sprites/pichu_doll.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "source": "graphics/object_events/pics/dolls/pichu_doll.png",
+   "info": "PichuDoll"
+  },
+  "OBJ_EVENT_GFX_PICNICKER": {
+   "file": "sprites/picnicker.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/picnicker.png",
+   "info": "Picnicker"
+  },
+  "OBJ_EVENT_GFX_PIKACHU": {
+   "file": "sprites/pikachu.png",
+   "width": 16,
+   "height": 16,
+   "frames": 3,
+   "source": "graphics/object_events/pics/pokemon/pikachu.png",
+   "info": "Pikachu"
+  },
+  "OBJ_EVENT_GFX_PIKACHU_DOLL": {
+   "file": "sprites/pikachu_doll.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "source": "graphics/object_events/pics/dolls/pikachu_doll.png",
+   "info": "PikachuDoll"
+  },
+  "OBJ_EVENT_GFX_POKEFAN_F": {
+   "file": "sprites/pokefan_f.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/pokefan_f.png",
+   "info": "PokefanF"
+  },
+  "OBJ_EVENT_GFX_POKEFAN_M": {
+   "file": "sprites/pokefan_m.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/pokefan_m.png",
+   "info": "PokefanM"
+  },
+  "OBJ_EVENT_GFX_POOCHYENA": {
+   "file": "sprites/poochyena.png",
+   "width": 32,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/pokemon/poochyena.png",
+   "info": "Poochyena"
+  },
+  "OBJ_EVENT_GFX_PROF_BIRCH": {
+   "file": "sprites/prof_birch.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/prof_birch.png",
+   "info": "ProfBirch"
+  },
+  "OBJ_EVENT_GFX_PSYCHIC_M": {
+   "file": "sprites/psychic_m.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/psychic_m.png",
+   "info": "PsychicM"
+  },
+  "OBJ_EVENT_GFX_PUSHABLE_BOULDER": {
+   "file": "sprites/pushable_boulder.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "source": "graphics/object_events/pics/misc/pushable_boulder.png",
+   "info": "PushableBoulder"
+  },
+  "OBJ_EVENT_GFX_RAYQUAZA": {
+   "file": "sprites/rayquaza.png",
+   "width": 64,
+   "height": 64,
+   "frames": 5,
+   "source": "graphics/object_events/pics/pokemon/rayquaza.png",
+   "info": "Rayquaza"
+  },
+  "OBJ_EVENT_GFX_RAYQUAZA_STILL": {
+   "file": "sprites/rayquaza_still.png",
+   "width": 64,
+   "height": 64,
+   "frames": 1,
+   "source": "graphics/object_events/pics/pokemon/rayquaza_still.png",
+   "info": "RayquazaStill"
+  },
+  "OBJ_EVENT_GFX_REGICE": {
+   "file": "sprites/regice.png",
+   "width": 32,
+   "height": 32,
+   "frames": 1,
+   "source": "graphics/object_events/pics/pokemon/regi.png",
+   "info": "Regice"
+  },
+  "OBJ_EVENT_GFX_REGIROCK": {
+   "file": "sprites/regirock.png",
+   "width": 32,
+   "height": 32,
+   "frames": 1,
+   "source": "graphics/object_events/pics/pokemon/regi.png",
+   "info": "Regirock"
+  },
+  "OBJ_EVENT_GFX_REGISTEEL": {
+   "file": "sprites/registeel.png",
+   "width": 32,
+   "height": 32,
+   "frames": 1,
+   "source": "graphics/object_events/pics/pokemon/regi.png",
+   "info": "Registeel"
+  },
+  "OBJ_EVENT_GFX_REPORTER_F": {
+   "file": "sprites/reporter_f.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/reporter_f.png",
+   "info": "ReporterF"
+  },
+  "OBJ_EVENT_GFX_REPORTER_M": {
+   "file": "sprites/reporter_m.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/reporter_m.png",
+   "info": "ReporterM"
+  },
+  "OBJ_EVENT_GFX_RICH_BOY": {
+   "file": "sprites/rich_boy.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/rich_boy.png",
+   "info": "RichBoy"
+  },
+  "OBJ_EVENT_GFX_RIVAL_BRENDAN_NORMAL": {
+   "file": "sprites/rival_brendan_normal.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/brendan/walking.png",
+   "info": "RivalBrendanNormal"
+  },
+  "OBJ_EVENT_GFX_RIVAL_MAY_NORMAL": {
+   "file": "sprites/rival_may_normal.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/may/walking.png",
+   "info": "RivalMayNormal"
+  },
+  "OBJ_EVENT_GFX_ROOFTOP_SALE_WOMAN": {
+   "file": "sprites/rooftop_sale_woman.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/rooftop_sale_woman.png",
+   "info": "RooftopSaleWoman"
+  },
+  "OBJ_EVENT_GFX_ROXANNE": {
+   "file": "sprites/roxanne.png",
+   "width": 16,
+   "height": 32,
+   "frames": 3,
+   "source": "graphics/object_events/pics/people/gym_leaders/roxanne.png",
+   "info": "Roxanne"
+  },
+  "OBJ_EVENT_GFX_RUNNING_TRIATHLETE_F": {
+   "file": "sprites/running_triathlete_f.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/running_triathlete_f.png",
+   "info": "RunningTriathleteF"
+  },
+  "OBJ_EVENT_GFX_RUNNING_TRIATHLETE_M": {
+   "file": "sprites/running_triathlete_m.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/running_triathlete_m.png",
+   "info": "RunningTriathleteM"
+  },
+  "OBJ_EVENT_GFX_SAILOR": {
+   "file": "sprites/sailor.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/sailor.png",
+   "info": "Sailor"
+  },
+  "OBJ_EVENT_GFX_SCHOOL_KID_M": {
+   "file": "sprites/school_kid_m.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/school_kid_m.png",
+   "info": "SchoolKidM"
+  },
+  "OBJ_EVENT_GFX_SCIENTIST_1": {
+   "file": "sprites/scientist_1.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/scientist_1.png",
+   "info": "Scientist1"
+  },
+  "OBJ_EVENT_GFX_SCIENTIST_2": {
+   "file": "sprites/scientist_2.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/scientist_2.png",
+   "info": "Scientist2"
+  },
+  "OBJ_EVENT_GFX_SCOTT": {
+   "file": "sprites/scott.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/scott.png",
+   "info": "Scott"
+  },
+  "OBJ_EVENT_GFX_SIDNEY": {
+   "file": "sprites/sidney.png",
+   "width": 16,
+   "height": 32,
+   "frames": 3,
+   "source": "graphics/object_events/pics/people/elite_four/sidney.png",
+   "info": "Sidney"
+  },
+  "OBJ_EVENT_GFX_SKITTY": {
+   "file": "sprites/skitty.png",
+   "width": 16,
+   "height": 16,
+   "frames": 3,
+   "source": "graphics/object_events/pics/pokemon/skitty.png",
+   "info": "Skitty"
+  },
+  "OBJ_EVENT_GFX_SKITTY_DOLL": {
+   "file": "sprites/skitty_doll.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "source": "graphics/object_events/pics/dolls/skitty_doll.png",
+   "info": "SkittyDoll"
+  },
+  "OBJ_EVENT_GFX_SS_TIDAL": {
+   "file": "sprites/ss_tidal.png",
+   "width": 96,
+   "height": 40,
+   "frames": 1,
+   "source": "graphics/object_events/pics/misc/ss_tidal.png",
+   "info": "SSTidal"
+  },
+  "OBJ_EVENT_GFX_STEVEN": {
+   "file": "sprites/steven.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/steven.png",
+   "info": "Steven"
+  },
+  "OBJ_EVENT_GFX_SUBMARINE_SHADOW": {
+   "file": "sprites/submarine_shadow.png",
+   "width": 88,
+   "height": 32,
+   "frames": 1,
+   "source": "graphics/object_events/pics/misc/submarine_shadow.png",
+   "info": "SubmarineShadow"
+  },
+  "OBJ_EVENT_GFX_SUDOWOODO": {
+   "file": "sprites/sudowoodo.png",
+   "width": 16,
+   "height": 32,
+   "frames": 3,
+   "source": "graphics/object_events/pics/pokemon/sudowoodo.png",
+   "info": "Sudowoodo"
+  },
+  "OBJ_EVENT_GFX_SWABLU_DOLL": {
+   "file": "sprites/swablu_doll.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "source": "graphics/object_events/pics/dolls/swablu_doll.png",
+   "info": "SwabluDoll"
+  },
+  "OBJ_EVENT_GFX_SWIMMER_F": {
+   "file": "sprites/swimmer_f.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/swimmer_f.png",
+   "info": "SwimmerF"
+  },
+  "OBJ_EVENT_GFX_SWIMMER_M": {
+   "file": "sprites/swimmer_m.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/swimmer_m.png",
+   "info": "SwimmerM"
+  },
+  "OBJ_EVENT_GFX_TATE": {
+   "file": "sprites/tate.png",
+   "width": 16,
+   "height": 32,
+   "frames": 3,
+   "source": "graphics/object_events/pics/people/gym_leaders/tate.png",
+   "info": "Tate"
+  },
+  "OBJ_EVENT_GFX_TEALA": {
+   "file": "sprites/teala.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/teala.png",
+   "info": "Teala"
+  },
+  "OBJ_EVENT_GFX_TORCHIC_DOLL": {
+   "file": "sprites/torchic_doll.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "source": "graphics/object_events/pics/dolls/torchic_doll.png",
+   "info": "TorchicDoll"
+  },
+  "OBJ_EVENT_GFX_TREECKO_DOLL": {
+   "file": "sprites/treecko_doll.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "source": "graphics/object_events/pics/dolls/treecko_doll.png",
+   "info": "TreeckoDoll"
+  },
+  "OBJ_EVENT_GFX_TRICK_HOUSE_STATUE": {
+   "file": "sprites/trick_house_statue.png",
+   "width": 16,
+   "height": 32,
+   "frames": 1,
+   "source": "graphics/object_events/pics/misc/statue.png",
+   "info": "Statue"
+  },
+  "OBJ_EVENT_GFX_TRUCK": {
+   "file": "sprites/truck.png",
+   "width": 48,
+   "height": 48,
+   "frames": 1,
+   "source": "graphics/object_events/pics/misc/truck.png",
+   "info": "Truck"
+  },
+  "OBJ_EVENT_GFX_TUBER_F": {
+   "file": "sprites/tuber_f.png",
+   "width": 16,
+   "height": 16,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/tuber_f.png",
+   "info": "TuberF"
+  },
+  "OBJ_EVENT_GFX_TUBER_M": {
+   "file": "sprites/tuber_m.png",
+   "width": 16,
+   "height": 16,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/tuber_m.png",
+   "info": "TuberM"
+  },
+  "OBJ_EVENT_GFX_TUBER_M_SWIMMING": {
+   "file": "sprites/tuber_m_swimming.png",
+   "width": 16,
+   "height": 16,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/tuber_m_swimming.png",
+   "info": "TuberMSwimming"
+  },
+  "OBJ_EVENT_GFX_TWIN": {
+   "file": "sprites/twin.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/twin.png",
+   "info": "Twin"
+  },
+  "OBJ_EVENT_GFX_UNION_ROOM_NURSE": {
+   "file": "sprites/union_room_nurse.png",
+   "width": 16,
+   "height": 32,
+   "frames": 3,
+   "source": "graphics/object_events/pics/people/union_room_attendant.png",
+   "info": "UnionRoomAttendant"
+  },
+  "OBJ_EVENT_GFX_VIGOROTH_CARRYING_BOX": {
+   "file": "sprites/vigoroth_carrying_box.png",
+   "width": 32,
+   "height": 32,
+   "frames": 5,
+   "source": "graphics/object_events/pics/pokemon/vigoroth.png",
+   "info": "VigorothCarryingBox"
+  },
+  "OBJ_EVENT_GFX_VIGOROTH_FACING_AWAY": {
+   "file": "sprites/vigoroth_facing_away.png",
+   "width": 32,
+   "height": 32,
+   "frames": 5,
+   "source": "graphics/object_events/pics/pokemon/vigoroth.png",
+   "info": "VigorothFacingAway"
+  },
+  "OBJ_EVENT_GFX_WALLACE": {
+   "file": "sprites/wallace.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/wallace.png",
+   "info": "Wallace"
+  },
+  "OBJ_EVENT_GFX_WALLY": {
+   "file": "sprites/wally.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/wally.png",
+   "info": "Wally"
+  },
+  "OBJ_EVENT_GFX_WATTSON": {
+   "file": "sprites/wattson.png",
+   "width": 16,
+   "height": 32,
+   "frames": 3,
+   "source": "graphics/object_events/pics/people/gym_leaders/wattson.png",
+   "info": "Wattson"
+  },
+  "OBJ_EVENT_GFX_WINGULL": {
+   "file": "sprites/wingull.png",
+   "width": 16,
+   "height": 16,
+   "frames": 6,
+   "source": "graphics/object_events/pics/pokemon/wingull.png",
+   "info": "Wingull"
+  },
+  "OBJ_EVENT_GFX_WINONA": {
+   "file": "sprites/winona.png",
+   "width": 16,
+   "height": 32,
+   "frames": 3,
+   "source": "graphics/object_events/pics/people/gym_leaders/winona.png",
+   "info": "Winona"
+  },
+  "OBJ_EVENT_GFX_WOMAN_1": {
+   "file": "sprites/woman_1.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/woman_1.png",
+   "info": "Woman1"
+  },
+  "OBJ_EVENT_GFX_WOMAN_2": {
+   "file": "sprites/woman_2.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/woman_2.png",
+   "info": "Woman2"
+  },
+  "OBJ_EVENT_GFX_WOMAN_3": {
+   "file": "sprites/woman_3.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/woman_3.png",
+   "info": "Woman3"
+  },
+  "OBJ_EVENT_GFX_WOMAN_4": {
+   "file": "sprites/woman_4.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/woman_4.png",
+   "info": "Woman4"
+  },
+  "OBJ_EVENT_GFX_WOMAN_5": {
+   "file": "sprites/woman_5.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/woman_5.png",
+   "info": "Woman5"
+  },
+  "OBJ_EVENT_GFX_YOUNGSTER": {
+   "file": "sprites/youngster.png",
+   "width": 16,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/youngster.png",
+   "info": "Youngster"
+  },
+  "OBJ_EVENT_GFX_ZIGZAGOON_1": {
+   "file": "sprites/zigzagoon_1.png",
+   "width": 32,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/pokemon/enemy_zigzagoon.png",
+   "info": "EnemyZigzagoon"
+  },
+  "OBJ_EVENT_GFX_ZIGZAGOON_2": {
+   "file": "sprites/zigzagoon_2.png",
+   "width": 16,
+   "height": 16,
+   "frames": 3,
+   "source": "graphics/object_events/pics/pokemon/zigzagoon.png",
+   "info": "Zigzagoon"
+  },
+  "OBJ_EVENT_GFX_BRENDAN_MACH_BIKE": {
+   "file": "sprites/brendan_mach_bike.png",
+   "width": 32,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/brendan/mach_bike.png",
+   "info": "BrendanMachBike"
+  },
+  "OBJ_EVENT_GFX_BRENDAN_ACRO_BIKE": {
+   "file": "sprites/brendan_acro_bike.png",
+   "width": 32,
+   "height": 32,
+   "frames": 27,
+   "source": "graphics/object_events/pics/people/brendan/acro_bike.png",
+   "info": "BrendanAcroBike"
+  },
+  "OBJ_EVENT_GFX_BRENDAN_SURFING": {
+   "file": "sprites/brendan_surfing.png",
+   "width": 32,
+   "height": 32,
+   "frames": 6,
+   "source": "graphics/object_events/pics/people/brendan/surfing.png",
+   "info": "BrendanSurfing"
+  },
+  "OBJ_EVENT_GFX_BRENDAN_FISHING": {
+   "file": "sprites/brendan_fishing.png",
+   "width": 32,
+   "height": 32,
+   "frames": 12,
+   "source": "graphics/object_events/pics/people/brendan/fishing.png",
+   "info": "BrendanFishing"
+  },
+  "OBJ_EVENT_GFX_BRENDAN_FIELD_MOVE": {
+   "file": "sprites/brendan_field_move.png",
+   "width": 32,
+   "height": 32,
+   "frames": 5,
+   "source": "graphics/object_events/pics/people/brendan/field_move.png",
+   "info": "BrendanFieldMove"
+  },
+  "OBJ_EVENT_GFX_MAY_MACH_BIKE": {
+   "file": "sprites/may_mach_bike.png",
+   "width": 32,
+   "height": 32,
+   "frames": 9,
+   "source": "graphics/object_events/pics/people/may/mach_bike.png",
+   "info": "MayMachBike"
+  },
+  "OBJ_EVENT_GFX_MAY_ACRO_BIKE": {
+   "file": "sprites/may_acro_bike.png",
+   "width": 32,
+   "height": 32,
+   "frames": 27,
+   "source": "graphics/object_events/pics/people/may/acro_bike.png",
+   "info": "MayAcroBike"
+  },
+  "OBJ_EVENT_GFX_MAY_SURFING": {
+   "file": "sprites/may_surfing.png",
+   "width": 32,
+   "height": 32,
+   "frames": 6,
+   "source": "graphics/object_events/pics/people/may/surfing.png",
+   "info": "MaySurfing"
+  },
+  "OBJ_EVENT_GFX_MAY_FISHING": {
+   "file": "sprites/may_fishing.png",
+   "width": 32,
+   "height": 32,
+   "frames": 12,
+   "source": "graphics/object_events/pics/people/may/fishing.png",
+   "info": "MayFishing"
+  },
+  "OBJ_EVENT_GFX_MAY_FIELD_MOVE": {
+   "file": "sprites/may_field_move.png",
+   "width": 32,
+   "height": 32,
+   "frames": 5,
+   "source": "graphics/object_events/pics/people/may/field_move.png",
+   "info": "MayFieldMove"
+  }
+ },
+ "missing": []
+}

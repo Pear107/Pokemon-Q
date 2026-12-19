@@ -1,0 +1,2713 @@
+{
+ "version": 1,
+ "source": "pokeemerald graphics/pokemon/<species>/{front,back}.png",
+ "frame_size": [
+  64,
+  64
+ ],
+ "count": 386,
+ "sprites": {
+  "BULBASAUR": {
+   "front": "mons/BULBASAUR.png",
+   "back": "mons/back_BULBASAUR.png",
+   "front_y_offset": 14,
+   "back_y_offset": 16,
+   "elevation": 0
+  },
+  "IVYSAUR": {
+   "front": "mons/IVYSAUR.png",
+   "back": "mons/back_IVYSAUR.png",
+   "front_y_offset": 10,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "VENUSAUR": {
+   "front": "mons/VENUSAUR.png",
+   "back": "mons/back_VENUSAUR.png",
+   "front_y_offset": 3,
+   "back_y_offset": 7,
+   "elevation": 0
+  },
+  "CHARMANDER": {
+   "front": "mons/CHARMANDER.png",
+   "back": "mons/back_CHARMANDER.png",
+   "front_y_offset": 12,
+   "back_y_offset": 14,
+   "elevation": 0
+  },
+  "CHARMELEON": {
+   "front": "mons/CHARMELEON.png",
+   "back": "mons/back_CHARMELEON.png",
+   "front_y_offset": 9,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "CHARIZARD": {
+   "front": "mons/CHARIZARD.png",
+   "back": "mons/back_CHARIZARD.png",
+   "front_y_offset": 1,
+   "back_y_offset": 4,
+   "elevation": 0
+  },
+  "SQUIRTLE": {
+   "front": "mons/SQUIRTLE.png",
+   "back": "mons/back_SQUIRTLE.png",
+   "front_y_offset": 13,
+   "back_y_offset": 14,
+   "elevation": 0
+  },
+  "WARTORTLE": {
+   "front": "mons/WARTORTLE.png",
+   "back": "mons/back_WARTORTLE.png",
+   "front_y_offset": 8,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "BLASTOISE": {
+   "front": "mons/BLASTOISE.png",
+   "back": "mons/back_BLASTOISE.png",
+   "front_y_offset": 0,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "CATERPIE": {
+   "front": "mons/CATERPIE.png",
+   "back": "mons/back_CATERPIE.png",
+   "front_y_offset": 16,
+   "back_y_offset": 15,
+   "elevation": 0
+  },
+  "METAPOD": {
+   "front": "mons/METAPOD.png",
+   "back": "mons/back_METAPOD.png",
+   "front_y_offset": 20,
+   "back_y_offset": 12,
+   "elevation": 0
+  },
+  "BUTTERFREE": {
+   "front": "mons/BUTTERFREE.png",
+   "back": "mons/back_BUTTERFREE.png",
+   "front_y_offset": 9,
+   "back_y_offset": 6,
+   "elevation": 8
+  },
+  "WEEDLE": {
+   "front": "mons/WEEDLE.png",
+   "back": "mons/back_WEEDLE.png",
+   "front_y_offset": 18,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "KAKUNA": {
+   "front": "mons/KAKUNA.png",
+   "back": "mons/back_KAKUNA.png",
+   "front_y_offset": 14,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "BEEDRILL": {
+   "front": "mons/BEEDRILL.png",
+   "back": "mons/back_BEEDRILL.png",
+   "front_y_offset": 9,
+   "back_y_offset": 9,
+   "elevation": 8
+  },
+  "PIDGEY": {
+   "front": "mons/PIDGEY.png",
+   "back": "mons/back_PIDGEY.png",
+   "front_y_offset": 13,
+   "back_y_offset": 8,
+   "elevation": 16
+  },
+  "PIDGEOTTO": {
+   "front": "mons/PIDGEOTTO.png",
+   "back": "mons/back_PIDGEOTTO.png",
+   "front_y_offset": 11,
+   "back_y_offset": 12,
+   "elevation": 0
+  },
+  "PIDGEOT": {
+   "front": "mons/PIDGEOT.png",
+   "back": "mons/back_PIDGEOT.png",
+   "front_y_offset": 1,
+   "back_y_offset": 2,
+   "elevation": 4
+  },
+  "RATTATA": {
+   "front": "mons/RATTATA.png",
+   "back": "mons/back_RATTATA.png",
+   "front_y_offset": 16,
+   "back_y_offset": 13,
+   "elevation": 0
+  },
+  "RATICATE": {
+   "front": "mons/RATICATE.png",
+   "back": "mons/back_RATICATE.png",
+   "front_y_offset": 11,
+   "back_y_offset": 13,
+   "elevation": 0
+  },
+  "SPEAROW": {
+   "front": "mons/SPEAROW.png",
+   "back": "mons/back_SPEAROW.png",
+   "front_y_offset": 15,
+   "back_y_offset": 12,
+   "elevation": 0
+  },
+  "FEAROW": {
+   "front": "mons/FEAROW.png",
+   "back": "mons/back_FEAROW.png",
+   "front_y_offset": 0,
+   "back_y_offset": 5,
+   "elevation": 6
+  },
+  "EKANS": {
+   "front": "mons/EKANS.png",
+   "back": "mons/back_EKANS.png",
+   "front_y_offset": 12,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "ARBOK": {
+   "front": "mons/ARBOK.png",
+   "back": "mons/back_ARBOK.png",
+   "front_y_offset": 2,
+   "back_y_offset": 4,
+   "elevation": 0
+  },
+  "PIKACHU": {
+   "front": "mons/PIKACHU.png",
+   "back": "mons/back_PIKACHU.png",
+   "front_y_offset": 9,
+   "back_y_offset": 7,
+   "elevation": 0
+  },
+  "RAICHU": {
+   "front": "mons/RAICHU.png",
+   "back": "mons/back_RAICHU.png",
+   "front_y_offset": 4,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "SANDSHREW": {
+   "front": "mons/SANDSHREW.png",
+   "back": "mons/back_SANDSHREW.png",
+   "front_y_offset": 14,
+   "back_y_offset": 13,
+   "elevation": 0
+  },
+  "SANDSLASH": {
+   "front": "mons/SANDSLASH.png",
+   "back": "mons/back_SANDSLASH.png",
+   "front_y_offset": 9,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "NIDORAN_F": {
+   "front": "mons/NIDORAN_F.png",
+   "back": "mons/back_NIDORAN_F.png",
+   "front_y_offset": 15,
+   "back_y_offset": 12,
+   "elevation": 0
+  },
+  "NIDORINA": {
+   "front": "mons/NIDORINA.png",
+   "back": "mons/back_NIDORINA.png",
+   "front_y_offset": 11,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "NIDOQUEEN": {
+   "front": "mons/NIDOQUEEN.png",
+   "back": "mons/back_NIDOQUEEN.png",
+   "front_y_offset": 3,
+   "back_y_offset": 6,
+   "elevation": 0
+  },
+  "NIDORAN_M": {
+   "front": "mons/NIDORAN_M.png",
+   "back": "mons/back_NIDORAN_M.png",
+   "front_y_offset": 12,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "NIDORINO": {
+   "front": "mons/NIDORINO.png",
+   "back": "mons/back_NIDORINO.png",
+   "front_y_offset": 9,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "NIDOKING": {
+   "front": "mons/NIDOKING.png",
+   "back": "mons/back_NIDOKING.png",
+   "front_y_offset": 2,
+   "back_y_offset": 3,
+   "elevation": 0
+  },
+  "CLEFAIRY": {
+   "front": "mons/CLEFAIRY.png",
+   "back": "mons/back_CLEFAIRY.png",
+   "front_y_offset": 16,
+   "back_y_offset": 13,
+   "elevation": 0
+  },
+  "CLEFABLE": {
+   "front": "mons/CLEFABLE.png",
+   "back": "mons/back_CLEFABLE.png",
+   "front_y_offset": 8,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "VULPIX": {
+   "front": "mons/VULPIX.png",
+   "back": "mons/back_VULPIX.png",
+   "front_y_offset": 12,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "NINETALES": {
+   "front": "mons/NINETALES.png",
+   "back": "mons/back_NINETALES.png",
+   "front_y_offset": 3,
+   "back_y_offset": 5,
+   "elevation": 0
+  },
+  "JIGGLYPUFF": {
+   "front": "mons/JIGGLYPUFF.png",
+   "back": "mons/back_JIGGLYPUFF.png",
+   "front_y_offset": 16,
+   "back_y_offset": 13,
+   "elevation": 0
+  },
+  "WIGGLYTUFF": {
+   "front": "mons/WIGGLYTUFF.png",
+   "back": "mons/back_WIGGLYTUFF.png",
+   "front_y_offset": 8,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "ZUBAT": {
+   "front": "mons/ZUBAT.png",
+   "back": "mons/back_ZUBAT.png",
+   "front_y_offset": 6,
+   "back_y_offset": 11,
+   "elevation": 8
+  },
+  "GOLBAT": {
+   "front": "mons/GOLBAT.png",
+   "back": "mons/back_GOLBAT.png",
+   "front_y_offset": 3,
+   "back_y_offset": 6,
+   "elevation": 8
+  },
+  "ODDISH": {
+   "front": "mons/ODDISH.png",
+   "back": "mons/back_ODDISH.png",
+   "front_y_offset": 15,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "GLOOM": {
+   "front": "mons/GLOOM.png",
+   "back": "mons/back_GLOOM.png",
+   "front_y_offset": 10,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "VILEPLUME": {
+   "front": "mons/VILEPLUME.png",
+   "back": "mons/back_VILEPLUME.png",
+   "front_y_offset": 6,
+   "back_y_offset": 7,
+   "elevation": 0
+  },
+  "PARAS": {
+   "front": "mons/PARAS.png",
+   "back": "mons/back_PARAS.png",
+   "front_y_offset": 15,
+   "back_y_offset": 20,
+   "elevation": 0
+  },
+  "PARASECT": {
+   "front": "mons/PARASECT.png",
+   "back": "mons/back_PARASECT.png",
+   "front_y_offset": 8,
+   "back_y_offset": 7,
+   "elevation": 0
+  },
+  "VENONAT": {
+   "front": "mons/VENONAT.png",
+   "back": "mons/back_VENONAT.png",
+   "front_y_offset": 8,
+   "back_y_offset": 6,
+   "elevation": 0
+  },
+  "VENOMOTH": {
+   "front": "mons/VENOMOTH.png",
+   "back": "mons/back_VENOMOTH.png",
+   "front_y_offset": 2,
+   "back_y_offset": 4,
+   "elevation": 8
+  },
+  "DIGLETT": {
+   "front": "mons/DIGLETT.png",
+   "back": "mons/back_DIGLETT.png",
+   "front_y_offset": 18,
+   "back_y_offset": 16,
+   "elevation": 0
+  },
+  "DUGTRIO": {
+   "front": "mons/DUGTRIO.png",
+   "back": "mons/back_DUGTRIO.png",
+   "front_y_offset": 13,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "MEOWTH": {
+   "front": "mons/MEOWTH.png",
+   "back": "mons/back_MEOWTH.png",
+   "front_y_offset": 12,
+   "back_y_offset": 12,
+   "elevation": 0
+  },
+  "PERSIAN": {
+   "front": "mons/PERSIAN.png",
+   "back": "mons/back_PERSIAN.png",
+   "front_y_offset": 7,
+   "back_y_offset": 7,
+   "elevation": 0
+  },
+  "PSYDUCK": {
+   "front": "mons/PSYDUCK.png",
+   "back": "mons/back_PSYDUCK.png",
+   "front_y_offset": 9,
+   "back_y_offset": 7,
+   "elevation": 0
+  },
+  "GOLDUCK": {
+   "front": "mons/GOLDUCK.png",
+   "back": "mons/back_GOLDUCK.png",
+   "front_y_offset": 2,
+   "back_y_offset": 5,
+   "elevation": 0
+  },
+  "MANKEY": {
+   "front": "mons/MANKEY.png",
+   "back": "mons/back_MANKEY.png",
+   "front_y_offset": 14,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "PRIMEAPE": {
+   "front": "mons/PRIMEAPE.png",
+   "back": "mons/back_PRIMEAPE.png",
+   "front_y_offset": 7,
+   "back_y_offset": 7,
+   "elevation": 0
+  },
+  "GROWLITHE": {
+   "front": "mons/GROWLITHE.png",
+   "back": "mons/back_GROWLITHE.png",
+   "front_y_offset": 11,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "ARCANINE": {
+   "front": "mons/ARCANINE.png",
+   "back": "mons/back_ARCANINE.png",
+   "front_y_offset": 2,
+   "back_y_offset": 6,
+   "elevation": 0
+  },
+  "POLIWAG": {
+   "front": "mons/POLIWAG.png",
+   "back": "mons/back_POLIWAG.png",
+   "front_y_offset": 19,
+   "back_y_offset": 16,
+   "elevation": 0
+  },
+  "POLIWHIRL": {
+   "front": "mons/POLIWHIRL.png",
+   "back": "mons/back_POLIWHIRL.png",
+   "front_y_offset": 10,
+   "back_y_offset": 12,
+   "elevation": 0
+  },
+  "POLIWRATH": {
+   "front": "mons/POLIWRATH.png",
+   "back": "mons/back_POLIWRATH.png",
+   "front_y_offset": 8,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "ABRA": {
+   "front": "mons/ABRA.png",
+   "back": "mons/back_ABRA.png",
+   "front_y_offset": 11,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "KADABRA": {
+   "front": "mons/KADABRA.png",
+   "back": "mons/back_KADABRA.png",
+   "front_y_offset": 5,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "ALAKAZAM": {
+   "front": "mons/ALAKAZAM.png",
+   "back": "mons/back_ALAKAZAM.png",
+   "front_y_offset": 4,
+   "back_y_offset": 5,
+   "elevation": 0
+  },
+  "MACHOP": {
+   "front": "mons/MACHOP.png",
+   "back": "mons/back_MACHOP.png",
+   "front_y_offset": 11,
+   "back_y_offset": 12,
+   "elevation": 0
+  },
+  "MACHOKE": {
+   "front": "mons/MACHOKE.png",
+   "back": "mons/back_MACHOKE.png",
+   "front_y_offset": 6,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "MACHAMP": {
+   "front": "mons/MACHAMP.png",
+   "back": "mons/back_MACHAMP.png",
+   "front_y_offset": 1,
+   "back_y_offset": 4,
+   "elevation": 0
+  },
+  "BELLSPROUT": {
+   "front": "mons/BELLSPROUT.png",
+   "back": "mons/back_BELLSPROUT.png",
+   "front_y_offset": 15,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "WEEPINBELL": {
+   "front": "mons/WEEPINBELL.png",
+   "back": "mons/back_WEEPINBELL.png",
+   "front_y_offset": 11,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "VICTREEBEL": {
+   "front": "mons/VICTREEBEL.png",
+   "back": "mons/back_VICTREEBEL.png",
+   "front_y_offset": 5,
+   "back_y_offset": 6,
+   "elevation": 0
+  },
+  "TENTACOOL": {
+   "front": "mons/TENTACOOL.png",
+   "back": "mons/back_TENTACOOL.png",
+   "front_y_offset": 9,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "TENTACRUEL": {
+   "front": "mons/TENTACRUEL.png",
+   "back": "mons/back_TENTACRUEL.png",
+   "front_y_offset": 4,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "GEODUDE": {
+   "front": "mons/GEODUDE.png",
+   "back": "mons/back_GEODUDE.png",
+   "front_y_offset": 18,
+   "back_y_offset": 11,
+   "elevation": 16
+  },
+  "GRAVELER": {
+   "front": "mons/GRAVELER.png",
+   "back": "mons/back_GRAVELER.png",
+   "front_y_offset": 4,
+   "back_y_offset": 12,
+   "elevation": 0
+  },
+  "GOLEM": {
+   "front": "mons/GOLEM.png",
+   "back": "mons/back_GOLEM.png",
+   "front_y_offset": 5,
+   "back_y_offset": 16,
+   "elevation": 0
+  },
+  "PONYTA": {
+   "front": "mons/PONYTA.png",
+   "back": "mons/back_PONYTA.png",
+   "front_y_offset": 8,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "RAPIDASH": {
+   "front": "mons/RAPIDASH.png",
+   "back": "mons/back_RAPIDASH.png",
+   "front_y_offset": 1,
+   "back_y_offset": 5,
+   "elevation": 0
+  },
+  "SLOWPOKE": {
+   "front": "mons/SLOWPOKE.png",
+   "back": "mons/back_SLOWPOKE.png",
+   "front_y_offset": 11,
+   "back_y_offset": 14,
+   "elevation": 0
+  },
+  "SLOWBRO": {
+   "front": "mons/SLOWBRO.png",
+   "back": "mons/back_SLOWBRO.png",
+   "front_y_offset": 8,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "MAGNEMITE": {
+   "front": "mons/MAGNEMITE.png",
+   "back": "mons/back_MAGNEMITE.png",
+   "front_y_offset": 21,
+   "back_y_offset": 20,
+   "elevation": 16
+  },
+  "MAGNETON": {
+   "front": "mons/MAGNETON.png",
+   "back": "mons/back_MAGNETON.png",
+   "front_y_offset": 8,
+   "back_y_offset": 10,
+   "elevation": 8
+  },
+  "FARFETCHD": {
+   "front": "mons/FARFETCHD.png",
+   "back": "mons/back_FARFETCHD.png",
+   "front_y_offset": 9,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "DODUO": {
+   "front": "mons/DODUO.png",
+   "back": "mons/back_DODUO.png",
+   "front_y_offset": 5,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "DODRIO": {
+   "front": "mons/DODRIO.png",
+   "back": "mons/back_DODRIO.png",
+   "front_y_offset": 0,
+   "back_y_offset": 1,
+   "elevation": 0
+  },
+  "SEEL": {
+   "front": "mons/SEEL.png",
+   "back": "mons/back_SEEL.png",
+   "front_y_offset": 10,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "DEWGONG": {
+   "front": "mons/DEWGONG.png",
+   "back": "mons/back_DEWGONG.png",
+   "front_y_offset": 7,
+   "back_y_offset": 5,
+   "elevation": 0
+  },
+  "GRIMER": {
+   "front": "mons/GRIMER.png",
+   "back": "mons/back_GRIMER.png",
+   "front_y_offset": 12,
+   "back_y_offset": 12,
+   "elevation": 0
+  },
+  "MUK": {
+   "front": "mons/MUK.png",
+   "back": "mons/back_MUK.png",
+   "front_y_offset": 4,
+   "back_y_offset": 5,
+   "elevation": 0
+  },
+  "SHELLDER": {
+   "front": "mons/SHELLDER.png",
+   "back": "mons/back_SHELLDER.png",
+   "front_y_offset": 16,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "CLOYSTER": {
+   "front": "mons/CLOYSTER.png",
+   "back": "mons/back_CLOYSTER.png",
+   "front_y_offset": 5,
+   "back_y_offset": 6,
+   "elevation": 0
+  },
+  "GASTLY": {
+   "front": "mons/GASTLY.png",
+   "back": "mons/back_GASTLY.png",
+   "front_y_offset": 6,
+   "back_y_offset": 14,
+   "elevation": 4
+  },
+  "HAUNTER": {
+   "front": "mons/HAUNTER.png",
+   "back": "mons/back_HAUNTER.png",
+   "front_y_offset": 5,
+   "back_y_offset": 8,
+   "elevation": 4
+  },
+  "GENGAR": {
+   "front": "mons/GENGAR.png",
+   "back": "mons/back_GENGAR.png",
+   "front_y_offset": 5,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "ONIX": {
+   "front": "mons/ONIX.png",
+   "back": "mons/back_ONIX.png",
+   "front_y_offset": 2,
+   "back_y_offset": 0,
+   "elevation": 0
+  },
+  "DROWZEE": {
+   "front": "mons/DROWZEE.png",
+   "back": "mons/back_DROWZEE.png",
+   "front_y_offset": 7,
+   "back_y_offset": 13,
+   "elevation": 0
+  },
+  "HYPNO": {
+   "front": "mons/HYPNO.png",
+   "back": "mons/back_HYPNO.png",
+   "front_y_offset": 4,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "KRABBY": {
+   "front": "mons/KRABBY.png",
+   "back": "mons/back_KRABBY.png",
+   "front_y_offset": 13,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "KINGLER": {
+   "front": "mons/KINGLER.png",
+   "back": "mons/back_KINGLER.png",
+   "front_y_offset": 3,
+   "back_y_offset": 4,
+   "elevation": 0
+  },
+  "VOLTORB": {
+   "front": "mons/VOLTORB.png",
+   "back": "mons/back_VOLTORB.png",
+   "front_y_offset": 19,
+   "back_y_offset": 14,
+   "elevation": 10
+  },
+  "ELECTRODE": {
+   "front": "mons/ELECTRODE.png",
+   "back": "mons/back_ELECTRODE.png",
+   "front_y_offset": 14,
+   "back_y_offset": 13,
+   "elevation": 12
+  },
+  "EXEGGCUTE": {
+   "front": "mons/EXEGGCUTE.png",
+   "back": "mons/back_EXEGGCUTE.png",
+   "front_y_offset": 7,
+   "back_y_offset": 13,
+   "elevation": 0
+  },
+  "EXEGGUTOR": {
+   "front": "mons/EXEGGUTOR.png",
+   "back": "mons/back_EXEGGUTOR.png",
+   "front_y_offset": 0,
+   "back_y_offset": 4,
+   "elevation": 0
+  },
+  "CUBONE": {
+   "front": "mons/CUBONE.png",
+   "back": "mons/back_CUBONE.png",
+   "front_y_offset": 15,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "MAROWAK": {
+   "front": "mons/MAROWAK.png",
+   "back": "mons/back_MAROWAK.png",
+   "front_y_offset": 11,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "HITMONLEE": {
+   "front": "mons/HITMONLEE.png",
+   "back": "mons/back_HITMONLEE.png",
+   "front_y_offset": 4,
+   "back_y_offset": 12,
+   "elevation": 0
+  },
+  "HITMONCHAN": {
+   "front": "mons/HITMONCHAN.png",
+   "back": "mons/back_HITMONCHAN.png",
+   "front_y_offset": 4,
+   "back_y_offset": 12,
+   "elevation": 0
+  },
+  "LICKITUNG": {
+   "front": "mons/LICKITUNG.png",
+   "back": "mons/back_LICKITUNG.png",
+   "front_y_offset": 8,
+   "back_y_offset": 14,
+   "elevation": 0
+  },
+  "KOFFING": {
+   "front": "mons/KOFFING.png",
+   "back": "mons/back_KOFFING.png",
+   "front_y_offset": 8,
+   "back_y_offset": 9,
+   "elevation": 8
+  },
+  "WEEZING": {
+   "front": "mons/WEEZING.png",
+   "back": "mons/back_WEEZING.png",
+   "front_y_offset": 2,
+   "back_y_offset": 6,
+   "elevation": 6
+  },
+  "RHYHORN": {
+   "front": "mons/RHYHORN.png",
+   "back": "mons/back_RHYHORN.png",
+   "front_y_offset": 9,
+   "back_y_offset": 12,
+   "elevation": 0
+  },
+  "RHYDON": {
+   "front": "mons/RHYDON.png",
+   "back": "mons/back_RHYDON.png",
+   "front_y_offset": 2,
+   "back_y_offset": 3,
+   "elevation": 0
+  },
+  "CHANSEY": {
+   "front": "mons/CHANSEY.png",
+   "back": "mons/back_CHANSEY.png",
+   "front_y_offset": 9,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "TANGELA": {
+   "front": "mons/TANGELA.png",
+   "back": "mons/back_TANGELA.png",
+   "front_y_offset": 7,
+   "back_y_offset": 14,
+   "elevation": 0
+  },
+  "KANGASKHAN": {
+   "front": "mons/KANGASKHAN.png",
+   "back": "mons/back_KANGASKHAN.png",
+   "front_y_offset": 0,
+   "back_y_offset": 5,
+   "elevation": 0
+  },
+  "HORSEA": {
+   "front": "mons/HORSEA.png",
+   "back": "mons/back_HORSEA.png",
+   "front_y_offset": 15,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "SEADRA": {
+   "front": "mons/SEADRA.png",
+   "back": "mons/back_SEADRA.png",
+   "front_y_offset": 7,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "GOLDEEN": {
+   "front": "mons/GOLDEEN.png",
+   "back": "mons/back_GOLDEEN.png",
+   "front_y_offset": 10,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "SEAKING": {
+   "front": "mons/SEAKING.png",
+   "back": "mons/back_SEAKING.png",
+   "front_y_offset": 4,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "STARYU": {
+   "front": "mons/STARYU.png",
+   "back": "mons/back_STARYU.png",
+   "front_y_offset": 10,
+   "back_y_offset": 13,
+   "elevation": 0
+  },
+  "STARMIE": {
+   "front": "mons/STARMIE.png",
+   "back": "mons/back_STARMIE.png",
+   "front_y_offset": 6,
+   "back_y_offset": 14,
+   "elevation": 0
+  },
+  "MR_MIME": {
+   "front": "mons/MR_MIME.png",
+   "back": "mons/back_MR_MIME.png",
+   "front_y_offset": 8,
+   "back_y_offset": 13,
+   "elevation": 0
+  },
+  "SCYTHER": {
+   "front": "mons/SCYTHER.png",
+   "back": "mons/back_SCYTHER.png",
+   "front_y_offset": 0,
+   "back_y_offset": 7,
+   "elevation": 0
+  },
+  "JYNX": {
+   "front": "mons/JYNX.png",
+   "back": "mons/back_JYNX.png",
+   "front_y_offset": 4,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "ELECTABUZZ": {
+   "front": "mons/ELECTABUZZ.png",
+   "back": "mons/back_ELECTABUZZ.png",
+   "front_y_offset": 2,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "MAGMAR": {
+   "front": "mons/MAGMAR.png",
+   "back": "mons/back_MAGMAR.png",
+   "front_y_offset": 4,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "PINSIR": {
+   "front": "mons/PINSIR.png",
+   "back": "mons/back_PINSIR.png",
+   "front_y_offset": 4,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "TAUROS": {
+   "front": "mons/TAUROS.png",
+   "back": "mons/back_TAUROS.png",
+   "front_y_offset": 0,
+   "back_y_offset": 13,
+   "elevation": 0
+  },
+  "MAGIKARP": {
+   "front": "mons/MAGIKARP.png",
+   "back": "mons/back_MAGIKARP.png",
+   "front_y_offset": 6,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "GYARADOS": {
+   "front": "mons/GYARADOS.png",
+   "back": "mons/back_GYARADOS.png",
+   "front_y_offset": 8,
+   "back_y_offset": 0,
+   "elevation": 0
+  },
+  "LAPRAS": {
+   "front": "mons/LAPRAS.png",
+   "back": "mons/back_LAPRAS.png",
+   "front_y_offset": 13,
+   "back_y_offset": 4,
+   "elevation": 0
+  },
+  "DITTO": {
+   "front": "mons/DITTO.png",
+   "back": "mons/back_DITTO.png",
+   "front_y_offset": 17,
+   "back_y_offset": 17,
+   "elevation": 0
+  },
+  "EEVEE": {
+   "front": "mons/EEVEE.png",
+   "back": "mons/back_EEVEE.png",
+   "front_y_offset": 9,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "VAPOREON": {
+   "front": "mons/VAPOREON.png",
+   "back": "mons/back_VAPOREON.png",
+   "front_y_offset": 6,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "JOLTEON": {
+   "front": "mons/JOLTEON.png",
+   "back": "mons/back_JOLTEON.png",
+   "front_y_offset": 9,
+   "back_y_offset": 6,
+   "elevation": 0
+  },
+  "FLAREON": {
+   "front": "mons/FLAREON.png",
+   "back": "mons/back_FLAREON.png",
+   "front_y_offset": 10,
+   "back_y_offset": 5,
+   "elevation": 0
+  },
+  "PORYGON": {
+   "front": "mons/PORYGON.png",
+   "back": "mons/back_PORYGON.png",
+   "front_y_offset": 13,
+   "back_y_offset": 13,
+   "elevation": 0
+  },
+  "OMANYTE": {
+   "front": "mons/OMANYTE.png",
+   "back": "mons/back_OMANYTE.png",
+   "front_y_offset": 15,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "OMASTAR": {
+   "front": "mons/OMASTAR.png",
+   "back": "mons/back_OMASTAR.png",
+   "front_y_offset": 7,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "KABUTO": {
+   "front": "mons/KABUTO.png",
+   "back": "mons/back_KABUTO.png",
+   "front_y_offset": 17,
+   "back_y_offset": 13,
+   "elevation": 0
+  },
+  "KABUTOPS": {
+   "front": "mons/KABUTOPS.png",
+   "back": "mons/back_KABUTOPS.png",
+   "front_y_offset": 3,
+   "back_y_offset": 5,
+   "elevation": 0
+  },
+  "AERODACTYL": {
+   "front": "mons/AERODACTYL.png",
+   "back": "mons/back_AERODACTYL.png",
+   "front_y_offset": 1,
+   "back_y_offset": 8,
+   "elevation": 7
+  },
+  "SNORLAX": {
+   "front": "mons/SNORLAX.png",
+   "back": "mons/back_SNORLAX.png",
+   "front_y_offset": 5,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "ARTICUNO": {
+   "front": "mons/ARTICUNO.png",
+   "back": "mons/back_ARTICUNO.png",
+   "front_y_offset": 3,
+   "back_y_offset": 12,
+   "elevation": 6
+  },
+  "ZAPDOS": {
+   "front": "mons/ZAPDOS.png",
+   "back": "mons/back_ZAPDOS.png",
+   "front_y_offset": 4,
+   "back_y_offset": 11,
+   "elevation": 8
+  },
+  "MOLTRES": {
+   "front": "mons/MOLTRES.png",
+   "back": "mons/back_MOLTRES.png",
+   "front_y_offset": 0,
+   "back_y_offset": 4,
+   "elevation": 5
+  },
+  "DRATINI": {
+   "front": "mons/DRATINI.png",
+   "back": "mons/back_DRATINI.png",
+   "front_y_offset": 14,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "DRAGONAIR": {
+   "front": "mons/DRAGONAIR.png",
+   "back": "mons/back_DRAGONAIR.png",
+   "front_y_offset": 6,
+   "back_y_offset": 0,
+   "elevation": 0
+  },
+  "DRAGONITE": {
+   "front": "mons/DRAGONITE.png",
+   "back": "mons/back_DRAGONITE.png",
+   "front_y_offset": 0,
+   "back_y_offset": 6,
+   "elevation": 6
+  },
+  "MEWTWO": {
+   "front": "mons/MEWTWO.png",
+   "back": "mons/back_MEWTWO.png",
+   "front_y_offset": 0,
+   "back_y_offset": 1,
+   "elevation": 0
+  },
+  "MEW": {
+   "front": "mons/MEW.png",
+   "back": "mons/back_MEW.png",
+   "front_y_offset": 13,
+   "back_y_offset": 8,
+   "elevation": 8
+  },
+  "CHIKORITA": {
+   "front": "mons/CHIKORITA.png",
+   "back": "mons/back_CHIKORITA.png",
+   "front_y_offset": 13,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "BAYLEEF": {
+   "front": "mons/BAYLEEF.png",
+   "back": "mons/back_BAYLEEF.png",
+   "front_y_offset": 4,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "MEGANIUM": {
+   "front": "mons/MEGANIUM.png",
+   "back": "mons/back_MEGANIUM.png",
+   "front_y_offset": 0,
+   "back_y_offset": 0,
+   "elevation": 0
+  },
+  "CYNDAQUIL": {
+   "front": "mons/CYNDAQUIL.png",
+   "back": "mons/back_CYNDAQUIL.png",
+   "front_y_offset": 14,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "QUILAVA": {
+   "front": "mons/QUILAVA.png",
+   "back": "mons/back_QUILAVA.png",
+   "front_y_offset": 8,
+   "back_y_offset": 4,
+   "elevation": 0
+  },
+  "TYPHLOSION": {
+   "front": "mons/TYPHLOSION.png",
+   "back": "mons/back_TYPHLOSION.png",
+   "front_y_offset": 0,
+   "back_y_offset": 4,
+   "elevation": 0
+  },
+  "TOTODILE": {
+   "front": "mons/TOTODILE.png",
+   "back": "mons/back_TOTODILE.png",
+   "front_y_offset": 15,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "CROCONAW": {
+   "front": "mons/CROCONAW.png",
+   "back": "mons/back_CROCONAW.png",
+   "front_y_offset": 6,
+   "back_y_offset": 7,
+   "elevation": 0
+  },
+  "FERALIGATR": {
+   "front": "mons/FERALIGATR.png",
+   "back": "mons/back_FERALIGATR.png",
+   "front_y_offset": 0,
+   "back_y_offset": 1,
+   "elevation": 0
+  },
+  "SENTRET": {
+   "front": "mons/SENTRET.png",
+   "back": "mons/back_SENTRET.png",
+   "front_y_offset": 4,
+   "back_y_offset": 5,
+   "elevation": 0
+  },
+  "FURRET": {
+   "front": "mons/FURRET.png",
+   "back": "mons/back_FURRET.png",
+   "front_y_offset": 7,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "HOOTHOOT": {
+   "front": "mons/HOOTHOOT.png",
+   "back": "mons/back_HOOTHOOT.png",
+   "front_y_offset": 13,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "NOCTOWL": {
+   "front": "mons/NOCTOWL.png",
+   "back": "mons/back_NOCTOWL.png",
+   "front_y_offset": 3,
+   "back_y_offset": 3,
+   "elevation": 0
+  },
+  "LEDYBA": {
+   "front": "mons/LEDYBA.png",
+   "back": "mons/back_LEDYBA.png",
+   "front_y_offset": 12,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "LEDIAN": {
+   "front": "mons/LEDIAN.png",
+   "back": "mons/back_LEDIAN.png",
+   "front_y_offset": 4,
+   "back_y_offset": 7,
+   "elevation": 8
+  },
+  "SPINARAK": {
+   "front": "mons/SPINARAK.png",
+   "back": "mons/back_SPINARAK.png",
+   "front_y_offset": 19,
+   "back_y_offset": 21,
+   "elevation": 0
+  },
+  "ARIADOS": {
+   "front": "mons/ARIADOS.png",
+   "back": "mons/back_ARIADOS.png",
+   "front_y_offset": 5,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "CROBAT": {
+   "front": "mons/CROBAT.png",
+   "back": "mons/back_CROBAT.png",
+   "front_y_offset": 0,
+   "back_y_offset": 5,
+   "elevation": 6
+  },
+  "CHINCHOU": {
+   "front": "mons/CHINCHOU.png",
+   "back": "mons/back_CHINCHOU.png",
+   "front_y_offset": 16,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "LANTURN": {
+   "front": "mons/LANTURN.png",
+   "back": "mons/back_LANTURN.png",
+   "front_y_offset": 11,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "PICHU": {
+   "front": "mons/PICHU.png",
+   "back": "mons/back_PICHU.png",
+   "front_y_offset": 12,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "CLEFFA": {
+   "front": "mons/CLEFFA.png",
+   "back": "mons/back_CLEFFA.png",
+   "front_y_offset": 20,
+   "back_y_offset": 15,
+   "elevation": 0
+  },
+  "IGGLYBUFF": {
+   "front": "mons/IGGLYBUFF.png",
+   "back": "mons/back_IGGLYBUFF.png",
+   "front_y_offset": 18,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "TOGEPI": {
+   "front": "mons/TOGEPI.png",
+   "back": "mons/back_TOGEPI.png",
+   "front_y_offset": 20,
+   "back_y_offset": 16,
+   "elevation": 0
+  },
+  "TOGETIC": {
+   "front": "mons/TOGETIC.png",
+   "back": "mons/back_TOGETIC.png",
+   "front_y_offset": 9,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "NATU": {
+   "front": "mons/NATU.png",
+   "back": "mons/back_NATU.png",
+   "front_y_offset": 20,
+   "back_y_offset": 17,
+   "elevation": 0
+  },
+  "XATU": {
+   "front": "mons/XATU.png",
+   "back": "mons/back_XATU.png",
+   "front_y_offset": 7,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "MAREEP": {
+   "front": "mons/MAREEP.png",
+   "back": "mons/back_MAREEP.png",
+   "front_y_offset": 16,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "FLAAFFY": {
+   "front": "mons/FLAAFFY.png",
+   "back": "mons/back_FLAAFFY.png",
+   "front_y_offset": 10,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "AMPHAROS": {
+   "front": "mons/AMPHAROS.png",
+   "back": "mons/back_AMPHAROS.png",
+   "front_y_offset": 5,
+   "back_y_offset": 1,
+   "elevation": 0
+  },
+  "BELLOSSOM": {
+   "front": "mons/BELLOSSOM.png",
+   "back": "mons/back_BELLOSSOM.png",
+   "front_y_offset": 14,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "MARILL": {
+   "front": "mons/MARILL.png",
+   "back": "mons/back_MARILL.png",
+   "front_y_offset": 14,
+   "back_y_offset": 12,
+   "elevation": 0
+  },
+  "AZUMARILL": {
+   "front": "mons/AZUMARILL.png",
+   "back": "mons/back_AZUMARILL.png",
+   "front_y_offset": 9,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "SUDOWOODO": {
+   "front": "mons/SUDOWOODO.png",
+   "back": "mons/back_SUDOWOODO.png",
+   "front_y_offset": 6,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "POLITOED": {
+   "front": "mons/POLITOED.png",
+   "back": "mons/back_POLITOED.png",
+   "front_y_offset": 6,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "HOPPIP": {
+   "front": "mons/HOPPIP.png",
+   "back": "mons/back_HOPPIP.png",
+   "front_y_offset": 10,
+   "back_y_offset": 11,
+   "elevation": 11
+  },
+  "SKIPLOOM": {
+   "front": "mons/SKIPLOOM.png",
+   "back": "mons/back_SKIPLOOM.png",
+   "front_y_offset": 15,
+   "back_y_offset": 13,
+   "elevation": 12
+  },
+  "JUMPLUFF": {
+   "front": "mons/JUMPLUFF.png",
+   "back": "mons/back_JUMPLUFF.png",
+   "front_y_offset": 7,
+   "back_y_offset": 4,
+   "elevation": 9
+  },
+  "AIPOM": {
+   "front": "mons/AIPOM.png",
+   "back": "mons/back_AIPOM.png",
+   "front_y_offset": 3,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "SUNKERN": {
+   "front": "mons/SUNKERN.png",
+   "back": "mons/back_SUNKERN.png",
+   "front_y_offset": 16,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "SUNFLORA": {
+   "front": "mons/SUNFLORA.png",
+   "back": "mons/back_SUNFLORA.png",
+   "front_y_offset": 8,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "YANMA": {
+   "front": "mons/YANMA.png",
+   "back": "mons/back_YANMA.png",
+   "front_y_offset": 10,
+   "back_y_offset": 4,
+   "elevation": 8
+  },
+  "WOOPER": {
+   "front": "mons/WOOPER.png",
+   "back": "mons/back_WOOPER.png",
+   "front_y_offset": 16,
+   "back_y_offset": 15,
+   "elevation": 0
+  },
+  "QUAGSIRE": {
+   "front": "mons/QUAGSIRE.png",
+   "back": "mons/back_QUAGSIRE.png",
+   "front_y_offset": 7,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "ESPEON": {
+   "front": "mons/ESPEON.png",
+   "back": "mons/back_ESPEON.png",
+   "front_y_offset": 8,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "UMBREON": {
+   "front": "mons/UMBREON.png",
+   "back": "mons/back_UMBREON.png",
+   "front_y_offset": 8,
+   "back_y_offset": 4,
+   "elevation": 0
+  },
+  "MURKROW": {
+   "front": "mons/MURKROW.png",
+   "back": "mons/back_MURKROW.png",
+   "front_y_offset": 11,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "SLOWKING": {
+   "front": "mons/SLOWKING.png",
+   "back": "mons/back_SLOWKING.png",
+   "front_y_offset": 1,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "MISDREAVUS": {
+   "front": "mons/MISDREAVUS.png",
+   "back": "mons/back_MISDREAVUS.png",
+   "front_y_offset": 12,
+   "back_y_offset": 10,
+   "elevation": 8
+  },
+  "UNOWN": {
+   "front": "mons/UNOWN.png",
+   "back": "mons/back_UNOWN.png",
+   "front_y_offset": 15,
+   "back_y_offset": 8,
+   "elevation": 8
+  },
+  "WOBBUFFET": {
+   "front": "mons/WOBBUFFET.png",
+   "back": "mons/back_WOBBUFFET.png",
+   "front_y_offset": 6,
+   "back_y_offset": 12,
+   "elevation": 0
+  },
+  "GIRAFARIG": {
+   "front": "mons/GIRAFARIG.png",
+   "back": "mons/back_GIRAFARIG.png",
+   "front_y_offset": 3,
+   "back_y_offset": 5,
+   "elevation": 0
+  },
+  "PINECO": {
+   "front": "mons/PINECO.png",
+   "back": "mons/back_PINECO.png",
+   "front_y_offset": 10,
+   "back_y_offset": 15,
+   "elevation": 0
+  },
+  "FORRETRESS": {
+   "front": "mons/FORRETRESS.png",
+   "back": "mons/back_FORRETRESS.png",
+   "front_y_offset": 9,
+   "back_y_offset": 16,
+   "elevation": 0
+  },
+  "DUNSPARCE": {
+   "front": "mons/DUNSPARCE.png",
+   "back": "mons/back_DUNSPARCE.png",
+   "front_y_offset": 17,
+   "back_y_offset": 15,
+   "elevation": 0
+  },
+  "GLIGAR": {
+   "front": "mons/GLIGAR.png",
+   "back": "mons/back_GLIGAR.png",
+   "front_y_offset": 3,
+   "back_y_offset": 5,
+   "elevation": 6
+  },
+  "STEELIX": {
+   "front": "mons/STEELIX.png",
+   "back": "mons/back_STEELIX.png",
+   "front_y_offset": 0,
+   "back_y_offset": 0,
+   "elevation": 0
+  },
+  "SNUBBULL": {
+   "front": "mons/SNUBBULL.png",
+   "back": "mons/back_SNUBBULL.png",
+   "front_y_offset": 13,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "GRANBULL": {
+   "front": "mons/GRANBULL.png",
+   "back": "mons/back_GRANBULL.png",
+   "front_y_offset": 6,
+   "back_y_offset": 5,
+   "elevation": 0
+  },
+  "QWILFISH": {
+   "front": "mons/QWILFISH.png",
+   "back": "mons/back_QWILFISH.png",
+   "front_y_offset": 10,
+   "back_y_offset": 7,
+   "elevation": 0
+  },
+  "SCIZOR": {
+   "front": "mons/SCIZOR.png",
+   "back": "mons/back_SCIZOR.png",
+   "front_y_offset": 0,
+   "back_y_offset": 4,
+   "elevation": 0
+  },
+  "SHUCKLE": {
+   "front": "mons/SHUCKLE.png",
+   "back": "mons/back_SHUCKLE.png",
+   "front_y_offset": 9,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "HERACROSS": {
+   "front": "mons/HERACROSS.png",
+   "back": "mons/back_HERACROSS.png",
+   "front_y_offset": 3,
+   "back_y_offset": 4,
+   "elevation": 0
+  },
+  "SNEASEL": {
+   "front": "mons/SNEASEL.png",
+   "back": "mons/back_SNEASEL.png",
+   "front_y_offset": 5,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "TEDDIURSA": {
+   "front": "mons/TEDDIURSA.png",
+   "back": "mons/back_TEDDIURSA.png",
+   "front_y_offset": 13,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "URSARING": {
+   "front": "mons/URSARING.png",
+   "back": "mons/back_URSARING.png",
+   "front_y_offset": 1,
+   "back_y_offset": 3,
+   "elevation": 0
+  },
+  "SLUGMA": {
+   "front": "mons/SLUGMA.png",
+   "back": "mons/back_SLUGMA.png",
+   "front_y_offset": 13,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "MAGCARGO": {
+   "front": "mons/MAGCARGO.png",
+   "back": "mons/back_MAGCARGO.png",
+   "front_y_offset": 13,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "SWINUB": {
+   "front": "mons/SWINUB.png",
+   "back": "mons/back_SWINUB.png",
+   "front_y_offset": 20,
+   "back_y_offset": 21,
+   "elevation": 0
+  },
+  "PILOSWINE": {
+   "front": "mons/PILOSWINE.png",
+   "back": "mons/back_PILOSWINE.png",
+   "front_y_offset": 8,
+   "back_y_offset": 13,
+   "elevation": 0
+  },
+  "CORSOLA": {
+   "front": "mons/CORSOLA.png",
+   "back": "mons/back_CORSOLA.png",
+   "front_y_offset": 12,
+   "back_y_offset": 12,
+   "elevation": 0
+  },
+  "REMORAID": {
+   "front": "mons/REMORAID.png",
+   "back": "mons/back_REMORAID.png",
+   "front_y_offset": 14,
+   "back_y_offset": 13,
+   "elevation": 0
+  },
+  "OCTILLERY": {
+   "front": "mons/OCTILLERY.png",
+   "back": "mons/back_OCTILLERY.png",
+   "front_y_offset": 10,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "DELIBIRD": {
+   "front": "mons/DELIBIRD.png",
+   "back": "mons/back_DELIBIRD.png",
+   "front_y_offset": 8,
+   "back_y_offset": 6,
+   "elevation": 0
+  },
+  "MANTINE": {
+   "front": "mons/MANTINE.png",
+   "back": "mons/back_MANTINE.png",
+   "front_y_offset": 1,
+   "back_y_offset": 7,
+   "elevation": 0
+  },
+  "SKARMORY": {
+   "front": "mons/SKARMORY.png",
+   "back": "mons/back_SKARMORY.png",
+   "front_y_offset": 0,
+   "back_y_offset": 4,
+   "elevation": 0
+  },
+  "HOUNDOUR": {
+   "front": "mons/HOUNDOUR.png",
+   "back": "mons/back_HOUNDOUR.png",
+   "front_y_offset": 11,
+   "back_y_offset": 12,
+   "elevation": 0
+  },
+  "HOUNDOOM": {
+   "front": "mons/HOUNDOOM.png",
+   "back": "mons/back_HOUNDOOM.png",
+   "front_y_offset": 5,
+   "back_y_offset": 7,
+   "elevation": 0
+  },
+  "KINGDRA": {
+   "front": "mons/KINGDRA.png",
+   "back": "mons/back_KINGDRA.png",
+   "front_y_offset": 4,
+   "back_y_offset": 6,
+   "elevation": 0
+  },
+  "PHANPY": {
+   "front": "mons/PHANPY.png",
+   "back": "mons/back_PHANPY.png",
+   "front_y_offset": 16,
+   "back_y_offset": 14,
+   "elevation": 0
+  },
+  "DONPHAN": {
+   "front": "mons/DONPHAN.png",
+   "back": "mons/back_DONPHAN.png",
+   "front_y_offset": 8,
+   "back_y_offset": 13,
+   "elevation": 0
+  },
+  "PORYGON2": {
+   "front": "mons/PORYGON2.png",
+   "back": "mons/back_PORYGON2.png",
+   "front_y_offset": 15,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "STANTLER": {
+   "front": "mons/STANTLER.png",
+   "back": "mons/back_STANTLER.png",
+   "front_y_offset": 0,
+   "back_y_offset": 3,
+   "elevation": 0
+  },
+  "SMEARGLE": {
+   "front": "mons/SMEARGLE.png",
+   "back": "mons/back_SMEARGLE.png",
+   "front_y_offset": 6,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "TYROGUE": {
+   "front": "mons/TYROGUE.png",
+   "back": "mons/back_TYROGUE.png",
+   "front_y_offset": 9,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "HITMONTOP": {
+   "front": "mons/HITMONTOP.png",
+   "back": "mons/back_HITMONTOP.png",
+   "front_y_offset": 5,
+   "back_y_offset": 5,
+   "elevation": 0
+  },
+  "SMOOCHUM": {
+   "front": "mons/SMOOCHUM.png",
+   "back": "mons/back_SMOOCHUM.png",
+   "front_y_offset": 15,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "ELEKID": {
+   "front": "mons/ELEKID.png",
+   "back": "mons/back_ELEKID.png",
+   "front_y_offset": 10,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "MAGBY": {
+   "front": "mons/MAGBY.png",
+   "back": "mons/back_MAGBY.png",
+   "front_y_offset": 13,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "MILTANK": {
+   "front": "mons/MILTANK.png",
+   "back": "mons/back_MILTANK.png",
+   "front_y_offset": 4,
+   "back_y_offset": 7,
+   "elevation": 0
+  },
+  "BLISSEY": {
+   "front": "mons/BLISSEY.png",
+   "back": "mons/back_BLISSEY.png",
+   "front_y_offset": 6,
+   "back_y_offset": 13,
+   "elevation": 0
+  },
+  "RAIKOU": {
+   "front": "mons/RAIKOU.png",
+   "back": "mons/back_RAIKOU.png",
+   "front_y_offset": 0,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "ENTEI": {
+   "front": "mons/ENTEI.png",
+   "back": "mons/back_ENTEI.png",
+   "front_y_offset": 0,
+   "back_y_offset": 6,
+   "elevation": 0
+  },
+  "SUICUNE": {
+   "front": "mons/SUICUNE.png",
+   "back": "mons/back_SUICUNE.png",
+   "front_y_offset": 0,
+   "back_y_offset": 3,
+   "elevation": 0
+  },
+  "LARVITAR": {
+   "front": "mons/LARVITAR.png",
+   "back": "mons/back_LARVITAR.png",
+   "front_y_offset": 9,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "PUPITAR": {
+   "front": "mons/PUPITAR.png",
+   "back": "mons/back_PUPITAR.png",
+   "front_y_offset": 9,
+   "back_y_offset": 5,
+   "elevation": 0
+  },
+  "TYRANITAR": {
+   "front": "mons/TYRANITAR.png",
+   "back": "mons/back_TYRANITAR.png",
+   "front_y_offset": 0,
+   "back_y_offset": 0,
+   "elevation": 0
+  },
+  "LUGIA": {
+   "front": "mons/LUGIA.png",
+   "back": "mons/back_LUGIA.png",
+   "front_y_offset": 0,
+   "back_y_offset": 1,
+   "elevation": 6
+  },
+  "HO_OH": {
+   "front": "mons/HO_OH.png",
+   "back": "mons/back_HO_OH.png",
+   "front_y_offset": 0,
+   "back_y_offset": 1,
+   "elevation": 6
+  },
+  "CELEBI": {
+   "front": "mons/CELEBI.png",
+   "back": "mons/back_CELEBI.png",
+   "front_y_offset": 14,
+   "back_y_offset": 8,
+   "elevation": 15
+  },
+  "TREECKO": {
+   "front": "mons/TREECKO.png",
+   "back": "mons/back_TREECKO.png",
+   "front_y_offset": 8,
+   "back_y_offset": 6,
+   "elevation": 0
+  },
+  "GROVYLE": {
+   "front": "mons/GROVYLE.png",
+   "back": "mons/back_GROVYLE.png",
+   "front_y_offset": 4,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "SCEPTILE": {
+   "front": "mons/SCEPTILE.png",
+   "back": "mons/back_SCEPTILE.png",
+   "front_y_offset": 0,
+   "back_y_offset": 1,
+   "elevation": 0
+  },
+  "TORCHIC": {
+   "front": "mons/TORCHIC.png",
+   "back": "mons/back_TORCHIC.png",
+   "front_y_offset": 8,
+   "back_y_offset": 5,
+   "elevation": 0
+  },
+  "COMBUSKEN": {
+   "front": "mons/COMBUSKEN.png",
+   "back": "mons/back_COMBUSKEN.png",
+   "front_y_offset": 1,
+   "back_y_offset": 0,
+   "elevation": 0
+  },
+  "BLAZIKEN": {
+   "front": "mons/BLAZIKEN.png",
+   "back": "mons/back_BLAZIKEN.png",
+   "front_y_offset": 0,
+   "back_y_offset": 0,
+   "elevation": 0
+  },
+  "MUDKIP": {
+   "front": "mons/MUDKIP.png",
+   "back": "mons/back_MUDKIP.png",
+   "front_y_offset": 12,
+   "back_y_offset": 5,
+   "elevation": 0
+  },
+  "MARSHTOMP": {
+   "front": "mons/MARSHTOMP.png",
+   "back": "mons/back_MARSHTOMP.png",
+   "front_y_offset": 6,
+   "back_y_offset": 4,
+   "elevation": 0
+  },
+  "SWAMPERT": {
+   "front": "mons/SWAMPERT.png",
+   "back": "mons/back_SWAMPERT.png",
+   "front_y_offset": 0,
+   "back_y_offset": 5,
+   "elevation": 0
+  },
+  "POOCHYENA": {
+   "front": "mons/POOCHYENA.png",
+   "back": "mons/back_POOCHYENA.png",
+   "front_y_offset": 12,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "MIGHTYENA": {
+   "front": "mons/MIGHTYENA.png",
+   "back": "mons/back_MIGHTYENA.png",
+   "front_y_offset": 4,
+   "back_y_offset": 4,
+   "elevation": 0
+  },
+  "ZIGZAGOON": {
+   "front": "mons/ZIGZAGOON.png",
+   "back": "mons/back_ZIGZAGOON.png",
+   "front_y_offset": 15,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "LINOONE": {
+   "front": "mons/LINOONE.png",
+   "back": "mons/back_LINOONE.png",
+   "front_y_offset": 3,
+   "back_y_offset": 15,
+   "elevation": 0
+  },
+  "WURMPLE": {
+   "front": "mons/WURMPLE.png",
+   "back": "mons/back_WURMPLE.png",
+   "front_y_offset": 14,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "SILCOON": {
+   "front": "mons/SILCOON.png",
+   "back": "mons/back_SILCOON.png",
+   "front_y_offset": 17,
+   "back_y_offset": 21,
+   "elevation": 0
+  },
+  "BEAUTIFLY": {
+   "front": "mons/BEAUTIFLY.png",
+   "back": "mons/back_BEAUTIFLY.png",
+   "front_y_offset": 9,
+   "back_y_offset": 0,
+   "elevation": 8
+  },
+  "CASCOON": {
+   "front": "mons/CASCOON.png",
+   "back": "mons/back_CASCOON.png",
+   "front_y_offset": 16,
+   "back_y_offset": 20,
+   "elevation": 0
+  },
+  "DUSTOX": {
+   "front": "mons/DUSTOX.png",
+   "back": "mons/back_DUSTOX.png",
+   "front_y_offset": 15,
+   "back_y_offset": 20,
+   "elevation": 10
+  },
+  "LOTAD": {
+   "front": "mons/LOTAD.png",
+   "back": "mons/back_LOTAD.png",
+   "front_y_offset": 14,
+   "back_y_offset": 15,
+   "elevation": 0
+  },
+  "LOMBRE": {
+   "front": "mons/LOMBRE.png",
+   "back": "mons/back_LOMBRE.png",
+   "front_y_offset": 9,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "LUDICOLO": {
+   "front": "mons/LUDICOLO.png",
+   "back": "mons/back_LUDICOLO.png",
+   "front_y_offset": 0,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "SEEDOT": {
+   "front": "mons/SEEDOT.png",
+   "back": "mons/back_SEEDOT.png",
+   "front_y_offset": 16,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "NUZLEAF": {
+   "front": "mons/NUZLEAF.png",
+   "back": "mons/back_NUZLEAF.png",
+   "front_y_offset": 8,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "SHIFTRY": {
+   "front": "mons/SHIFTRY.png",
+   "back": "mons/back_SHIFTRY.png",
+   "front_y_offset": 2,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "NINCADA": {
+   "front": "mons/NINCADA.png",
+   "back": "mons/back_NINCADA.png",
+   "front_y_offset": 18,
+   "back_y_offset": 20,
+   "elevation": 0
+  },
+  "NINJASK": {
+   "front": "mons/NINJASK.png",
+   "back": "mons/back_NINJASK.png",
+   "front_y_offset": 10,
+   "back_y_offset": 8,
+   "elevation": 10
+  },
+  "SHEDINJA": {
+   "front": "mons/SHEDINJA.png",
+   "back": "mons/back_SHEDINJA.png",
+   "front_y_offset": 10,
+   "back_y_offset": 6,
+   "elevation": 8
+  },
+  "TAILLOW": {
+   "front": "mons/TAILLOW.png",
+   "back": "mons/back_TAILLOW.png",
+   "front_y_offset": 16,
+   "back_y_offset": 17,
+   "elevation": 0
+  },
+  "SWELLOW": {
+   "front": "mons/SWELLOW.png",
+   "back": "mons/back_SWELLOW.png",
+   "front_y_offset": 6,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "SHROOMISH": {
+   "front": "mons/SHROOMISH.png",
+   "back": "mons/back_SHROOMISH.png",
+   "front_y_offset": 16,
+   "back_y_offset": 13,
+   "elevation": 0
+  },
+  "BRELOOM": {
+   "front": "mons/BRELOOM.png",
+   "back": "mons/back_BRELOOM.png",
+   "front_y_offset": 4,
+   "back_y_offset": 4,
+   "elevation": 0
+  },
+  "SPINDA": {
+   "front": "mons/SPINDA.png",
+   "back": "mons/back_SPINDA.png",
+   "front_y_offset": 8,
+   "back_y_offset": 4,
+   "elevation": 0
+  },
+  "WINGULL": {
+   "front": "mons/WINGULL.png",
+   "back": "mons/back_WINGULL.png",
+   "front_y_offset": 24,
+   "back_y_offset": 14,
+   "elevation": 16
+  },
+  "PELIPPER": {
+   "front": "mons/PELIPPER.png",
+   "back": "mons/back_PELIPPER.png",
+   "front_y_offset": 4,
+   "back_y_offset": 6,
+   "elevation": 8
+  },
+  "SURSKIT": {
+   "front": "mons/SURSKIT.png",
+   "back": "mons/back_SURSKIT.png",
+   "front_y_offset": 15,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "MASQUERAIN": {
+   "front": "mons/MASQUERAIN.png",
+   "back": "mons/back_MASQUERAIN.png",
+   "front_y_offset": 1,
+   "back_y_offset": 0,
+   "elevation": 10
+  },
+  "WAILMER": {
+   "front": "mons/WAILMER.png",
+   "back": "mons/back_WAILMER.png",
+   "front_y_offset": 15,
+   "back_y_offset": 21,
+   "elevation": 0
+  },
+  "WAILORD": {
+   "front": "mons/WAILORD.png",
+   "back": "mons/back_WAILORD.png",
+   "front_y_offset": 10,
+   "back_y_offset": 22,
+   "elevation": 0
+  },
+  "SKITTY": {
+   "front": "mons/SKITTY.png",
+   "back": "mons/back_SKITTY.png",
+   "front_y_offset": 11,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "DELCATTY": {
+   "front": "mons/DELCATTY.png",
+   "back": "mons/back_DELCATTY.png",
+   "front_y_offset": 8,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "KECLEON": {
+   "front": "mons/KECLEON.png",
+   "back": "mons/back_KECLEON.png",
+   "front_y_offset": 7,
+   "back_y_offset": 6,
+   "elevation": 0
+  },
+  "BALTOY": {
+   "front": "mons/BALTOY.png",
+   "back": "mons/back_BALTOY.png",
+   "front_y_offset": 16,
+   "back_y_offset": 8,
+   "elevation": 4
+  },
+  "CLAYDOL": {
+   "front": "mons/CLAYDOL.png",
+   "back": "mons/back_CLAYDOL.png",
+   "front_y_offset": 6,
+   "back_y_offset": 7,
+   "elevation": 10
+  },
+  "NOSEPASS": {
+   "front": "mons/NOSEPASS.png",
+   "back": "mons/back_NOSEPASS.png",
+   "front_y_offset": 12,
+   "back_y_offset": 12,
+   "elevation": 0
+  },
+  "TORKOAL": {
+   "front": "mons/TORKOAL.png",
+   "back": "mons/back_TORKOAL.png",
+   "front_y_offset": 2,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "SABLEYE": {
+   "front": "mons/SABLEYE.png",
+   "back": "mons/back_SABLEYE.png",
+   "front_y_offset": 9,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "BARBOACH": {
+   "front": "mons/BARBOACH.png",
+   "back": "mons/back_BARBOACH.png",
+   "front_y_offset": 11,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "WHISCASH": {
+   "front": "mons/WHISCASH.png",
+   "back": "mons/back_WHISCASH.png",
+   "front_y_offset": 9,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "LUVDISC": {
+   "front": "mons/LUVDISC.png",
+   "back": "mons/back_LUVDISC.png",
+   "front_y_offset": 24,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "CORPHISH": {
+   "front": "mons/CORPHISH.png",
+   "back": "mons/back_CORPHISH.png",
+   "front_y_offset": 12,
+   "back_y_offset": 7,
+   "elevation": 0
+  },
+  "CRAWDAUNT": {
+   "front": "mons/CRAWDAUNT.png",
+   "back": "mons/back_CRAWDAUNT.png",
+   "front_y_offset": 1,
+   "back_y_offset": 5,
+   "elevation": 0
+  },
+  "FEEBAS": {
+   "front": "mons/FEEBAS.png",
+   "back": "mons/back_FEEBAS.png",
+   "front_y_offset": 13,
+   "back_y_offset": 7,
+   "elevation": 0
+  },
+  "MILOTIC": {
+   "front": "mons/MILOTIC.png",
+   "back": "mons/back_MILOTIC.png",
+   "front_y_offset": 0,
+   "back_y_offset": 2,
+   "elevation": 0
+  },
+  "CARVANHA": {
+   "front": "mons/CARVANHA.png",
+   "back": "mons/back_CARVANHA.png",
+   "front_y_offset": 6,
+   "back_y_offset": 7,
+   "elevation": 0
+  },
+  "SHARPEDO": {
+   "front": "mons/SHARPEDO.png",
+   "back": "mons/back_SHARPEDO.png",
+   "front_y_offset": 3,
+   "back_y_offset": 2,
+   "elevation": 0
+  },
+  "TRAPINCH": {
+   "front": "mons/TRAPINCH.png",
+   "back": "mons/back_TRAPINCH.png",
+   "front_y_offset": 16,
+   "back_y_offset": 14,
+   "elevation": 0
+  },
+  "VIBRAVA": {
+   "front": "mons/VIBRAVA.png",
+   "back": "mons/back_VIBRAVA.png",
+   "front_y_offset": 12,
+   "back_y_offset": 17,
+   "elevation": 0
+  },
+  "FLYGON": {
+   "front": "mons/FLYGON.png",
+   "back": "mons/back_FLYGON.png",
+   "front_y_offset": 1,
+   "back_y_offset": 2,
+   "elevation": 7
+  },
+  "MAKUHITA": {
+   "front": "mons/MAKUHITA.png",
+   "back": "mons/back_MAKUHITA.png",
+   "front_y_offset": 12,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "HARIYAMA": {
+   "front": "mons/HARIYAMA.png",
+   "back": "mons/back_HARIYAMA.png",
+   "front_y_offset": 1,
+   "back_y_offset": 7,
+   "elevation": 0
+  },
+  "ELECTRIKE": {
+   "front": "mons/ELECTRIKE.png",
+   "back": "mons/back_ELECTRIKE.png",
+   "front_y_offset": 18,
+   "back_y_offset": 16,
+   "elevation": 0
+  },
+  "MANECTRIC": {
+   "front": "mons/MANECTRIC.png",
+   "back": "mons/back_MANECTRIC.png",
+   "front_y_offset": 4,
+   "back_y_offset": 4,
+   "elevation": 0
+  },
+  "NUMEL": {
+   "front": "mons/NUMEL.png",
+   "back": "mons/back_NUMEL.png",
+   "front_y_offset": 15,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "CAMERUPT": {
+   "front": "mons/CAMERUPT.png",
+   "back": "mons/back_CAMERUPT.png",
+   "front_y_offset": 9,
+   "back_y_offset": 19,
+   "elevation": 0
+  },
+  "SPHEAL": {
+   "front": "mons/SPHEAL.png",
+   "back": "mons/back_SPHEAL.png",
+   "front_y_offset": 16,
+   "back_y_offset": 18,
+   "elevation": 0
+  },
+  "SEALEO": {
+   "front": "mons/SEALEO.png",
+   "back": "mons/back_SEALEO.png",
+   "front_y_offset": 10,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "WALREIN": {
+   "front": "mons/WALREIN.png",
+   "back": "mons/back_WALREIN.png",
+   "front_y_offset": 1,
+   "back_y_offset": 6,
+   "elevation": 0
+  },
+  "CACNEA": {
+   "front": "mons/CACNEA.png",
+   "back": "mons/back_CACNEA.png",
+   "front_y_offset": 16,
+   "back_y_offset": 15,
+   "elevation": 0
+  },
+  "CACTURNE": {
+   "front": "mons/CACTURNE.png",
+   "back": "mons/back_CACTURNE.png",
+   "front_y_offset": 0,
+   "back_y_offset": 7,
+   "elevation": 0
+  },
+  "SNORUNT": {
+   "front": "mons/SNORUNT.png",
+   "back": "mons/back_SNORUNT.png",
+   "front_y_offset": 11,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "GLALIE": {
+   "front": "mons/GLALIE.png",
+   "back": "mons/back_GLALIE.png",
+   "front_y_offset": 10,
+   "back_y_offset": 12,
+   "elevation": 12
+  },
+  "LUNATONE": {
+   "front": "mons/LUNATONE.png",
+   "back": "mons/back_LUNATONE.png",
+   "front_y_offset": 9,
+   "back_y_offset": 5,
+   "elevation": 13
+  },
+  "SOLROCK": {
+   "front": "mons/SOLROCK.png",
+   "back": "mons/back_SOLROCK.png",
+   "front_y_offset": 1,
+   "back_y_offset": 5,
+   "elevation": 4
+  },
+  "AZURILL": {
+   "front": "mons/AZURILL.png",
+   "back": "mons/back_AZURILL.png",
+   "front_y_offset": 15,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "SPOINK": {
+   "front": "mons/SPOINK.png",
+   "back": "mons/back_SPOINK.png",
+   "front_y_offset": 9,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "GRUMPIG": {
+   "front": "mons/GRUMPIG.png",
+   "back": "mons/back_GRUMPIG.png",
+   "front_y_offset": 5,
+   "back_y_offset": 4,
+   "elevation": 0
+  },
+  "PLUSLE": {
+   "front": "mons/PLUSLE.png",
+   "back": "mons/back_PLUSLE.png",
+   "front_y_offset": 14,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "MINUN": {
+   "front": "mons/MINUN.png",
+   "back": "mons/back_MINUN.png",
+   "front_y_offset": 12,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "MAWILE": {
+   "front": "mons/MAWILE.png",
+   "back": "mons/back_MAWILE.png",
+   "front_y_offset": 8,
+   "back_y_offset": 4,
+   "elevation": 0
+  },
+  "MEDITITE": {
+   "front": "mons/MEDITITE.png",
+   "back": "mons/back_MEDITITE.png",
+   "front_y_offset": 12,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "MEDICHAM": {
+   "front": "mons/MEDICHAM.png",
+   "back": "mons/back_MEDICHAM.png",
+   "front_y_offset": 1,
+   "back_y_offset": 3,
+   "elevation": 0
+  },
+  "SWABLU": {
+   "front": "mons/SWABLU.png",
+   "back": "mons/back_SWABLU.png",
+   "front_y_offset": 17,
+   "back_y_offset": 9,
+   "elevation": 12
+  },
+  "ALTARIA": {
+   "front": "mons/ALTARIA.png",
+   "back": "mons/back_ALTARIA.png",
+   "front_y_offset": 2,
+   "back_y_offset": 6,
+   "elevation": 8
+  },
+  "WYNAUT": {
+   "front": "mons/WYNAUT.png",
+   "back": "mons/back_WYNAUT.png",
+   "front_y_offset": 12,
+   "back_y_offset": 7,
+   "elevation": 0
+  },
+  "DUSKULL": {
+   "front": "mons/DUSKULL.png",
+   "back": "mons/back_DUSKULL.png",
+   "front_y_offset": 10,
+   "back_y_offset": 11,
+   "elevation": 9
+  },
+  "DUSCLOPS": {
+   "front": "mons/DUSCLOPS.png",
+   "back": "mons/back_DUSCLOPS.png",
+   "front_y_offset": 5,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "ROSELIA": {
+   "front": "mons/ROSELIA.png",
+   "back": "mons/back_ROSELIA.png",
+   "front_y_offset": 8,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "SLAKOTH": {
+   "front": "mons/SLAKOTH.png",
+   "back": "mons/back_SLAKOTH.png",
+   "front_y_offset": 18,
+   "back_y_offset": 15,
+   "elevation": 0
+  },
+  "VIGOROTH": {
+   "front": "mons/VIGOROTH.png",
+   "back": "mons/back_VIGOROTH.png",
+   "front_y_offset": 0,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "SLAKING": {
+   "front": "mons/SLAKING.png",
+   "back": "mons/back_SLAKING.png",
+   "front_y_offset": 8,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "GULPIN": {
+   "front": "mons/GULPIN.png",
+   "back": "mons/back_GULPIN.png",
+   "front_y_offset": 18,
+   "back_y_offset": 11,
+   "elevation": 0
+  },
+  "SWALOT": {
+   "front": "mons/SWALOT.png",
+   "back": "mons/back_SWALOT.png",
+   "front_y_offset": 8,
+   "back_y_offset": 6,
+   "elevation": 0
+  },
+  "TROPIUS": {
+   "front": "mons/TROPIUS.png",
+   "back": "mons/back_TROPIUS.png",
+   "front_y_offset": 0,
+   "back_y_offset": 7,
+   "elevation": 0
+  },
+  "WHISMUR": {
+   "front": "mons/WHISMUR.png",
+   "back": "mons/back_WHISMUR.png",
+   "front_y_offset": 14,
+   "back_y_offset": 13,
+   "elevation": 0
+  },
+  "LOUDRED": {
+   "front": "mons/LOUDRED.png",
+   "back": "mons/back_LOUDRED.png",
+   "front_y_offset": 3,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "EXPLOUD": {
+   "front": "mons/EXPLOUD.png",
+   "back": "mons/back_EXPLOUD.png",
+   "front_y_offset": 1,
+   "back_y_offset": 3,
+   "elevation": 0
+  },
+  "CLAMPERL": {
+   "front": "mons/CLAMPERL.png",
+   "back": "mons/back_CLAMPERL.png",
+   "front_y_offset": 14,
+   "back_y_offset": 13,
+   "elevation": 0
+  },
+  "HUNTAIL": {
+   "front": "mons/HUNTAIL.png",
+   "back": "mons/back_HUNTAIL.png",
+   "front_y_offset": 3,
+   "back_y_offset": 2,
+   "elevation": 0
+  },
+  "GOREBYSS": {
+   "front": "mons/GOREBYSS.png",
+   "back": "mons/back_GOREBYSS.png",
+   "front_y_offset": 11,
+   "back_y_offset": 5,
+   "elevation": 0
+  },
+  "ABSOL": {
+   "front": "mons/ABSOL.png",
+   "back": "mons/back_ABSOL.png",
+   "front_y_offset": 0,
+   "back_y_offset": 3,
+   "elevation": 0
+  },
+  "SHUPPET": {
+   "front": "mons/SHUPPET.png",
+   "back": "mons/back_SHUPPET.png",
+   "front_y_offset": 14,
+   "back_y_offset": 6,
+   "elevation": 12
+  },
+  "BANETTE": {
+   "front": "mons/BANETTE.png",
+   "back": "mons/back_BANETTE.png",
+   "front_y_offset": 12,
+   "back_y_offset": 12,
+   "elevation": 8
+  },
+  "SEVIPER": {
+   "front": "mons/SEVIPER.png",
+   "back": "mons/back_SEVIPER.png",
+   "front_y_offset": 8,
+   "back_y_offset": 3,
+   "elevation": 0
+  },
+  "ZANGOOSE": {
+   "front": "mons/ZANGOOSE.png",
+   "back": "mons/back_ZANGOOSE.png",
+   "front_y_offset": 5,
+   "back_y_offset": 1,
+   "elevation": 0
+  },
+  "RELICANTH": {
+   "front": "mons/RELICANTH.png",
+   "back": "mons/back_RELICANTH.png",
+   "front_y_offset": 11,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "ARON": {
+   "front": "mons/ARON.png",
+   "back": "mons/back_ARON.png",
+   "front_y_offset": 20,
+   "back_y_offset": 17,
+   "elevation": 0
+  },
+  "LAIRON": {
+   "front": "mons/LAIRON.png",
+   "back": "mons/back_LAIRON.png",
+   "front_y_offset": 13,
+   "back_y_offset": 17,
+   "elevation": 0
+  },
+  "AGGRON": {
+   "front": "mons/AGGRON.png",
+   "back": "mons/back_AGGRON.png",
+   "front_y_offset": 0,
+   "back_y_offset": 7,
+   "elevation": 0
+  },
+  "CASTFORM": {
+   "front": "mons/CASTFORM.png",
+   "back": "mons/back_CASTFORM.png",
+   "front_y_offset": 17,
+   "back_y_offset": 13,
+   "elevation": 16
+  },
+  "VOLBEAT": {
+   "front": "mons/VOLBEAT.png",
+   "back": "mons/back_VOLBEAT.png",
+   "front_y_offset": 8,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "ILLUMISE": {
+   "front": "mons/ILLUMISE.png",
+   "back": "mons/back_ILLUMISE.png",
+   "front_y_offset": 8,
+   "back_y_offset": 6,
+   "elevation": 0
+  },
+  "LILEEP": {
+   "front": "mons/LILEEP.png",
+   "back": "mons/back_LILEEP.png",
+   "front_y_offset": 7,
+   "back_y_offset": 9,
+   "elevation": 0
+  },
+  "CRADILY": {
+   "front": "mons/CRADILY.png",
+   "back": "mons/back_CRADILY.png",
+   "front_y_offset": 0,
+   "back_y_offset": 4,
+   "elevation": 0
+  },
+  "ANORITH": {
+   "front": "mons/ANORITH.png",
+   "back": "mons/back_ANORITH.png",
+   "front_y_offset": 8,
+   "back_y_offset": 23,
+   "elevation": 0
+  },
+  "ARMALDO": {
+   "front": "mons/ARMALDO.png",
+   "back": "mons/back_ARMALDO.png",
+   "front_y_offset": 0,
+   "back_y_offset": 5,
+   "elevation": 0
+  },
+  "RALTS": {
+   "front": "mons/RALTS.png",
+   "back": "mons/back_RALTS.png",
+   "front_y_offset": 15,
+   "back_y_offset": 13,
+   "elevation": 0
+  },
+  "KIRLIA": {
+   "front": "mons/KIRLIA.png",
+   "back": "mons/back_KIRLIA.png",
+   "front_y_offset": 6,
+   "back_y_offset": 6,
+   "elevation": 0
+  },
+  "GARDEVOIR": {
+   "front": "mons/GARDEVOIR.png",
+   "back": "mons/back_GARDEVOIR.png",
+   "front_y_offset": 1,
+   "back_y_offset": 4,
+   "elevation": 0
+  },
+  "BAGON": {
+   "front": "mons/BAGON.png",
+   "back": "mons/back_BAGON.png",
+   "front_y_offset": 11,
+   "back_y_offset": 8,
+   "elevation": 0
+  },
+  "SHELGON": {
+   "front": "mons/SHELGON.png",
+   "back": "mons/back_SHELGON.png",
+   "front_y_offset": 9,
+   "back_y_offset": 13,
+   "elevation": 0
+  },
+  "SALAMENCE": {
+   "front": "mons/SALAMENCE.png",
+   "back": "mons/back_SALAMENCE.png",
+   "front_y_offset": 4,
+   "back_y_offset": 6,
+   "elevation": 0
+  },
+  "BELDUM": {
+   "front": "mons/BELDUM.png",
+   "back": "mons/back_BELDUM.png",
+   "front_y_offset": 15,
+   "back_y_offset": 10,
+   "elevation": 8
+  },
+  "METANG": {
+   "front": "mons/METANG.png",
+   "back": "mons/back_METANG.png",
+   "front_y_offset": 7,
+   "back_y_offset": 16,
+   "elevation": 0
+  },
+  "METAGROSS": {
+   "front": "mons/METAGROSS.png",
+   "back": "mons/back_METAGROSS.png",
+   "front_y_offset": 6,
+   "back_y_offset": 20,
+   "elevation": 0
+  },
+  "REGIROCK": {
+   "front": "mons/REGIROCK.png",
+   "back": "mons/back_REGIROCK.png",
+   "front_y_offset": 4,
+   "back_y_offset": 10,
+   "elevation": 0
+  },
+  "REGICE": {
+   "front": "mons/REGICE.png",
+   "back": "mons/back_REGICE.png",
+   "front_y_offset": 2,
+   "back_y_offset": 14,
+   "elevation": 0
+  },
+  "REGISTEEL": {
+   "front": "mons/REGISTEEL.png",
+   "back": "mons/back_REGISTEEL.png",
+   "front_y_offset": 3,
+   "back_y_offset": 14,
+   "elevation": 0
+  },
+  "KYOGRE": {
+   "front": "mons/KYOGRE.png",
+   "back": "mons/back_KYOGRE.png",
+   "front_y_offset": 4,
+   "back_y_offset": 19,
+   "elevation": 0
+  },
+  "GROUDON": {
+   "front": "mons/GROUDON.png",
+   "back": "mons/back_GROUDON.png",
+   "front_y_offset": 1,
+   "back_y_offset": 7,
+   "elevation": 0
+  },
+  "RAYQUAZA": {
+   "front": "mons/RAYQUAZA.png",
+   "back": "mons/back_RAYQUAZA.png",
+   "front_y_offset": 0,
+   "back_y_offset": 0,
+   "elevation": 6
+  },
+  "LATIAS": {
+   "front": "mons/LATIAS.png",
+   "back": "mons/back_LATIAS.png",
+   "front_y_offset": 1,
+   "back_y_offset": 2,
+   "elevation": 6
+  },
+  "LATIOS": {
+   "front": "mons/LATIOS.png",
+   "back": "mons/back_LATIOS.png",
+   "front_y_offset": 2,
+   "back_y_offset": 3,
+   "elevation": 6
+  },
+  "JIRACHI": {
+   "front": "mons/JIRACHI.png",
+   "back": "mons/back_JIRACHI.png",
+   "front_y_offset": 13,
+   "back_y_offset": 5,
+   "elevation": 12
+  },
+  "DEOXYS": {
+   "front": "mons/DEOXYS.png",
+   "back": "mons/back_DEOXYS.png",
+   "front_y_offset": 1,
+   "back_y_offset": 9,
+   "elevation": 8
+  },
+  "CHIMECHO": {
+   "front": "mons/CHIMECHO.png",
+   "back": "mons/back_CHIMECHO.png",
+   "front_y_offset": 6,
+   "back_y_offset": 7,
+   "elevation": 12
+  }
+ }
+}

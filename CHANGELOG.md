@@ -1,0 +1,1195 @@
+# 变更说明
+
+## 2026-12-19（五十三）：图鉴显示 / 金钱与时间增长 / 原版训练家 ID / 训练家卡 POKéDEX 行修复
+
+- **需求**：图鉴显示不对；金钱和时间没有增长；ID 是否用原版算法生成；金钱下面是不是少了一项。
+- **金钱下面少的一项 = `POKéDEX` 行**：原版 `src/trainer_card.c::PrintAllOnCardFront` 顺序为 `NAME → IDNo. → MONEY → POKéDEX → TIME → PROFILE PHRASE`，`PrintPokedexOnCard` 仅当 `FLAG_SYS_POKEDEX_GET` 时显示。此前训练家卡只有 NAME / IDNo. / MONEY / TIME；现补 `POKéDEX` 行动态渲染：读取 `_gs.pokedex.owned`（`FLAG_SYS_NATIONAL_DEX` 开启时取全国 owned 计数，否则取丰缘 owned 计数，上限 999），不再使用静态默认 0；训练家卡测试注入 `caught_mons` 仍兼容（`tc_caught_override`）。
+- **补齐领取图鉴真实流程**：`tests/full_playthrough2.gd` 新增 Route103 劲敌战（`Route103_EventScript_Rival`，胜后 `VAR_BIRCH_LAB_STATE=4`，按原版公式发奖金 ¥3000→¥3300）与回研究所 `LittlerootTown_ProfessorBirchsLab_OnFrame` 领图鉴事件（`FLAG_SYS_POKEDEX_GET / FLAG_RECEIVED_POKEDEX_FROM_BIRCH / FLAG_ADVENTURE_STARTED`，`VAR_BIRCH_LAB_STATE=5`）；初始宝可梦登记 owned，领图鉴后卡面 `POKéDEX` 显示 1，最终全国图鉴模式显示 239。
+- **图鉴显示 / 数据持久化修复**：`_gs["pokedex"] = {"seen": {}, "owned": {}}` 为唯一数据源，`_pdx_seen / _pdx_owned` 绑定为同一字典引用（`_pdx_bind_gs_maps`），跨战斗、地图切换、存读档保留；`system_mark_pokedex_seen / owned`、`_pdx_mark_seen_key / owned_key` 规范化物种键并刷新已打开图鉴；获得 / 捕获 / 初始宝可梦写入 owned，野生遇敌、训练家队伍与战斗目击写入 seen；图鉴主界面 SEEN / OWN 按原版口径显示（本次实机 239 种全收集后：丰缘 SEEN 201 / OWN 194（/202）、全国 SEEN 279 / OWN 239（/386）；缺 JIRACHI / LUNATONE / MASQUERAIN / MEDICHAM / MEDITITE / ROSELIA / SURSKIT / ZANGOOSE 8 种，经核对原版野生表与地图脚本单机无常规获取来源）。`system_wild_catch` 失败也会登记 seen。
+- **金钱随对战增长**：`scripts/game_systems.gd` 新增完整 `TRAINER_CLASS_MONEY` 倍率表与 `trainer_prize_money(rec, opts)`（原版 `GetTrainerMoneyToGive`：`4 × 敌方末位等级 × 职业倍率`；双打 ×2；双对手分别计算相加；我方队伍持有护符金币 `AMULET_COIN` 时 ×2）与 `add_money_capped`（上限 ¥999999）。`script_vm.gd::_trainer_battle` 在真实训练家战胜利时按公式入账并记日志，battle 日志带 `prize_money / party_species`；全流程 854 名训练家清扫逐场按公式累计（+¥1,304,976，封顶显示 ¥999999）。
+- **游戏时间随帧增长**：`_gs["play_time"] = {hours, minutes, seconds, vblanks, maxed}`，`overworld._tick` 每帧调用 `play_time_tick`（60 帧 = 1 秒、60 秒 = 1 分、60 分 = 1 时，999:59:59 封顶）；训练家卡 `TIME` 行与 `system_save_time()` 动态读取真实时间（`H:MM`，分钟两位前导零）；`system_new_game` 清零 / 存档读档保留（实机推进后 `TIME 0:01`）。
+- **原版训练家 ID 算法**：`SeedRngAndSetTrainerId` 取 `REG_TM1CNT_L` 低 16 位为种子，`InitPlayerTrainerId` 以 `(Random() << 16) | low` 生成完整 32 位 ID（`Random()` = `ISO_RANDOMIZE1(val) = (1103515245·val + 24691) mod 2^32` 的高 16 位）。`overworld._init_new_trainer_identity` 支持 `trainer_id_low` 注入，正常新游戏取时钟；卡面 `IDNo.` 显示低 16 位 5 位十进制（实测 low=0x5A3C → 高 16 位 0x220D → 完整 ID 0x220D5A3C → `IDNo.23100`），所有获得宝可梦 OT ID 统一使用完整 32 位玩家 ID（TORCHIC `ot_id=0x220D5A3C`）；完整 ID 随存读档及跨战斗场景保留（`overworld_trainer_id`），`system_save_game / load_game` 持久化 `player_trainer_id`；正常 标题 → Birch 开场 → overworld 链路经 `overworld_new_game` 元数据触发 `system_new_game`。
+- **完整实机流程 `tests/full_playthrough2.gd`（xvfb 真实渲染 720×480，38 张截图 `screenshots/273..310`，`SNAPS: 38 FAIL: 0`）**：截图重新编号并清理上轮旧编号文件；关键新增截图 `282_route103_rival_defeated`、`283_pokedex_received_dialog`、`284_pokedex_received`、`288_trainer_card_8_badges`（IDNo.23100 / MONEY ¥31400 / POKéDEX 6 / TIME 0:00）、`302_pokedex_after_collection`（SEEN 201/279、OWN 194/239）、`309_final_trainer_card`（IDNo.23100 / MONEY ¥999999 / POKéDEX 239 / TIME 0:01）、`310_final_state`；其余通关 / 全训练家 / 全收集 / 开拓区 / 华丽大赛 / 缎带 / 隐藏道具 / 存读档流程全部保持通过。
+- **修改文件**：`scripts/game_systems.gd`、`scripts/script_vm.gd`、`scripts/overworld.gd`、`scripts/birch_speech.gd`、`tests/test_export.gd`（新增 `_test_round53` 及 `overworld_new_game` 正常开局链路测试，共 +29 项 → 2002 项）、`tests/test_vm.gd`（新增 `_test_trainer_prize`，+11 项 → 448 项）、`tests/full_playthrough2.gd`、`README.md`、`CHANGELOG.md`、`screenshots/273..310`（38 张）。
+- **验证**：`tests/test_export.gd` **2002 PASS / 0 FAIL**；`tests/test_vm.gd` **448 PASS / 0 FAIL**；`tests/full_playthrough2.gd` **38 SNAPS / 0 FAIL**（IDNo.23100 / POKéDEX 239 / TIME 0:01 / ¥999999 及存读档保留均实机断言通过）。
+
+## 2026-12-19（五十二）：e 卡事件屋入口状态修复 + 完整二周目全流程实机验证（854 训练家 / 239 图鉴 / 7 开拓区设施 / 25 缎带 / 112 隐藏道具）
+
+- **需求**：1）e 卡训练师对战入口「挡住」的状态改一下状态；2）从开始游戏到二周目通关完整实机跑一遍：二周目通关、打完所有训练家、抓完单机绿宝石可抓的宝可梦（船票通过修改方式获取）、对战开拓区 7 设施各打一遍、按游戏计算规则用最佳配置打 5 类华丽大赛并收集所有可获得缎带、收集全部 112 个隐藏道具，全程截图 / 断言 / 统计。
+- **e 卡训练家入口状态**：`data/layout_variants.json` 17 个布局变体（读取 pokeemerald `map.bin`）接入 `_layout_for_current / _refresh_active_layout / _reset_map_layout`，`ScriptVM.map_layout_index` 随快照保存，`setmaplayoutindex` 切布局；`setobjectxyperm / setobjectmovementtype / copyobjectxytoperm / turnobject / applymovement` 支持真实站位、朝向与永久坐标，`setobjectmovementtype` 现同时保存 `movement_type` 并由主世界 NPC 采用。神秘事件屋 1F OnTransition 按 `frontier_checkvisittrainer` 与 `VAR_SOOTOPOLIS_MYSTERY_EVENTS_STATE` 复刻原版：无访客基础布局 (3,2) 不可通行、老人原位 (6,4)；访客待机切 `LAYOUT_SOOTOPOLIS_CITY_MYSTERY_EVENTS_HOUSE_1F_STAIRS_UNBLOCKED`（打开 (3,2)/(2,2)/(4,2) 碰撞）、老人 (3,2) 朝南 `FACE_DOWN`、`VAR_TEMP_1=1`；对战返回 STATE=1 老人让到 (2,2) 朝东 `FACE_RIGHT`；清除访客 / 状态归零恢复基础布局与老人原位；切图重置布局变体。`OldManMoveAsideLeft` / `PlayerEnterBasementNorth` / `copyobjectxytoperm` 让路与进入 B1F 已有覆盖；`tests/full_playthrough.gd` 相关实机流程复跑通过，新增单测覆盖上述状态机。
+- **统一获得 / 捕获落库**：`overworld.gd` 新增 `_apply_obtained_mon(mon, opts)`（队伍未满入队 / 满 6 进 PC 首个空位；`_pdx_seed_party_if_needed` + 图鉴 seen+owned；可选 `caught_total`；`already_added` 防重复）、`_make_simple_mon`（默认招式取等级学习表末 4 个、`ensure_mon_identity`、可选 `evs`）、`system_gain_mon`、`system_wild_catch`（调用 `BattleCalc.capture`，支持大师球 / 概率骰点 / 失败不改状态）；`battle.gd` 捕获结果回传 `caught_mon` 与 `caught_in_party`（队伍 <6 追加、满 6 由主世界入 PC）；`_ready` 处理 `battle_result` 统一走新函数；`game_systems.gd` 新增 `pc_add_mon`。
+- **二周目与缎带规则**：绑定 `GameClear / SetChampionSaveWarp / EnableNationalPokedex / AccessHallOfFamePC / LeadMonHasEffortRibbon / GiveLeadMonEffortRibbon / AreLeadMonEVsMaxedOut（新增 Special_AreLeadMonEVsMaxedOut 别名，Slateport 女士脚本用）/ GiveMonArtistRibbon`；`GameClear` 给队伍非蛋且无 `CHAMPION_RIBBON` 者授予缎带并同步 `FLAG_SYS_RIBBON_GET`（修复此前只写 VM flags 未写主世界 `_flags` 的问题）、`game_clear_count` 仅首通累加；`EnableNationalPokedex` 置 `FLAG_SYS_NATIONAL_DEX` / `VAR_NATIONAL_DEX=0x302` / 全国图鉴模式；`contest_run` Master 夺冠且 `scores[0] >= CONTEST_ARTIST_MIN_SCORE(80)` 授予 `ARTIST_RIBBON`，`system_contest` 写 `slot` 与 `last_contest.slot`；`system_frontier_record` 对战塔连胜 >55（第 56 胜）按 Lv.50→`WINNING_RIBBON` / Open→`VICTORY_RIBBON` 给全队非蛋（每只去重）并记录 `records.tower_*`；`game_systems._daycare_egg_base` 支持 MARILL/AZUMARILL+`SEA_INCENSE`→AZURILL、WOBBUFFET+`LAX_INCENSE`→WYNAUT、JIGGLYPUFF/WIGGLYTUFF→IGGLYBUFF、PIKACHU/RAICHU→PICHU 及其余未发现蛋组幼体按进化目标反查；隐藏道具拾取 `_try_pickup_hidden_item(front)` 置于 `interact()` 最前（朝向 / 高度 / 已拾取标志 / 入包与写标志），水下海床道具先于冲浪 / 下潜判定。
+- **完整实机流程 `tests/full_playthrough2.gd`（xvfb 真实渲染 720×480，35 张截图 `screenshots/273..307`，`SNAPS: 35 FAIL: 0`）**：
+  - 新游戏 `InsideOfTruck` → 离开卡车 → 妈妈接进屋 `VAR_LITTLEROOT_INTRO_STATE=4`；Route101 Birch 背包选择层选 TORCHIC → 第一战真实战斗 4 回合胜 → 回研究所；主队 6 只为 RAYQUAZA/KYOGRE/PIKACHU/METAGROSS/GROUDON/TORCHIC（最佳招式 + RAYQUAZA EV 510）。
+  - 8 道馆真实脚本 / 对话与 `FLAG_BADGE01..08_GET`、训练家卡 8 徽章；四天王 4 房间 → 冠军室 Wallace（63 次对话）→ Hall of Fame（`FLAG_IS_CHAMPION / FLAG_SYS_GAME_CLEAR`、全队 6 只 `CHAMPION_RIBBON`、`VAR_DEX_UPGRADE_JOHTO_STARTER_STATE=1`）；回 LittlerootTown 自动触发 Birch 全国图鉴升级（`FLAG_SYS_NATIONAL_DEX / VAR_NATIONAL_DEX=0x302 / FLAG_SCOTT_CALL_BATTLE_FRONTIER`）——修复了开局未完成妈妈接进屋导致二周目回镇重复触发卡车剧情而错过升级的问题。
+  - 训练家：`data/trainers.json` 855 条中 854 名有队伍（单打 777 / 双打 77），`BattleSim` / `BattleSim2` 6v6 / 2v2 模拟 **854/854 全胜**、旗标 854/854、模拟 1642 回合。
+  - 船票修改获取：`EON_TICKET / AURORA_TICKET / OLD_SEA_MAP / MYSTIC_TICKET / SS_TICKET` + 4 个 `FLAG_ENABLE_SHIP_*`，实际乘船到达 SouthernIsland / BirthIsland / FarawayIsland / NavelRock；LATIAS 用真实战斗场景大师球捕获，LATIOS / DEOXYS / MEW / LUGIA / HO_OH 用捕获接口，共 6 只。
+  - 收集：目标 239 种（野生表 131、赠送 7、化石 2、定点 4、交换 1、FEEBAS 1、宝宝 3、进化 78），239 全部入队 / PC（最终队伍 6 + PC 233）；图鉴 Hoenn 194/202（缺 JIRACHI/LUNATONE/MASQUERAIN/MEDICHAM/MEDITITE/ROSELIA/SURSKIT/ZANGOOSE 共 8 种单机不可得）、National 239/386。
+  - 对战开拓区：tower 56 连胜 Lv.50 得 `WINNING_RIBBON`、57 连胜 Open 得 `VICTORY_RIBBON`（各 6 只）；dome/palace/arena/factory/pike/pyramid 各 3 胜（不强制象征 / BP：tower_silver=true、BP=0）。
+  - 华丽大赛：5 类方块最佳配方两次投喂推满条件 255 / sheen 116；NORMAL→MASTER 20 场 20 胜，Master 分数 COOL 95 / BEAUTY 105 / CUTE 85 / SMART 105 / TOUGH 105，均获 `ARTIST_RIBBON`；20 条大赛缎带全收；Slateport 努力缎带女士脚本触发，队首 EV 510 获 `EFFORT_RIBBON`；可正常获得缎带 **25/32** 全覆盖（`CHAMPION / ARTIST / EFFORT / WINNING / VICTORY` + 20 大赛；余 7 条 `MARINE/LAND/SKY/COUNTRY/NATIONAL/EARTH/WORLD` 活动 / 纪念向，单机无正常来源，未用修改强加）。
+  - 隐藏道具：遍历 40 张地图 112 条 `hidden_item`（46 种），**112/112** 拾取、flag 112/112、入包与清单一致；通关存档写入 `/tmp/hoenn_full_playthrough2_save.json` 并成功读档。
+- **口径 / 限制**：剧情道馆 / 四天王 / 冠军 / 二周目由真实地图脚本与 OnFrame 流程推进（该流程下 `change_scene_on_close=false`，训练家战走 VM 原生 `trainerbattle_*` 模拟胜利）；第一战与南方孤岛 LATIAS 用真实 battle 场景逐帧操作，其余 854 名训练家由 `BattleSim / BattleSim2` 真实对战模拟；野生 / 定点 / 宝宝 / 交换 / 进化批次通过公式与系统接口落库（非逐只手动完成战斗 UI）；城都御三家原版需完成丰缘图鉴，单机因 8 只不可得改用 `system_gain_mon` 补发；`records.champion_ribbons=1` 是 GameClear 发放事件计数（实际队伍 6 只各有缎带）；`records.caught_total=138` 只计 `count_caught` 捕获（131 野生表 + FEEBAS + 6 岛），不含赠送 / 化石 / 交换 / 孵蛋 / 进化登记。
+- **修改文件**：`scripts/overworld.gd`、`scripts/script_vm.gd`、`scripts/battle.gd`、`scripts/game_systems.gd`、`tests/full_playthrough2.gd`（新增）、`tests/test_export.gd`（新增 `_test_round52` 89 项）、`README.md`、`CHANGELOG.md`、`screenshots/273..307`（35 张）。
+- **验证**：`tests/test_export.gd` **1973 PASS / 0 FAIL**；`tests/test_vm.gd` **437 PASS / 0 FAIL**；`tests/full_playthrough2.gd` **35 SNAPS / 0 FAIL**；`tests/full_playthrough.gd`（第五十一轮）保持通过。
+
+## 2026-12-19（五十一）：e 卡训练家接入（简化流程）、联机对战、初始宝可梦修复、新游戏与完整流程
+
+- **需求**：把e卡训练师数据接上，不用原版繁琐的流程，联机对战想法弄通，排查下领取的初始宝可梦流程是否能通，然后进行一次完整的游戏流程，记录截图，观察游戏是否能正常运行。
+- **e 卡训练家数据（`data/ecard_trainers.json`，64 张 × 6 只）**：
+  - 接入全部 64 张 e 卡（19-A001..19-A064，33 种职业、4 档难度；`party_first`=后 3 只先扫描 / `party_second`=前 3 只后扫描）；`game_systems.gd` 的 `ecard_find / ecard_summary / ecard_scan（最多 8 张，淘汰最旧）/ ecard_clear / ecard_visiting_card / ecard_scanned_cards / ecard_party` 接入主世界 API `system_ecard_list / card / scan / clear / scanned / visiting`。
+  - 简化流程：不依赖 eReader 硬件 / 刷卡动画，直接 `system_ecard_battle(ref, {level, order})` 开战（默认等级 = 玩家队伍最高等级、默认 `second` 前 3 只、IV 全 31、保留卡片携带物）；同时保留原版神秘事件屋脚本流程：`ValidateEReaderTrainer / BufferEReaderTrainerName / CopyEReaderTrainerGreeting / SetEReaderTrainerGfxId / frontier_checkvisittrainer / trainerhill_getusingereader / ShowFieldMessageStringVar4 / SavePlayerParty / LoadPlayerParty / ChooseHalfPartyForBattle / ReducePlayerPartyToSelectedMons / DoSpecialTrainerBattle / SaveGame` 钩子全部绑定，1F 老人 3 次 YESNO → B1F 问候 → 3v3 战斗 → 战后 `B_OUTCOME_*` 分支与告别语 → 回 1F 老人评论；`DoSpecialTrainerBattle` 通过 `_battle_resume` 快照 + `overworld_battle_resume` meta 在战后从下一条指令续跑。
+  - 战斗场景 `battle.gd` 支持 `trainer_record`（`_apply_trainer_record`，ecard 缺省 IV 255→31）、`ecard`、`first_battle` 标记，`_trainer_front_path` 按职业匹配立绘，`_try_run` 对训练家战 / 第一战禁止逃跑；`_finish_battle` 结果写入 `outcome_code / turns / trainer_id / trainer_name / ecard / first_battle`。
+- **联机对战**：`system_link_default_opponent()`（本地第二位玩家 MAY + Lv.50 SWELLOW/MANECTRIC/BRELOOM）、`system_link_battle(other_gs, party, {mode:"single"/"double", seed, max_turns})`、`system_link_battle_default()`；复用 `GameSystems.link_battle` 完成单打 1v1 循环 / 双打 BattleSim2 2v2，胜负写双方 `records.link_battles/link_wins/link_losses` 并同步训练家卡 `tc_link_wins/tc_link_losses`；Cable Club special `TryBattleLinkup`（单打/双打 1、混战或空队/不足 2 只 5）、`TryTradeLinkup`、`HasEnoughMonsForDoubleBattle`、`CloseLink`、`LoadPlayerBag` 绑定；`script_vm.gd` 补 `SPECIAL_BATTLE_* / LINKUP_* / USING_* / PLAYER_HAS_TWO_USABLE_MONS / LINK_GROUP_*` 常量。
+- **初始宝可梦流程排查与修复**：`Route101_EventScript_BirchsBag` 交互弹出三选一选择层（`_draw_starter_select`、`starter_select_move/set/confirm/cancel/is_starter_select_open`），确认后走原版脚本 → `ChooseStarter` 钩子发 Lv.5 御三家（TREECKO/TORCHIC/MUDKIP，带 `is_starter` 与 ot_id/personality/shiny）并写 `VAR_STARTER_MON`；脚本结束时 `_finish_script` 记录返回研究所的 warp 并切入第一战（野生 ZIGZAGOON Lv.2，`first_battle` 不可逃跑），战后自动续跑并传送回 `LittlerootTown_ProfessorBirchsLab`；`_needs_starter_select` 在已有 `FLAG_SYS_POKEMON_GET` 或已选时不重复触发。
+- **新游戏 / 动态传送 / 临时事件**：`system_new_game()` 重置 VM/存档/队伍/各 pending 状态并从 `InsideOfTruck` 开场；`_apply_warp` 支持 `MAP_DYNAMIC`（读 `aux_state.dynamic_warp` 或 `overworld_dynamic_warp`），卡车开场动态传送 LittlerootTown 后由 `LittlerootTown_OnFrame` 的 `StepOffTruckMale` 推进剧情；`_clear_temp_event_data()` 在切图后清除 `VAR_TEMP_*` / `FLAG_TEMP_*`；修复 `get_choice_options()` 在非激活选择状态返回过期选项的问题（仅 `_choice_active` 时返回，`_confirm_choice` 清空）。
+- **完整流程实机验证**：新增 `tests/full_playthrough.gd`（xvfb + 真实场景渲染）：新游戏卡车 → 离开卡车到达 LittlerootTown → Route101 选择层选 TORCHIC → 第一战 4 回合胜 → 回研究所 Birch 对话 → 训练家战 ROXANNE_1 5 回合胜 → 神秘事件屋 1F 老人 → B1F KOUSEI 问候 → e 卡战（Lv.45，8 回合落败，覆盖失败分支）→ 告别语 / 回 1F → 联机单打 / 双打（均完成并记录）→ 存档 / 读档，**28 项断言全部通过**，输出 28 张截图 `screenshots/245..272`（240×160，与既有截图一致）。
+- **修改文件**：`scripts/overworld.gd`、`scripts/script_vm.gd`、`scripts/battle.gd`、`scripts/game_systems.gd`、`tests/test_export.gd`（新增 89 项）、`tests/full_playthrough.gd`（新增）、`README.md`、`CHANGELOG.md`、`screenshots/245..272`。
+- **验证**：`tests/test_export.gd` **1884 PASS / 0 FAIL**；`tests/test_vm.gd` **437 PASS / 0 FAIL**；`tests/full_playthrough.gd` 实机流程 **28 项通过 / 0 失败，28 张截图**。
+
+## 2026-12-19（五十）：22 项系统层规则与运行时接入、训练家药水 AI、VM 指令补全
+
+- **需求**：仍保留的已知边界修复下，然后检查电脑、箱子、秘密基地、孵蛋、对战开拓区、野生特区、精灵闪光、选美大赛、对战帐篷、游戏存档和读档功能、密语机制、精灵交换、存档混合、方块制作、游戏地图机关和障碍、缆车、解密小屋、联机对战、时钟设置、树果生长、船票、几个小岛、轮船行为是否正常，排除 e 卡训练师数据接口，能否从网上找到 e 卡训练师对战。
+- **系统层（新增 `scripts/game_systems.gd`）**：
+  - **时钟**：`clock_set / advance_minutes / tick / time / text`；主世界 `_gs_tick_clock` 每 60 秒推进 1 分钟并驱动树果 / 培育屋；VM `initclock / gettime / dotimebasedevents` 从占位改为真实状态（`clock_hour / clock_minute / clock_second`，`gettime` 写 `VAR_0x8000/8001/8002`）。
+  - **电脑 / 箱子**：14 盒 × 30 格，`pc_deposit / withdraw / move / release / rename_box / count / free_slots / has_free_space`；VM `ShowPokemonStorageSystemPC / PlayerPC / BedroomPC`（`_vm_state_for` 携带 `bag` / `money`，修复脚本启动清空背包导致 `checkitem` / `PlayerHasBerries` 失败）。
+  - **树果生长**：`berry_plot_at / plant / water / watered_count / tick / pick / calc_yield`，阶段 `PLANTED→SPROUTED→TALLER→FLOWERING→BERRIES`，每阶段 `stage_duration` 小时、每阶段可浇水一次、产量在 `[min_yield,max_yield]` 按浇水次数取值；VM `setberrytree` 显式映射 `BERRY_STAGE_*`；主世界树果 special 钩子（读数据 / 种下并扣背包 / 浇水 / 采摘 / 清除）与 `_on_vm_berry_tree` 回写 NPC；主世界按分钟 `berry_tick`。
+  - **孵蛋 / 培育屋**：`egg_steps_total`（`egg_cycles×255`）/ `prepare_egg` / `egg_step`（火焰之躯 / 熔岩铠甲 -2）/ `hatch_egg` / `party_has_flame_body` / `daycare_deposit / withdraw / compatibility / tick / collect_egg`；VM `GetDaycareState / GetDaycareMonNicknames / GetDaycareCostAndPrepareString / StoreSelectedPokemonInDaycare / ChooseSendDaycareMon / GiveEggFromDaycare / RejectEggFromDayCare`；主世界按步推进蛋步数。
+  - **方块制作 / 选美**：`blender_brew` 按原版 `CalculatePokeblock`（修正四舍五入为 `tens = int(v/10)%10; v=int(v/100); if tens>4: v+=1`，同种树果 → BLACK、feel 公式、颜色 1..14）、`pokeblock_feed`（美丽 / 饱腹 / sheen）、`contest_run / contest_ribbon_key / pokeblock_feed`。
+  - **闪光**：`shiny_value(ot,pid) = hi^lo^hi^lo`、`is_shiny_otp / mon_shiny / make_personality / ensure_mon_identity`。
+  - **精灵交换 / 联机交换 / 混合存档**：`ingame_trade_info`（4 条原版交换）、`ingame_trade`、`link_trade`、`trade_evolution_in_place`（`trade` / `trade_item` 进化）、`mix_records`；VM `DoInGameTradeScene / GetTradeSpecies / GetInGameTradeSpeciesInfo / CreateInGameTradePokemon`。
+  - **野生特区（Safari）**：`safari_can_enter`（500 元、需 `POKEBLOCK_CASE`、队伍有空位）/ `enter / exit / step / use_ball / battle_result / flee_chance`；战斗场景新增 `safari_battle` + `safari_balls`（投球扣球、结算 `safari_outcome`）；VM `EnterSafariMode / ExitSafariMode`；主世界遇敌传入 `safari` 标记并在步数耗尽 / 时间到时退出。
+  - **船票 / 小岛 / 轮船**：`ferry_destinations`（兼容 `SS_TICKET` / `S_S_TICKET` / `SSTICKET` 及 `EON_TICKET / AURORA_TICKET / OLD_SEA_MAP / MYSTIC_TICKET`，需通关）；`sstidal_begin / step / arrival`（205 步、状态 1/4/5/8）；VM `SetSSTidalFlag / ResetSSTidalFlag / ScriptMenu_CreateLilycoveSSTidalMultichoice / GetLilycoveSSTidalSelection`；主世界 `system_ferry_sail` / `_gs_on_player_step` 航行与到港传送。
+  - **开拓区 / 对战帐篷 / 解密小屋**：`frontier_record / frontier_add_bp / frontier_take_bp`、`tent_battle`、`trick_house_complete / trick_house_claim_reward`。
+  - **密语机制**：`mystery_redeem`（兑换码发奖）；VM `SetMysteryEventStatus` 与 `mystery_event_status`。
+  - **地图机关与障碍**：VM `dofieldeffect / waitfieldeffect / setfieldeffectargument` 从占位改为真实请求，主世界场地效果钩子实现 `FLDEFF_USE_CUT_ON_TREE`（砍树隐藏 + flag）、`FLDEFF_USE_ROCK_SMASH`、`FLDEFF_USE_STRENGTH`（推石更新 `_vm.objects`）、`SECRET_POWER_*`、`FLDEFF_PCTURN_ON/OFF`、`FLDEFF_DESTROY_DEOXYS_ROCK`、`FLDEFF_POKECENTER_HEAL`；VM `setstepcallback`。
+  - **缆车**：VM `CableCarWarp` 按 `VAR_0x8004` 追加传送到 Route112 / MtChimney 缆车站（(6,4)），`CableCar` 记录 `cable_car` 状态；`_apply_vm_warp` 在脚本结束时执行 warp 请求。
+  - **存档 / 读档**：`write_save / read_save / delete_save / list_saves`（`user://saves/slot_N.json`）；主世界 `system_save_game / system_load_game / system_list_saves / system_delete_save / system_save_time`。
+  - **秘密基地**：`system_secret_base_set / add_decoration`、VM `EnterSecretBase / SetPlayerSecretBase / ClearAndLeaveSecretBase`；与地图脚本 `ON_WARP_INTO_MAP_TABLE` 衔接。
+- **训练家 AI 与边界修复**：
+  - `battle_sim.gd` 的 `BattleSim.ai_choose_move(battle, side, rng, opts={})` 新增 `smart / aggression / chaos`，按对手血量、状态、能力阶级调整状态 / 回复 / 强化招评分，默认参数保持旧行为兼容。
+  - `battle.gd` 新增 `_trainer_bag_items`（从 `trainers.json` 的 `items` 构建敌方背包）、`_trainer_ai_opts`（LEADER/ELITE_FOUR/CHAMPION、RIVAL/COOLTRAINER/EXPERT/DRAGON_TAMER/PSYCHIC、YOUNGSTER/LASS/BUG_CATCHER/SCHOOL_KID/TUBER/TWIN 等职业差异化 `chaos / aggression`）与 `_trainer_item_action`（血量 ≤55% 或异常且 ≤75% 时按回复比例 / 异常状态选最优恢复药水，BOSS 100% / 普通 75% 使用，单打与双打槽位均生效）。
+  - `VM CONST_VALUES` 补 `BERRY_STAGE_*`、`CONTEST_CATEGORY / RANK / TYPE_*`、`FRONTIER_LVL / MODE / BRAIN_*`、`SS_TIDAL_*`、`MULTI_B_PRESSED`、`POCKET_*`、`CHALLENGE_STATUS_*`；新增 `Bag_ChooseBerry`（写 `VAR_ITEM_ID`）。
+- **修改文件**：`scripts/game_systems.gd`（新增）、`scripts/overworld.gd`、`scripts/script_vm.gd`、`scripts/battle.gd`、`scripts/battle_sim.gd`、`tests/test_export.gd`、`tests/test_vm.gd`、`README.md` / `CHANGELOG.md`。
+- **未包含**：按要求排除 e 卡（eReader）训练师数据接口。
+- **验证**：`tests/test_export.gd` **1795 PASS / 0 FAIL**（新增 128 项系统层测试）；`tests/test_vm.gd` **437 PASS / 0 FAIL**（新增 13 项 VM 指令 / 钩子测试）；两套测试在干净解压目录复测通过。
+
+## 2026-12-19（四十九）：NPC / 地图事件条件表、训练家真实阵容、定点精灵战斗衔接
+
+- **需求**：当前npc事件和地图事件是否正常，训练家阵容是否正常，野生精灵和定点精灵是否正常。
+- **地图事件**：`overworld._run_map_script_table` 实现 `MAP_SCRIPT_ON_FRAME_TABLE`（每帧按变量条件匹配首个 `map_script_2` 条目，Route101 首帧 `VAR_ROUTE101_STATE 0→1` + `FLAG_HIDE_MAP_NAME_POPUP`）、`MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE`（落图执行，未白镇 2F `VAR_SECRET_BASE_INITIALIZED 0→1`）与 `ON_RESUME`；地图脚本 `setobjectxyperm` 生成的 perm 坐标在 `_spawn_npcs` 生效（未救小遥卷时 LittlerootTown `SetTwinPos` 将 TWIN 移至 (7,2)）。
+- **NPC 事件**：`_begin_script` 写入 `VAR_FACING`（DIR_SOUTH=1 / NORTH=2 / WEST=3 / EAST=4）与 `VAR_LAST_TALKED`（object index+1）；`ScriptVM.CONST_VALUES` 补 `DIR_*` / `B_OUTCOME_*`（10 项）；VM `objects` 的 `applymovement / setobjectxy / addobject / removeobject / showobjectat / hideobjectat` 改动按 `LOCALID_*` 或数值 localId 回写 `_npcs`（脚本启动时把 NPC 实时坐标传给 VM），修复脚本移动 / 删除 NPC 不生效；`TRAINER_TYPE_NORMAL` 训练家按 `trainer_sight_or_berry_tree_id` 视野直线检测玩家并主动触发 `trainerbattle_*`（`check_trainer_sight()`）；`bg_events` 隐藏道具导出 `item/flag`（`tools/export_pokeemerald.py` 补字段并回填 40 张地图 112 条），按 A 拾取并置隐藏 flag（PetalburgCity RARE CANDY 等）。
+- **训练家阵容**：`battle.gd` 新增 `_ensure_trainer_loaded` / `get_trainer_party_info` / `_send_next_foe`：按 `trainer_id` 查询 `data/trainers.json`，构建完整队伍（多只、等级、IV 按原版 `iv*31/255` 换算、自定义招式列表、携带物），单打敌方倒下后自动换下一只直到全灭，双打按 `double_battle` 队伍取前两只（如 TATE_AND_LIZA_1 的 CLAYDOL + XATU Lv.41）；战斗结果记录 `trainer_id`。
+- **野生 / 定点精灵**：`ScriptVM` 新增 `battle_requests` / `last_battle_outcome`，`dowildbattle` 与 `BattleSetup_StartLegendaryBattle / StartRegiBattle` 记录战斗请求，`GetBattleOutcome` 返回结果（默认 `B_OUTCOME_WON=1`）；`overworld._run_vm_session` 识别战斗日志并缓存待挑战训练家 / 定点精灵，`_finish_script` 在场景门控开启时切真实战斗（`_build_battle_encounter` 生成 agent 遭遇：训练家带 `trainer_id`/`doubles`/`foe_team`，定点 `method=legendary` 并含物种等级）；修复 `_ready` 未重置 `_battle_entered` 导致只能进入一次战斗的问题，并清理 `overworld_player_name/gender` meta 防止跨场景串档。
+- **修改文件**：`scripts/overworld.gd`、`scripts/script_vm.gd`、`scripts/battle.gd`、`tools/export_pokeemerald.py`、`data/maps/*.json`（40 张隐藏道具字段）、`tests/test_export.gd`、`README.md` / `CHANGELOG.md`。
+- **验证**：`tests/test_export.gd` **1667 PASS / 0 FAIL**（新增 21 项：隐藏道具字段、ON_FRAME / ON_WARP 条件表与防重复、VAR_FACING / VAR_LAST_TALKED、setobjectxyperm、LOCALID 移动 / 删除同步、训练家视线、训练家战斗遭遇、Regirock 定点战斗请求与 GetBattleOutcome 分支、隐藏道具拾取、ROXANNE_1 3 只队伍连续换宠 / 胜负结算 / IV 与招式、双打 TATE_AND_LIZA_1、DIR / B_OUTCOME 常量）；`tests/test_vm.gd` **424 PASS / 0 FAIL**。
+
+## 2026-12-19（四十八）：特性名标准化修复、特性与招式 effect 补齐、背包 HM/SEL 图标
+
+- **需求**：精灵技能和精灵特性怎么样了，各种道具怎么样了。
+- **特性修复与补齐**：
+  - **多词特性实战全部失效（核心 bug）**：`data/pokemon.json` 的 `species.abilities` 与 `mon_opts.ability` 使用原版带空格名（`WONDER GUARD` / `THICK FAT` / `BATTLE ARMOR` / `SAND STREAM` 等 45 种），而 `BattleCalc` / `BattleSim` 比较下划线键（`WONDER_GUARD` / `THICK_FAT` …），导致除单词特性外全部匹配失败。`battle_calc.gd` 新增 `BattleCalc.ability_key(raw)`（去 `ABILITY_` 前缀、去空白、`-`/空格转 `_`、大写），`effectiveness / _prepare_mon / _weather_active / critical_info / accuracy_check / _base_damage / _wonder_guard_reason` 与 `BattleSim._make_mon` 统一标准化（对战状态与测试接口均返回 `THICK_FAT` 形式，`overworld._ability_key` 保持带空格显示名不变）。
+  - **速度能力等级无效**：`BattleCalc.STAGE_KEYS` 缺 `"speed"`，`龙之舞 / 蝶舞 / 高速移动 / 冰冻之风` 等全部不生效；加入 `"speed"` 后速度等级参与能力计算与 `speed_of`（龙之舞 85 → 127）。
+  - **特性效果补齐（`battle_sim.gd`）**：入场 `DRIZZLE / DROUGHT / SAND_STREAM`（设置 5 回合天气，入场日志随下一回合日志输出）+ `INTIMIDATE`（敌攻击 -1）；异常/状态免疫 `INSOMNIA / VITAL_SPIRIT / LIMBER / IMMUNITY / WATER_VEIL / MAGMA_ARMOR / OWN_TEMPO / OBLIVIOUS` 与 `SAFEGUARD` 场地保护；接触特性（招式 `flags.contact`）30% 触发 `STATIC / POISON_POINT / FLAME_BODY / EFFECT_SPORE / CUTE_CHARM / ROUGH_SKIN`；回合末与关联效果 `RAIN_DISH`（雨天回 1/16）、`SPEED_BOOST`（速度 +1）、`SHED_SKIN`（33% 治愈异常）、`SWIFT_SWIM / CHLOROPHYLL`（雨天/晴天速度 ×2）、`SERENE_GRACE`（追加效果概率 ×2）、`ROCK_HEAD`（反伤免疫）、`LIQUID_OOZE`（吸取类反伤）、`CLEAR_BODY / WHITE_SMOKE / HYPER_CUTTER`（降能力拦截）、`STURDY`（一击必杀与满血 1 HP 保护）。
+  - **`battle_sim2.gd` 同步**：`sonicboom` 键名、异常/混乱/OHKO 免疫、`OWN_TEMPO`、`SERENE_GRACE`、`ROCK_HEAD`、`RAIN_DISH / SPEED_BOOST / SHED_SKIN`、`speed_of(mon, battle)`。
+- **招式 effect 补齐（`battle_sim.gd`）**：
+  - **蓄力**：`SOLAR_BEAM`（晴天当回合释放、否则蓄力 1 回合且只扣 1 次 PP）、`FLY / DIG / DIVE`（半无敌 `invulnerable`，非 `earthquake/magnitude` 攻击落空）、`SKULL_BASH / SKY_ATTACK / RAZOR_WIND`；`CHARGE` 电系招式威力 ×2。
+  - **固定伤害与保护**：`SONIC_BOOM` 20、`DRAGON_RAGE` 40、`NIGHT_SHADE` 等级、`SUPER_FANG` 半血、`ENDEAVOR`、`PSYWAVE`；`SUBSTITUTE`（1/4 最大 HP 造替身，吸收伤害并挡变化招式/追加效果）、`ENDURE`、`FOCUS_BAND`（统一 `_try_survive_ko`）；`FOCUS_PUNCH`（出招前受击失败）、`FAKE_OUT`（必畏缩）、`SNORE / SLEEP_TALK`（睡眠中可行动，梦话随机放出其他招式）、`TAUNT / TORMENT / DISABLE / ENCORE / ATTRACT / YAWN / NIGHTMARE / CURSE / SPITE / MEAN_LOOK / LOCK_ON / SAFEGUARD / MIST / INGRAIN / TRICK / STOCKPILE / SPIT_UP / SWALLOW / WISH` 等变化招式；`THIEF / COVET` 偷道具、`KNOCK_OFF` 打落道具、`PAY_DAY` 获等级×2 金币；`SPIKES / ROAR / MEMENTO / SKILL_SWAP / ROLE_PLAY / CHARGE / HELPING_HAND` 等日志占位。
+- **背包道具展示（原版 `BagMenu_ItemPrintCallback` / `GetItemNameFromPocket`）**：
+  - `tools/export_battle_menu.py` 新增导出 `hm.png`（16×16 透明底粉紫字 HM 小图标）与 `select_button.png`（24×16 透明圆角红底黑字 SEL 图标），索引 10 的窗口底色 cream 作透明处理。
+  - `battle.gd`：HM 行在屏幕 (120, 16+15j) 绘制 HM 图标、文字经 17px 偏移从 137 开始；行标签对齐原版——TM `No.01 FOCUS PUNCH`、HM `1 CUT`、树果 `No.01 CHERI BERRY`；HM 与 KEY ITEMS（重要道具）不显示数量列；新增 `_bag_registered_item` / `bag_register(key)`，无数量列口袋对已注册道具在 (208, 16+15j) 绘制 SEL 图标，`get_battle_state()` 返回 `bag_registered_item`。
+- **修改 / 新增文件**：`scripts/battle_calc.gd`、`scripts/battle_sim.gd`、`scripts/battle_sim2.gd`、`scripts/battle.gd`、`tools/export_battle_menu.py`、`assets/gba/battle/menu/hm.png`（新增）、`assets/gba/battle/menu/select_button.png`（新增）、`tests/test_export.gd`、`README.md` / `CHANGELOG.md`；新增截图 `243_battle_bag_tmhm_icons.png`、`244_battle_bag_keyitems_sel.png`。
+- **验证**：`tests/test_export.gd` **1646 PASS / 0 FAIL**（新增 26 项：特性名标准化与多词特性、入场/免疫/接触/加速/回合末特性、蓄力/飞翔/替身/音爆/挺住/戏法/小偷/拍落/聚宝功/梦话/哈欠/恶梦/诅咒/怨恨/神秘守护/白雾/蓄力喷出吞下扎根/击掌奇袭/真气拳、TM/HM 行标签与 HM/SEL 素材像素/注册接口）；`tests/test_vm.gd` **424 PASS / 0 FAIL**；目检 243/244 图标与文字对齐无重叠；重打包 `hoenn_godot.zip` 并在 `/tmp/zipcheck` 解压 `--import` 后两套测试复测通过。
+
+## 2026-12-19（四十七）：领航员缎带图标与 Match Call 呼叫界面修复
+
+- **需求**：缎带界面缎带显示有问题，缎带上下放反了，通讯界面大块黑色。
+- **原因与修复**：
+  - **缎带小图标错位 8px（上下错位/放反的观感）**：原版 `BufferSmallRibbonGfxData()` 的 tile 编号为 `icon*2+1 / +1`，而 `icons.png` 通过 `DecompressAndCopyTileDataToVram(1, ..., 0, 1, 0)` 加载到 VRAM tile 1 起，图标 k 实为源数据 tile `2k`（上 8×8）与 `2k+1`（下 8×8）；`tools/export_pokenav.py` 原取 `2k+1 / 2k+2`，丢了奖章上半并混入下一图标顶部，已改回 `2k / 2k+1` 并重导出 `rib_small.png`。
+  - **缎带图标取错帧/配色**：`rib_small.png` / `rib_big.png` 每帧按 `RIBBON_ORDER`（32 种缎带 ID）烘焙调色板，而 `_ribbon_gfx_index()` 原先返回 `ribbon_gfx[].icon`（图形索引 0..11），导致 WINNING / EFFORT 等缎带显示成别的图案（蓝色 / 黄色错图）；改为返回该 ID 在 `ribbon_gfx` 数组中的位置（帧序），小图标与大图标均按 ID 取帧。
+  - **Match Call 呼叫 / 近邻大块黑**：原版 `FadeToBlackExceptPrimary()` 仅在 `LoopedTask_OpenMatchCall` state 2 配合 `POKENAV_FADE_FROM_BLACK` 淡入使用，进入界面后 UI 调色板已恢复；呼叫时（`DoMatchCallMessage` / `DoTrainerCloseByMessage`）背景保持列表 + 选项界面，只在底部叠加消息窗。移除 `_draw_mc()` 中 `mc_mode == "call"` 的整屏涂黑，改为先画列表窗 + 选项窗再叠加消息窗。
+  - **近邻窗口边框**：原版 `DrawMsgBoxForCloseByMsg` 用 `LoadUserWindowBorderGfx` + `DrawTextBorderOuter`（通用用户窗口边框 3×3 24×24），而非呼叫用的红色 `call_window.png`；`tools/export_pokenav.py` 新增导出 `mc_window_user.png`（`graphics/text_window/1.png`，index 0 透明），`pokenav_ui.gd` 新增 `_draw_frame9()` 九宫格绘制并用于近邻提示。
+- **修改文件**：`tools/export_pokenav.py`、`assets/gba/overworld/pokenav/rib_small.png`、`assets/gba/overworld/pokenav/mc_window_user.png`（新增，共 81 张）、`scripts/pokenav_ui.gd`、`tests/test_export.gd`、`README.md` / `CHANGELOG.md`；重拍截图 `215`–`242`（`231`–`233` 图标、`239`–`241` 呼叫 / 近邻背景与窗框更新）。
+- **验证**：`tests/test_export.gd` **1620 PASS / 0 FAIL**（新增 `mc_window_user.png` 尺寸与缎带帧索引断言：CHAMPION 0 / COOL_SUPER 2 / WINNING 21 / EFFORT 24 / WORLD 31）；`tests/test_vm.gd` **424 PASS / 0 FAIL**；目检 `231`–`233` 缎带小 / 大图标与说明一致，`239`–`241` 呼叫 / 近邻保留列表 + 选项界面、近邻为通用窗框；重打包 `hoenn_godot.zip` 并在 `/tmp/zipcheck` 解压 `--import` 后两套测试复测通过。
+
+## 2026-12-18（四十六）：领航员（POKéNAV）界面
+
+- **需求**：领航员界面如何（按原版补齐绿宝石的 **POKéNAV** 完整界面：主菜单与 Condition 二级 / 搜索菜单、区域地图全图 / 放大 / 城市缩放 / 路线地标、Condition 雷达图 / 搜索列表 / 搜索雷达与标记菜单、缎带列表 / 摘要 / 展开大图标、Match Call 列表 / 选项 / 检查页 / 呼叫 / 近邻提示，以及无缎带胜者提示）。
+- **原版依据**：`src/pokenav.c`、`src/pokenav_menu_handler.c`（`POKENAV_MENU_FUNC_NO_RIBBON_WINNERS` / `PrintNoRibbonWinners` / `HandleCantOpenRibbonsInput`）、`src/pokenav_conditions.c` / `pokenav_conditions_gfx.c`、`src/pokenav_condition_search.c`、`src/pokenav_region_map.c` + `src/region_map.c`（`UpdateMapSecInfoWindow` / `DrawCityMap` / `Task_ChangeBgYForZoom`）、`src/pokenav_ribbons_list.c`（队伍 + 盒子缎带过滤 `InitBoxMonRibbonList`）、`src/pokenav_ribbons_summary.c`（`PrintRibbonNameAndDescription` / `PrintRibbbonsSummaryMonInfo` / `PrintRibbonsMonListIndex` / `DrawAllRibbonsSmall` / `DrawRibbonsMonFrontPic`）、`src/pokenav_match_call*.c`（列表 / 选项 / 检查页 / 呼叫与近邻 `PrintTrainerIsCloseBy` / `DrawMsgBoxForMatchCallMsg` / `PrintCallingDots`、`TryDrawRematchPokeballIcon`）、`src/pokenav_list.c`、`src/mon_markings.c`、`src/window.c` / `sprite.c`（GBA OAM 中心偏移 `sCenterToCornerVecTable`）。
+- **实现**：
+  - 新增 `tools/export_pokenav.py`：从 `graphics/pokenav`（各页 tilemap / tiles / pal、`ribbons/icons_small.png` 与 `icons_big.png`、`city_maps/*`）与 `src/data/region_map/*`、`src/pokenav_match_call_data.c`、字符串表导出 `assets/gba/overworld/pokenav/` **80 张 PNG**（各页 240×160 底图、搜索 / 缎带列表 / Match Call 底图右侧列表透明洞、`map_full.png` / `map_window.png`、22 张 80×80 城市缩放图、主 / 子 / 地图标题横幅 `lh_*.png`、光标 / 精灵球 / 旋转领航员 8 帧 / 九宫格窗框 / 滚动箭头 / 缎带图标 / 主角头像等）与 `data/pokenav.json`（`descriptions` 15、`help` 11、`match_call` 21 含 `call_text` / `check` / `front_pic` / `strategy` / `pokemon` / `intro1` / `intro2`、`options` 13 + `option_banks`、`ribbon_gfx` 32 / `ribbon_order` 32、`city_maps` 16 / `city_map_order` 22）。
+  - 新增 `scripts/pokenav_ui.gd`（由 `overworld.gd` 以 240×160 逐像素自绘）：主菜单 5 项（HOENN MAP / CONDITION / MATCH CALL / RIBBONS / SWITCH OFF）与描述窗、Condition 二级菜单 PARTY / SEARCH / CANCEL 与 COOL / BEAUTY / CUTE / SMART / TOUGH / CANCEL；区域地图全图（480×320 滚动、玩家 / 光标图标、A 放大 B 取消）与放大视图（2× 地图滚动 `map_sx = cx*8-0x34, map_sy = cy*8-0x44`、玩家 `(x*16-0x30-2*map_sx-8, y*16-0x42-2*map_sy-8)`、32×32 光标 `(32,48)`、右侧信息窗 `(136,32,96,104)` 按 `CITY_CANFLY` / `CITY_CANTFLY` / `ROUTE` 绘制城市图 + 循环标签 / 名称 / 地标 `y=49+16i`）；Condition 队伍（6 项循环、名字窗 / 序号窗 / 6 个球槽 + Cancel、立绘 OAM 左上 `(spriteX-32, 72)` 从 -80 滑入 38、五轴雷达图中心 `(155,91)` R35 10 帧插值、4 标记）、搜索结果（五维降序稳定排序 + 并列名次、蓝色列表底 `(98,172,230)`、8 行滚动）、搜索雷达（`IN PARTY` / 盒名、蓝字 `No.` + 名次、SELECT MARK 标记菜单 4 标记与翻转）、缎带列表（队伍 + 盒子共 6 只示例、8 行滚动、底色 `(255,156,106)`、序号 `%03d/%03d`）、缎带摘要（名字 112 / 性别等级 172、说明 105 / 121、小图标 9 列网格、A 展开 32×32 大图标 9×2 网格；展开态方向限界不循环、未展开态首尾不循环，无缎带红字 `No RIBBONS`）、Match Call 列表（男主出 MAY / 女主出 BRENDAN 的对手性别过滤、检查页排除 MR. STONE / MOM / SCOTT 后 20 人、右窗 `(96,0,144,144)` 九宫格外框 + `(104,8,128,128)` 底 `(246,197,123)`、8 行滚动、职业 / 姓名截断列 x 112 / 181、再战球 x=232 闪 5/8 帧、右侧选中箭头 + 上下滚动箭头、左侧位置窗 / 信息窗 / 选项窗）、选项游标抖动、检查页（立绘左上 `(x,72)` 从 -68 每帧 +8 滑入 12、首行红橙底 `(255,74,16)` + 白字、字段标签白字红影 y=25/57/89、正文 y=41/73/105/121）、呼叫（整屏黑底、白窗 `(8,96,224,32)` + 九宫格外框、`· · ·` + 32×32 旋转领航员图标 `(8,96)` 8 帧每 6 帧切换、36 帧切文本、按 `\p` 分段每页 2 行 16px、A 翻页 / 末页回列表、`▶` 多页标记、近邻 `nearby` 直接提示）、无缎带胜者按 A 提示 `There are no RIBBON winners.`。
+  - 修正：`overworld._load_font()` 启动即加载窄体字库 `font_narrow.png` 与 `font_narrow_widths.json`（原先只在打开图鉴时懒加载，导致领航员窄体文本空白）；标题横幅按 OAM 修正为左侧主标题 `(0,0)` / 子标题 `(0,26)` / 右侧 `(128,0)`；立绘按 64×64 OAM 中心 -32 改为左上 `(x-32, 72)`（Condition 38 / 缎带 40 / 检查页 12 滑入目标）；地图全图玩家 `(x*8-4, y*8-4)`、放大玩家与缩放光标按 OAM 修正；Match Call 列表窗改为整窗九宫格外框 + 统一底色，修正列对齐、精灵球 x=232、位置窗 / 信息窗 / 选项窗底色与行 y=73/105、选项游标 `(bob, 72+16*opt)`、检查页布局与呼叫 / 近邻黑底白窗；`set_state()` 先应用选中索引再进入页面（修复 `mc_call` / `rib_summary` 使用旧条目打开的问题）；缎带摘要切换宝可梦时同步 `rib_list_sel`。
+- **修改 / 新增文件**：`tools/export_pokenav.py`（新增）、`data/pokenav.json`（新增）、`assets/gba/overworld/pokenav/`（新增 80 张 PNG，含 22 张城市缩放图）、`scripts/pokenav_ui.gd`（新增）、`scripts/overworld.gd`（`N` 键与运行时接口 / 窄体字库启动加载 / 绘制委托）、`tests/test_export.gd`、`README.md` / `CHANGELOG.md`；新增截图 `215`–`242`（28 张）。
+- **验证**：`tests/test_export.gd` **1619 PASS / 0 FAIL**（新增 `_test_pokenav()` 66 项：数据与素材尺寸 / 透明洞 / 烘焙检查、打开互斥、主菜单、区域地图全图 / 放大 / 路线地标 / 缩回 / 返回、Condition 队伍与 Cancel、COOL / BEAUTY 排序与并列名次、搜索雷达与标记翻转、缎带列表 6 只 / 摘要展开 / 不循环移动、Match Call 男女主各 20 人过滤 / 选项 / 滚动 / 检查页立绘目标 / 呼叫 `\p` 5 页与翻页 / 近邻 / 无缎带提示、标题 OAM 坐标、关闭）；`tests/test_vm.gd` **424 PASS / 0 FAIL**；截图 215–242 逐张目检通过（标题 / 子标题位置、立绘、地图玩家与光标、列表窗与列对齐、检查页、呼叫黑底白窗与旋转图标、无缎带提示）；重打包 `hoenn_godot.zip`，在干净目录 `/tmp/zipcheck` 解压 + `--import` 后两套测试复测通过。
+
+## 2026-12-18（四十五）：宝可梦图鉴（POKéDEX）界面
+
+- **需求**：图鉴界面如何（按原版补齐绿宝石的 **POKéDEX** 完整界面：主列表 / 信息页 / 区域页 / 叫声页 / 尺寸比对页 / 搜索页）。
+- **原版依据**：`src/pokedex.c`（`CreatePokedexList` 6 种排序与 Hoenn/National 过滤、`Task_LoadInfoScreen` / `PrintMonInfo` / `PrintMonHeight` / `PrintMonWeight`、`LoadScreenSelectBarMain/Submenu` 标签、`Task_LoadSizeScreen` + `SetOamMatrix`、`Task_LoadPokedexStartMenu`、搜索菜单 `HighlightSelectedSearchTopBarItem` / `HighlightSelectedSearchMenuItem` / `DrawOrEraseSearchParameterBox` / `sSearchMovementMap_*` / `DoPokedexSearch` / `SetDefaultSearchModeAndOrder`、`Task_WaitAndCompleteSearch` 等）；`pokedex_area_screen.c`（`BuildAreaGlowTilemap` 边缘位与去角、`DoAreaGlow` 64 帧 BLDALPHA 与 13 帧标记闪烁、`area unknown`）；`pokedex_cry_screen.c`（`DrawWaveformSegment` 1px 列 + 蓝白 8 色渐变带 `sWaveformColor`、`SpriteCB_CryMeterNeedle` 指针轨迹 `rotation(32-peak*208/256)` 与 `x2/y2`）；`pokedex_entries.h`（`pokemonScale` / `pokemonOffset` / `trainerScale` / `trainerOffset`，原版体型公式 `像素 = 64 * 256 / scale`）。
+- **实现**：
+  - 新增 `tools/export_pokedex.py`：读取 `graphics/pokedex`（各页底图 / 标签条 / 开始菜单 / 滚动条 / 箭头 / 球 / 脚印图集 / 区域高亮 tile / 标记 / 叫声 VU 与指针 / `search_menu.png/.pal/.bin`）与 `src/data/pokemon/pokedex_entries.h`、`pokedex_orders.h`、`pokedex_text.h`、`src/data/region_map/*`、`src/data/pokemon/species_info.h`，导出 `data/pokedex.json`（`hoenn_order` 202、`orders.alphabetical/weight/height` 各 386、`species` 386 条含 category/height_dm/weight_hg/description/pokemon_scale/pokemon_offset/trainer_scale/trainer_offset/footprint、`region_sections`、`region_layout` 15×28、`areas` 118 种、`footprint_cols` 32、`glow_mapping` 256）与 `assets/gba/overworld/pokedex/` 130 张 PNG：按 `search_menu.pal` 4 bank 语义预渲染搜索高亮底图 48 张 `search_bg_{hoenn,national}_tb{0..2}_f{0..7}.png`（顶部 3 按钮与 7 个菜单项标题 / 值区 / 左右 TYPE / OK 的选中白底橙框 / 未选中黑底 / 禁用灰框）与 14×14 tile 弹窗 `search_option_bg.png`（112×112），以及 `bg_*_{national,search}` 三态变体、`tabs_*`、`start_menu_*`、`area_glow.png` / `area_marker.png` / `area_unknown_0..2.png` / `cry_needle.png` / `footprints.png` 等。
+  - `scripts/overworld.gd` 新增图鉴运行时（`open_pokedex() / close_pokedex() / is_pokedex_open() / set_pokedex_state() / get_pokedex_state() / pokedex_seen_owned()` 与 `P` 键路由；与对话框 / 脚本 / 淡出 / 碎岩 / 跳跃 / 训练家卡互斥；打开期间 `_tick` 只推进图鉴计时并冻结野外移动）：主列表 11 行窗口 / 左右跳 7 / 上下原版变速滚动 / 三精灵正弦纵缩放 / 旋转球 / 滚动条 / 浮动箭头 / SEEN·OWN 计数与全国四组标签；`Tab` 开始菜单（主列表 4 项、结果列表 5 项）；信息页 4 标签 / 新条目无标签条与顶部提示 / HT·WT 格式与效果字符 / 未拥有文本 / 描述 / 脚印 / 立绘；区域页 `region_layout` 映射 + 边缘位 / 去角高亮 + BLDALPHA 正弦 64 帧 + 特殊区标记 13 帧闪烁 + AREA UNKNOWN；叫声页 WAV 转 `AudioStreamWAV` 播放 + VU 指针 + 波形逐列重建；尺寸页倒数缩放公式；搜索页完整状态机（顶部栏 / 菜单移动表 / 参数弹窗 6 行滚动窗与 B 恢复 / 24 帧 Searching 倒计时 / 成功与失败提示 / 结果列表与 5 项菜单 / SHIFT 应用排序 / B 恢复备份 / CANCEL 退出恢复）。
+  - 修正：`get_pokedex_state()` 增加 `search_timer`；搜索参数弹窗按 B 取消时滚动位置恢复（原先被末尾统一写回覆盖）；区域页 tilemap 行偏移 `r+2` 与边缘位 L/R/T/B 方向；未知身高引号使用 `??'??”`；信息页新条目时不画标签条。
+- **修改 / 新增文件**：`tools/export_pokedex.py`（新增）、`data/pokedex.json`（新增）、`assets/gba/overworld/pokedex/`（新增 130 张 PNG，其中 48 张 `search_bg_*` 与 `search_option_bg.png`）、`scripts/overworld.gd`、`tests/test_export.gd`、`README.md` / `CHANGELOG.md`；新增截图 `183`–`214`（32 张）。
+- **验证**：`tests/test_export.gd` **1553 PASS / 0 FAIL**（新增 `_test_pokedex()` 51 项：数据 / 素材齐全与尺寸、打开与初始状态、丰缘/全国计数与全国数值列表 293、左右跳 7 与 Down 滚动 + 三精灵 data5、开始菜单滑入 80 / LIST TOP / LIST BOTTOM / CLOSE POKéDEX、信息页四标签与新条目、TREECKO 无分布 AREA UNKNOWN、ZIGZAGOON 5 处高亮、ZUBAT 6 处标记 13 帧闪烁计数、PIKACHU 叫声 20 帧指针 -32 与约 47 帧播完、WAILORD 尺寸缩放数据、未拥有 MEW 禁入 SIZE 与 AREA UNKNOWN、搜索菜单全部交互（S 打开 / CANCEL / NAME GHI 弹窗 / COLOR 9 次 Down 滚动 4 格与 B 取消 / SHIFT 应用最重排序 31 项首项 SWAMPERT / 菜单 B 恢复备份 2 而保留其他参数 / 重开搜索保留排序 / ABC 匹配 7 项成功流程与结果 5 项菜单关闭 / YZ+PINK+DARK 无结果失败流程）、冻结移动、P 键打开与 Esc 关闭）；`tests/test_vm.gd` **424 PASS / 0 FAIL**；截图 183–214 目检（主列表 / 菜单 / 新条目 / 信息页四标签 / 未拥有 / 区域高亮·标记·AREA UNKNOWN / 叫声波形与 VU / 三档尺寸剪影 / 搜索菜单·弹窗·滚动·SHIFT·成功失败流程与结果列表）通过；重打包 `hoenn_godot.zip`，在干净目录 `/tmp/zipcheck` 解压 + `--import` 后两套测试复测通过。
+
+## 2026-12-18（四十四）：训练家卡（TRAINER CARD / 玩家信息界面）
+
+- **需求**：玩家信息界面如何（按原版补齐绿宝石的 **TRAINER CARD**，即野外 START 菜单的玩家信息卡）。
+- **原版依据**：`src/trainer_card.c`（`sTrainerCardBgTemplates` / `sTrainerCardWindowTemplates`：`WIN_CARD_TEXT (1,1) 28×18` → 像素偏移 (8,8)、`WIN_TRAINER_PIC (19,5)` → (152,40)；五档星级卡面调色板 `sHoennTrainerCardPals[]` = green / bronze / copper / silver / gold，每份 48 色 3 bank（bank0 卡面、bank1 条纹底、bank2 备用）；`female_bg.pal` 覆盖 bank1 索引 12/13 为粉纹；`DrawStarsAndBadgesOnCard`（星 tile 143 × stars @ 格 (15,7)、徽章第 i 枚 2×2 图块 @ 格 (4+3i,15..16)）；`DrawCardBackStats` / `PrintAllOnCardBack` 背面 6 行按 `hasHofResult / hasLinkResults / hasTrades / pokeblocksWithFriends / contestsWithFriends / frontierBP` 非零才显示；`CountPlayerTrainerStars` 四条件；`sTrainerPicOffset` Hoenn (1,0) → 立绘 @ (153,40)；`Task_TrainerCard` 输入（正面 A 翻面 / B 关闭，背面 B 翻回 / A 关闭）；`Task_DoCardFlipTask`（`Task_AnimateCardFlipDown` cardTop += 7 至 `CARD_FLIP_Y=77`、`Task_DrawFlippedCardSide` 清 BG3 只画目标面、`Task_SetCardFlipped` 中点换面、`Task_AnimateCardFlipUp` cardTop -= 5 至 ≤5 归零，`UpdateCardFlipRegs` `BLDY=(cardTop+40)/10` 压暗 BG0、翻面期间 HideBg(1)/HideBg(3)）；`BlinkTimeColon` 每 >60 帧切换 TIME 冒号；`gText_*` 字符串（`NAME: ` / `IDNo.` / `MONEY` / `POKéDEX` / `TIME` / `{名}'s TRAINER CARD` / `HALL OF FAME DEBUT` / `LINK BATTLES` / `POKéMON TRADES` / `{POKEBLOCK}S W/FRIENDS` / `WON CONTESTS W/FRIENDS` / `BATTLE POINTS WON` / `{bp}BP`）与 `sTrainerCardTextColors`（深灰 98,98,98 / 浅灰 213,213,205）、`sTrainerCardStatColors`（红 230,8,8 / 浅红 255,189,115）。
+- **实现**：
+  - 新增 `tools/export_trainer_card.py`（`--src /tmp/pokeemerald --out assets/gba/overworld/trainer_card`）：按图块地图（tile bits 0-9、hflip bit10、vflip bit11、palette bank bits12-15，像素索引 & 0xF、索引 0 透明）导出 `bg.png` / `bg_female.png`（240×160 蓝/粉横纹底）、`front_0..4.png` / `back_0..4.png`（五档星级卡面）、`badges.png`（128×16 八枚 16×16 徽章帧）、`star.png`（8×8 金星，tile 143 + star.pal）；立绘复用 `assets/gba/battle/trainers/front/{brendan,may}.png`。
+  - `scripts/overworld.gd`：野外按 `T` 打开训练家卡（`_open_trainer_card()` / `close_trainer_card()` / `trainer_card_action()` / `trainer_card_cancel()`；对话框 / 脚本 / 淡出 / 碎岩 / 跳跃期间不可打开，打开期间冻结野外移动、`_tick` 只推进卡片计时与翻面动画）；`_unhandled_input` 卡内 `Z`/`Enter`/`Space`=A、`X`/`Backspace`=B、`Esc`/`T` 关闭；`_draw` 置顶绘制卡片：BG2 条纹底 → BG0 卡面（正面叠 BG3 徽章/金星/立绘，背面无立绘/徽章/星）→ BG1 文字（`_tc_draw_text` 阴影 (+1,+1)，`{POKEBLOCK}` 展开为原版 5 字形连字 0x55..0x59，宽 8+7+8+8+4=35）；翻面动画按原版带内扫描线压缩 + `BLDY` 压暗（27 帧：11 帧下压 + 1 帧换面 + 15 帧上翻），动画期间忽略输入；冒号每 >60 帧闪烁显隐；星级按四条件自动累计；徽章读取 `FLAG_BADGE01_GET..08`，图鉴行读取 `FLAG_SYS_POKEDEX_GET`，金钱读取 `_vm.money`，姓名 / 性别读取 `player_name / player_gender`；新增 `set_trainer_card_stats({...})` 注入 ID / 游玩时间 / 图鉴数 / 殿堂 / 联机胜负 / 交换 / 方块 / 华丽大赛 / BP / 三项星级条件，`get_trainer_card_state()` 导出 `open / on_back / flip_phase / card_top / animating / stars / badges / has_pokedex / caught_mons / play_time / back_rows / bg_path / card_path / pic_path / colon_invisible`。
+  - 正面坐标：`NAME: {名}` (24,41)；`IDNo.{5 位}` x=128+(96-w)/2、y=17；`MONEY` (24,65) + `¥{金额}` 右对齐 136；`POKéDEX` (24,81) + 数量右对齐 136；`TIME` (24,97) + `hh:mm`（x0=136-(冒号宽 3+30)=103，小时右对齐至 x0+18、冒号 x0+18、分钟 x0+21）。背面：`{名}'s TRAINER CARD` 右对齐 224、y=17；六行 `top*16+41`，标签 x=24、值右对齐 224（红字浅红影，LINK 仅 `W:`/`L:` 数字与胜负、BP 仅数字红字，其余标签深灰、`BP` 深灰）。
+- **修改 / 新增文件**：`tools/export_trainer_card.py`（新增）、`assets/gba/overworld/trainer_card/`（新增 14 张 PNG：`bg.png`、`bg_female.png`、`front_0..4.png`、`back_0..4.png`、`badges.png`、`star.png`）、`scripts/overworld.gd`、`tests/test_export.gd`、`README.md` / `CHANGELOG.md`；新增截图 `177`–`182`。
+- **验证**：`tests/test_export.gd` **1502 PASS / 0 FAIL**（新增 31 项：素材存在/尺寸/像素、默认正面状态、旗标与注入数据、冒号 60/61/122 帧闪烁、翻面 5→35 / 77 / 换面 / 77→7 / 归零各阶段与动画期屏蔽输入、6 行背面统计内容与显示条件、星级 1/4 星与卡面档位、背面 B 翻回 / 背面 A 关闭 / 正面 B 关闭、女性粉纹底 + may 立绘 + 8 徽章掩码、`{POKEBLOCK}` 连字与字宽、按键路由 T/Z/X/Esc、卡内冻结移动）；`tests/test_vm.gd` **424 PASS / 0 FAIL**；截图 177–182 目检（绿/铜/银/金卡面与粉纹底、徽章/星位、立绘 (153,40)、正背面文字与配色对齐、翻面中带压缩+压暗）通过。
+
+## 2026-12-18（四十三）：树果切换滚动过渡完整序列截图（说明 173/174 中途帧）
+
+- **疑问**：后面两张图片（`173` / `174`）为什么那么奇怪——它们不是静止界面，而是树果切换整屏滚动过渡的中途截帧（t=4 / t=5，即下键上移 64px / 上键下移 80px 的瞬间）：窗口文字与树果精灵正按原版阈值逐项清空/刷新、BG1/BG2 正滚到地图空白段，所以出现标题条下被截断的文字与大片蓝纹底。
+- **核对原版**：`berry_tag_screen.c::Task_DisplayAnotherBerry` 每帧 `tBerryY += 16; tBerryY &= 0xFF`，`ChangeBgY(1/2, 0x1000, ADD/SUB)` 共 16 帧滚 256px 回原位，`berry_tag.bin` 仅行 3..18（y 24..152）有卡片，BG3 蓝纹固定、BG0 标题条固定——因此过渡中点必然出现卡片离屏的蓝纹空白与新卡底部/顶部滚入；文字清空/打印阈值 48/64/80/96/112/128/144/160/176/192（下滚）与逆序（上滚）已逐项对照通过。
+- **新增截图**：`175_berry_tag_scroll_up_seq.png`（下键 CHERI→CHESTO 16 帧序列 4×4）、`176_berry_tag_scroll_down_seq.png`（上键 CHESTO→CHERI 16 帧序列 4×4），并在 README 截图表登记。
+- **验证**：序列帧抓取日志 `down f1..f16 dir=1 t=0..15`、`up f1..f17 dir=-1 t=0..15 → dir=0` 与动画状态机一致；未改运行时代码，重打包 zip 后 `/tmp/zipcheck` 复测 `tests/test_export.gd` 1471 PASS / 0 FAIL、`tests/test_vm.gd` 424 PASS / 0 FAIL。
+
+## 2026-12-18（四十二）：树果介绍（BERRY TAG）背景去除黑块（原版 BG3 蓝纹底）
+
+- **需求**：树果介绍界面太多黑色区域了，继续优化下。
+- **成因**：原版 `berry_tag.bin` 图块地图未覆盖区域（顶部/底部/边缘空白）entry 为 0，对应 `check_berry.png` 全索引 0 的空白 tile；GBA 上 BG 索引 0 透明，透出的是最底层 BG3——`LoadBerryTagGfx` case 3 把 BG3 整屏填满 `(bank<<12)|0x42`（男性 bank 4 蓝纹 / 女性 bank 5 粉纹）。此前导出把 BG2/BG0 索引 0 直接填成调色板黑色，导致卡片外约 18% 面积为黑块，滚动动画里更是大片黑边。
+- **实现**：
+  - `tools/export_battle_menu.py::export_berry_tag`：新增导出 `berry_tag_floor.png`（8×8，`check_berry.png` tile 0x42 × bank 4：浅蓝 106,180,213 / 深蓝 41,123,164 横纹）；`berry_tag_bg.png` 改为先平铺蓝纹底 → BG2/BG0 图块地图索引 0 透明叠加 → 米黄标题窗 + 三个白窗（暗像素占比 0）；新增 `berry_tag_scroll.png` 240×256 RGBA 透明滚动层（BG2 标签卡 + BG1 白窗，窗外透明）。
+  - `scripts/battle.gd`：树果切换动画先平铺 `berry_tag_floor.png` 作固定 BG3 底，再用 `berry_tag_scroll.png` 按 256px 高地图循环滚动（`_draw_berry_tag_bg_scrolled` 重写为按 `(y+v) mod 256` 显示整张 240×256 滚动层，透明处透出蓝纹底）；BG0 标题条仍置顶固定；静态画面直接用合成后的 `berry_tag_bg.png`。
+- **修改 / 新增文件**：`tools/export_battle_menu.py`、`scripts/battle.gd`、`tests/test_export.gd`、`assets/gba/battle/menu/`（新增 `berry_tag_floor.png`、`berry_tag_scroll.png`，重导出 `berry_tag_bg.png`）、`README.md` / `CHANGELOG.md`；重拍截图 164–174。
+- **验证**：`tests/test_export.gd` **1471 PASS / 0 FAIL**（新增 6 项：新素材尺寸、背景无黑像素、卡片外浅蓝 106,180,213、蓝纹 tile 双色、滚动层透明/白窗/卡片 alpha）；`tests/test_vm.gd` **424 PASS / 0 FAIL**；截图 167/169/173/174 目检：静态界面背景为原版蓝纹条纹、滚动过渡帧空白区均为蓝纹底无黑块。
+
+## 2026-12-18（四十一）：背包/树果介绍对齐修正与树果切换整屏滚动动画
+
+- **需求**：继续优化（延续四十：打磨背包与 BERRY TAG 界面的像素对位与切换动效）。
+- **实现**：
+  - `scripts/battle.gd` 背包对位修正（对照原版 `item_menu.c` / `item_menu_icons.c`）：选中道具图标由 (12,76) 改为 (8,72)（原版 32×32 OAM 中心 (24,88)，24×24 图贴 OAM 左上，修正原先右侧/底部溢出白框）；口袋名页签 y 10→9；列表首行 y 20→17（`upText_Y=1` + 窗顶 16，行高 15）、行文字 x 121→120、▶ 光标 113→112；数量 `×n` 右对齐 226→231（窗内 `GetStringRightAlignXOffset(..., 119)`）；行宽截断上限按是否显示数量取 96 / 111；说明文字 (4,105)→(3,105)。
+  - **BERRY TAG 切换整屏滚动动画（原版 `Task_DisplayAnotherBerry`）**：`_bag_tag_anim_dir / _bag_tag_anim_t / _bag_tag_anim_from` 状态；有效切换触发 16 帧过渡，每帧背景滚动 16px 共 256px（32×32 图块地图循环）——下键 BG 上移、上键 BG 下移，BG0 标题条 + `BERRY TAG` 标题窗固定置顶，树果大图与 5 个口味环精灵同步移动不循环；`_draw_berry_tag_bg_scrolled` 以 256px 虚拟地图（行 0..15 黑、16..159 底图、160..255 黑）绘制循环滚动；`_berry_tag_part_mode` 复刻原版阈值逐项清空/写入（下滚：名称 48/64、树果 80、尺寸硬度 96/112/128、口味 144、说明 160/176/192；上滚：说明 48/64/80、口味 96、尺寸硬度 112/128/144、树果 160、名称 176/192）；窗口文字在 BG1 上随地图循环滚动（`_berry_tag_text_y`），动画期间忽略按键（原版动画任务不读输入）。
+  - BERRY TAG 静态对位修正：标题 y 2→1；名称 (89,33)→(88,33)；`SIZE /` 与 `FIRM /` 标签 x 89→88；说明两行 x 33→32（均为原版窗口内文字偏移 + 窗坐标）。
+  - `get_battle_state()` 两分支新增 `bag_tag_anim_dir / bag_tag_anim_step / bag_tag_anim_from`。
+- **修改 / 新增文件**：`scripts/battle.gd`、`tests/test_export.gd`、`README.md` / `CHANGELOG.md`；新增截图 `173_battle_berry_tag_scroll_up.png`、`174_battle_berry_tag_scroll_down.png`（并重拍 164–172）。
+- **验证**：`tests/test_export.gd` **1465 PASS / 0 FAIL**（新增 7 项：滚动方向/进度与上下滚阈值断言、动画期间 B 键忽略、结束复位、边界不触发动画）；`tests/test_vm.gd` **424 PASS / 0 FAIL**；截图 164–174 目检（背包图标入框、列表/数量右对齐、树果介绍文字贴窗位、上下滚过渡帧逐层对齐）通过。
+
+## 2026-12-18（四十）：背包五口袋与树果介绍（BERRY TAG）界面
+
+- **需求**：背包界面和树果介绍界面如何（按原版补齐 5 口袋背包切换与 BERRY TAG 树果介绍）。
+- **实现**：
+  - 新增 `tools/export_berries.py`：从原版 `src/berry.c` 的 `gBerries[]` 解析 43 条树果（id / 名称 / 硬度 / 尺寸 / 产量 / 两段说明 / 五口味 / 光滑度），与 `data/items.json` 的 berries 口袋道具（id 133..175）配对，写 `data/berries.json`。
+  - 扩展 `tools/export_battle_menu.py`：`bag_pockets.png`（`bag_male.png` 帧 1..5 → 5 个口袋各 64×64）、`pocket_dot_on.png`（`menu.png` tile 0x2B + bank1 8×8 红色口袋指示方块）、`bag_arrows.png`（`graphics/interface/scroll_indicator.png` 两帧按 `sSpriteAnimTable_ScrollArrowIndicator` 翻转组合烘焙成 16×64 四帧 LEFT/RIGHT/UP/DOWN，`red.pal` 调色板）、`berry_tag_bg.png`（原版 `berry_tag.bin` + `berry_tag_title.bin` 图块地图按 `check_berry.png` / `check_berry.pal` 6 组 bank 渲染 240×160，叠米黄标题窗 (238,222,172) 与三个白色窗口框）、`flavor_circle.png`（`check_berry_circle.png` 64×64 红橙椭圆环）、`berries/<KEY>.png` 43 张 64×64 树果大图（`graphics/berries/<name>.png` 48×48 居中 + 8px 透明边）。
+  - `scripts/battle.gd` 背包升级为原版 5 口袋：`BAG_POCKETS` / `BAG_POCKET_LABELS`（ITEMS / POKé BALLS / TMs & HMs / BERRIES / KEY ITEMS），←→ 循环切换（`_bag_pocket_cursors` 各口袋独立记忆光标）；绘制页签口袋名（黑字金影）、左右切换箭头 @ (20,8)/(92,8)、口袋指示红块 @ (40+8p,24)、背包图案按帧切换、列表 8 行行名（`_bag_row_label` 按道具 pocket：树果 `No.%02d 名称`、TM `TM01 招式名`、其余原名并超 100px 截断）、数量 ×n（KEY ITEMS 不显示）、滚动提示改为原版上下居中弯曲箭头 @ (164,4)/(164,140)（仅超出 8 行时按滚动位置显示）；新增 BERRY TAG 界面：标题 `BERRY TAG`、`No.%02d 名称`、树果大图 (24,32)、`SIZE / 硬度` 数值（`_berry_size_text` 复刻原版 PrintBerrySize，0 → `???`）、5 个口味椭圆环与两行原版说明；树果口袋按 A 打开，↑↓ 在同一树果口袋内切换（同步列表光标，边界停住），A/B 返回背包；`get_battle_state()` 增加 `bag_pocket / bag_pocket_key / bag_pocket_label / bag_pocket_items / bag_tag_open / bag_tag_key`（双打分支补 `bag_cursor`）；默认背包装入 13 种树果（CHERI / ORAN 各 2，其余 1）。
+- **修改 / 新增文件**：`tools/export_berries.py`（新增）、`data/berries.json`（新增）、`tools/export_battle_menu.py`、`assets/gba/battle/menu/`（新增 `bag_pockets.png`、`pocket_dot_on.png`、`bag_arrows.png`、`berry_tag_bg.png`、`flavor_circle.png`、`berries/*.png` 43 张）、`scripts/battle.gd`、`tests/test_export.gd`、`README.md` / `CHANGELOG.md`；新增截图 `164`–`172`。
+- **验证**：`tests/test_export.gd` **1458 PASS / 0 FAIL**；`tests/test_vm.gd` **424 PASS / 0 FAIL**；截图 164–172 目检（口袋页签 / 切换箭头 / 指示红块 / 5 帧背包 / 列表与数量 / 滚动箭头 / 空口袋白框，BERRY TAG 标题 / 名称 / 尺寸硬度 / 口味环 / 两行说明）通过。
+
+## 2026-12-18（三十九）：缎带详情背景视觉优化
+
+- **需求**：缎带背景优化下（上一版缎带详情外底米绿纯色、内容区近白纯色与 cream 面板均无纹理，观感偏平）。
+- **实现**：`tools/export_battle_summary.py` 新增 `export_ribbon_bg` → `assets/gba/battle/summary/ribbon_bg.png`（240×160 程序化像素背景）：深绿 2×2 斜纹织纹底（(28,88,68)/(24,78,60)）+ 1px 边线与四角亮饰点；圆角纸卡 (8,8,224×144) 带 2×2 偏移投影与深绿 2px 外框 / 中绿边 / 米白高光内边 / 暖白纸底；网格区 8px 间隔淡点阵纸纹；绿色标题条圆角渐变（顶部亮绿高光 → 中绿 → 暗绿底边）+ 金色细线收边；底部说明框 2px 绿框 + cream 底细横纹与高光 / 暗边。`_draw_summary_ribbon_detail` 改为直接绘制该背景纹理（缺失时回退纯色矩形），选中格加内侧白高光与底边暗红描边，分页圆点改写为 4×4 深描边/红色高亮两点式并加 inactive 顶部高光；说明面板文字与图标下移 1–2px 适配 2px 内框（名称 y107、序号 y109、说明 121/134 行距 13、图标 y109），空缎带 `No ribbons.` 居中 y120。
+- **修改 / 新增文件**：`tools/export_battle_summary.py`、`assets/gba/battle/summary/ribbon_bg.png`（新增）、`scripts/battle.gd`、`tests/test_export.gd`（`sum_need` 增加 `ribbon_bg.png` 240×160）、`README.md` / `CHANGELOG.md`；重拍截图 `158`–`161`。
+- **验证**：`tests/test_export.gd` **1424 PASS / 0 FAIL**；`tests/test_vm.gd` **424 PASS / 0 FAIL**；截图 158–161 目检（织纹底/圆角纸卡投影/渐变标题条/点阵网格/cream 细纹面板/选中框/分页圆点/空缎带）通过。
+
+## 2026-12-18（三十八）：华丽大赛招式页、缎带详情与叫声播放
+
+- **需求**：做华丽大赛招式页、缎带详情与叫声播放（在精灵详情中补齐原版第四页 CONTEST MOVES、SKILLS 页可打开缎带详情子界面，并在进入详情时播放该宝可梦叫声）。
+- **原版依据**：`src/pokemon_summary_screen.c`（页枚举 `PSS_PAGE_INFO/SKILLS/BATTLE_MOVES/CONTEST_MOVES`；`PSS_LABEL_WINDOW_CONTEST_MOVES_TITLE (0,0) 11×2` 标题 `gText_ContestMoves`、提示窗 (22,0) 8×2 → INFO `A CANCEL` / SKILLS `A RIBBONS` / 两招式页 `A INFO`；两招式页共用 `sPageMovesTemplate`；`SetContestMoveTypeIcons` → `NUMBER_OF_MON_TYPES + gContestMoves[move].contestCategory` 32×16 图标 (85,32+16i)；`PrintMoveNameAndPP` 的 PP 连字与四档色；`PSS_LABEL_WINDOW_MOVES_APPEAL_JAM (1,15) 5×4 → (8,120)`、`gText_Appeal`/`gText_Jam` (0,1)/(0,17) 白字灰影；`DrawContestMoveHearts`：`gContestEffects[effect].appeal|jam` 为 `0xFF` 记全空否则 ÷10，APPEAL 8 颗 (x=6..9,y=15..16 像素 48..80,120..136)、JAM 8 颗 y=136..152，空心底图烘焙 + 满心 tile `0x103A`/`0x103C`；`PrintContestMoveDescription` 选招模式打印 `gContestEffectDescriptionPointers` 到 DESCRIPTION 窗 (86,121)；`PrintRibbonCount`：`ribbonCount==0` → `NONE`，否则 `RIBBONS: {STR_VAR_1}` 居中于 x=166 宽 70；`SpriteCB_Pokemon` → `PlayMonCry` → `PlayCry_ByMode(CRY_MODE_NORMAL)`）、`include/constants/pokemon.h`（32 个 `RIBBON_*` 0..31：CHAMPION、COOL/BEAUTY/CUTE/SMART/TOUGH 各 4 档、WINNING/VICTORY/ARTIST/EFFORT、MARINE..WORLD 赠品类）、`data/text/ribbon_descriptions.h` / `gift_ribbon_descriptions.h`（各缎带两行原版说明与 `gRibbonDescriptionPointers`）、`src/pokenav_ribbons_summary.c`（`sRibbonGfxData` 32 个 key → `graphics/pokenav/ribbons/icons_big.png` 12 帧 32×32 + 调色板 1..5）、`src/data/contest_moves.h` / `contest_text_tables.h` / `data/text/contest_strings.inc`（354 招分类 / 效果 / appeal / jam 与 48 个竞赛效果说明）。
+- **实现要点**：
+  - 新增 `tools/export_contest_data.py`：解析原版 `contest_moves.h`、`contest_text_tables.h`、`contest_strings.inc`、`ribbon_descriptions.h`、`gift_ribbon_descriptions.h` → `data/contest.json`（5 分类、48 效果、354 招 `{category, effect, appeal, jam}`，appeal/jam 已 ÷10，`-1` 表示全空）与 `data/ribbons.json`（`order` 32 项 + `ribbons[key] = {id, name, desc, icon}`，gift ribbons 用通用纪念缎带说明）。
+  - 扩展 `tools/export_battle_summary.py`：`bg_outputs` 按地图合成 4 张 240×160 底图（新增 `bg_contest.png`）；导出 5 个分类图标 `contest/<CATEGORY>.png` 32×16、填心贴图 `heart_appeal_filled.png`（tile 0x103A）/ `heart_jam_filled.png`（0x103C）8×8（bank1 索引 0 用 `palette[0xE]` 橄榄底色）、32 个缎带大图标 `ribbons/<KEY>.png` 32×32（`icons_big.png` 索引 1..15 映射 `icons1..5.pal`）。
+  - `scripts/battle.gd`：
+    - 摘要扩展为四页：`SUMMARY_BG / SUMMARY_TITLES / SUMMARY_PROMPTS` 数组化，`_summary_page` 0..3 循环（←→ 或 -2/2），`_set_summary_page` 夹取到 3；提示窗按页显示 `A CANCEL / RIBBONS / INFO / INFO`；`_summary_page < 2` 时才画 `/物种`、Lv、性别与收服球，使 CONTEST 页与 BATTLE MOVES 页一致。
+    - 新增 `_draw_summary_move_selector / _draw_summary_move_rows` 供两个招式页共用（4 行招式名白字灰影、`{PP}` 连字 + PP 四档色右对齐 236、空槽 `-`/`--`、10 段红橙选中框）；重写 `_draw_summary_moves` 复用；新增 `_summary_contest_info(mid)`（读 `contest.json`）与 `_draw_summary_contest(data)`（分类图标 32×16 (85,32+16i)、APPEAL / JAM 白字灰影 (8,121)/(8,137)、`_draw_summary_contest_hearts` 叠画填心、DESCRIPTION 两行原版竞赛效果说明）。
+    - 缎带：`_ribbon_defs / _normalize_ribbon_key`（支持 KEY / 简写 / `_RIBBON` 补全 / 分类前缀 / 带后缀归一化）、`_summary_ribbons_of(nd)`（数组 KEY / 数字 ID / 字典开关 → 按原版 ID 排序定义数组）、`_summary_mon_data` 返回 `ribbons / ribbon_count`；SKILLS 页 RIBBON 槽显示 `NONE` 或 `RIBBONS: %2d` 居中槽；新增 `_draw_summary_ribbon_detail(data)`（米绿底 + 近白框 + 绿色标题条 `RIBBONS` / `昵称 LvN` / `B` `BACK`、6×2 网格 32×32 图标、选中格浅黄底 + 红橙 (255,82,49) 2px 框、每页 12 枚的分页圆点、底部 cream 面板图标 / 红字橙影名称 / `n/total` / 两行说明、空时 `No ribbons.`）；`_handle_summary_input` 在详情中用 ←→ 顺序切格、↑↓ 跨行 ±6（>6 枚时）、A / B 返回 SKILLS；`_open_summary / _set_summary_page / _exit_summary` 重置状态；状态导出 `summary_ribbon_detail / summary_ribbon_cursor`。
+    - 叫声：新增 `_ensure_summary_cry_player / _load_summary_cry_stream / _play_summary_cry / _stop_summary_cry`，进入详情（及切换查看对象）时按 `pokemon.json.cry.file` 加载 `data/cries/*.wav`（RIFF 解析、8 位无符号 PCM 翻转符号位、单次播放、缓存复用），缺文件回退 `cries/<species>.wav`，退出详情停止；状态导出 `summary_cry / summary_cry_species / summary_cry_playing / summary_cry_play_count`。
+    - `_summary_mon_data` 支持队伍条目显式 `moves` 覆盖（在场槽位同样生效）。
+- **修改 / 新增文件**：`tools/export_contest_data.py`（新增）、`data/contest.json` / `data/ribbons.json`（新增）、`tools/export_battle_summary.py`、`assets/gba/battle/summary/`（新增 `bg_contest.png`、`contest/*.png` 5 张、`heart_*_filled.png` 2 张、`ribbons/*.png` 32 张）、`scripts/battle.gd`、`tests/test_export.gd`、`README.md` / `CHANGELOG.md`；重拍 `150_battle_summary_skills.png`，新增截图 `156_battle_summary_contest.png`、`157_battle_summary_contest_move2.png`、`158_battle_summary_ribbons.png`、`159_battle_summary_ribbons_sel.png`、`160_battle_summary_ribbons_page2.png`、`161_battle_summary_ribbons_empty.png`、`162_battle_summary_contest_move3.png`、`163_battle_summary_contest_move4.png`。
+- **验证**：`tests/test_export.gd` **1423 PASS / 0 FAIL**（原 1391，+32：新素材 / 数据文件、四页循环与 CONTEST 光标、`_summary_contest_info` 多招样本、缎带 key / ID / 字典解析与排序、SKILLS 打开缎带详情 / 光标导航 / 跨页 / B 返回、进入详情叫声文件与播放计数、切换对象播放 MUDKIP 叫声）；`tests/test_vm.gd` **424 PASS / 0 FAIL**；截图 150 / 156–163 目检（四页循环与分页圆点、分类图标 / APPEAL·JAM 心数 / 竞赛说明、缎带网格 / 选中框 / 分页点 / 说明面板 / 空缎带、SKILLS 缎带计数）通过。
+
+## 2026-12-18（三十七·补丁）：精灵详情（SUMMARY）与队伍操作菜单视觉打磨
+
+- **需求**：精灵详情再打磨一下，精灵界面操作框打磨一下（对上一版摘要三页与队伍操作菜单做原版观感与布局精修）。
+- **原版依据**：`src/pokemon_summary_screen.c`（`InitWindows(sSummaryTemplate)` 透明文本窗口、`sTextColors[colorId]` 与 `sTextColorTable`/窗口 bank6 调色板、`PrintNotEggInfo`/`PrintGenderSymbol`、`PrintMonOTName`（OT 性别 0→colorId5 青蓝 / 否则 6 粉红）、`PrintMonOTID` 右对齐 232、`PrintLeftColumnStats`/`BufferRightColumnStats`/`PrintExpPointsNextLevel` 3 位右对齐槽、`DrawExperienceProgressBar` 8×8 图块 64 tick、`PrintMoveNameAndPP`（`sMovesPPLayout="{PP}{DYNAMIC 0}/{DYNAMIC 1}"`，`GetCurrentPPToMaxPPState` 四档色）、`CreateMoveSelectorSprites`/`SetMainMoveSelectorColor`（10 段 16×16 红橙 (255,82,49) 选中框，x 81..241）、`PrintMovePowerAndAccuracy`、`HiddenPage`/SwitchToMoveSelection 中 `ClearWindowTilemap(PSS_LABEL_WINDOW_PORTRAIT_SPECIES)` 让位给 POWER/ACC 窗）、`src/text.c` / `include/constants/characters.h`（`CHAR_EXTRA_SYMBOL=0xF9`：`{PP}` 为 0x100|0x06 额外符号区 PP 连字 glyph，宽 10）、`src/party_menu.c`（`DisplaySelectionWindow`：窗 (19,19-2n) 10×2n、`DrawStdFrameWithCustomTileAndPalette(0x4F,13)`、`sFontColorTable[3]` 深灰字 (96) + 浅灰影 (208,200) + 近白底 (248,248,248)、`▶` `gText_SelectorArrow3`、`cursorDimension=8`）。
+- **实现要点**（`scripts/battle.gd`）：
+  - **摘要底图不再盖窗口**：移除原先标题 / 提示 / 三页内容上的蓝色九宫格边框与白底紫框，三页改为透明文本窗按模板坐标直接叠在原版底图上；页眉标题 `POKéMON INFO/SKILLS`、`BATTLE MOVES` 白字灰影，右上 `A CANCEL` / `A INFO`（`a_button.png` + 黑字浅灰影），页眉 4 个分页圆点按当前页动态重画（当前页白芯浅紫边，其余深芯）
+  - **配色按 bank6/7/8 精确分层**：新增 `C6_*`（黑/浅灰/白/灰/红/橙/蓝系/粉系/青系等）与 `C8_PP_COLORS`（PP 四档：黄 (213,197,0)/(255,246,139)、橙、红、灰 (74,74,74)/(222,222,222)）；白字灰影 / 黑字浅灰影 / 性别蓝粉 / OT 青粉 / 性格红字橙影按原版 `sTextColors` 与 `{COLOR}/{SHADOW}` 动态色还原。
+  - **INFO**：重写 `_draw_summary_info()`：OT/ 与名字（`ot_gender` 支持青/粉）、IDNo. 右对齐 232、TYPE/ + 32×16 属性图标 (120/160,48)、ABILITY 名 (88,73) 与说明 (88,89)、TRAINER MEMO `HARDY nature,`（性格红字橙影 + 其余黑字浅灰影）与 `met at Lv.5.`（等级数字红字橙影）。
+  - **SKILLS**：重写 `_draw_summary_skills()`：ITEM / RIBBON 居中（宽 72 / 70，超宽降级小字）、STATS 两列标签居中（白字灰影）、黑字数值（HP `cur/ max` 两位值 3 位右对齐槽至 174，攻击/防御 174，右列 SP.ATK/SP.DEF/SPEED 右对齐 236）、EXP. POINTS / NEXT LV. 右对齐 236；新增 `_draw_summary_exp_bar()` 按 8 个 8×8 图块绘制 64 tick（紫框 / 白高光 / 紫边 / 填充或空槽明暗交替竖纹），0 tick 时保持空槽。
+  - **MOVES**：重写 `_draw_summary_moves()`：属性图标 (85,32+16i)；接入原版 `move_sel_left/mid/right.png` 10 段选中框（x 81..241）；招式名白字灰影（超 72 降级小字）；PP 用 `{PP}` 连字符 `glyph 0x106`（宽 10）+ 两数值右对齐槽至 236，按 `_summary_pp_state()` 四档着色，空槽 `-` / 居中灰色 `--`；POWER / ACCURACY 标签 (8,121)/(8,137) 白字灰影 + 数值右对齐 79（<2/0 显示 `---`）；描述黑字浅灰影 2 行。
+  - **修 3 个上一版缺陷**：① `_char_code("\u0006")` 误当字符 6（È）→ 改为 0x106 额外符号区 PP 连字；② PP 布局右缘按连字宽 10 校为 196..236，不再溢出屏右缘；③ 按原版 MOVES 页隐藏 `/物种`、Lv、性别（及收服球），消除与 POWER / ACCURACY 面板的叠字；另支持 `ot_gender` 粉/青 OT 名。
+  - **队伍操作菜单**：`_draw_party_action_menu()` 改为 `_draw_sum_frame(content)`（8px 九宫格边框外扩贴屏右下）→ 内容铺近白 (248,248,248) → `▶` 光标在 content.x、条文字 content.x+8、色 (96,96,96) / 影 (208,208,200)（`sFontColorTable[3]`），行高 16、偏移 +1；两 / 三项菜单高度自适应。
+- **修改 / 新增文件**：`scripts/battle.gd`、`tests/test_export.gd`（+10 断言：选中框三段 16×16 及红橙 (255,82,49)、`_summary_pp_state` 四档规则 5 组、单只队伍菜单 2 项）、`README.md` / `CHANGELOG.md`；新增截图 `154_battle_summary_info_mudkip.png`、`155_battle_summary_moves_mudkip.png`，重拍 `147`–`153`。
+- **验证**：`tests/test_export.gd` **1391 PASS / 0 FAIL**（原 1381，+10）；`tests/test_vm.gd` **424 PASS / 0 FAIL**；截图 147–155 目检（透明文本窗与底图对齐、文字/数值右对齐与配色、分页圆点、EXP 空槽、PP 连字与四档色、红橙选中框、MOVES 页物种行隐藏、操作菜单边框/白底/▶ 光标）通过。
+
+
+## 2026-12-18（三十六）：精灵操作菜单与精灵详情（SUMMARY）界面
+
+- **需求**：精灵操作界面和精灵详情界面如何（队伍界面按 A 后缺少原版操作菜单，也没有可查看的精灵详情/摘要界面）。
+- **原版依据**：`src/party_menu.c` + `src/data/party_menu.h`（`sCursorOptions` / `sPartyMenuActions`：战斗内多只精灵 `sPartyMenuAction_ShiftSummaryCancel = {MENU_SHIFT, MENU_SUMMARY, MENU_CANCEL1}`、单只 `SummaryCancel`，文案 SHIFT / SUMMARY / CANCEL；`DisplaySelectionWindow` 窗口 tile (19, 19 - numActions*2) 宽 10 高 numActions*2、光标 ▶、可见选项上限 3；`CursorCb_Summary` → `ShowPokemonSummaryScreen`）、`src/pokemon_summary_screen.c`（`sSummaryTemplate` 标题窗 (0,0) 11×2 / 提示窗 (22,0) 8×2 / 肖像 DEX (1,2) 4×2、昵称 (1,12) 9×2、物种 (1,14) 9×4；`sPageInfoTemplate` OT (11,4) 11×2、ID (22,4) 7×2、TYPE (11,6) 18×2、ABILITY (11,9) 18×4、MEMO (11,14) 18×6；`sPageSkillsTemplate` ITEM (10,4) 10×2、RIBBON (20,4) 10×2、STATS 左右标签 (10,7)/(22,7) 与数值 (16,7)/(27,7)、EXP 标签 (10,14) 11×4 与数值 (24,14) 6×4 + 底部经验条；`sPageMovesTemplate` 招式名 (15,4) 9×10、PP (24,4) 6×10、DESCRIPTION (10,15) 20×4、POWER/ACCURACY 窗 (1,15) 9×4；`PrintPageNamesAndStats` / `PrintNotEggInfo` / `PrintGenderSymbol` / `PrintMonOTName` / `PrintMonOTID` / `PrintMonAbilityName` / `PrintMonAbilityDescription` / `PrintMonTrainerMemo` / `PrintLeftColumnStats` / `PrintRightColumnStats` / `PrintExpPointsNextLevel` / `PrintMoveNameAndPP` / `PrintMovePowerAndAccuracy` / `SetMonTypeIcons`（属性标签 (120,48)/(160,48) 32×16）/ `SetMoveTypeIcons`（(85,32+16i)）/ `CreateMonSprite`（64×64 中心 (40,64)）/ `CreateCaughtBallSprite`（16×16 球中心 (16,136)））、`src/graphics.c`（`gSummaryScreen_Gfx/Pal` 取自 `tiles.png` 128 色 palette、`gSummaryPage_{Info,Skills,BattleMoves}_Tilemap`）、`graphics/summary_screen/*`、`graphics/types/*.png`。
+- **实现要点**：
+  - 新增 `tools/export_battle_summary.py`：按 32×32 tilemap（bits 12-15 选 16 色 bank，tile 0 索引 0 填 backdrop 米绿 (180,180,115)）渲染并裁出 `bg_info.png` / `bg_skills.png` / `bg_moves.png` 240×160；导出 18 个属性标签 `types/<TYPE>.png` 32×16 与 `a_button.png` / `b_button.png` 16×16。
+  - `scripts/battle.gd` 新增 `party_action` / `summary` 阶段：队伍界面按 A 打开原版操作菜单（单打多只 SHIFT / SUMMARY / CANCEL，单只或双打 SUMMARY / CANCEL；窗 (152,104,80,48) 或 (152,120,80,32)，▶ 光标，B 取消；SHIFT 走原 `_party_action_shift()` 换宠与"已在场 / 不能战斗 / 双打不可换"提示）；`_open_summary()` / `_set_summary_page()` / `_exit_summary()` 与 `_handle_summary_input()` 支持 ←→（含 L / R）循环切 INFO / SKILLS / MOVES、↑↓ 在 MOVES 页移动招式光标、A 在 INFO 页退出 / MOVES 页回 INFO、B 返回队伍。`_draw_summary_screen()` 按页绘制原版底图（技能 / 招式页左侧复用信息页精灵背景框），`_draw_summary_portrait()` 三页共用左侧肖像（`battle/mons` 64×64 大图 (8,32)、No.xxx 图鉴号、昵称、`/物种` + Lv + ♂/♀、16×16 收服球 (8,128)，MOVES 页左下为效果窗故不画球）；`_draw_summary_info()`（OT/名字、IDNo.、TYPE/ + 属性图标、ABILITY 特性名与说明、TRAINER MEMO 性格红字绿影与 `Met at Lv.x.`）、`_draw_summary_skills()`（ITEM / RIBBON、六项能力两列白窗、EXP. POINTS / NEXT LV.、底部 EXP 槽蓝色进度）、`_draw_summary_moves()`（4 行招式名 + 属性图标 + 按剩余比例黑/橙/红的 `PP 当前/最大`、紫色选中框、EFFECT POWER / ACCURACY、DESCRIPTION 自动换行且 `description` 的字面 `\n` 转真换行、`'`→`’`）。
+  - `_summary_mon_data(slot)` 统一整理物种 / 图鉴号 / 名字 / HP / 性格 / 特性与英文说明 / 类型 / 能力值 / 招式与 PP / 经验与下一级差值 / OT 名字与 ID / 性别 / 球种：在场槽位取 `_battle["a"]` 实时数据，其余槽位按队伍条目经 `BattleSim._make_mon` 补算并沿用 `_party_slot_info` 的 HP（含 0 血濒死）；`get_battle_state()` 增加 `party_action / party_action_cursor / summary_page / summary_slot / summary_move_cursor`。
+  - **测试**：`tests/test_export.gd` 的 `_test_battle_menu_ui()` 追加 33 条断言（导出工具、5 项素材尺寸、18 个属性标签与 FIRE 32×16、操作菜单打开 / SHIFT·SUMMARY·CANCEL 列表与光标、进入 SUMMARY、INFO 页字段（物种 / 图鉴号 / 特性 / 属性 / 实时 HP / 招式 / 能力值 / 经验）、翻页循环与 MOVES 招式光标、MOVES 页 A 回 INFO、取消返回队伍、第 2 只受伤与道具性格、濒死槽位 0/22、操作菜单 SHIFT 换宠生效为 MUDKIP）。
+- **修改 / 新增文件**：`tools/export_battle_summary.py`（新增）、`assets/gba/battle/summary/*`（3 底图 + 18 属性标签 + 2 按键图标）、`scripts/battle.gd`、`tests/test_export.gd`、`README.md` / `CHANGELOG.md`、新增截图 `148_battle_party_action.png`、`149_battle_summary_info.png`、`150_battle_summary_skills.png`、`151_battle_summary_moves.png`、`152_battle_summary_skills2.png`、`153_battle_summary_moves2.png`。
+- **验证**：`tests/test_export.gd` **1381 PASS / 0 FAIL**（原 1348，+33）；`tests/test_vm.gd` **424 PASS / 0 FAIL**；截图 148–153 目检（操作菜单、三页布局、受伤 / 道具 / 性格、第二招选中与描述 / 威力 / 命中切换）通过。
+- **说明**：详情界面实现 INFO / SKILLS / BATTLE MOVES 三页，未做华丽大赛招式页、缎带详情与宝可梦叫声播放（项目无华丽大赛 / 缎带数据）；MOVES 页左下 EFFECT 窗在普通查看模式下原版隐藏、这里保留显示 POWER / ACCURACY 并在该页隐藏左下精灵球避免遮挡；性格 / 性别 / OT / ID 在队伍数据缺省时使用确定性默认值（`BRENDAN` / `12345` / 按性别比例与槽位）展示。
+
+## 2026-12-18（三十五）：背包界面与精灵（队伍）界面改用原版素材与布局
+
+- **问题**：战斗里按 BAG / POKéMON 只有一个九宫格白盒 + 几行小号文字（道具名 + 数量 / 名字 + Lv），没有道具图标、精灵图标、HP 条和说明文本，与上几轮已原版化的战斗画面不协调。
+- **原版依据**：`src/item_menu.c`（`sDefaultBagWindows`：列表窗 (14,2) 15×16、说明窗 (0,13) 14×6、页签窗 (4,1) 8×2；`MAX_ITEMS_SHOWN=8`、`sItemListMenu` 的 FONT_NARROW / item_X=8 / cursor_X=0；`BagMenu_ItemPrintCallback` 数量右对齐 119；`PrintItemDescription` FONT_NORMAL 黑字浅灰阴影）、`src/item_menu_icons.c`（背包图案精灵中心 (68,66) 64×64 取 ITEMS 帧；道具图标精灵 x2=24,y2=88 → 左上 (12,76)）、`src/data/item_icon_table.h` + `src/data/graphics/items.h`（道具图标与共享图形/调色板映射）、`src/party_menu.c` + `src/data/party_menu.h`（单打槽位：左大框 (1,3) 10×7、右 5 条 (12,1/4/7/10/13) 18×3、`sSlotTilemap_*`、`sPartyBox*PalIds` 调色板覆盖、`sPartyMenuSpriteCoords` 精灵球/图标中心、`sPartyBoxInfoRects` 名字/等级/HP/血条局部坐标、`DisplayPartyPokemonHP` / `DisplayPartyPokemonHPBar` 数字与血条 48×3、`CreateCancelConfirmWindows` CANCEL 按钮、`gText_Cancel`）、`src/pokemon_icon.c`（`gMonIconPaletteIndices` 与 32×64 图标两帧）、`graphics/bag/*`、`graphics/party_menu/*`、`graphics/items/*`、`graphics/fonts/latin_narrow.png`。
+- **实现要点**：
+  - 新增 `tools/export_battle_menu.py`：渲染 `bag_bg.png` / `party_bg.png`（240×160）、`bag_items.png`（64×64 ITEMS 帧）、`slot_main{, _sel, _faint, _sel_faint}.png`（80×56）与 `slot_wide{, _sel, _faint, _sel_faint}.png`（144×24）、`slot_wide_empty.png`、`pokeball.png`（32×64 两帧）、`icons/<SPECIES>.png` 386 张（32×64，含 CASTFORM / UNOWN 路径处理）、`items/<KEY>.png` 310 张（24×24，按 `item_icon_table.h` 处理 SUPER_POTION 等共享图形 + 独立调色板）、`font_narrow.png` + `font_narrow_widths.json`（512 项）。
+  - `scripts/battle.gd`：加载 `data/items.json` 与窄体字；`_draw()` 在 `bag_menu` / `party_menu` 阶段整屏切换为新界面；`_draw_bag_screen()` 按原版布局绘制页签（黑字金阴影 ITEMS）、左侧背包图案与选中道具 24×24 图标、右侧 8 行列表（窄体字名称、右对齐 ×数量、▶ 光标、超出滚动三角）、下方说明框（`desc_en` 自动换行）；`_draw_party_screen()` 绘制 6 槽位（普通 / 选中橙色框 / 濒死棕橙框 / 选中濒死粉橙框）、先精灵球后 32×32 小图标（按原版 subpriority）、名字 / Lv / HP 数字（hp/max 居中于血条下）、48×3 血条（绿 / 黄 / 红阈值同血条框）、空槽框与 CANCEL 文字；`_party_slot_info()` 对在场槽位取战斗实时 HP/名字，其余槽位缺 HP 数据时用 `BattleSim._make_mon` 补算；临时消息（不能捕捉 / 不能换宠 / 已在场等）以底部消息框叠加显示；`get_battle_state()` 增加 `bag_cursor` / `party_cursor`。
+  - **测试**：`tests/test_export.gd` 新增 `_test_battle_menu_ui()` 35 条断言（导出工具、20 项素材与尺寸、图标 386 / 道具 310 / 字宽 512、窄体字与道具英文说明加载、槽位 HP 数据 12/26、0/22、在场实时满血、BAG / POKéMON 进入与取消返回、背包光标导航）。
+- **修改 / 新增文件**：`tools/export_battle_menu.py`（新增）、`assets/gba/battle/menu/*`（2 底图 + 背包帧 + 精灵球 + 9 槽位框 + 窄体字 + 386 图标 + 310 道具图标）、`scripts/battle.gd`、`tests/test_export.gd`、`README.md` / `CHANGELOG.md`、新增截图 `146_battle_bag.png` / `147_battle_party.png`。
+- **验证**：`tests/test_export.gd` **1348 PASS / 0 FAIL**（原 1313，+35）；截图 146 / 147 目检（背包八行列表 + 说明框、队伍 6 槽位 + 绿 / 黄 / 红 / 濒死血条与选中框）通过；`tests/test_vm.gd` 回归通过；干净目录解压复测通过。
+- **说明**：背包 / 队伍界面沿用单打战斗背包（ITEMS 口袋）与战斗换宠场景，未实现口袋左右切换（L/R）与道具使用确认弹窗（沿用直接使用流程）。
+
+## 2026-12-18（三十四·补丁）：修复双打血条框文字 / HP 条压左边框被遮挡
+
+- **问题**：双打（2v2）四个血条框的名字首字母与 HP 标签压在左边框上，部分被边框遮挡；原因是双打血条框沿用了过小的水平偏移（名字 +6、HP 图标 +7、血条 +23）。
+- **修复**：`scripts/battle.gd` 的 `_draw_doubles_healthbox()` 改用与单打相同的框内偏移——名字玩家 `x+14` / 对手 `x+8`，等级右对齐 `x+84`，HP 图标 `x+24`、48px 血条从 `x+40` 起，与双打框内区（玩家 x+12..97、对手 x+4..89）完全吻合；重拍 `screenshots/140_battle_doubles_menu.png` 与 `141_battle_doubles_target.png` 目检，四个框内名字、等级、HP 字样与血条均完整可见。
+- **验证**：`tests/test_export.gd` 1313 PASS / 0 FAIL，`tests/test_vm.gd` 424 PASS / 0 FAIL。
+
+## 2026-12-18（三十四）：战斗精灵站位修复 + 其他场地 / 天气 / 双打 / 训练家人物
+
+- **需求**：我方精灵被场地盖住了，另外其他场地、天气、双打、人物也得看下。
+- **原版依据**：`src/battle_anim_mons.c`（`sBattlerCoords` 单打 / 双打站位表、`GetBattlerSpriteFinal_Y` = `y_offset + coords.y`，玩家 +8 并封顶 `160-64+8=104`，敌方扣 `gEnemyMonElevation`）、`src/data/pokemon_graphics/{front,back}_pic_coordinates.h`、`src/data/pokemon_graphics/enemy_mon_elevation.h`、`src/battle_interface.c`（`InitBattlerHealthboxCoords` 单打 / 双打血条框中心、`sHealthbox*SpriteTemplates` 64×32 OAM、`UpdateHpTextInHealthboxInDoubles`、`UpdateLvlInHealthbox`）、`src/battle_setup.c`（`BattleSetup_GetEnvironmentId` 场地判定）、`src/battle_controller_{player,opponent}.c`（训练家正面中心 (176,40) / 玩家背面中心 (80,80)）、`src/data/trainer_graphics/{front,back}_pic_tables.h`、`src/data/trainers.h`、`graphics/weather/*`。
+- **实现要点**：
+  - **精灵站位修复**：`tools/export_battle_sprites.py` 解析 `gMonFrontPicCoords` / `gMonBackPicCoords` 的 `y_offset` 与 `gEnemyMonElevation` 写入 `data/battle/sprites.json`（386 种全部带 `front_y_offset / back_y_offset / elevation`）；`battle.gd` 新增 `_mon_sprite_pos()` 按 `sBattlerCoords + y_offset`（我方 +8 封顶 104、敌方减 elevation）与 64×64 OAM 中心锚点计算左上角：单打 TREECKO 背面 (40,62)、POOCHYENA 正面 (144,20)，替代原固定 (40,44)/(144,4)；此前我方精灵底边恰好停在平台边缘 y=101、看起来像下半身被平台挡住，现在自然站在平台上（底部与原版一样由下方窗口面板遮住），浮空物种如 WINGULL 正确上移 16px。
+  - **其他场地**：`overworld._terrain_for_encounter()` 按原版 `BattleSetup_GetEnvironmentId` 实现 10 种环境（高草 / 长草 / 沙 / 地下室内 / 地下洞窟 / 室内 / 水下 / 海面 / 池塘 / 山顶岩石 / 平地，含 Route113 与沙暴→sand），替换原来仅 water / tall_grass 两种；重新生成 10 种场地对照截图确认平台与精灵站位一致；`export_battle_ui.py` 已导出各场地前景层 `<env>_fg.png` 备用（原版正片清空 BG1 前景层，故战斗画面按原版不叠草叶）。
+  - **天气**：`battle_weather`（`sun/rain/sandstorm/hail` 或 `WEATHER_*`）归一化带入 `BattleSim` / `BattleSim2` 的 `weather` + `weather_turns=5`，换宠时保留天气与剩余回合；`battle.gd` 用刚导出的 `weather/{rain,sandstorm,snow0,snow1}.png` 绘制雨丝（6 帧斜落）、沙暴（5 帧横向流沙）、冰雹（飘雪）与晴天暖色滤镜；`overworld` 遇敌时通过 `_battle_weather_for_encounter()` 把暴雨 / 沙暴 / 冰雹等具战斗效果的野外天气写入 `battle_encounter.weather`。
+  - **双打（2v2）**：`battle.gd` 接入 `BattleSim2`——`doubles=true`（或 `battle_encounter` 传 `doubles / foe_team`）时创建两支 2 只队伍；4 只精灵按原版双打站位表（我方左 (32,80)、敌左 (200,40)、我方右 (90,88)、敌右 (152,32)）绘制；4 个原版双打血条框（`healthbox_doubles_player/opponent.png`，玩家左/右中心 (159,76)/(171,101)、敌方左/右 (44,19)/(32,44)，可视内区 100×26，名字 / 等级 / 48px HP 条，无经验条）；我方两只依次选指令（FIGHT 单体招式在 2 敌存活时进入 `target_select` 目标选择：`Choose a target.` + 红色倒三角，←→ 切换 / A 确认 / X 返回；范围、全场、自身招式自动结算；背包道具以 `ITEM:` 行动；双打禁投球与换宠，训练家双打不可逃跑）；敌方两只各自 `BattleSim2.ai_choose_action` 选招，回合日志逐条播放，HP 平滑按槽位维护，全员倒下后结算胜利经验 / 失败。
+  - **训练家人物**：新增 `tools/export_trainer_pics.py`，解析原版数据导出 93 张训练家正面立绘（`assets/gba/battle/trainers/front/*.png`）、8 张背面多帧条带（`back/*.png`，brendan / may 为 64×256 四帧）和 `data/battle/trainer_pics.json`（855 名训练家 → 立绘 / 职业 / 名称 / 双打标记）；`battle.gd` 的 `trainer_id` 生效时开场按原版流程显示敌方训练家正面（左上 (144,8)）与玩家背面（左上 (48,48)，4 帧动画），文本三段：`{TRAINER} wants to battle!` → `{TRAINER} sent out ...!` → `Go! ...!`。
+  - **测试**：`tests/test_export.gd` 新增 `_test_battle_ext()` 39 条断言（双打血条框 / 天气粒子 / 前景层 / 训练家立绘素材与映射、单打 / 双打 / 浮空站位公式、天气归一化与带入战斗、训练家开场文本与三段文本、双打目标选择与完整回合流程）。
+- **修改 / 新增文件**：`tools/export_battle_sprites.py`、`tools/export_battle_ui.py`、`tools/export_trainer_pics.py`（新增）、`data/battle/sprites.json`、`data/battle/trainer_pics.json`（新增）、`assets/gba/battle/ui/*`（+5 双打素材）、`assets/gba/battle/bg/*_fg.png`（10 张）、`assets/gba/battle/weather/*`（4 张）、`assets/gba/battle/trainers/{front,back}/*`（101 张）、`scripts/battle.gd`、`scripts/overworld.gd`、`tests/test_export.gd`、`README.md` / `CHANGELOG.md`、截图 127–133 重新生成 + 140–145 新增。
+- **验证**：`tests/test_export.gd` **1313 PASS / 0 FAIL**（原 1274，+39）；`tests/test_vm.gd` **424 PASS / 0 FAIL**；截图 127–133 重拍目检（单打站位修复）、140–144（双打菜单 / 目标选择 / 训练家出场 / 沙暴 / 冰雹）、145 十种场地拼图逐格目检通过；临时验证 / 截图脚本已清理。
+- **仍未实现**：双打换宠（当前提示不可切换）、训练家战结果写回事件脚本流程（脚本解释器仍模拟胜利）、战斗技能动画与音效、异常状态图标叠加、训练家立绘入场滑入动画。
+
+## 2026-12-18（三十三）：战斗界面改用原版素材
+
+- **需求**：用原版素材优化战斗界面（替换此前的程序化色块背景 / 白底文字框 / 程序化 HP 条与精灵球）。
+- **原版依据**：`src/battle_bg.c`（`gBattleBgTemplates` BG0 为 32×64 图块三页虚拟画布，随 `gBattle_BG0_Y` = 0 / 160 / 320 切换消息框 / 行动菜单 / 招式菜单；`sStandardBattleWindowTemplates` 的 B_WIN_MSG / ACTION_MENU / MOVE_NAME / PP 布局；`DrawMainBattleBackground` 环境表）、`src/battle_interface.c`（`InitBattlerHealthboxCoords` 单打敌方中心 (44,30)、我方 (158,88)，64px OAM 中心转左上角；`sHealthBar_Subsprites_*`；`MoveBattleBarGraphically`：HP 条 `B_HEALTHBAR_PIXELS=48` 6 段、阈值 >50% 绿 / >20% 黄 / 否则红，EXP 条 `B_EXPBAR_PIXELS=64` 8 段；`UpdateLvlInHealthbox` / `UpdateNickInHealthbox` 用 FONT_SMALL）、`src/battle_message.c`（`sTextOnWindowsInfo_Normal`：消息框 fg 白 / bg 青绿 / 阴影灰紫；窗口菜单 fg 深灰 / bg 白 / 阴影浅灰）、`src/battle_anim_mons.c`（`sBattlerCoords` 单打玩家 x=72 / 敌方 x=176）。
+- **实现要点**：
+  - 新增 `tools/export_battle_ui.py`：导出 `assets/gba/battle/ui/` 21 项（`healthbox_singles_opponent/player.png`、`hpbar.png` 96×8（HP 标签 + 9 档 8px 填充切片）、`hpbar_anim.png` 144×8（黄 / 红条切片）、`expbar.png` 72×8、`textbox_bg.png` / `action_bg.png` / `moves_bg.png` 240×48 三页 BG0 底图（由 `textbox.png` + `textbox_map.bin` + `textbox_0/1.pal` 按 32×64 图块地图渲染）、`window_frame.png` 24×24 九宫格窗口边框、`font_small.png` + `font_small_widths.json`（`latin_small.png` 4bpp 字体按 1=前景 / 2=阴影 / 0·3=透明导出，字宽取 `gFontSmallLatinGlyphWidths`）、`ball_display/ball_status_bar/enemy_mon_shadow/level_up_banner/misc/status*` 等）；`balls/` 13 张（`graphics/balls/*.png` 索引色转 RGBA）；`assets/gba/battle/bg/` 10 张 240×112 背景（`battle_environment/<env>` 的 `tiles.png` + `map.bin` 两个 32×32 screenblock + `palette.pal` 三个 16 色 bank 预渲染；`plain` 复用 building 的 tiles/map + 自身调色板）。
+  - `scripts/battle.gd` 绘制重写：环境背景 `bg/<terrain>.png` 铺 240×112；血条框按原版坐标绘制（敌方 `124×32` 贴图于 (12,14)、我方 `128×40` 于 (126,56)），名字 / 等级用原版小号字体，HP 条 6 段 × 8px 用 `hpbar` / `hpbar_anim` 切片按比例与绿黄红阈值拼接，我方经验条 8 段 × 8px 用 `expbar` 切片；行动菜单 / 招式菜单 / 消息框切换三页底图，消息文字白字灰紫阴影并改为按词换行，行动菜单深灰字 + 左侧青绿提示框（FIGHT/BAG/POKéMON/RUN 2×2）；招式菜单左窗 2×2 招式名、右窗 `PP 当前/最大` + 属性；背包 / 队伍弹窗改用 `window_frame.png` 九宫格边框与小号字体；捕获动画改用原版精灵球帧（`balls/<key>.png` 16×48 三帧，按球种选择，缺失时回退程序化圆球）；伤害跳字 / 向下箭头改为原版配色绘制。敌方大图 (144,4)、我方背面 (40,44) 对齐原版平台站位。
+  - 保留全部测试接口（`get_phase / get_battle_state / press_action / step_frames ...`）与转场逻辑；`tests/test_export.gd` 的 `_test_battle()` 新增 4 条素材存在性 / 尺寸断言。
+- **修改 / 新增文件**：`tools/export_battle_ui.py`（新增）、`assets/gba/battle/ui/*`（21 项 + `balls/` 13 张 + `.import`）、`assets/gba/battle/bg/*.png`（10 张 + `.import`）、`scripts/battle.gd`、`tests/test_export.gd`、`README.md` / `CHANGELOG.md`、截图 127–133 重新生成。
+- **验证**：`tests/test_export.gd` **1274 PASS / 0 FAIL**（原 1270，+4）；`tests/test_vm.gd` **424 PASS / 0 FAIL**；截图 127–133 已重新生成并目检（消息页 / 行动菜单 / 招式菜单 / 伤害跳字与黄绿红 HP 条 / 捕获精灵球 / 胜利结算），并额外检查 10 种地形背景与洞穴黄红低血量条渲染正常；临时截图脚本与产物已清理。
+- **仍未实现**：NPC 阴影、多只轮换的个性化敌方 AI、战斗技能动画与音效、状态异常图标（`status*.png` 素材已导出但血条框尚未叠加显示）、血条平滑增长逐帧动画（仍为按帧逼近 HP 值）。
+
+## 2026-12-18（三十二）：碎岩与门开合进场动画
+
+- **需求**：接着做碎岩和门开合的进场动画（承接战斗流程之后的两类地图交互演出）。
+- **原版依据**：`src/fldeff_rocksmash.c`（`EventScript_RockSmash` / `CheckObjectGraphicsInFrontOfPlayer` / 野外招式姿势）、`src/wild_encounter.c`（`RockSmashWildEncounter`：`WildEncounterCheck(rate, ignoreAbility=TRUE)` + `WILD_AREA_ROCKS` 5 槽 + `WILD_CHECK_REPEL | WILD_CHECK_KEEN_EYE`）、`src/data/object_events/object_event_anims.h`（`sAnim_RockBreak` 4 帧各 8 tick）、`src/field_door.c`（`sDoorOpenAnimFrames` / `Task_AnimateDoor` 4 相位各 4 tick、`sDoorAnimGraphicsTable` metatile→门样式、`FieldSetDoorOpened/Closed`）。
+- **实现要点**：
+  - **碎岩**：地图上的碎岩是 `OBJ_EVENT_GFX_BREAKABLE_ROCK` 对象事件（如 Route111 (18,101)/(19,100)）；`interact()` 检测面前岩石 → `use_rock_smash()` 启动 4 帧破碎动画（复用已导出的 `breakable_rock.png`），动画期间冻结玩家（`LockPlayerFieldControls`），32 tick 结束写岩石 flag 隐藏对象 → 按该地图 `rock_smash_mons` 表判定：rate×16/2880（自行车 ×80% / 白黑笛 / 洁净符修正，跳过特性）、5 槽 `[60,30,5,4,1]`、喷雾 / 锐利目光过滤，命中则触发 `Wild {SPECIES} appeared!` 并复用战斗场景衔接（`method=rock_smash`）。未学会碎岩（`set_has_rock_smash(false)`）则拒绝。
+  - **门开合**：新增 `tools/export_door_anims.py`，从 `graphics/door_anims/*.png` 导出 51 种门动画（16×96 索引色转 RGBA），解析 `sDoorAnimGraphicsTable` + `metatile_labels.h` 生成 `data/overworld/doors.json`（styles 调色板 / by_metatile 53 条 / 3 开合相位）。撞 `MB_ANIMATED_DOOR` 时进入 `door_open` 相位机（12 tick 三帧 block(0,1)/(2,3)/(4,5) 覆盖门上下两格 metatile），门在 BG 层、角色绘制其上，开门完成再淡出传送；落到动画门格则淡入后播 `door_close` 反向动画再自动步出。`set_door_animation_enabled(false)` 可关闭走旧版直接淡出。门样式按落点 metatile 匹配（如 mt=33→general、584→littleroot），缺失时按上方格兜底再回退 general。
+  - **测试接口**：`set_has_rock_smash / get_has_rock_smash / use_rock_smash / is_rock_smashing / get_rock_smash_state / set_rock_smash_rolls / clear_rock_smash_rolls`；`set_door_animation_enabled / get_door_animation_enabled / get_door_anim_state / get_door_style_for_tile / get_door_style_count`；`get_field_state` 追加 `rock_smashing / rock_smash / door_animating / door_anim`。
+- **修改 / 新增文件**：`tools/export_door_anims.py`（新增）、`assets/gba/overworld/doors/*.png`（51 张）、`data/overworld/doors.json`（新增）、`scripts/overworld.gd`（碎岩状态机 + 门动画状态机 + 绘制 + 接口）、`tests/test_export.gd`（新增 `_test_rock_smash()` / `_test_door_anim()`）、`tests/gen_screenshots.gd`（新增截图工具）、`README.md` / `CHANGELOG.md`、截图 134–139。
+- **验证**：`tests/test_export.gd` **1270 PASS / 0 FAIL**（原 1230，+40）；`tests/test_vm.gd` **424 PASS / 0 FAIL**；截图 134–139 已生成（碎岩起手 / 破碎 / 遇敌对话、门开启始 / 中段 / 完成）。
+- **仍未实现**：NPC 阴影、战斗技能动画 / 音效、骑行专用音效、开门 / 碎岩音效（原版 door open / rock smash SE）、多只敌方 AI 的完整个性化。
+- **修正**：门动画绘制层级——门动画原本绘制在玩家精灵之后，面朝北紧贴门站立时门板下沿会盖住角色头顶；现改为绘制门动画后在动画激活期间重绘玩家（`_draw_player`），使角色作为 OAM 恒定显示在 BG 门板之上，与原版层级一致。截图 137–139 已重新生成确认头部完整，两套测试仍 1270/424 PASS。
+- **全覆盖复核**：用 `behavior==MB_ANIMATED_DOOR(105)` + 门格 warp + 南邻可站立精确扫描出 41 种可触发门的样式，批量生成「开门中段」截图并放大逐格核对门板下沿与角色帽顶交界处：40 种成功触发的样式中角色白色帽子全部完整、位于门板之上，无遮挡（剩余 1 种 battle_palace_lobby 因用例站位 elevation=0 与门格 elevation=3 不匹配未触发 warp，属用例构造问题，非渲染缺陷）。修复在 `_draw()` 中无条件重绘玩家、与门样式无关，故对全部 51 种门样式一致生效；临时验证脚本与截图已清理。
+
+## 2026-12-18（三十一）：战斗进场与完整战斗流程
+
+- **需求**：接着做战斗进场和流程（承接野外遇敌之后缺失的战斗环节）。
+- **原版依据**：`src/battle_transition.c`（野生转场 `ANGLED_WIPES` / `CLOCKWISE_WIPE` / `GRID_SQUARES`）、`src/battle_setup.c`（`GetWildBattleTransition`）、`src/wild_encounter.c`（遇敌文本）。战斗数值复用项目已有的 `BattleCalc` / `BattleSim` / `BattleItems` / `BreedingCalc`（第三世代伤害 / 命中 / 状态 / 相性 / 特性 / 携带物 / 捕获 / 经验，与主界面战斗计算器同源）。
+- **实现要点**：
+  - `tools/export_battle_sprites.py`：从 `graphics/pokemon/<species>/{front,back}.png` 导出 386 正面 + 386 背面战斗大图（64×64 索引色转 RGBA，多帧取首帧，CASTFORM=normal、UNOWN=a），写出 `data/battle/sprites.json`。
+  - `scenes/battle.tscn` + `scripts/battle.gd`：240×160 独立战斗场景，程序化绘制战斗背景（草丛 / 水面 / 洞窟）、敌我大图与 HP / 经验框、GBA 像素字体文字框；进场转场 72 帧三种随机擦除 + 敌方剪影。
+  - 流程状态机：`transition → intro(Wild/Go 文本) → menu(FIGHT/BAG/POKéMON/RUN) → move/bag/party → execute(逐条日志 + 伤害跳字 + HP 平滑) → faint/catch/run → result → 返回野外`；招式按速度 / 优先度排序、敌方 AI 选招、属性相克跳字；捕获走 `BattleCalc.capture()` 4 次摇晃（大师球必中）；逃跑按速度判定（速度高必逃）；换宠保留敌方 HP / 状态；背包内置精灵球 / 治疗道具。
+  - 衔接：野外遇敌（明雷 / 暗雷 / 钓鱼）对话结束后在真实流程下切入战斗（`Engine.meta.battle_encounter` 传敌方 / 队伍 / 返回坐标），战斗结束写 `battle_result` 并由 `overworld._ready()` 恢复队伍 / 经验 / 原地图原坐标。测试用 `change_scene_on_close=false` / `return_to_overworld=false` 门控，不自动切场景。
+- **修改文件**：`tools/export_battle_sprites.py`（新增）、`assets/gba/battle/mons/*.png`（772 张）、`data/battle/sprites.json`（新增）、`scenes/battle.tscn` / `scripts/battle.gd`（新增）、`scripts/overworld.gd`（遇敌切入与返回恢复）、`tests/test_export.gd`（新增 `_test_battle()` 33 条断言）、`README.md` / `CHANGELOG.md`。
+- **验证**：`tests/test_export.gd` 1230 PASS / 0 FAIL（原 1197，+33）；`tests/test_vm.gd` 424 PASS / 0 FAIL；截图 127–133 已目检（进场斜条纹、出场文本、主菜单、招式菜单、伤害日志、精灵球抛出、胜利结算）；端到端验证遇敌 → 战斗 → 返回坐标 (10,9) 正确恢复。
+- **仍未实现**：碎岩、门开合动画、NPC 阴影、战斗技能动画 / 音效、骑行专用音效、多只敌方 AI 的完整个性化（当前 AI 按威力 × 相性 × STAB × 命中评分）。
+
+## 2026-12-18（三十）：自行车骑行 / 跳台翻越 / 冲浪 / 钓鱼四套场地玩法
+
+- **需求**：把自行车、钓鱼、冲浪、跳台也一起做了（承接此前被打断的请求，并在自行车遇敌率修正之外补齐骑行表现）。
+- **实现要点**（对齐 pokeemerald `src/field_player_avatar.c` / `event_object_movement.c` / `metatile_behavior.c` / `wild_encounter.c`）：
+  - **主角形态贴图**：新增 `tools/export_player_forms.py`，从 `graphics/object_events/pics/people/{brendan,may}/` 导出 `{mach_bike,acro_bike,surfing,fishing,field_move}.png` 共 10 套（32 宽索引色转 RGBA，追加到 `data/overworld/sprites.json` 的 162 项）。
+  - **自行车骑行**：`B` 键除遇敌率 ×80% 外，切换 Mach / Acro 骑行贴图，移动速度提到 4 / 3 像素每帧（普通 1、跑步 2）；`_player_gfx_id()` 按 fishing > surfing > jumping > bike > normal 优先级选形态。
+  - **跳台翻越**：`_ledge_jump_dir()` 将 `MB_JUMP_S/E/N/W`（56–59）映射为方向，站在对应格朝对应方向走出触发 `_start_ledge_jump()` 2 格跳跃（`JUMP_DISTANCE_FAR`），`_jump` 状态 16 帧抛物线（`_player_pixel()` 用 sin 弧顶），`field_move` 贴图，落点不可通行 / 被 NPC 占据则不跳；`_forced_move_dir()` / `_is_slide_behavior()` 处理 `MB_WALK_*`（64–67）/ `MB_SLIDE_*`（68–71）强制位移（冰面滑行禁用动画）。
+  - **冲浪**：`_is_surfable()`（SURFABLE + 水流 / 瀑布 / 无浮出）与 `_is_fishable()`（`IsSurfableFishableWater`）；陆地朝水面按 A 上浪、水面朝可站陆地按 A 下浪（`CanStopSurfing`），冲浪忽略高度差可自由进出水面；`_draw_player()` 在角色脚下画坐骑宝可梦图标（默认队伍首只水属性，回退 WAILMER，`set_surf_mon()` 指定）；踩水遇敌沿用暗雷 `water_mons`；warp / 切图重置瞬态状态。
+  - **钓鱼**：`start_fishing()` 校验面向 `IsSurfableFishableWater` 且地图有 `fishing_mons`；三档竿 `old / good / super`（`set_fishing_rod()`）；`_tick_fishing()` 复刻 `Task_Fishing` 的 cast → wait（minRounds 旧 1 / 好 2 / 超 3 + 随机）→ 咬钩（首宠 Illuminate 85% / 其余 50%）→ bite 窗口（`reelTimeouts` 旧 100 / 好 90 / 超 75 帧）→ 收竿；`reel_in()` 从对应竿档 `fishing_mons` 按累计概率选槽位与等级（复用 `_choose_slot_by_roll` / `_choose_wild_mon_level`）直接触发 `Wild {SPECIES} appeared!` 并同步 `ScriptVM.wild_battle`；超时 / 未咬钩为 toast `IT GOT AWAY...` / `NOT EVEN A NIBBLE...`。快捷键 `F` 抛竿 / 收竿。
+  - **帧映射**：`_sprite_frame()` 为 surfing（静止/划水双帧 + 东向翻转）、fishing（四方向举竿 + 咬钩帧）、field_move（随跳跃进度）单独取帧，骑行复用 9 帧行走布局。
+  - **查询接口**：`set_surfing / get_surfing / set_surf_mon`、`set_fishing_rod / get_fishing_rod / start_fishing / reel_in / is_fishing / get_fishing_state / set_fishing_rolls / clear_fishing_rolls`、`get_field_state / force_player_tile`；调试 HUD 末尾追加 `SURF` / `BIKE:X` / `FISH:phase` / `JUMP`。
+- **修改 / 新增文件**：
+
+| 文件 | 变更 |
+|---|---|
+| `tools/export_player_forms.py` | **新增**：导出主角 10 套形态贴图并追加 `sprites.json` 索引 |
+| `scripts/overworld.gd` | **修改**：新增 surfing / fishing / jump / forced 状态；`_beh` 分类 helper（`_ledge_jump_dir / _forced_move_dir / _is_slide_behavior / _is_surfable / _is_fishable / _player_gfx_id`）；`can_move` 冲浪越高差、`_try_move` 跳台触发、`_tick_player` 跳台动画 / 强制位移 / 自行车速度、`_player_pixel` 抛物线、`interact` 上下浪、`press_action` 收竿、`_tick` 接入 `_tick_fishing`、`_unhandled_input` 加 `F` 键、`_sprite_frame` 多形态帧映射、`_draw_player` 画冲浪坐骑、HUD 状态、切图 / warp 重置、查询接口 |
+| `tests/test_export.gd` | **扩展**：新增 `await _test_field_moves()`（35 条断言）：10 套贴图与索引、跳台 behavior / 方向 / 2 格落点 / FIELD_MOVE 贴图 / 非法方向不跳、自行车形态与速度（5 帧走满一格）、冲浪形态 / 坐骑 / 越水、钓鱼岸边判定 / 三档竿 / 咬钩 / 收竿遇敌（MAGIKARP old_rod Lv5 / CORPHISH super_rod Lv25）/ 未咬钩 / F 键；精灵断言 152 → 162 |
+| `assets/gba/overworld/sprites/*.png` | **新增**：10 张主角形态贴图（mach_bike / acro_bike / surfing / fishing / field_move × 男女） |
+| `README.md` | **更新**：素材表、场地玩法说明、操作（`F` 键）、截图 122–126、测试数 1197 / 截图 121、工具列表 |
+| `screenshots/122_bike_mach.png` 等 5 张 | **新增**：四套玩法截图，均经目检 |
+
+- **验证结果**：
+  - `tests/test_export.gd`：**1197 PASS / 0 FAIL**（原 1162，+35）；`tests/test_vm.gd`：**424 PASS / 0 FAIL**（无回归）。
+  - 截图 122（Mach 骑行，放大确认车把 / 前轮）、123（冲浪 MARILL 坐骑 + SURFING 提示）、124（举竿抛线）、125（OH! A BITE! PRESS A）、126（悬崖边 2 格跳跃悬空）均目检通过。
+  - 说明：战斗进场 / 战斗流程、碎岩、门开合动画、NPC 阴影仍未实现。
+
+## 2026-12-18（二十九）：暗雷遇敌修正（自行车 / 香水 / 喷雾 / 首宠特性与携带物）
+
+- **需求**：把自行车、香水、首宠遇敌修正也加上。
+- **实现要点**（对齐 `src/wild_encounter.c` 的 `WildEncounterCheck` / `TryGenerateWildMon` / `IsWildLevelAllowedByRepel` / `IsAbilityAllowingEncounter` 与 `AllowWildCheckOnNewMetatile` 之后流程）：
+  - **遇敌率**：`rate×16` 后依次整数运算：① 自行车（`player_bike` 为 `mach` 或 `acro`）`er = er * 80 / 100`；② 香水（笛）`FLAG_SYS_ENC_UP_ITEM`（白笛）`er += er / 2`，否则 `FLAG_SYS_ENC_DOWN_ITEM`（黑笛）`er = er / 2`；③ 首宠携带 `ITEM_CLEANSE_TAG`（洁净之符）`er = er * 2 / 3`；④ 首宠特性：Stench `÷2`、Illuminate `×2`、White Smoke `÷2`、Arena Trap `×2`、Sand Veil 且天气 `WEATHER_SANDSTORM` `÷2`；⑤ 封顶 2880 后 `Random() % 2880 < er`。
+  - **喷雾**：`use_encounter_item("REPEL" / "SUPER_REPEL" / "MAX_REPEL")` 写 `_vars["VAR_REPEL_STEP_COUNT"] = 100 / 200 / 250`；每落步 −1，归零当步弹出原版提示 `REPEL's effect wore off…` 并中止该步遇敌判定；生效时野怪等级 `<` 队首存活非蛋宝可梦等级则不遇敌（`level >= 队首等级` 才允许）。
+  - **首宠等级特性**：`ChooseWildMonLevel` 中 Hustle / Vital Spirit / Pressure 在 `rand = Random() % range` 后再 `Random() % 2`：为 0 直接返回 `max_level`，否则 `rand != 0` 时 `rand--`；蛋不触发。
+  - **首宠属性/等级特性**：磁力（Magnet Pull，陆地钢属性槽）/ 静电（Static，陆地与水面电属性槽）先 `Random() % 2 == 0` 再在匹配属性槽位中随机（有效槽位为空或全满时不生效且不消耗随机数）；锐利目光 / 恐吓（Keen Eye / Intimidate）在首宠 >5 级且野怪等级 ≤ 首宠等级 −5 时 `Random() % 2 == 0` 跳过遇敌。
+  - **状态来源与接口**：
+    - 自行车：`player_bike`（`none` / `mach` / `acro`），`set_player_bike(mode)` / `toggle_bike()` / `get_player_bike()`；`B` 键开关并提示 `BIKE ON` / `BIKE OFF`。
+    - 香水 / 喷雾：`use_encounter_item(item)`（白笛 / 黑笛设置并互斥 `FLAG_SYS_ENC_UP_ITEM` / `FLAG_SYS_ENC_DOWN_ITEM`；喷雾写入 `VAR_REPEL_STEP_COUNT`）；也可由脚本 `setflag` / `setvar` 操作。
+    - 首宠与队伍：`player_party` 与 `ScriptVM.party` 双向同步（`_vm_state_for` 传入、`_sync_vm_state` 回写），`set_player_party(party)` / `get_player_party()`；成员 `{species, level, item, ability?, hp?, egg?}`，特性缺省取 `data/pokemon.json` 该物种第一特性，可用 `ability` 显式覆盖。
+    - 天气：`current_weather` 与 `ScriptVM.weather` 双向同步（`script_vm.gd` reset 增加从 state 读取 `weather`），`set_weather(w)` / `get_weather()`。
+    - 调试：`get_encounter_rate(rate)` 返回修正并封顶后的遇敌率数值。
+  - **判定顺序**：`_after_land_checks` 现在为 coord event → 喷雾步数递减（耗尽提示并 return）→ 暗雷 `_check_standard_wild_encounter`（免疫 → 遇敌格 → 新行为 60% → `WildEncounterCheck` → 槽位（含磁力 / 静电偏置）→ 等级（含 Hustle 等）→ 喷雾等级过滤 → 锐利目光 / 恐吓）。
+- **修改 / 新增文件**：
+
+| 文件 | 变更 |
+|---|---|
+| `scripts/overworld.gd` | **修改**：新增 `player_bike` / `player_party` / `current_weather` 与物种特性 / 属性懒加载；`_calc_encounter_rate` 全量遇敌率修正、`get_encounter_rate`；`_choose_wild_mon_level` 加 Hustle / Vital Spirit / Pressure；`_choose_wild_mon_slot` 加磁力 / 静电偏置；`_standard_wild_encounter` 加槽位偏置、喷雾等级过滤、锐利目光 / 恐吓；`_dec_repel_step` 与 `_show_system_message`；`_after_land_checks` 顺序调整；`_vm_state_for` / `_sync_vm_state` 同步 party 与 weather；`_unhandled_input` 新增 `B` 键；`set_player_bike / toggle_bike / get_player_bike / set_player_party / get_player_party / set_weather / get_weather / use_encounter_item` |
+| `scripts/script_vm.gd` | **修改**：`reset(state)` 从 state 读取 `weather`（使 overworld 天气跨脚本保留） |
+| `tests/test_export.gd` | **扩展**：新增 `await _test_wild_modifiers()`（54 条断言）：基础率 320 与封顶 2880；Mach / Acro Bike 256 阈值（255 / 256）、无车 300 通过 / 有车 300 不通过、非法模式拒绝、`B` 键切换；白笛 480（479 / 480）与旗标互斥、黑笛 160（159 / 160）、双旗标 UP 优先、洁净之符 213（212 / 213）且仅首宠；Stench 160 / Illuminate 640 / White Smoke 160 / Arena Trap 640（显式特性覆盖）、Sand Veil 无沙暴 320 与沙暴 160、STICKY_HOLD 覆盖无修正、空队伍基准；Hustle / Vital Spirit / Pressure 水面 Lv30 与 Hustle roll 非 0 时 24、蛋不触发；喷雾 100 / 200 / 250、Lv 过滤（2 < 10 不遇敌 / 2 ≥ 2 可遇敌）、步进 3→2→1→0 与耗尽文本、跳过遇敌检查；Keen Eye / Intimidate 50% 跳过与首宠 Lv5 不触发；Static（Route110 槽 1 ELECTRIKE / roll 非 0 回 POOCHYENA）、Magnet Pull（Route113 槽 11 SKARMORY 1% Lv16） |
+| `README.md` / `CHANGELOG.md` | **更新**：遇敌率修正说明、操作（`B` 键）、说明（战斗进场 / 冲浪 / 钓鱼 / 跳台仍未实现；修正未含金字塔 Stench 3/4）、测试数（1162）与本次变更条目 |
+
+- **验证结果**：
+  - `tests/test_export.gd`：**1162 PASS / 0 FAIL**（原 1108，+54）；`tests/test_vm.gd`：**424 PASS / 0 FAIL**（无回归）。
+  - 说明：遇敌修正作用于暗雷踩格遇敌（明雷模式仍按 A 交互，但喷雾步数与耗尽提示照常生效）；尚未接入战斗进场、自行车骑行表现与速度、钓鱼 / 冲浪 / 跳台玩法。
+
+## 2026-12-18（二十八）：野生精灵明雷 / 暗雷开关（`V` 键 + 原版踩格随机遇敌判定）
+
+- **需求**：给明雷精灵添加明雷 / 暗雷开关。
+- **实现要点**：
+  - 新增配置 `wild_mode`（默认 `"visible"` 明雷）。`V` 键（`_unhandled_input`）或 `toggle_wild_mode()` / `set_wild_mode("visible" | "hidden")`（别名 `light / dark / 明雷 / 暗雷`）切换；切换后遍历 `_wild_entities` 更新 `visible`，重置遇敌免疫状态，并在画面顶部显示 90 帧提示条 `WILD VISIBLE` / `WILD HIDDEN`。
+  - **明雷**（保持原有行为）：1449 只预放置精灵可见，面向按 A 弹出 `Wild {SPECIES} appeared!`，走草不随机遇敌。
+  - **暗雷**（对齐原版 `src/field_control_avatar.c` / `src/wild_encounter.c`）：隐藏全部可见实体（放置数据保留），不再响应 A 交互与调试青框；落到遇敌格后在 `_after_land_checks`（coord event 之后、与 `ProcessPlayerFieldInput` 顺序一致）执行原版判定链：
+    1. 前 4 步免疫：`_wild_immunity_steps < 4` 时递增并记录上一格行为，不遇敌（地图加载 / 传送 / 跨界 / 切换模式时清零）。
+    2. 当前格为陆地遇敌格（`encounter_tiles.land`，非冲浪 + HAS_ENCOUNTERS）或水面遇敌格（`encounter_tiles.water`，可冲浪 + HAS_ENCOUNTERS）才判定；取对应地图原版表 `land_mons` / `water_mons`（`get_wild_table`）。
+    3. 行为与上一格不同时 `AllowWildCheckOnNewMetatile`：`Random() % 100 < 60` 放行（否则跳过本次）。
+    4. `WildEncounterCheck`：`encounterRate = rate × 16`（上限 2880），`Random() % 2880 < encounterRate`（rate 20 ≈ 11.1%/步）。
+    5. 槽位：`Random() % 100` 按草地 `20/20/10/10/10/10/5/5/4/4/1/1` 或水面 `60/30/5/4/1` 累计区间选槽；等级在槽位 `min_level..max_level` 闭区间随机（未含首宠 Hustle / Vital Spirit / Pressure 与自行车 / 香水等修正）。
+    6. 命中后免疫计数归零、记录落点为玩家当前格，弹出同一原版文本 `Wild {SPECIES} appeared!`，写入 `_last_wild_encounter` 并同步 `ScriptVM.wild_battle`。
+  - 调试叠加：HUD 末尾追加 `VIS` / `HID`（如 `Route101 (10,9) el3 MB_NORMAL w12 HID`），暗雷不绘制精灵与青框。
+  - 调试 / 测试接口：`set_wild_mode / toggle_wild_mode / get_wild_mode`、`set_wild_rolls / clear_wild_rolls`（固定随机序列注入）、`evaluate_wild_encounter(cur_behavior, prev_behavior)`（纯判定，返回遭遇信息或空字典）、`get_wild_immunity_steps`。
+- **修改 / 新增文件**：
+
+| 文件 | 变更 |
+|---|---|
+| `scripts/overworld.gd` | **修改**：新增 `wild_mode` 与遇敌状态成员（遇敌格 id 集合、槽位概率、免疫步数、上一格行为、`_wild_rng`、roll 队列、提示条）；`_load_static_data` 读取 `encounter_tiles` / `rates`；`_spawn_wild` 按模式设置 `visible`；新增 `_apply_wild_visibility`、`_reset_wild_encounter_state`、`_roll`、`_allow_wild_check_on_new_metatile`、`_wild_encounter_check`、`_choose_slot_by_roll`、`_choose_wild_mon_index_land`、`_choose_wild_mon_index_water_rock`、`_choose_wild_mon_level`、`_wild_behavior_kind`、`_standard_wild_encounter`、`_check_standard_wild_encounter`、模式切换与测试接口；`start_map / _switch_map / _apply_warp` 重置遇敌状态；`_after_land_checks` 暗雷判定；`_unhandled_input` 新增 `V` 键；`_tick` 递减提示计时；`_draw` 提示条与 HUD 模式显示、暗雷跳过青框 |
+| `tests/test_export.gd` | **扩展**：新增 `await _test_wild_mode()`（20 条断言）：默认明雷、`V` 键切换、实体隐藏但数据保留、非法模式拒绝、暗雷按 A 不交互 / 切回明雷恢复、相邻同行为草格搜索、前 4 步免疫（0→4）、第 5 步踩草遇敌（roll=0 → WURMPLE 槽 0 / 20% / Lv2 / 落点 / 原版文本 / VM `SPECIES_WURMPLE` / 免疫归零）、遇敌后重新 4 步免疫、换行为 60% 阈值（roll 60 跳过 / 59 放行）、rate 20 的 320 阈值（roll 320 失败）、槽位 roll 90 → 槽 8 ZIGZAGOON 4%、roll 99 → 槽 11 1%、Route102 水面 rate 4 的 64 阈值（64 失败 / 63 通过）、水面槽位 roll 60 → MARILL 槽 1 30% Lv10–20 level 10、roll 99 → GOLDEEN 槽 4 1% Lv30、明雷走草 6 步不随机遇敌 |
+| `screenshots/117_wild_debug_overlay.png`、`119_wild_route102_debug.png` | **更新**：HUD 增加 `VIS` 模式显示 |
+| `screenshots/120_wild_mode_hidden.png`、`121_wild_mode_hidden_debug.png` | **新增**：暗雷模式草丛无精灵 + 顶部 `WILD HIDDEN` 提示；暗雷调试叠加（HUD `w12 HID`、无青框） |
+| `README.md` / `CHANGELOG.md` | **更新**：明雷 / 暗雷开关说明、操作（`V` 键）、说明（暗雷随机遇敌已实现、战斗进场 / 冲浪 / 钓鱼 / 跳台仍未实现）、截图清单（120–121）、测试数（1108）、截图数（116 张 = 113 PNG + 3 GIF）与本次变更条目 |
+
+- **验证结果**：
+  - `tests/test_export.gd`：**1108 PASS / 0 FAIL**（原 1088，+20）；`tests/test_vm.gd`：**424 PASS / 0 FAIL**（无回归）。
+  - 截图目检：`120_wild_mode_hidden.png`（草丛空无精灵、顶部 `WILD HIDDEN`）、`121_wild_mode_hidden_debug.png`（HUD `Route101 (10,9) el3 MB_NORMAL w12 HID`、无青框）、`117_wild_debug_overlay.png`（`w12 VIS` + 青框）、`119_wild_route102_debug.png`（`w20 VIS` + 青框）。
+  - 说明：暗雷当前实现踩格遇敌判定（陆地 / 水面表）与原版文本提示，尚未接入战斗进场；冲浪移动、钓鱼玩法、跳台翻越、碎岩、自行车、首宠特性 / 香水等遇敌修正仍未实现。
+
+## 2026-12-18（二十七）：原版野生精灵分布研究与地图放置（386 图标 / 1449 只可见精灵 / 遇敌交互）
+
+- **需求**：研究原版精灵分布，放置精灵。
+- **原版研究结论**（`src/data/wild_encounters.json`、`src/wild_encounter.c`、`src/metatile_behavior.c`、`src/field_control_avatar.c`、`graphics/pokemon/*/icon.png`）：
+  - **遇敌表**：116 张地图有野生遇敌表 —— 草地 87 / 水面 55 / 钓鱼 53 / 碎岩 6；槽位概率：草地 12 槽 `20/20/10/10/10/10/5/5/4/4/1/1`、水面 5 槽 `60/30/5/4/1`、碎岩 5 槽同水面、钓鱼 10 槽分三档（破旧 2 槽 `70/30`、好 3 槽 `60/20/20`、厉害 5 槽 `40/40/15/4/1`）。例：Route101 草地 12 槽 = WURMPLE（4 槽）/ POOCHYENA（4 槽）/ ZIGZAGOON（4 槽）；Route102 水面 = MARILL 4 槽 + GOLDEEN 1 槽，钓鱼 good_rod = MAGIKARP 60 / GOLDEEN 20 / CORPHISH 20，super_rod 全为 CORPHISH。
+  - **遇敌格**：`sTileBitAttributes` 的 `TILE_FLAG_HAS_ENCOUNTERS` / `TILE_FLAG_SURFABLE` 决定 —— 陆地 `IsLandWildEncounter` = 非可冲浪且 HAS_ENCOUNTERS（`TALL_GRASS / LONG_GRASS / DEEP_SAND / CAVE / INDOOR_ENCOUNTER / ASHGRASS / FOOTPRINTS / UNUSED_05`）；水面 `IsWaterWildEncounter` = 可冲浪且 HAS_ENCOUNTERS（`POND_WATER / INTERIOR_DEEP_WATER / DEEP_WATER / OCEAN_WATER / SEAWEED / SEAWEED_NO_SURFACING`）；`LONG_GRASS_SOUTH_EDGE / SHALLOW_WATER / PUDDLE` 等不带遇敌标记。
+  - **触发与抽取**：`ProcessPlayerFieldInput` 在 `tileTransitionState == T_TILE_CENTER` 置 `checkStandardWildEncounter` → `CheckStandardWildEncounter` 前 4 步免疫（`sWildEncounterImmunitySteps < 4`）→ `StandardWildEncounter`：当前格为陆地/水面遇敌格 → metatile 行为与上一格不同时 `AllowWildCheckOnNewMetatile` 60% 才继续 → `WildEncounterCheck(rate)` = `Random() % 2880 < rate × 16`（`MAX_ENCOUNTER_RATE = 2880`，rate 20 ≈ 11.1%/步）→ `ChooseWildMonIndex_Land`（0–99 累计概率）/ `ChooseWildMonIndex_WaterRock` / `ChooseWildMonIndex_Fishing(rod)`（三档共用 rand 0–99 区间）→ `ChooseWildMonLevel` 在 `min_level..max_level` 闭区间随机（特性 Hustle / Vital Spirit / Pressure 时 1/2 取 max）。`GetCurrentMapWildMonHeaderId` 按 `mapGroup + mapNum` 匹配。
+  - **图标素材**：`graphics/pokemon/<species>/icon.png` 为 32×64 索引色 PNG（**两帧垂直排列**各 32×32，透明索引 0），386 种全部可用（UNOWN 取 `unown/a/icon.png`）。
+- **实现要点**：
+  - 把原版分布投影为地图上的可见精灵：陆地 12 槽各 1 只、水面 5 槽各 1 只、钓鱼三档竿各取概率最高槽位 1 只；选位优先与已有精灵切比雪夫距离 ≥ 3（32×32 图标不重叠），不足放宽到 ≥ 2 / 相邻，避开 object / warp / coord / bg 事件格；坐标与等级用地图名 + 槽位 + 坐标的固定种子，可复现。
+  - 覆盖 116 张遇敌地图，共放置 **1449 只**（陆地 1032 / 水面 264 / 钓鱼 153）；3 条跳过记录（Route130 无陆地遇敌格，ShoalCave_LowTideEntranceRoom / InnerRoom 无水面遇敌格），小图截断 1 只（AbandonedShip_HiddenFloorCorridors 8 水格放 7 只）。
+  - 运行时生成 `_wild_entities`（进入地图 / 跨界换图 / warp 后重建），图标 32×64 垂直两帧 32×32 每 32 帧切帧，统一绘制在草丛顶层之上（避免被高草顶层完全遮住）并按 y 参与排序；不参与碰撞 / 空气墙判定，玩家可穿过草丛精灵格；`_find_spawn_tile` 避开野生精灵格。
+  - 面向野生精灵按 A → 弹出原版文本 `Wild {SPECIES} appeared!`（原版像素字体 + 白底绿边边框），记录最近遭遇（species / level / slot / chance / method / rod / x,y）并写入 `ScriptVM.wild_battle`（`SPECIES_*` / level），A 关闭；调试叠加新增野生精灵青色框与 HUD `wN` 计数。
+- **修改 / 新增文件**：
+
+| 文件 | 变更 |
+|---|---|
+| `tools/export_overworld_wild.py` | **新增**（约 360 行）：解析 `data/wild_encounters.json` / `maps_index.json` / 地图 metatiles / `attributes.json` / `pokemon.json`；导出 386 张宝可梦图标（32×64 RGBA，UNOWN 用 A 形态）；按 `sTileBitAttributes` 的陆地 / 水面遇敌格计算并放置野生精灵，输出 `wild_spawns.json`（含统计、跳过记录、槽位 / 概率 / 等级 / 坐标 / elevation） |
+| `assets/gba/overworld/pokemon/` | **新增**：386 张 PNG（1.6 MB，32×64 两帧 32×32）及 `.import` |
+| `data/overworld/wild_spawns.json` | **新增**（436 KB）：`encounter_tiles`、`rates`、`stats`、`skipped`、`maps`（116 张地图的 `land_cells / water_cells / stats / spawns[]`） |
+| `scripts/overworld.gd` | **修改**：加载野生分布 / 原版表；新增 `_spawn_wild`、`_wild_icon_tex`、`_wild_at_tile`、`_begin_wild_encounter`、`_draw_wild`；`start_map / _switch_map / _apply_warp` 后重建野生精灵；`_tick` 推进两帧动画；`interact()` 优先检测面前野生精灵；`_draw` 将野生精灵加入 y 排序并画在顶层之上、调试 overlay 青框 + HUD `wN`；新增查询接口 `get_wild_spawns / get_wild_count / get_wild_stats / get_wild_encounter / get_wild_table / get_wild_icon_path / trigger_wild_encounter` |
+| `tests/test_export.gd` | **扩展**：新增 `await _test_wild_spawns()`（30 条断言）：导出文件 / 386 图标计数、原版遇敌表 116 图与各类数量（87 / 55 / 53 / 6）、概率表（草地 / 水面 / 钓鱼）、Route101 12 槽物种与概率、Route102 水面 5 槽与钓鱼三档、放置统计 1449（1032 / 264 / 153）与跳过 3、Route101 12 只按槽位匹配且等级 2–3、全图 1449 坐标唯一、避开事件格、Route102 20 只（12 + 5 + 3）及钓鱼槽位物种、运行时 Route101/102 野生精灵落在对应可通行遇敌格、`get_wild_table` / `get_wild_stats` / 图标路径、面向精灵按 A 弹出 `Wild POOCHYENA appeared!` 与 `get_wild_encounter` / VM `wild_battle` 同步、对话框关闭、不阻挡 `can_move`、`trigger_wild_encounter` 直接触发与越界返回 false、LittlerootTown 无野生精灵 |
+| `README.md` / `CHANGELOG.md` | **更新**：原版野生精灵分布与放置说明（含研究结论、数据格式 `wild_spawns.json`、操作与接口）、素材表 / 目录树 / 测试数（1088）/ 截图清单（107–119）与本次变更条目 |
+| `screenshots/115_wild_route101.png` 等 5 张 | **新增**：Route101 草丛野生精灵、面向土狼犬遭遇文本、Route101 调试叠加、Route102 水塘（水面 + 岸边钓点）、Route102 调试叠加 |
+
+- **验证结果**：
+  - `tests/test_export.gd`：**1088 PASS / 0 FAIL**（原 1058，+30）；`tests/test_vm.gd`：**424 PASS / 0 FAIL**（无回归）。
+  - `tools/export_overworld_wild.py --src /tmp/pokeemerald`：386 张图标缺失 0；放置 1449 只（陆地 1032 / 水面 264 / 钓鱼 153），116 张地图，跳过 3 条、截断 1 只；独立校验 1449 个坐标全部为合法遇敌格、0 重复、等级均在槽位区间、Route101 / Route102 每只的物种 / 槽位 / 概率 / 等级区间与原版表一致。
+  - 截图目检：`115_wild_route101.png`（草丛中可见土狼犬 / 蛇纹熊 / 刺尾虫，图标被草格分层遮挡自然）、`116_wild_encounter.png`（"Wild POOCHYENA appeared!" 原版像素字体）、`117_wild_debug_overlay.png`（青框 + HUD `w12`）、`118_wild_route102.png`（水面玛力露 / 角金鱼 / 鲤鱼王 / 龙虾小兵按岸边-水面分区）、`119_wild_route102_debug.png`（HUD `w20` + 20 个青框）。
+  - 说明：本次聚焦「按原版分布在地图上放置可见精灵」；随机踩草 / 冲浪遇敌的概率判定与战斗进场、冲浪 / 钓鱼玩法、跳台翻越、碎岩遇敌仍属后续玩法层，尚未实现。
+
+## 2026-12-18（二十六）：原版地图运行时（overworld）——地图拼接 / 切换 / 分层 / 空气墙 / 事件触发 / NPC 放置 1:1 还原
+
+- **需求**：研究原版地图拼接、切换、分层、空气墙、事件触发和 NPC 放置，按 pokeemerald 1:1 还原地图。
+- **原版源码研究结论**（`include/global.fieldmap.h`、`src/fieldmap.c`、`src/field_camera.c`、`src/event_object_movement.c`、`src/metatile_behavior.c`、`src/field_player_avatar.c`）：
+  - 块数据 `u16`：metatile `0..9` 位 | collision `10..11` 位（实际 0/1）| elevation `12..15` 位；metatile 属性 `u16`：behavior `0..7` 位 | layerType `12..15` 位（`NORMAL=0 / COVERED=1 / SPLIT=2`）；高度 `0=TRANSITION(兼容一切) / 1=SURF / 3=DEFAULT / 15=MULTI_LEVEL`。
+  - `DrawMetatile`：`NORMAL` 底层→BG2、顶层→BG1（物件之上）；`COVERED` 底层→BG3、顶层→BG2（都在物件之下）；`SPLIT` 底层→BG3、顶层→BG1。
+  - `fieldmap.c` 连接偏移（邻居地图原点）：东 `(w, offset)`、西 `(-nw, offset)`、南 `(offset, h)`、北 `(offset, -nh)`；地图外无连接 → border 不可通行。
+  - `GetCollisionAtCoords` 顺序：越界 → border / `collision != 0` / `IsMetatileDirectionallyImpassable` → elevation 不匹配 → 物件占位；方向阻挡表：离开当前格用 `gOppositeDirectionBlockedMetatileFuncs = {IsSouthBlocked, IsNorthBlocked, IsWestBlocked, IsEastBlocked}`，进入目标格用 `gDirectionBlockedMetatileFuncs = {IsNorthBlocked, IsSouthBlocked, IsEastBlocked, IsWestBlocked}`。
+  - `TryDoorWarp`：朝北撞 `MB_ANIMATED_DOOR`；`TryArrowWarp`：站在箭头 warp 格按与箭头一致方向键；踩到 `LADDER / ESCALATOR / NON_ANIMATED_DOOR / WATER_DOOR / DEEP_SOUTH_WARP` 等 warp 行为格即触发；`SetUpWarpExitTask`：落在 `ANIMATED_DOOR` 上自动向下走一格、`NON_ANIMATED_DOOR` 系沿当前朝向走一格。
+  - coord trigger：`elevation==0 || == 玩家高度` 且 `VarGet(var)==var_value`；bg sign：按 `player_facing_dir`（NORTH/SOUTH/EAST/WEST/ANY）匹配；`OBJ_EVENT_GFX_VAR_x` 取 `VAR_OBJ_GFX_ID_x` 变量选择实际精灵。
+  - 精灵动画：闲置朝南 `[0]` / 朝北 `[1]` / 朝西 `[2]` / 朝东 `[2]` 水平翻转；行走 `GoSouth=[3,0,4,0]`、`GoNorth=[5,1,6,1]`、`GoWest=[7,2,8,2]`、`GoEast` 同西侧翻转；每帧 8 帧、每格 16 帧（普通步速）；精灵偏移 `(-(fw-16)/2, -(fh-16))`；优先级高度 `{4,5,7,9,11,13,14}` → 1（画在 BG1 顶层之上）。
+- **修改 / 新增文件**：
+
+| 文件 | 变更 |
+|---|---|
+| `tools/export_gba_overworld_assets.py` | **新增**（约 420 行）：解析 pokeemerald tileset（`tiles.png` 索引色 + `palettes/NN.pal` + `metatiles.bin` + `metatile_attributes.bin`），按 `(主, 副)` 组合渲染 75 组分层图集 `_b.png`（底层）/ `_t.png`（顶层）；解析 `metatile_behaviors.h`、`object_event_graphics_info.h` / `object_event_pic_tables.h` / `object_event_graphics.h` / `object_event_graphics_info_pointers.h` / `event_objects.h`，导出 152 张 object_event 精灵帧表（索引色→RGBA，索引 0 透明） |
+| `assets/gba/overworld/` | **新增**：`atlases/` 150 张 PNG（75 组 × 2 层，4.3 MB）、`sprites/` 152 张 PNG |
+| `data/overworld/attributes.json` | **新增**：`behaviors`（241 项 `MB_*` → id）、`tilesets.primary`（3 组）/ `secondary`（70 组）的 `behavior[]` / `layer[]`、`atlases`（75 组图集元数据） |
+| `data/overworld/sprites.json` | **新增**：`fallback=OBJ_EVENT_GFX_BOY_1`、152 个 `OBJ_EVENT_GFX_*` 的 `file/width/height/frames/source/info`、`missing=[]` |
+| `data/overworld/gfx_ids.json` | **新增**：252 个 `OBJ_EVENT_GFX` 编号（`BRENDAN_NORMAL=0` 等） |
+| `scenes/overworld.tscn` | **新增**：原版地图漫游场景（Control 自绘，`scripts/overworld.gd`） |
+| `scripts/overworld.gd` | **新增**（约 1680 行）：地图世界拼接 / 跨图无缝切换 / warp 黑幕传送 / 分层绘制 / 碰撞与方向阻挡 / elevation / coord trigger / sign / NPC 脚本 / 原版像素字体分页对话 + YES-NO 选择框 / NPC 放置与移动 AI / 调试叠加；`use_input`、`change_scene_on_close`、`start_map_name`、`run_map_scripts` 等可配置项与完整查询 / 驱动测试接口 |
+| `scripts/birch_speech.gd` | **修改**：开场介绍 + 主角设置淡出完成后，从 `main.tscn` 改为带着姓名 / 性别 / 起点（`LittlerootTown`）切到 `overworld.tscn`（Engine meta 传递）；新增 `get_overworld_scene_path()`，保留 `MAIN_SCENE` 与 `get_main_scene_path()` |
+| `scripts/gba_ui.gd` | **修改**：主界面地图页新增 `W` 键与底部可点击「W 漫游」按钮，从当前地图进入 `overworld.tscn`；`_ready` 读取 `overworld_return_map`，从漫游 `Esc` 返回时直接停回上次地图页 |
+| `tests/test_export.gd` | **扩展**：新增 `await _test_overworld()`（52 条断言）：运行时文件 / 属性数据 / 150 张图集 / 152 张精灵 / 252 编号、link 链路、Engine meta 带入、地图脚本旗标同步、连接原点（LittlerootTown↔Route101、PetalburgCity↔Route104/Route102、Route102↔OldaleTown）、border / collision / 方向阻挡 / elevation 空气墙、跨图往返无缝切换、动画门 warp 与南箭头 warp 往返自动步出、coord trigger（含变量不匹配不触发）、sign 朝向、YES/NO 选择、NPC 放置 / 朝向 / 3 个游走 / 隐藏旗标、主界面返回地图页与漫游入口 |
+| `README.md` / `CHANGELOG.md` | **更新**：新增「原版地图漫游」说明 / 操作 / 素材清单与本次变更条目 |
+
+- **运行时实现要点**：
+  - **世界拼接**：`_build_world()` 以当前地图为原点，把全部 `connections` 邻居按原版偏移拼入世界；`_cell_at(wx, wy)` 在所有成员图中查格，图外取当前图 2×2 循环 border 并查主 tileset 属性。跨边界落格 `_check_connection_transition()` 找落入的邻居 → `_switch_map()` 重锚定局部坐标 / 重建世界 / 重跑地图脚本 / 重生 NPC。
+  - **渲染分层**：每张地图按 `atlas_key` 缓存底层 / 顶层纹理；可见格先画 `_b`，`layer==COVERED` 立刻画 `_t`，`NORMAL/SPLIT` 的顶层延迟到精灵之后；普通精灵（优先级 2）按脚底 Y 排序，高优先级精灵（elevation ∈ {4,5,7,9,11,13,14}）在顶层之后绘制；玩家精灵 `MAY_NORMAL` / `BRENDAN_NORMAL`，NPC 按 `sprites.json` 的帧数取帧 / 翻转（东向用多边形 UV 镜像）。
+  - **碰撞**：`can_move(tile, dir, elevation)` 顺序：border → collision → 方向阻挡（当前格离开 / 目标格进入）→ elevation → NPC 占位；玩家步进严格 16 帧 / 格（Shift + `allow_running` 8 帧 / 格）。
+  - **warp**：`_apply_warp()` 落目标图 `warp_events[dest_warp_id]`，更新高度 / `warps` 计数 / 地图脚本 / NPC，并设置 `_auto_step_dir`（动画门 / 道馆门 → 向南；非动画门 / 水门 / 深南 warp → 当前朝向），淡入结束后自动走一格；公开 `warp_to(map, warp_id)`。
+  - **事件与对话**：`_begin_script(label, kind, target)` 启动现有 `ScriptVM`，从 `log` 收集 `say` 文本经 `_wrap_text(204px)` 折成每页 ≤2 行；`is_dialog_open()/get_dialog_text()/advance_dialog()/move_choice()/choose_option()` 可驱动；选择框显示 `input_options` 并用三角光标高亮。
+  - **NPC**：`_spawn_npcs()` 按 `object_events` 生成并解析 `VAR` 精灵、隐藏旗标（`set_flag()` 实时刷新）、初始朝向 / 移动类型；`_npc_tick()` 支持 LookAround / Face* / Wander* / Walk*And* / Rotate / CopyPlayer / InPlace / Invisible，游走受 `movement_range_x/y` 与碰撞 / 高度 / 玩家占位约束。
+  - **调试**：`C` 键叠加不可通行红框、trigger 橙框、warp 黄框、bg 事件紫点与顶部 HUD（地图名 / 坐标 / 高度 / 行为名）。
+- **验证结果**：
+  - `tests/test_export.gd`：**1058 PASS / 0 FAIL**（原 1006，+52）；`tests/test_vm.gd`：**424 PASS / 0 FAIL**（无回归）。
+  - `tools/export_gba_overworld_assets.py` 重跑：75 组 × 2 层 = 150 张图集、152 张精灵（缺失 0）、241 项行为、252 个 GFX 编号，全部导入成功。
+  - xvfb 逐帧截图目检并保存 `screenshots/107_overworld_littleroot.png`（未白镇，含 NPC / 房屋 / 主角）、`108_overworld_petalburg.png`（PetalburgCity 分层）、`109_overworld_debug_overlay.png`（调试叠加）、`110_overworld_house_warp.png`（室内）、`111_overworld_trigger_dialog.png`（coord trigger 对话）、`112_overworld_sign_dialog.png`（道馆告示牌）、`113_overworld_choice.png`（YES/NO 选择框）、`114_overworld_route101.png`（Route101 草丛 / NPC）。
+  - 行为验证：LittlerootTown 北 ↔ Route101 南跨图往返（tile (10,0) ↔ (10,19)）；PetalburgCity (10,20) 朝北撞动画门 → PetalburgCity_House1 (3,8) → 按 ↓ 箭头 warp 回 PetalburgCity (10,19) 并自动步出到 (10,20)；PetalburgCity (8,10) trigger 弹 "Hiya! Are you maybe… A rookie TRAINER?" 6 次翻页结束；Gym 告示牌两页文本；Choice 脚本 YES/NO 两分支；LittlerootTown 3 个 WANDER_AROUND NPC 900 帧内均移动且不越界，隐藏旗标切换 8↔7。
+  - 说明：运行时聚焦「地图本身 1:1」——地图拼接 / 切换 / 分层 / 空气墙 / 事件触发 / NPC 放置；跳台翻越（ledge hop）、冲浪 / 钓鱼、自行车、野生遇敌、门开合动画与 NPC 阴影属玩法层，暂未实现。
+
+## 2026-12-18（二十五）：小田卷介绍场景体验深挖（5 项 UI/动画缺陷修复 + 多页对话 + 字体像素语义修正）
+
+- **问题（用户反馈 5 项 + 深挖 3 项）**：① 命名画面背景不对（半透明黑幕盖在博士场景上）；② 文字框不是白色（深蓝黑底）；③ 确认/取消键跑到键盘下面；④ 精灵球动画无缩放；⑤ 主角设置完成后博士没有淡出、与主角同屏。深挖发现：字体像素索引语义错导致字形发虚/实心、性别选择后主角提前移到中心 x=120、`\p` 多页对话后续内容永远不显示。
+- **修正**：
+  - **字体像素语义**（`tools/export_gba_intro_assets.py`）：确认 `FONT_NORMAL` 查找表 `fgColor=2,bgColor=1,shadowColor=3`，经 `sFontHalfRowOffsets` 后像素 0/3=背景透明、1=前景笔画、2=阴影；导出 alpha 映射改为 `fidx==1 → alpha 255`、`fidx==2 → alpha 96`，修复整格实心块。
+  - **对话框白底**（`ui_border.png` 重写）：从 `graphics/text_window/message_box.png` 裁 14 个 tile 拼 40×24 9-slice（薄荷绿/青绿圆角角块 16×8 + 拉伸边 + **白底填充 RGB(248,248,248)**），`_draw_border()` 重写为角块 + 拉伸边 + 白底中心；对话 / 性别 / YES-NO 全部深色字（`C_TEXT` RGB(28,41,82)）。对话框全宽 240×48 贴底（对齐 `text_window.c` 的 tilemapLeft-2/top-1/width+3/height+2）。
+  - **命名画面独立背景**（新增 `ns_background.png` 240×160）：米黄横条纹纸背景 + 蓝框白底标题栏/输入框/键盘框（`_win_frame`）+ 右侧三按钮底板（`_btn`）；`_load_assets` / `get_asset_paths` 加入该素材，导出清单 16 → 17 项。
+  - **命名键盘与按钮布局**：键盘改为原版分组三页模型（`KB_KEYS` 小写 / 大写 / 符号，每页 4 行 × 8 列，`KB_COL_X` 分组列位），绘图框 `20,70,160,78`；右侧竖排 **Lower 翻页 (204,76) / BACK 退格 (204,110) / OK 确认 (204,136)** 独立按钮，选中红底白字，`_kb_activate_button()` 处理按钮动作，不再与键盘重叠。
+  - **精灵球动画**：`_draw_pokeball()` 重写——`T_FLIGHT=0.55` 抛物线飞行 + `0.35+0.65*abs(cos(ft*PI*3))` 旋转压扁；`T_OPEN=0.78` 到位放大 `1.0+ot*0.6` 并闪烁；莲叶童子 `ease_out_back(emerge)` 从 0.3 → 1.0 缩放弹出并上浮。
+  - **博士/主角不同屏**：`answer_yesno(true)` 后 `_player_alpha=0`（主角先淡出）、`_birch_alpha=0` 待回归；`choose_gender` 主角保持 `PLAYER_REVEAL_X=180` 右侧原版位置；`_tick_ready()` 重写为平台/博士/莲叶童子按 `PLATFORM_FADE_FAST*8` 淡出、主角中心淡入，完成且 `alpha>=1` 后 `_shrink_t` 启动，每帧 scale `-2/256` 共 `SHRINK_FRAMES=48` 帧 + `y += 0.75px/帧`（对齐 `AFFINEANIMCMD_FRAME(-2,-2,0,0x30)` 与 `SpriteCB_MovePlayerDownWhileShrinking`），`max(0.0625, …)` 后进入淡出白。
+  - **多页对话系统**（`_build_pages` / `_page_flat` / `_advance_typing` / `_next_page` / `advance_dialogue_input`）：解析 `\n` 同页换行、`\p` 换页清框、`\l` 换页保留上一行；每页逐字打印 ≤2 行并按宽度裁剪，页尾 `PAGE_HOLD_FRAMES=42` 自动翻页，全部页完才返回 true；未打完按键立即补完、打完再按翻下一页；新增 `get_page_count()` / `get_page_index()` / `get_player_x()`。
+- **验证**：
+  - `tools/export_gba_intro_assets.py` 重跑，`birch_speech/` 现为 14 张 PNG + `bs_meta.json` + 3 份字体/字符 JSON，`screenshots` 102–106 重新截取、`67_birch_new_game.gif` 重生成（112 帧，240×160，约 29 秒）。
+  - `tests/test_export.gd` 新增断言 `welcome` 分 4 页（`get_page_count()==4`）、性别选择后 `get_player_x()==180`，素材项数 16 → 17；结果 **1006 PASS / 0 FAIL**；`tests/test_vm.gd` **424 PASS / 0 FAIL**（无回归）。
+  - xvfb 逐帧诊断：精灵球飞行→压扁→放大→莲叶童子缩放弹出、主角缩小 scale 1→0.625→淡出、命名画面按键与三按钮交互均确认正常。
+
+## 2026-12-18（二十四）：小田卷介绍 UI 复刻修正（原版像素字体 / 9-slice 边框 / 命名键盘 / 性别切换）
+
+- **问题**：上一版「小田卷介绍 + 主角设置」的文字用的是 Godot 系统字体自绘、边框是纯色矩形，导致对话文本 / 性别文本溢出边框、命名键盘布局与原版不符。
+- **修正**：
+  - `tools/export_gba_intro_assets.py` 新增 `export_birch_ui()`：从 pokeemerald 导出原版 **latin_normal 像素字体**（转 RGBA，`gba_font.png` + `gba_font_widths.json` 512 项字宽 + `gba_charmap.json` 字符映射）、**text_window/1.png 的 9-slice 边框**（`ui_border.png`，白外框 / 深蓝边 / 红角 / 透明外圈）、命名画面光标 / OK / BACK / 下划线按钮（`ui_cursor/ok/back/underscore.png`）。
+  - `scripts/birch_speech.gd` 新增 `_gba_draw_text()` 逐字按 charmap + 宽度表用原版字体绘制、`_draw_border()` 9-slice 绘制窗口；对话窗口 / 性别菜单 / 命名窗口 / YES-NO 全部改用原版字体 + 边框，文本严格落在边框内。
+  - 命名画面改为原版 `sNamingScreen` **4 行 × 8 列三页键盘**（小写 / 大写 / 符号）、OK/BACK 独立按钮、L/R 翻页、下划线光标；上下键选行、左右选列、Tab 翻页。
+  - **性别切换修正**：选性别后主角精灵保持显示（原先被错误重置为 alpha=0 消失），BOY=布兰登（蓝衣）/ GIRL=小遥（红帽），光标黄色高亮随选择切换；YES/NO 选 NO 返回性别菜单也保持主角显示。
+- **验证**：xvfb 逐帧截图目检对话 / 性别 / 命名画面，白字像素字体清晰、文本在框内、性别切换左右对比确认两精灵不同；`test_export.gd` 加入性别光标循环 / 主角保持显示断言，总数 1000 → **1004 PASS / 0 FAIL**，`test_vm.gd` 424 PASS / 0 FAIL；重生成 `67_birch_new_game.gif`。
+
+## 2026-12-18（二十三）：启动动画接入新游戏开场（小田卷介绍 + 主角设置），裂空座过场搁置
+
+### 修改文件
+
+| 文件 | 变更 |
+|---|---|
+| `scripts/birch_speech.gd` | **新增**（约 700 行）：独立场景脚本，忠实复刻 pokeemerald `src/main_menu.c` 的 `Task_NewGameBirchSpeech_*` 全流程。黑幕淡入 → 博士站黄色平台（莲叶童子）→ 逐字对话（Welcome / This is a POKéMON + 精灵球释放莲叶童子 / 长演讲 / And you are → 平台滑走 + 主角淡入）→ BOY/GIRL 性别菜单（切换 brendan/may 精灵）→ 命名画面（GBA 字母键盘，预设名建议、自定义输入）→ So it's {PLAYER} YES/NO（NO 返回性别选择）→ You're {PLAYER}（平台滑回 + 博士回归）→ Are you ready（主角 affine 缩小下移）→ 淡出白进入主界面。完整 `step_frames` / `get_stage` / 各查询测试接口与 `change_scene_on_start` 开关；240×160 |
+| `scenes/birch_speech.tscn` | **新增**：新游戏开场场景（Control 自绘，载入 7 张导出素材） |
+| `tools/export_gba_intro_assets.py` | **扩展**：新增 `export_birch_speech()`，从 `graphics/birch_speech/`（map.bin + shadow.png + 3 pal）分层导出 `bs_sky.png`（顶部绿渐变天空条）/ `bs_platform.png`（黄色椭圆平台），并转 RGBA 导出博士 `bs_birch.png`、主角 `bs_brendan.png` / `bs_may.png`、莲叶童子 `bs_lotad.png`、精灵球 `bs_pokeball.png` + `bs_meta.json`（逐句文本 / 预设名 / 时序 / 调色板），`source/birch_speech/` 保留溯源 |
+| `scripts/intro_screen.gd` | **修改**：`_s3_finish_intro()` 与 `get_next_scene_path()` 从「切裂空座过场」改回「切标题画面」；裂空座过场场景/脚本/素材全部保留，仅从链路断开 |
+| `scripts/title_screen.gd` | **修改**：新增 `BIRCH_SCENE` 常量，PRESS START 后从「切主界面」改为「切新游戏开场 birch_speech.tscn」；开场完成后再由其进入主界面 |
+| `tests/test_export.gd` | **扩展**：新增 `_test_birch_speech()`（素材/场景/脚本齐全、GBA 尺寸、淡入→welcome→pokemon→main_speech→and_you→gender→whats_name→naming→so_its→youre→ready→fade_out→done 全阶段推进、逐字打印、性别切换、命名输入、YES/NO 两分支、done 调度），并更新 intro 接入断言为「直接进标题」；总数 976 → **1000** |
+| `assets/gba/intro/birch_speech/` | **新增**：7 张 PNG + `bs_meta.json` + `source/` 源文件 |
+| `screenshots/` | **新增 5 张** 240×160 关键帧（`102_birch_welcome.png` … `106_birch_naming.png`）：博士介绍 / 精灵球 / 平台滑走+主角 / 性别菜单 / 命名画面；**新增** `67_birch_new_game.gif`（480×320，去重后 44 帧 / 3.5 秒，新游戏开场全流程概览） |
+
+### 说明
+
+- 完整链路调整为：`intro.tscn`（启动动画 Scene 0–3）→ `title.tscn`（标题画面，开始游戏）→ `birch_speech.tscn`（小田卷介绍 + 主角设置）→ `main.tscn`（主界面）。
+- 裂空座过场（`rayquaza_cutscene.tscn`）按用户要求「放在一边」：场景、脚本、29 张素材、测试、文档全部保留，仅从启动链路断开，日后可随时接回。
+- 原版「小田卷介绍」与「主角设置」实为同一段 `NewGameBirchSpeech` 流程，性别/姓名设置嵌入在演讲之后，故合并为一个场景忠实复刻。
+- 背景 `map.bin`（32×20 tilemap）+ `shadow.png`（16×3 图块）按调色板索引分离：pal 9–14 = 顶部绿渐变天空条、pal 1–8 = 中央黄色椭圆平台，平台可独立做淡入淡出（bank1 调色板明暗）与水平滑动（BG1HOFS 0→−60）。精灵由 4bpp PNG 自带调色板转 RGBA（索引 0 透明）。
+- 逐字打印把 `\\p` 作分页停顿、`\\n`/`\\l` 作换行；命名画面用原版预设名作初始建议，支持方向键选字母 / 翻页、OK/BS 页、确认后 YES/NO。
+
+### 验证结果
+
+- `tests/test_export.gd`：**1000 PASS / 0 FAIL**（原 976，新增 24）；`tests/test_vm.gd`：**424 PASS / 0 FAIL**（无回归）。
+- 编辑器解析无脚本错误；xvfb 逐帧驱动新游戏开场约 3000 帧至 `stage=done`，采集 5 张关键帧目检：博士站平台、对话逐字显示、性别菜单 + 主角精灵、命名画面均正常，无黑屏/错位。
+- 实机验证链路：intro 结束 → 标题画面 → PRESS START → 小田卷介绍 → 主角设置 → 主界面。
+
+## 2026-12-18（二十二）：裂空座过场动画 Scene 1–5 完整实现（rayquaza_scene.c）
+
+### 修改文件
+
+| 文件 | 变更 |
+|---|---|
+| `scripts/rayquaza_cutscene.gd` | **新增**（约 950 行）：独立过场场景脚本，完整复刻 pokeemerald `src/rayquaza_scene.c` 的 5 段（共 2019 帧约 34 秒）。Scene 1 双神对峙（三层云 text16 + 扫描线波浪 BG1HOFS、雨幕滚动、固拉多 4 部件 + 盖欧卡 8 部件 / 胸鳍 / 背鳍相向逼近、第 32/112/216/220 帧闪电 gradual 闪白闪黑、380 帧摇镜淡出）；Scene 2 起飞（裂空座 8bpp affine BG2 `SetBgAffine` scale 0→256 飞入 → 上下浮动 → 放大飞离、10 颗烟雾精灵 affine 缩放）；Scene 3 降临（光柱 HBlank 逐行揭示 `revealedLightLine`、裂空座 64×64 + 尾巴 16×32 按帧 0/256/268/280/292/304/320 加速下降）；Scene 4 蓄力（orbs/streaks/rayquaza/bg 四层滚动、镜头每 4 帧随机 ±4 震动、先后退再俯冲）；Scene 5 驱赶（光柱 alpha blend 9/14 抖动、裂空座 anim 0..3 入场咆哮、金色光环 8bpp affine 两轮缩放推开双神、固拉多左移下沉 / 盖欧卡右移溅水、每 144 帧闪白闪黑）。精确复刻 `palette.c` 淡入淡出（BG/OBJ toggle + delay + finishing），任意键跳过，完整 `get_*` 测试接口（stage / frame / fade / flash / 各段状态）|
+| `scenes/rayquaza_cutscene.tscn` | **新增**：过场场景（Control，assess 29 张素材自绘），接入 intro → 过场 → 标题链路 |
+| `tools/export_gba_intro_assets.py` | **扩展**：新增 `export_rayquaza_scene()` 与 `_rq_text_map` / `_rq_affine_map` / `_rq_sheet` / `_load_pal_banks`，从 `graphics/rayquaza_scene/scene_1..5/` 导出 29 张 PNG（`rq1_*` 云层/双神、`rq2_*` 起飞、`rq3_*` 降临、`rq4_*` 蓄力、`rq5_*` 驱赶）+ `rq_meta.json`（5 组调色板），4bpp text16 按 palette bank 上色、8bpp affine 单字节 tilemap、`source/` 保留全部原始 PNG/bin/pal |
+| `scripts/intro_screen.gd` | **修改**：新增 `CUTSCENE_SCENE` 常量与 `get_next_scene_path()`；`_s3_finish_intro()` 自然结束从「切标题」改为「切裂空座过场」（保留 `get_title_scene_path()` 返回标题不变，跳过路径仍切标题）；现有 951 项测试无回归 |
+| `assets/gba/intro/*` | **重新导出**：新增 `rq_*` 29 张 PNG + `rq_meta.json` + `source/rq_scene_*` 源文件 |
+| `tests/test_export.gd` | **扩展**：新增 `_test_rayquaza_cutscene()`（25 项）——素材 / 场景 / 脚本存在、GBA 尺寸与默认切换、5 段顺序推进（duo→flight→descend→charges→chases→done）、Scene 1 雨幕滚动与双神相向移动 / 闪电闪光、Scene 2 裂空座 scale 0→256 与 10 颗烟雾、Scene 3 光柱揭示与裂空座下降、Scene 4 黄球蓝纹滚动与俯冲、Scene 5 光环 / 双神退场 / 裂空座 anim、done 调度标题、任意键跳过、intro 接入过场；总数 951 → **976** |
+| `screenshots/` | **新增 10 张** 720×480 截图（`92_intro_rq_duo_fight.png` … `101_intro_rq_chases_away.png`）：双神对峙 / 闪电 / 起飞 / 浮动 / 光柱 / 降临 / 蓄力 / 俯冲 / 光环 / 退场；**重生成** `66_intro_anim.gif`（480×320，30fps，77.8 秒，1849 显示帧 / 2592 采样帧，覆盖 intro + 过场全流程） |
+| `README.md` | 开场说明加入裂空座过场小节（5 段详细流程）、截图表新增 92–101 并更新 GIF 时长 / 帧数、目录结构与测试数 976 / 截图 95 张 |
+
+### 说明
+
+- 裂空座过场是原版标题画面前播放的独立过场动画（`DoRayquazaScene`），与开场 `intro.c` 的 Scene 0–3 是两段不同源码，本工程将其串成完整播放链路：`intro.tscn`（Scene 0–3）→ `rayquaza_cutscene.tscn`（Scene 1–5）→ `title.tscn`。
+- 素材 4bpp text16 tilemap 按每个 tile 的 palette bank（entry 高 4 位）从整段 bg.pal 取色合成；8bpp affine tilemap（Scene 2 裂空座 / Scene 5 光环）为单字节 tile 索引，按自带调色板合成。Scene 4 的 orbs / streaks 共用 charBase 2 的 streaks.png 图块，按各自 bank 上色。
+- Scene 1 盖欧卡由 8 个 32×16 部件 + 胸鳍 / 背鳍按原版 `CreateKyogreSprites` 网格坐标拼装（初版误排成一横条，已修正为可辨认身体）。
+- 闪电闪白 / 双神闪黑用 `_flash_bg` / `_flash_obj` 的全屏白色叠加与精灵 modulate 变暗近似 `BlendPalettesGradually`；光柱逐行揭示用裁剪矩形高度近似 HBlank reveal。
+- 过场任意键 / 点击跳过（立即调度标题）；开场 Scene 3 自然结束进入过场，跳过开场仍直接标题（保留跳过语义）。
+
+### 验证结果
+
+- `tests/test_export.gd`：**976 PASS / 0 FAIL**（原 951，新增 25）；`tests/test_vm.gd`：**424 PASS / 0 FAIL**（无回归）。
+- 编辑器解析无脚本错误；xvfb 逐帧驱动过场 2019 逻辑帧至 `stage=done`，Scene 1–5 采集 19 张关键帧截图并拼图目检：双神雷雨对峙 / 闪电、裂空座起飞放大 / 浮动、光柱降临 / 裂空座下降、黄球蓝纹蓄力 / 俯冲、金色光环 / 双神退场均正常，无全黑 / 全白 / 空白 / 错位。
+- 实机验证场景链路：`intro.tscn` Scene 3 完成（937 帧）后真实切换到 `RayquazaCutscene`（而非标题），过场结束后切标题。
+- `screenshots/66_intro_anim.gif` 按秒抽帧目检：版权 → GF 标志 → 骑行 → 精灵球 / 三神兽 → 白幕 → 双神对峙 → 起飞 → 降临 → 俯冲 → 驱赶 → 淡出，时间轴正确、过场衔接正常。
+
+## 2026-12-17（二十一）：水滴绘制缩放、Scene 2 骑行与 Scene 3 三神兽完整开场
+
+### 修改文件
+
+| 文件 | 变更 |
+|---|---|
+| `scripts/intro_screen.gd` | **扩展**（约 1370 → 3350 行）：① 水滴绘制缩放 `DROP_DRAW_SCALE := 0.5`（状态机 / 逻辑缩放不变，仅渲染尺寸减半：大水滴 ≈1.06×、小水滴 ≈2.06×、涟漪 2×）；② **Scene 2 骑行**（1027..2068 帧）：`BicycleBgAnimationTask` 三层 16.16 背景滚动（BG1 0x4000 / BG2 0x400 / BG3 0x10，初值 BG3=8）、12 棵树 3 种动画视差（xOff 0x2000/0x1000/0x800）并在 `TIMER_TORCHIC_EXIT` 后冻结，主角（fast，state 0..4，每 8 帧随机 ±1 颠簸）+ 自行车跟随、落雷兽（1088 进入左移 2px/帧，1168 上移 12px 圆周跑，case 1 同帧 fallthrough）、火稚鸡（1224 run、1576 walk、1735 加速 + delay 80 后 trip、1856 离场）、电萤虫（待机 180 帧后 60..124 间移动 / 悬停 / 8 字形 3 圈飞离）、沙漠蜻蜓（1394 从 x=-96 以 x2+=8 入场、减速悬停 Sin 0x30 浮动）；第 1946 帧后 8 帧白幕淡出，全白停留至 2068 帧；③ **Scene 3 三神兽**（2069 帧起，938 帧）：精灵球 256×256 仿射自转放大（`tAlpha += 0x400` 作为旋转角、`tZoomDiv` 变速缩放、第 28 帧白幕淡出）→ 固拉多（窗口黑边收窄到 32px，legend 反色底 + bank1 索引 17 剪影 / 31 动态发光色，镜头 state 0..9，6 颗岩石 `S3_ROCK_DATA` 上浮 / 飞散，0x1E2..0x1EC 发光色往返，BG1HOFS 扫描线波浪，白幕 `PALETTES_ALL & ~1` delay 3）→ 盖欧卡（海洋 legend bank4，bank2 索引 33 剪影 / 47 发光，BG1VOFS 波浪，state 0..13，12 气泡 = 身体 6 + 鳍 6 延迟 [1,8,1,8,1,8] 且非 BUGFIX 鳍沿用第一组，0x1EA→0x1E0→0x1EE 发光色，缩放白幕）→ 云层（`clouds_sun/left/right` text BG，`tCloudPos` 16 等待后 80<<8 每帧 -128 收拢，`PALETTES_BG & ~1` delay 3 淡到 (9,10,10)）→ 闪电（`LoadLightning` 载入裂空座 BG2 + 云层 BG0、不重载调色板，bank5 索引 13 灰→白闪光 0x1C2→0x1CC 再 delay 4 降到 0x1C0，两轮 x=200 / x=40 各 3 节精灵 y=48/80/112）→ 裂空座攻击（`PALETTES_BG & ~0x21` 只淡入云层 bank4/7；7 色索引蒙版按 `_s3_bank5` 上色；`Task_RayquazaAttack` state 0/1/2 依次写 bank5 索引 14/8（黄绿渐变末色 255,246,123）、12（红棕末色 164,57,49）并创建能量球 (120,88)（奇数帧隐藏、偶数帧显形，缩放 256−sin/2 → 0.5×~1.0×）；state 3 BlendPalette 重算整 bank5 并回写 3 个高亮色；state 4 等待 53 帧 → 全屏白幕 → `_s3_finish_intro` 调度标题）；④ 调色板淡入淡出重写为 `src/palette.c` 精确时序（`BeginNormalPaletteFade` active 时忽略、当帧立即 Update 一次；`UpdateNormalPaletteFade` 的 BG/OBJ toggle、delayCounter、deltaY=2、finishing 计数 4 → 每步约 delay+2 帧）；新增 `_s3_pal_entry`（全局索引直取，修正固拉多 / 盖欧卡初始发光色）、`_s3_blend_toward`、`_s3_bank5`；新增 `get_s3_*` 全套测试查询接口与 `get_drop_draw_scale` |
+| `tools/export_gba_intro_assets.py` | **扩展**：新增 Scene 2 十张贴图（`s2_trees/trees_alt/grass/brendan/bicycle/flygon/volbeat/torchic/manectric/trees_small.png`）与 Scene 3 全套素材（`s3_pokeball/groudon/groudon_glow/kyogre/kyogre_glow/legend_groudon/legend_kyogre/clouds_sun/clouds_left/clouds_right/rayquaza/ray_mask/ray_sky/rayquaza_clouds/ray_clouds_mask/lightning/bubbles/orb/rocks.png`、`s3_meta.json` 的 bg.pal 256 色）；新增 `_text16_index_map` 合成 4bpp 图块 + 16 位 text tilemap 并按调色板索引导出裂空座 7 张透明蒙版 `s3_ray_i1/2/3/8/12/13/14.png`（256×256） |
+| `assets/gba/intro/*` | **重新导出**：新增 Scene 2 十张与 Scene 3 二十六张 PNG、`s3_meta.json`、裂空座 7 色索引蒙版；`source/` 保留原始 PNG / bin / pal |
+| `tests/test_export.gd` | **扩展**：`intro_files` 追加 Scene 2 / Scene 3 全部素材并校验 `get_asset_paths()`（52 项全部存在）；新增水滴绘制缩放断言；Scene 1 收尾改为进入 Scene 2；新增 Scene 2 段断言（18 精灵 / 12 棵树、主角与背景初值、1088 / 1168 / 1224 / 1394 / 1947 / 2068 帧、2069 帧转 Scene 3）；新增 Scene 3 全流程断言（精灵球第 28 帧旋转与白幕、固拉多黑边 / 初始发光色 / 岩石 / 发光渐变 / 飞散、盖欧卡发光色 / 镜头 / 18 气泡延迟 / 显形、云层、闪电 x=200 三节精灵 / bank5 索引 13 变化与结束色、裂空座 bank5 初始 / 淡入 / 攻击 0..5 态高亮色 / 能量球 / 白幕 / done 调度）与 Scene 3 跳过路径；总数 905 → **951** |
+| `README.md`、`CHANGELOG.md` | 开场说明更新为完整 Scene 0–3（含 Scene 2 骑行与 Scene 3 六段、精确调色板时序、52 项素材清单）、截图表新增 77–91 并更新 66–69、目录结构、测试数 951 / 截图 85 张 |
+| `screenshots/66_intro_anim.gif` | **更新**：完整开场动画（480×320，30fps，47.5 秒，1582 采样帧 / 去重 1237 显示帧）：版权 → 黑幕 → 字母 → 徽标 → 变蓝 → 扩散 → 水滴 / 涟漪 → 闪光 → 摇镜 → 剪影 → 白幕 → Scene 2 骑行 → 精灵球转场 → 固拉多 → 盖欧卡 → 云层 → 闪电 → 裂空座 / 能量球 → 白幕 |
+| `screenshots/67–70` | **重截**：水滴按 0.5× 绘制缩放后的实际画面（大水滴、涟漪、两枚小水滴、闪光与摇镜） |
+| `screenshots/77_intro_s2_ride.png` … `91_intro_s3_white_fade.png` | **新增 15 张** 720×480 截图：Scene 2 骑行 / 落雷兽 / 圆周跑 / 火稚鸡 / 沙漠蜻蜓 / 白幕过渡；Scene 3 精灵球 / 固拉多 / 岩石与发光 / 盖欧卡 / 云层 / 闪电 / 裂空座蓄力 / 能量球 / 白幕 |
+
+### 说明
+
+- 水滴渲染缩放由 `DROP_DRAW_SCALE := 0.5` 统一控制：只缩放绘制尺寸，`_tick_drop` 的矩阵 / 落点 / 涟漪时序与测试查询接口保持原版数值不变（`get_drop_draw_scale(0)` 返回逻辑缩放 × 0.5）。
+- Scene 3 的 BG 调色板不再直接取 `bg.pal` 原始颜色：`LoadLightning` 在原版中不重载调色板，云层淡出已把 BG 全部覆盖为 RGB(9,10,10)，裂空座 / 天空 / 闪电全部通过 `_s3_bank5` 动态维护（初始 16 色全 (9,10,10)，闪电写索引 13，攻击写索引 14/8/12 并对整 bank 做 `BlendPalette` 近似），裂空座按 7 个调色板索引的透明蒙版分层上色。
+- 固拉多 / 盖欧卡的初始发光色改用 `_s3_pal_entry(31)` / `_s3_pal_entry(47)` 直接取全局 256 色索引（此前按字节偏移取到索引 15/23 导致盖欧卡初始发光色变蓝）。
+- 精灵球转场按 BgAffineSet 语义把 `tAlpha` 用作旋转角（`draw_set_transform` 旋转绘制 256×256 纹理），逐帧自转并缩放。
+- 调色板淡入淡出按 `palette.c` 精确重写后，Scene 3 自进入起 938 帧结束（固拉多 186 帧、盖欧卡 243 帧、云层 180 帧、闪电 121 帧、裂空座至白幕结束 206 帧），与原版节奏对齐；`_s3_start_fade` 在已 active 时忽略新请求。
+- Scene 2 / 3 使用原版完整素材（pokeemerald `graphics/intro/` 导出），原版细节如非 BUGFIX 的鳍气泡延迟、落雷兽 case 1 同帧 fallthrough 均按原版保留。
+- 开场任意键 / 点击 / 手柄键跳过（Scene 1 / Scene 2 / Scene 3 中跳过均按 16 帧白幕淡出直接进标题）；`M` 开关原创循环音轨，`Esc` 退出；完整播放约 53 秒后进入标题画面。
+
+### 验证结果
+
+- `tests/test_export.gd`：**951 PASS / 0 FAIL**（原 905，新增 46）。
+- `tests/test_vm.gd`：**424 PASS / 0 FAIL**（无回归）。
+- 编辑器解析无脚本错误；xvfb 逐帧驱动完整 3164 逻辑帧（Scene 0 156 + Scene 1 1027 + Scene 2 1042 + Scene 3 938 + 转场）至 `task=done` / 调度标题，Scene 3 采集 171 张关键帧截图（720×480）并拼图目检：精灵球逐帧旋转放大、固拉多熔岩背景 / 蓝黑剪影 / 发光色渐变 / 岩石上浮飞散 / 上下 32px 黑边、盖欧卡海洋背景 / 红色轮廓 / 身体与鱼鳍气泡 / 发光色转蓝、云层太阳与左右云收拢 / 暗幕、闪电灰暗天空 / 闪白 / 两轮 x=200 与 x=40、裂空座 7 色轮廓逐色显现 / 天空转亮 / 能量球闪烁缩放、白幕淡出均与原版一致，无渲染异常。
+- Scene 1 水滴 / 涟漪 / 小水滴与 Scene 2 关键帧重截目检：水滴尺寸减半后不再遮挡画面，Scene 2 主角骑行、落雷兽进入 / 绕圈、火稚鸡跑动 / 绊倒、沙漠蜻蜓入场悬停、白幕过渡均正常。
+- `screenshots/66_intro_anim.gif` 按时间点抽帧目检：版权 → GF 标志 → 摇镜剪影 → Scene 2 骑行 → 精灵球 / 固拉多 / 盖欧卡 / 云层 / 闪电 / 裂空座 / 能量球 → 白幕，时间轴与画面一致（全解码验证 0 个错位帧）。
+
+## 2026-12-17（二十）：Scene 1 后半——水滴、水面闪光、向上摇镜与沙漠蜻蜓剪影
+
+### 修改文件
+
+| 文件 | 变更 |
+|---|---|
+| `scripts/intro_screen.gd` | **扩展**（640 → 约 1370 行）：补齐 Scene 1 后半至第 1027 帧。`_create_drop` / `_tick_drop` 复刻 `CreateWaterDrop` 与 `SpriteCB_WaterDrop` 全状态机（water → slide → reach → dangle → fall → ripple / short）：每枚水滴 3 个精灵（反射体 + 上半 + 下半）各自维护 OAM 仿射矩阵，Slide 阶段用 `gSineTable` 逐帧计算旋转/上下拉伸，ReachLeafEnd 缩放 2.25×，落水后 3 个涟漪按 8/16/24 帧延迟显形并以 data2×0.95 收缩；`_tick_sparkles` 复刻 `Task_CreateSparkles`（11 处坐标、每 13 帧一枚、`timerSteps` 每 2 帧 +1、12 帧生命周期、5 帧循环动画）；`_tick_pan` 用 16.16 定点复刻 `Task_Scene1_PanUp`（BG0 −0.75 / BG1 −0.5 / BG2 −0.375 px/帧，562..903 帧，VOFS 取整后按 256×512 回绕）；`_tick_flygon` 复刻 `SpriteCB_FlygonSilhouette`（第 1 态 −Sin/−Sin 左上方飞行、飞出后第 2 态 priority 3 藏于叶片后并以 Sin/Cos 摆动放大）；新增内嵌 `Stage` 自绘节点按 GBA 优先级绘制「BG3 → 剪影(p3) → BG2 → BG1 → 闪光 → BG0 → 剪影(p0) → 水滴」；第 1008 帧起 16 帧白幕淡出 + 3 帧停留后切换；新增 `get_drop_*` / `get_sparkle_*` / `get_bg_vofs` / `is_pan_active` / `get_flygon_*` 等测试接口 |
+| `tools/export_gba_intro_assets.py` | **扩展**：修正 `scene1_bg.png` 合成为 GBA 语义（屏幕 y 取 map[(y+VOFS) mod 512]，而非 np.roll 反向），新增导出 `scene1_bg0..3.png`（4 层 256×256 RGBA）、`drop_reflection/upper/lower.png`（32×32，按 drops.pal 绿白高光上色）、`drop_ripple.png`（64×32）、`sparkle.png`（80×16 五帧）、`flygon_silhouette.png`（64×32）；`source/` 额外保留 `sparkle.png`、`flygon.png` |
+| `assets/gba/intro/*` | **重新导出**：静态背景按正确方向重算，新增 10 份后半素材（4 层 BG / 4 帧水滴 / 闪光 / 剪影） |
+| `tests/test_export.gd` | `_test_intro_screen()` 重写标志段收尾并新增后半段断言（约 36 项）：素材与尺寸、大水滴 slide/reach/dangle/fall/ripple 时序与坐标、涟漪延迟与显形/销毁、小水滴 368/384 帧与落水点、闪光坐标与轮播统计、摇镜三个时间点 VOFS 精确值、剪影三态位置/缩放/priority、白幕淡出第 15/16/19 帧；总数 869 → **905** |
+| `README.md`、`CHANGELOG.md` | 开场说明改为完整 Scene 0 + Scene 1（补充 Scene 1 后半五个子项与素材清单）、目录结构、测试数 905、截图 70 张与测试覆盖；截图清单新增 67–76 并更新 66 |
+| `screenshots/66_intro_anim.gif` | **更新**：完整开场动画（480×320，601 帧 / 30fps，约 20 秒，覆盖版权 → 标志 → 水滴 / 涟漪 → 闪光 → 摇镜 → 剪影 → 白幕） |
+| `screenshots/67_intro_big_drop.png` … `76_intro_white_fade.png` | **新增 10 张** 720×480 截图：大水滴、落水涟漪、两枚小水滴、闪光与摇镜、摇镜中途 / 后段、剪影第 1 态 / 第 2 态 / 天空放大、白幕淡出；63–65 因背景方向修正而重截 |
+
+### 说明
+
+- 修正上一轮静态背景的合成方向错误：GBA VOFS 表示屏幕 y 显示图层 (y+VOFS) 行，之前用 `np.roll(+vofs)` 方向相反，导致顶部出现原版不存在的黑边。
+- 向上摇镜时不再使用烘焙的 240×160 静态图，而是由 `Stage` 直接绘制 4 层 256×256 原图并按原版 256×512 地图（下半 256 行为空）回绕，因此能真实呈现「前景叶片下移 → 露出天空远山」。
+- 水滴图形使用 `drops.pal`（绿白高光）而非 drops_logo.png 的 PNG 调色板（logo.pal）；涟漪按原版 3 个矩阵各带 8/16/24 帧延迟依次显形，用透明度模拟原版 palette bank 15→9 的渐隐。
+- 剪影第 2 态按原版设置 OAM priority 3，舞台按 GBA 优先级把它夹在 BG3 天空与 BG2/BG1/BG0 植物之间（只在天空区域可见，被叶片遮挡）。
+- 原版第 1027 帧后进入 Scene 2 骑行，本工程仍未实现 Scene 2 / Scene 3，因此在白幕停留结束后切入现有标题画面。
+- 开场任意键 / 点击 / 手柄键跳过；`M` 开关原创循环音轨，`Esc` 退出。
+
+### 验证结果
+
+- `tests/test_export.gd`：**905 PASS / 0 FAIL**（原 869，新增 36）。
+- `tests/test_vm.gd`：**424 PASS / 0 FAIL**（无回归）。
+- 编辑器解析无脚本错误；xvfb 逐帧驱动完整 1202 帧（版权 156 + Scene 1 1027 + 淡出 19）并截取 14 个关键帧目检：GF 字母与水滴、三环涟漪、两枚大水滴、天空远山摇镜、剪影在前景 / 天空两层、白幕淡出均正常无截断。
+- xvfb 实测实时 `_process` 推进与真实播放 20 秒后 `current_scene` 切换为 `TitleScreen`（`res://scenes/title.tscn`，窗口 720×480、视口 240×160）。
+
+## 2026-12-17（十九）：开场前段——版权画面与 Game Freak 标志
+
+### 修改文件
+
+| 文件 | 变更 |
+|---|---|
+| `scripts/intro_screen.gd` | **新增**（约 640 行）：原版开场前段状态机。Scene 0 版权画面（16 帧白幕淡入 → 停留至第 140 帧 → 16 帧黑幕淡出，共 156 帧）；Scene 1 前段 Game Freak 标志：16 帧黑幕淡入、植物背景、9 个字母精灵按原版延迟（0/23/23/49/62/36/36/10/10）逐个弹出并有 2×→0.67×→1× 回弹仿射动画（`GrowAndShrink`）、第 128 帧 32×64 蓝色 G 徽标出现、第 144 帧起按 `text.pal` 48 色三段渐变每 2 帧一步把字母索引 15/4/10 染蓝（RGB(24,57,255)）再恢复、第 272 帧字母按 `sGameFreakLettersMoveSpeed` 向外扩散 + `GrowBig` 缩小、徽标 `GrowMedium` 缩小、48 帧后消失；结束后 24 帧白幕淡出切换 `scenes/title.tscn`；任意键 / 点击跳过、Esc 退出、M 开关原创音轨；提供 `step_frames` / `get_phase*` / `get_letter_*` / `get_emblem_scale` / `get_palette_stage` 等测试接口 |
+| `scenes/intro.tscn` | **新增**：开场前段场景（根 Control 全屏，挂 `intro_screen.gd`），并设为 `project.godot` 的 `run/main_scene` |
+| `project.godot` | `run/main_scene` 由 `scenes/title.tscn` 改为 `res://scenes/intro.tscn`（标题画面场景保留，开场结束后切入） |
+| `tools/export_gba_intro_assets.py` | **新增**：从 pokeemerald `graphics/intro/` 导出 `copyright_screen.png`（copyright.png + copyright.bin 拼合 240×160）、`scene1_bg.png`（bg.png + bg0..3_map.bin 按初始 VOFS 40/24/80/0 四层叠合）、`gf_letters.png`（G/A/M/E/F/R/K 七帧 16×16 条带，按 1D OBJ 图块顺序重排）、`gf_emblem.png`（32×64 蓝色 G 徽标）、`fade_palette.json`（logo / drops / text 调色板，text 48 色）；原始 PNG / bin / pal 复制到 `assets/gba/intro/source/` |
+| `assets/gba/intro/*` | **新增**：开场前段导出素材与 `fade_palette.json`、`source/` 源文件 |
+| `tests/test_export.gd` | 主场景断言改为 `res://scenes/intro.tscn`；新增 `_test_intro_screen()` 35 项断言（素材 / 版权时序 / 字母延迟与回弹 / 徽标出现 / 调色板三段渐变与恢复 / 扩散缩小消失 / 淡出切换 / 跳过 / 音乐）；总数 834 → **869** |
+| `README.md`、`CHANGELOG.md` | 更新启动流程（开场 → 标题 → 主界面）、开场操作与素材导出说明、目录结构、测试覆盖；截图清单新增 62–66 |
+| `screenshots/62_intro_copyright.png` … `66_intro_anim.gif` | **新增**：版权画面、字母弹出完成、徽标出现、扩散消失四张 720×480 截图与开场动画 GIF（480×320，258 帧 / 30fps） |
+
+### 说明
+
+- 本轮只实现原版开场中的 Scene 0 版权画面与 Scene 1 的 Game Freak 标志段；Scene 1 后半（水滴 / 向上摇镜 / 沙漠蜻蜓剪影）、Scene 2 骑行与 Scene 3 三神兽冲突尚未接入，标志段结束后直接白幕淡出进入现有标题画面。
+- 开场沿用原创循环芯片音轨（`assets/audio/title_theme.wav`，非原版 BGM），`M` 开关。
+- Scene 1 背景为原版四层 BG 在初始滚动偏移下的静态合成；字母缩放按原版仿射动画语义（显示缩放 = 256 / anim_scale）逐帧计算，调色板渐变直接更新 ImageTexture 实现蓝白过渡。
+
+### 验证结果
+
+- `tests/test_export.gd`：**869 PASS / 0 FAIL**（原 834，新增 35）。
+- `tests/test_vm.gd`：**424 PASS / 0 FAIL**（无回归）。
+- 编辑器解析无脚本错误；xvfb 实测主场景 `intro.tscn`（窗口 720×480、视口 240×160）→ 版权画面 → 逐字母弹出 → 徽标出现 / 变蓝 → 扩散消失 → 白幕淡出；`_primary_action` 跳过后 `current_scene` 成功切换为 `TitleScreen`（`res://scenes/title.tscn`），标题画面保持 240×160 并进入淡入阶段。
+- 截图与动画 GIF 目检：版权文字、植物背景上的 GAME FREAK 字母与蓝色 G 徽标、扩散消失帧均无错位或截断。
+
+## 2026-12-17（十八）：主界面 GBA 240×160 重做
+
+### 修改文件
+
+| 文件 | 变更 |
+|---|---|
+| `scripts/gba_ui.gd` | **新增**（约 2550 行）：主界面 GBA 240×160 像素前端。自绘固定 15px 行高列表控件 `GbaRow`（选中底色 / 左金条 / 橙色 ▶ 光标 / 文本截断 / 点击）与 `GbaArrow`（◀ ▶ 切换箭头）；顶栏标题 + `当前/总数`、121px 内容区、底部单行键鼠提示 + 「搜索」按钮、右侧 3px 滚动条；页面状态机覆盖主菜单、地图浏览 / 列表 / 信息、宝可梦列表与详情、训练家列表与详情、道具列表与详情（分类循环）、文本列表与详情、培育计算（能力值 / 个体与努力 / 孵蛋）、战斗计算（设置 / 伤害 / 捕捉 / 经验）、1v1 与 2v2 模拟器（状态 / 日志 / 设置）、统一物种 / 招式 / 道具 / 性格 / 状态 / 天气 / 特性选择器；独立搜索覆盖层（`LineEdit` + 实时匹配数 + Enter 确认 / Esc 取消）；全部数据与操作复用 `main.gd` 既有接口，文本详情复用主控制器 BBCode 并按 0.78 缩放字号，保留 `meta_clicked` 链接（内部导航加 `_internal_nav` 防递归） |
+| `scripts/main.gd` | 删除 `_apply_desktop_display()`，改为 `_apply_gba_display()`：启动即强制 `content_scale_size = 240×160`、`canvas_items` / `keep`，窗口 720×480；`_build_ui()` 将原桌面控件全部移入 `DesktopLayer`（位于 `(-4096,-4096)`、`1280×800`、`modulate.a = 0`、`visible = true`），仅作数据 / 逻辑与旧测试回归兼容层；`_ready()` 末尾通过 `_build_gba_ui()` 创建全屏 `GbaUi`；`set_view(mode)` 同步调用 `GbaUi.on_set_view(mode)`；地图画布直接复用 `MapCanvas` |
+| `tests/test_export.gd` | 原「主界面切回 1280×800」断言改为保持 240×160（窗口 720×480）；新增「主界面 GBA 240×160 前端」59 项断言（`_gba_rows` / `_gba_texts` / `_gba_find_canvas` / `_gba_find_rich` 辅助），覆盖兼容层、主菜单、地图页、宝可梦 / 训练家 / 道具 / 文本列表与详情、搜索覆盖层、培育计算、战斗计算、1v1 与 2v2 模拟器、返回层级与视图同步；总数 775 → **834** |
+| `README.md` | 分辨率段落改为主界面全程 240×160（`_apply_gba_display()`、`DesktopLayer` / `GbaUi`）；新增「GBA 主界面」操作说明（键鼠、`/` 搜索、`Tab` 翻子页、孵蛋与模拟器快捷键）；目录结构加入 `gba_ui.gd`；测试数 834、截图 54 张、测试覆盖补充 |
+| `screenshots/38_menu.png` … `60_text_detail.png` | **新增 17 张**主界面截图（720×480 = 240×160 ×3）：主菜单、地图页、地图信息、搜索覆盖层、宝可梦详情、训练家详情、道具列表、培育能力值 / 个体努力、战斗设置 / 伤害、1v1 状态 / 日志 / 设置、2v2 设置、文本列表 / 详情 |
+| `screenshots/61_title_anim.gif` | **新增**：由引擎逐帧捕获合成的启动标题画面动画 GIF（480×320，255 帧 / 30fps，淡入 → 标志扫光 → 横幅下降 → 标题循环），便于静态预览动效 |
+
+### 说明
+
+- 主界面所有页面（包括此前需要宽屏的地图 / 详情 / 列表 / 计算器 / 模拟器）都在 240×160 内以 GBA 像素风重排：列表每页 8 行、固定 15px 行高避免中文字体撑高重叠，长文本自动省略号并提供滚动条；详情与设置以 8 行滚动窗口翻页。
+- 搜索不再内嵌列表挤压布局，改为底栏「搜索」按钮或 `/` 打开的覆盖层，输入时实时显示匹配条数，`Enter` 确认、`Esc` 取消。
+- 旧桌面控件仍保留并保持可查询状态（`visible`、文本、`item_count` 等），既有 700+ 项界面测试与脚本 VM 测试全部原样通过。
+- 快捷键：`Enter/Space/Z` 确认、`Esc/Backspace/X` 返回、←→ 切换 / 调值、↑↓ 移动 / 滚动、PageUp/PageDown 翻页、`Tab` 翻子页、`/` 搜索；模拟器 `A` 下回合 / `S` 自动 / `R` 重开；孵蛋页 `A` 孵 1 枚 / `S` 孵 100 枚。
+
+### 验证结果
+
+- `tests/test_export.gd`：**834 PASS / 0 FAIL**（原 775，新增 59）。
+- `tests/test_vm.gd`：**424 PASS / 0 FAIL**（无回归）。
+- 编辑器解析无脚本错误；xvfb 实测窗口 (720,480)、逻辑视口 (240,160)；键盘 ↓↓ Enter 进入训练家、`/` 聚焦搜索并输入 `CHAR` 匹配 3 条、Enter 确认得首项 `#004 CHARMANDER`、Enter 进详情、Esc 逐层返回；鼠标点击窗口行进入道具图鉴、点击底栏「搜索」打开覆盖层；`TitleScreen.start_game()` 切换后 `Main` 窗口 720×480、视口 240×160、`GbaUi` 位于主菜单。
+- 截图目检 720×480：主菜单、列表、搜索覆盖层、详情、地图页、培育 / 战斗计算、1v1 / 2v2 模拟器与文本页均无重叠截断。
+
+## 2026-12-17（十七）：GBA 240×160 分辨率与原版素材启动标题画面
+
+### 修改文件
+
+| 文件 | 变更 |
+|---|---|
+| `project.godot` | 逻辑分辨率由 1280×800 改为 GBA 原生 **240×160**，窗口默认 **720×480**（`window_width_override` / `window_height_override` 3× 整数放大），`stretch/aspect = keep`，最近邻过滤 |
+| `scripts/title_screen.gd` | 重写为 GBA 240×160 原版标题画面：直接绘制 pokeemerald 导出的原版素材，状态机复刻 `src/title_screen.c`（淡入 20 帧 → 标志扫光 256 帧：首扫 SINGLE_NO_BG、第 176 帧 DOUBLE（1 个不可见背景亮度驱动 + 2 个 8px/帧快速扫光，背景灰度升至 31 并在 x=132/136/140/144 闪翡翠绿）、第 64 帧 SINGLE → EMERALD VERSION 横幅 144 帧下降 y 2→66 并按 `gTitleScreenAlphaBlend` 淡入、标志每 2 帧上滑 32→0 → 标题阶段：BG0/BG1 显示、云层 4 帧 1px 滚动 + 64 扫描线周期 4px 扫描线波浪、Rayquaza 剪影 `UpdateLegendaryMarkingColor` 呼吸变色、PRESS START 16/16 帧闪烁、版权行常显）；标志扫光与亮度由 canvas_item 着色器实现，云层滚动 / 波浪由着色器实现；`_primary_action` 在阶段 1/2 跳过到完整标题、标题阶段淡出切换主界面；保留 `toggle_music` / `start_game` / `change_scene_on_start` 等测试接口，并新增 `step_frames` / `get_phase*` / `get_visible_shine_positions` / `marking_color_for` 等状态查询 |
+| `scripts/main.gd` | 新增 `_apply_desktop_display()`：`_ready()` 时将逻辑尺寸切回 1280×800（非 headless 同时调整窗口），供浏览器界面使用 |
+| `assets/gba/title/*` | **新增**：从 pokeemerald `graphics/title_screen/` 导出的 7 份原版素材（`pokemon_logo.png` 256×64、`emerald_version.png` 128×32、`press_start.png` 160×24、`logo_shine.png` 64×64、`bg_rayquaza.png` / `bg_rayquaza_mark.png` / `bg_clouds.png` 各 256×256，透明索引 0 与剪影标记色索引 15 已处理）；`source/` 保留原版 PNG 与 `rayquaza.bin` / `clouds.bin` 供溯源 |
+| `tools/export_gba_title_assets.py` | **新增**：按原版 4bpp 图块集 + 32×32 tilemap 拼合 BG0/BG1，导出 RGBA 素材并生成剪影遮罩（`python3 tools/export_gba_title_assets.py --src /path/to/pokeemerald --out assets/gba/title`） |
+| `tests/test_export.gd` | 重写标题测试（34 项）：工程分辨率 / 窗口 / 过滤设置、原版素材与 source 源文件、节点布局与 AtlasTexture 帧区域、淡入、三阶段时序（扫光触发 / 背景亮度与闪绿 / 横幅下降与透明度 / 标志上滑 / 云层滚动 / 闪烁 / 剪影变色周期）、音乐开关、跳过与开始；新增主界面切回 1280×800 的断言；总数 740 → **775** |
+| `README.md`、`CHANGELOG.md` | 更新分辨率、启动画面与素材导出说明、目录结构、测试覆盖；截图清单更新为 37 张 |
+| `screenshots/35_title_gba_logo.png`、`36_title_gba_version.png`、`37_title_gba_title.png` | 替换旧 1280×800 标题截图：阶段 1 标志扫光、阶段 2 横幅下降、阶段 3 完整标题画面（720×480 = 240×160 ×3） |
+
+### 说明
+
+- 标题画面所有像素均来自原版素材（Pokémon / EMERALD VERSION / PRESS START / ©2005 GAME FREAK / Rayquaza 剪影 / 云层），不再使用自绘宝石、文字标签或 119 号道路背景。
+- 音乐仍为项目原创芯片音轨（不包含原版 BGM），开关不显示在画面上，按 `M` 切换。
+- 操作：任意键 / 点击 / 手柄键在阶段 1/2 直接跳到完整标题画面，在标题阶段触发 24 帧白幕淡出并进入主界面；`Esc` 退出。
+
+### 验证结果
+
+- `tests/test_export.gd`：**775 PASS / 0 FAIL**（原 740）。
+- `tests/test_vm.gd`：**424 PASS / 0 FAIL**（无回归）。
+- 编辑器解析无脚本错误；xvfb 实测标题窗口 720×480、逻辑视口 240×160；跳过 → 开始 → 主界面（窗口与逻辑视口均切为 1280×800，标题节点已释放）。
+- 截图目检 720×480：原版标题完成态与参考拼图一致（标志 / 横幅 / 剪影 / 云层 / PRESS START / 版权行），无溢出或黑块。
+
+## 2026-12-17（十六）：原版风格启动标题画面
+
+### 修改文件
+
+| 文件 | 变更 |
+|---|---|
+| `scenes/title.tscn` | **新增**：标题画面场景（根 Control 全屏，挂载 `scripts/title_screen.gd`），并设为 `project.godot` 的 `run/main_scene`（主界面仍可直接加载 `scenes/main.tscn`） |
+| `scripts/title_screen.gd` | **新增**：原版绿宝石风格标题画面。背景实时绘制真实导出的 **Route119** 地图（40×140 元瓦片按 1280 宽度铺满为 32 px/格，缓慢上下往返卷轴），叠加翡翠色调、3 道斜向光束、48 个漂浮微尘 / 叶片 / 光斑粒子、标题区径向暗衬、上下渐隐与暗角；手绘切面翡翠宝石（八边形外层 8 切面 + 台面高光 + 呼吸辉光 + 星芒闪烁，浮动 5 px）；标题 Logo（POKéMON / EMERALD / 丰缘地图浏览器 / 副标题 / 数据统计 518 地图 · 386 宝可梦 · 355 招式 · 310 道具 · 7,955 文本）；**PRESS START** 与「按任意键或点击画面开始」以 0.55 秒闪烁；顶部角标、右上角音乐按钮、左下地图标签、右下操作提示；任意键 / 点击 / 手柄按键 → 0.4 秒黑幕淡出 → `change_scene_to_file("res://scenes/main.tscn")`；`M` 切换音乐，`Esc` 退出；`change_scene_on_start = false` 供测试只停留在淡出完成态；`start_game()` 幂等并触发 `started` 信号；提供 `toggle_music` / `is_music_enabled` / `get_press_start_visible` / `has_started` / `is_starting` / `get_stats_text` / `get_background_map_name` |
+| `assets/audio/title_theme.wav`（+ `.import`） | **新增**：原创循环芯片风格标题音轨（14.55 秒、22050 Hz 单声道 16 位，8 小节 132 BPM，D–Bm–G–A 进行；方波主旋律含颤音与附点回声 + 25% 占空比琶音 + 三角波低音 + 合成底鼓 / 军鼓 / 踩镲，环尾回卷无缝循环），非任天堂原曲，无版权素材 |
+| `project.godot` | `run/main_scene` 由 `scenes/main.tscn` 改为 `scenes/title.tscn` |
+| `tests/test_export.gd` | 新增 14 项标题画面断言（主场景指向、资源存在、Route119 背景与粒子、标题与统计文案、PRESS START 与页脚 / 按钮、循环 WAV 参数、音乐开关、闪烁、`start_game` 幂等与淡出态）；总数 726 → **740** |
+| `README.md`、`CHANGELOG.md` | 新增标题画面操作说明、目录结构（`title.tscn` / `title_screen.gd` / `assets/audio`）、截图 35 与测试覆盖；测试数更新为 740 |
+| `screenshots/35_title_screen.png` | **新增**：标题画面截图（1280×800） |
+
+### 交互与流程
+
+- 启动：`godot --path .` 进入标题画面；任意键 / 点击 / 手柄键 → 0.4 秒淡出 → 主界面（地图浏览）。已验证 `TitleScreen → Main` 真实场景切换并在切换后释放标题节点。
+- 音乐：默认循环播放；右上角按钮或 `M` 键切换开 / 关（`stream_paused`，按钮文案与字色同步）；`Esc` 退出。
+- 测试隔离：自动化测试直接加载 `scenes/main.tscn`，不受标题画面影响；标题测试以 `change_scene_on_start = false` 实例化，不触发场景切换。
+
+### 验证结果
+
+- `tests/test_export.gd`：**740 PASS / 0 FAIL**（原 726）。
+- `tests/test_vm.gd`：**424 PASS / 0 FAIL**（无回归）。
+- 编辑器解析无脚本错误；`TitleScreen.start_game()` 实测 0.8 秒后 `current_scene` 为 `Main` 且标题节点已释放。
+- 截图目检 1280×800：标题、宝石、PRESS START、顶部角标 / 音乐按钮与底部提示无重叠溢出，文字在复杂地图背景上清晰可读。
+
+## 2026-12-17（十五）：全部 310 种道具数据库、效果与道具图鉴
+
+### 修改文件
+
+| 文件 | 变更 |
+|---|---|
+| `data/items.json` | **新增**：由 pokeemerald `gItems[]` / `item_descriptions.h` / `gItemEffectTable[]` / `tms_hms.h` 导出的 310 项道具数据库。每项含 `id / key / name / cn / price / pocket / category / category_cn / desc / desc_en / hold_effect / hold_param / battle_kind / field_kind / effect`，TM/HM 另含 `tm_move`；统计：精灵球 12 / 回复药 11 / 状态药 11 / 复活药 4 / PP 回复 4 / 战斗道具 11 / 强化剂 9 / 树果 43 / 携带道具 53 / 邮件 12 / 进化石 6 / 招式学习器 58 / 素材 14 / 重要物品 61 / 其他 1，共 70 项携带效果、47 项可对宝可梦战斗使用的道具、58 项 TM/HM |
+| `scripts/battle_items.gd` | `UI_ITEMS` 由 57 项扩展为 **310 项**（`NONE` → 70 项有携带效果的道具 → 47 项战斗可用消耗品 → 其余按原版 ID 排序）；新增数据库查询层 `_db` / `all_items` / `item_info` / `item_category(_cn)` / `item_price` / `item_effect` / `battle_kind` / `field_kind` / `hold_effect` / `tm_move` / `pocket_of` / `all_categories` / `category_cn` / `hold_effect_cn` / `battle_kind_cn` / `field_kind_cn` / `has_item_key`，`normalize_item` / `is_supported` / `mon_item` / `item_cn` / `item_desc` / `option_text` 改为查数据库（移除旧 `ITEM_INFO` 常量）；树果新增 `BERRY_JUICE`（HP ≤ 1/2 回复 20）与 `LANSAT_BERRY`（HP ≤ 1/4 聚气）；新增 `speed_percent`（力量护腕 50%）、`exp_percent`（幸运蛋 150%）、`on_pp_depleted`（苹野果 PP 归零回复 10）、`battle_usable_items`（47 项）；新增战斗内使用接口 `use_battle_item` / `can_use_battle_item`（回复药 / 状态药 / 全复药 / 复活药 / PP 单项与全体回复 / X 强化 +1 级 / 防御护符 5 回合 / 要害强化聚气，失败返回原因）；新增场地使用接口 `apply_ev_item`（+10 单项上限 100、合计上限 510；-10 下限 0）、`apply_pp_up`（`base_pp + base_pp*20*n/100`，0–3 次）、`apply_rare_candy`（升级并重算能力）、`evolution_stone_target`、`tm_teach_info`、`repel_steps`（100 / 200 / 250）、`apply_sacred_ash`（全队倒下满血复活并清异常 / 混乱） |
+| `scripts/battle_calc.gd` | `critical_info` 新增 `focus_energy` 参数（聚气 +2 暴击等级，上限 4 级，返回 `focus_stage`）；`calculate_damage` 读取攻方 `volatile.focus_energy` 传入 |
+| `scripts/battle_sim.gd` | `_make_mon` 新增 `max_pp` 映射与 `volatile.focus_energy` / `volatile.guard_spec`；`speed_of` 在能力等级之后、麻痹之前应用 `BattleItems.speed_percent`（力量护腕减半）；`_award_exp` 传入幸运蛋 ×1.5；`_execute_move` 在 PP 归零时触发苹野果；`new_battle` 支持 `bag_a` / `bag_b` 背包字典；新增 `item_action` / `is_item_action` / `item_from_action` / `bag_stock` / `available_item_actions` / `_use_item_action`，`simulate_turn` 支持 `ITEM:<道具键>` 行动（先制度 6、消耗库存、失败提示原因且不扣库存） |
+| `scripts/battle_sim2.gd` | `_award_exp` 传入幸运蛋 ×1.5；`_execute_move` 触发苹野果；`new_battle` 支持 `bag_a` / `bag_b`；新增 `_use_item_action2`，`simulate_turn` 支持槽位 `ITEM:<道具键>` 行动（先制度 6、不参与先制之爪判定、共享该方库存） |
+| `scripts/main.gd` | 顶部新增「道具图鉴」按钮与 `items` 视图：左侧 310 项列表（搜索中文名 / 英文名 / 说明，16 种分类筛选，显示 N / 310），右侧详情（编号、分类、口袋、价格、中文与原版英文说明、携带效果中文解释与树果自动发动提示、战斗 / 场地使用方式、TM/HM 对应招式与效果数据）；新增 `select_item_by_key` 与 `item:` 元链接；模拟器 rules / tooltip / 页脚 / 排序提示文案更新为 310 项与 70 项携带效果、力量护腕速度顺序、幸运蛋 / 苹野果 / 树果汁 / 祝福之果 |
+| `tests/test_export.gd` | 新增 74 项断言：数据库完整性 / 分类 / TM·HM / 中文映射 / 战斗目录 21 项、`use_battle_item` 与场地接口 31 项、1v1 与 2v2 新效果与背包行动 17 项、道具图鉴界面 5 项；旧 57 项与 `ITEM_INFO` 断言更新；总数 652 → **726** |
+| `README.md`、`CHANGELOG.md` | 新增「道具（data/items.json）」数据格式、道具图鉴说明、截图 32–34、测试覆盖与目录结构更新 |
+| `screenshots/32_items_dex.png`、`33_items_dex_tm.png`、`34_items_dex_berry.png` | 新增 3 张截图：道具图鉴剩饭详情、TM01 教授招式详情、兰萨果树果详情 |
+
+### 道具规则（对齐 pokeemerald）
+
+- **携带效果**（70 项）：原有 57 项全部保留；新增力量护腕（`GetBattlerSpeed`：能力等级 → ÷2 → 麻痹 ÷4）、幸运蛋（`Cmd_getexp` ×1.5）、苹野果（`CalculatePPWithBonus` / PP 归零回复 10）、树果汁（HP ≤ 1/2 回复 20）、祝福之果（HP ≤ 1/4 进入聚气，`Cmd_critcalc` 中 `2 * FOCUS_ENERGY`，与易击中要害招式 / 焦点镜叠加后查表，上限 4 级）；学习装置、护身金币、洁净之符、安抚之铃、烟雾球、不变之石、龙之鳞片等在数据与图鉴中完整展示，队伍 / 收服 / 亲密度等场地流程由接口层处理。
+- **战斗内使用**（47 项）：伤药 / 好伤药 / 全复药 / 万灵药等回复与状态解除；元气药块（半血复活）/ 元气药片 / 活力碎片（满血复活并清异常）；PP 单项与全体的 10 点 / 全满回复；X 攻击 / 防御 / 速度 / 特攻 / 命中各 +1 级（+6 失败）；防御护符 5 回合；要害强化进入聚气。精灵球仅野生对战、逃走类训练家对战不可用、倒下目标不可使用回复药。
+- **场地使用**：努力值药剂 +10（单项 100、合计 510）、降努力树果 -10、PP 提升剂线性 +20% × 次数（最多 3 次，PP 极限提升剂直接满 3 次）、神奇糖果升 1 级并重算能力、进化石按 `evolutions` 的 `method=item` / `item` 匹配、TM/HM 按物种 `tmhm` 判定可学、驱虫喷雾 100 / 200 / 250 步、圣灰复活全队。
+
+### 验证结果
+
+- `tests/test_export.gd`：**726 PASS / 0 FAIL**（原 652）。
+- `tests/test_vm.gd`：**424 PASS / 0 FAIL**（无回归）。
+- 编辑器解析检查无脚本错误；截图目检 1280×800 下顶栏 8 个按钮、道具图鉴列表滚动定位与详情排版无溢出。
+
+## 2026-12-17（十四）：携带道具（Held Items）接入战斗计算器与 1v1 / 2v2 模拟器
+
+### 修改文件
+
+| 文件 | 变更 |
+|---|---|
+| `scripts/battle_items.gd` | **新增**：纯逻辑携带道具模块。`UI_ITEMS` 57 项目录（`NONE` + 剩饭 / 贝壳之铃 / 专爱头巾 / 物种限定 6 种 / 17 种属性增强 + 海之熏香 / 光粉 / 悠闲熏香 / 焦点镜 / 大葱 / 吉利拳 / 先制之爪 / 王者之证 / 气势头带 / 白色药草 / 24 种树果）；`normalize_item` / `is_supported` / `mon_item` / `item_cn` / `item_desc` / `option_text`；`stat_modifier`（专爱头巾攻击 ×1.5、粗骨头 2×、金属粉 2×、电气球 / 深海之牙 / 鳞 2×、心之水滴特攻特防 1.5×，按物种限定）；`type_boost_percent` / `type_boost_note`（17 属性道具 ×1.1、海之熏香水 ×1.05）；`accuracy_modifier`（光粉 / 悠闲熏香 ×0.9）；`crit_stage_bonus`（焦点镜 +1、大葱 / 吉利拳对应物种 +2）；`try_cure_berry`（奇迹果 / 樱子果 / 零余果 / 桃桃果 / 莓莓果 / 利木果 / 柿仔果）；`try_berry`（橙橙果 +10、文柚果 +30、口味果 1/8 + 讨厌口味性格混乱、枝荔 / 龙睛 / 沙鳞 / 龙火 / 杏仔 HP ≤ 1/4 对应能力 +1、星桃果随机 +2）；`try_white_herb`、`leftovers_heal`（1/16）、`shell_bell_heal`（1/8，至少 1） |
+| `scripts/battle_calc.gd` | preload `BattleItems`；`_prepare_mon` 输出 `item` 并修正 `species` 缺省回退到物种记录名；`critical_info` 叠加道具暴击等级（返回 `item_stage`）；`accuracy_check` 在 clamp 前追加守方光粉 / 悠闲熏香 ×0.9 并拼接备注；`_base_damage` 按物理 / 特殊套用攻守能力道具倍率、属性增强道具 ×1.1 / ×1.05 并写入 notes；`calculate_damage` 结果字典保留攻守 `item` |
+| `scripts/battle_sim.gd` | preload `BattleItems`；`_make_mon` 读取 `item` 并新增 `choice_lock`；`_change_stage` / `_apply_status` / `_confuse` 触发白色药草与治愈树果；`_execute_move` 实现专爱头巾锁招（非该招则无法选择，PP 耗尽挣扎）、气势头带 10% 保留 1 HP、王者之证 10% 畏缩（排除本身带畏缩判定的招式）、命中后目标树果与攻击方贝壳之铃回复；`_end_of_turn` 结算剩饭与树果；`simulate_turn` 同优先度先各掷先制之爪 20% 抢速；`ai_choose_move` 在锁招时只保留锁定招式 |
+| `scripts/battle_sim2.gd` | preload `BattleItems`；`_build_team` 复用 `BattleSim._make_mon` 获得 `item` / `choice_lock`；`_change_stage` / `_apply_status` / `_confuse`、专爱头巾锁招、逐目标气势头带、王者之证、目标树果与贝壳之铃（固定伤害路径同样结算）、回合末剩饭 / 树果；`simulate_turn` 行动排序条目新增 `qc` 字段实现先制之爪抢速；`ai_choose_action` 锁招 |
+| `scripts/main.gd` | preload `BattleItems`；战斗计算器攻守各新增 57 项道具下拉与 `set_battle_items(atk, def)`，面板显示「道具 xx」、暴击「+ 携带道具」、命中备注与页脚说明；1v1 双方新增道具下拉与 `sim_set_item(side, item)`，状态栏与 rules 提示显示道具；2v2 四槽位新增道具下拉与 `sim2_set_item(side, slot, item)`；`_battle_state` / `_sim_setup` / `_sim2_setup` 持久化道具选择 |
+| `tests/test_export.gd` | 新增 46 项断言：计算器 12 项、1v1 逻辑 13 项、2v2 逻辑 10 项、三处界面共 15 项；总数 606 → **652** |
+| `README.md`、`CHANGELOG.md` | 补充携带道具说明、截图清单、目录结构、测试覆盖与限制说明 |
+| `screenshots/29_battle_items.png`、`30_sim_items.png`、`31_sim2_items.png` | 新增 3 张截图：战斗计算器木炭 + 光粉、1v1 剩饭 + 文柚果、2v2 四槽位道具 |
+
+### 道具规则（对齐 pokeemerald）
+
+- **伤害阶段**（`CalculateBaseDamage`）：专爱头巾物理攻击 ×1.5；粗骨头 / 金属粉 / 电气球 / 深海之牙 / 深海之鳞对应物种 ×2；心之水滴拉帝欧斯 / 拉帝亚斯特攻与特防 ×1.5；17 种属性增强道具对应属性招式 ×1.1、海之熏香水属性 ×1.05。
+- **命中 / 暴击**（`Cmd_accuracycheck` / `Cmd_critcalc`）：守方光粉 / 悠闲熏香使命中 ×0.9；焦点镜暴击等级 +1，大葱（大葱鸭）/ 吉利拳（吉利蛋）+2，与易击中要害招式叠加后按原版表查暴击率。
+- **回合中触发**（`ItemBattleEffects`）：剩饭回合末回复 1/16 最大 HP；贝壳之铃造成伤害后回复 1/8（至少 1）；先制之爪同优先度内 20% 抢先行动；王者之证造成伤害时 10% 使目标畏缩（招式本身带畏缩时不再判定）；气势头带受到致命伤害 10% 保留 1 HP；白色药草在能力被降低后恢复全部负等级并消耗。
+- **树果**：橙橙果 +10 HP、文柚果 +30 HP（第三世代固定值）；5 种口味果 HP ≤ 1/2 时回复 1/8 最大 HP，性格下降项对应该口味时混乱（无花果果→攻击、维基果→特攻、芒芒果→速度、乐芭果→特防、芭亚果→防御）；奇迹果解除任意异常与混乱，樱子果 / 零余果 / 桃桃果 / 莓莓果 / 利木果 / 柿仔果对应单一状态；枝荔 / 龙睛 / 沙鳞 / 龙火 / 杏仔在 HP ≤ 1/4 时对应能力 +1，星桃果随机一项 +2。异常与混乱治愈在施加后立即判定，其余树果在受伤后与回合末判定。
+- **顺序**：回合末依次结算 剧毒 / 束缚 / 寄生 → 剩饭 → 树果 → 天气；1v1 先制之爪与 2v2 行动排序均在优先度之后、速度之前比较 `qc` 标记。
+
+### 验证结果
+
+- `tests/test_export.gd`：**652 PASS / 0 FAIL**（原 606）。
+- `tests/test_vm.gd`：**424 PASS / 0 FAIL**（无回归，全量冒烟剩余占位指令 0 种）。
+- 编辑器解析检查无脚本错误；截图目检 1280×800 下三处道具下拉、状态栏道具标注与日志无截断。
+
+## 2026-12-17（十三）：2v2 双打对战模拟器
+
+### 修改文件
+
+| 文件 | 变更 |
+|---|---|
+| `scripts/battle_sim2.gd` | **新增**：纯逻辑 2v2 双打对战模块。`new_battle` 接收双方各 2 只配置（物种记录、等级、特性 / 性格 / 个体努力 / 招式等）并建立 4 只状态；`simulate_turn` 为四个槽位解析行动（留空由 AI 选择）并按先制 → 速度（麻痹 1/4）→ 同速随机排序；`_execute_move` 处理 PP、异常 / 混乱 / 畏缩、保护、命中、暴击、16 档随机伤害、连续攻击、固定伤害、一击必杀、吸收 / 反作用力 / 爆炸等；`_resolve_targets` 支持 `user` / `selected`（敌方① ② 槽位）/ `both`（对手全体）/ `foes_and_ally`（全场除自身）/ `random` / `opponents_field`，并处理 FOLLOW_ME 掩护重定向与目标倒下改选；`_status_move` 支持全体异常 / 降能力（GROWL 等）、掩护、帮手（同伴下一招威力 ×1.5）、撒菱提示及 1v1 已有全部变化招式；`_secondary_target` / `_secondary_self` 按目标与自身拆分追加效果；`_end_of_turn` 遍历四只结算灼伤 / 中毒 / 剧毒 / 束缚 / 寄生种子、天气伤害与屏障倒计时，回合结束统一清理掩护 / 帮手标记；`_award_exp` 让获胜方存活的两只平分经验并逐只升级重算能力值；`ai_choose_action` 按威力 / 相性 / 本系 / 命中 / 范围评分选招与目标；`simulate_battle` 自动打完 |
+| `scripts/battle_calc.gd` | 双打范围招式减伤从仅 `target == "both"` 扩展到 `both` 与 `foes_and_ally`（EARTHQUAKE / EXPLOSION 等全场招式同样减半，备注改为「双打范围招式：伤害减半」） |
+| `scripts/main.gd` | 对战模拟头部新增「2v2 双打」切换按钮；新增 `_sim2_body` 与 `sim2` 视图（左侧四个槽位的物种搜索 / 选择、等级、默认招式预览，随机种子、开始新对战，我方两只的招式与目标下拉，执行一回合 / 自动打完与规则提示；右侧四只 HP 条 / 特性 / 状态 / 能力等级 / 天气 / 屏障回合状态面板与可滚动日志）；新增 `sim2_set_species` / `sim2_set_levels` / `sim2_set_moves` / `sim2_set_action` / `sim2_start_battle` / `sim2_step` / `sim2_auto` / `get_sim2_state` / `get_sim2_log_lines` / `get_sim2_log_text` / `get_sim2_status_text` 接口；`_sim_status_line` 支持槽位标记 |
+| `tests/test_export.gd` | 新增 `_test_battle_sim2()`（+36 项逻辑断言）与 2v2 界面断言（+20 项），总数 550 → **606** |
+| `README.md`、`CHANGELOG.md` | 补充 2v2 双打说明、截图清单、目录结构、测试覆盖并更新「尚未包含」说明 |
+| `screenshots/28_battle_sim2.png` | 新增 2v2 截图：SQUIRTLE / PIKACHU 对 CHARMANDER / BULBASAUR，SURF 同时命中两只对手与四只 HP 条状态栏 |
+
+### 双打规则
+
+- 双方各 2 只同时在场，四个槽位按招式先制度 → 速度（能力等级修正、麻痹 1/4）→ 同速随机依次行动；先手击倒的目标跳过本回合行动，使用者倒下则其行动取消。
+- 单体招式可指定敌方 ① / ②；范围招式（`target` 为 `both` 的 SURF / ROCK_SLIDE / GROWL 等与 `foes_and_ally` 的 EARTHQUAKE / EXPLOSION / MAGNITUDE 等）逐目标判定命中、相性、暴击与随机伤害，并按第三世代双打规则伤害减半；`foes_and_ally` 会波及同伴，`LEVITATE` 等特性免疫与保护逐目标独立判定。
+- 双打反射壁 / 光墙为整侧建立，物理 / 特殊伤害 ×2/3，持续 5 回合（暴击无视），两侧各自倒计时。
+- 帮手（HELPING_HAND，+5 先制）让同伴下一招威力 ×1.5 并在使用后清除标记；掩护（FOLLOW_ME，+3 先制）把当回合指向己方一侧的单体招式重定向到自己身上，回合末清除。
+- 一只倒下后另一只继续战斗；一方两只全部倒下即结束，双方同时全员倒下判平局；获胜方存活的宝可梦平分被击败方的经验并逐只升级重算能力值。
+
+### 验证结果
+
+- `tests/test_export.gd`：**606 PASS / 0 FAIL**（原 550）。
+- `tests/test_vm.gd`：**424 PASS / 0 FAIL**（无回归）。
+- 截图目检 1280×800 下 2v2 界面四只状态栏、招式 / 目标下拉、日志滚动与左侧说明完整无截断。
+
+## 2026-12-17（十二）：对战模拟器（回合制 1v1）
+
+### 修改文件
+
+| 文件 | 变更 |
+|---|---|
+| `scripts/battle_sim.gd` | **新增**：纯逻辑回合制对战模块。`new_battle` 建立双方状态（能力值、HP、PP、招式、能力等级、异常 / 场地 / 天气 / 经验）；`default_moves` 取升级表当前等级最后 4 招；`simulate_turn` 按先制 → 速度（麻痹 1/4）→ 同速随机排序并推进回合；`simulate_battle` 自动打完；`ai_choose_move` 按威力 / 属性相性 / 本系 / 命中评分选招；`_execute_move` 处理 PP、睡眠 / 冰冻 / 麻痹 / 畏缩 / 混乱（50% 自伤）、保护、命中、暴击、16 档随机伤害、连续攻击、固定伤害、一击必杀、吸收 / 反作用力 / 大爆炸 / 蓄力休息等；`_status_move` 处理睡眠 / 混乱 / 麻痹 / 剧毒 / 灼伤 / 寄生种子 / 回复 / 休息 / 保护 / 反射壁 / 光墙 / 天气 / 剑舞等组合能力变化 / 黑雾 / 自我暗示 / 腹鼓 / 痛苦平分 / 回复铃；`_end_of_turn` 结算灼伤 / 中毒 / 剧毒、束缚、寄生种子、沙暴 / 冰雹、天气与屏障回合；`_award_exp` 用 `BattleCalc.exp_gain` / `level_progress` 结算经验、升级并重算能力值 |
+| `scripts/main.gd` | 顶栏新增「对战模拟」按钮与 `sim` 视图（顶栏按钮间距 12→8、全局搜索宽度 196→172 以容纳 7 个视图按钮与统计）；新增 `_build_sim_body`（左侧控制面板：双方物种搜索 / 选择、等级、默认招式预览、随机种子、开始新对战、我方招式下拉、执行一回合、自动打完与状态规则说明；右侧状态面板与可滚动日志）；新增 `sim_set_species` / `sim_set_levels` / `sim_set_moves` / `sim_set_my_move` / `sim_start_battle` / `sim_step` / `sim_auto` / `get_sim_state` / `get_sim_log_lines` / `get_sim_log_text` / `get_sim_status_text` 等接口；状态栏显示 HP 条（■ / □）、特性、异常状态、混乱 / 寄生 / 束缚 / 休息 / 防御标签、能力等级、天气与屏障剩余回合、胜负结果；日志按回合着色并自动滚动到底部 |
+| `tests/test_export.gd` | 新增 `_test_battle_sim()`（+29 项逻辑断言）与对战模拟器界面断言（+21 项），总数 500 → **550** |
+| `README.md`、`CHANGELOG.md` | 补充对战模拟器功能说明、截图清单、目录结构、测试覆盖并更新「尚未包含」中的完整对战流程说明 |
+| `screenshots/26_battle_sim.png`、`27_battle_sim_status.png` | 新增 2 张截图：CHARMANDER vs BULBASAUR 三回合对战与胜负结算、灼伤 / 剑舞攻击 +2 的状态栏展示 |
+
+### 回合与出招顺序
+
+- 每回合按招式优先度（如 QUICK_ATTACK +1、PROTECT +3）排序，同优先度按当前速度（能力等级修正，麻痹后降为 1/4），同速随机；先手可令后手畏缩或睡眠而无法行动。
+- 命中、暴击、伤害与属性相性直接调用 `BattleCalc.calculate_damage` / `accuracy_check`，随机抽取 16 档 85–100% 伤害与暴击判定；PP 逐次消耗，耗尽后改用挣扎（50 威力并承受 1/4 反作用）。
+- 支持连续攻击（2 击 / 2–5 击 / 三连踢）、固定伤害（龙之怒 40、音爆 20、地球上投 / 黑夜魔影 = 等级、精神波随机、愤怒门牙半血、手下留情留 1 HP、绝境反击）、一击必杀、大爆炸自爆、吸收回复、反作用力（1/3 / 1/4）、蓄力休息、愤怒 / 金属爪 / 古代之力等追加效果。
+
+### 状态、场地与结算
+
+- 异常状态：灼伤（物理伤害减半，回合末 1/8 最大 HP，火属性免疫）、中毒 / 剧毒（回合末 1/8 / 递增 1/16，毒与钢属性免疫）、麻痹（25% 无法行动且速度 1/4，电属性变化招式对地面无效）、睡眠（2–5 回合）、冰冻（每回合 20% 解冻，冰属性免疫）；混乱 50% 自伤（40 威力物理），寄生种子每回合吸取 1/8 并回复对方（草属性免疫），束缚每回合 1/16。
+- 场地与天气：反射壁 / 光墙持续 5 回合（物理 / 特殊伤害减半，暴击无视），保护拦截当回合指向招式，晴天 / 下雨 / 沙暴 / 冰雹（5 回合，沙暴对岩 / 地 / 钢、冰雹对冰属性外每回合 1/16），回复招式随天气变化比例（光合作用等晴天 2/3、其它天气 1/4）。
+- 能力等级：通用 `*_up` / `*_down` 解析与剑舞、龙之舞、冥想、健美、宇宙力量、腹鼓、黑雾、自我暗示、挠痒、吹嘘 / 挑衅等组合招式。
+- 击败结算：调用 `BattleCalc.exp_gain` / `level_progress` 显示获得经验与升级提示，升级后按 `BreedingCalc.calc_stats` 重算六项能力值并补足 HP 上限。
+
+### 验证结果
+
+- `tests/test_export.gd`：**550 PASS / 0 FAIL**（原 500）。
+- `tests/test_vm.gd`：**424 PASS / 0 FAIL**（无回归）。
+- 60 组随机物种 / 等级自动对战压力测试：全部正常结束（含 1 场同归于尽平局），双方 HP 始终在 0–上限范围内。
+- 截图目检 1280×800 下顶栏 7 个按钮 / 搜索 / 统计完整，模拟器状态栏、日志滚动与左侧说明无截断。
+
+
+## 2026-12-17（十一）：战斗计算器（伤害 / 命中 / 捕捉 / 经验）：战斗计算器（伤害 / 命中 / 捕捉 / 经验）
+
+### 修改文件
+
+| 文件 | 变更 |
+|---|---|
+| `scripts/battle_calc.gd` | **新增**：纯逻辑战斗计算模块。能力等级表（`gStatStageRatios` 攻防与命中闪避，-6…+6）、属性克制与特性免疫（飘浮 / 蓄水 / 蓄电 / 引火）、`effectiveness`（逐属性倍率与说明）、`critical_info`（`sCriticalHitChance` 1/16 起，高暴击招式 1/8，战斗盔甲 / 贝壳盔甲免疫暴击）、`accuracy_check`（必中 / 打雷天气 / 命中闪避等级 / 复眼 / 沙隐 / 活力 / 沙暴）、`calculate_damage`（`CalculateBaseDamage` + `Cmd_typecalc` + `ApplyRandomDmgMultiplier`：本系 1.5×、双打 / 反射壁 / 光墙修正、灼伤 / 毅力 / 大力士 / 纯力 / 厚脂肪 / 硬爪类特性、茂盛类濒血增伤、爆炸减防、天气与 `solar_beam` 修正、暴击 2× 并无视攻降防升、16 档 85–100% 随机伤害、可击倒比例与暴击范围）、`ball_multiplier`（12 种球倍率与条件）、`capture`（`Cmd_handleballthrow`：状态修正、`isqrt` 摇晃阈值、四次摇晃捕获率、必定捕获）、`exp_for_level`（六条成长曲线）、`exp_gain`（基础经验、参战平分、幸运蛋 / 训练家 / 交换连锁加成）、`level_progress`（经验条进度与连续升级）、`exp_summary` |
+| `scripts/main.gd` | 顶栏新增「战斗计算」按钮与 `battle` 视图（标题缩为 18px、徽标缩为 `pokeemerald · BPEE`、搜索框缩至 196px 以容纳 6 个视图按钮）；新增 `_build_battle_body`（可滚动的三段面板：伤害 / 命中、捕捉、经验 / 升级）：攻守双方各支持 386 物种搜索、等级、25 种性格、特性、状态、HP%、六项能力等级；招式搜索与 354 个招式下拉，天气 / 反射壁 / 光墙 / 双打开关；球种、回合数、潜水、已捕获选项；参战数、训练家战、幸运蛋、交换选项；三个富文本结果面板实时重算；宝可梦图鉴底部新增 `battle:<物种>` 快捷链接；新增 `select_battle_species` / `select_battle_move` / `set_battle_move_search` / `set_battle_levels` / `set_battle_natures` / `set_battle_abilities` / `set_battle_statuses` / `set_battle_hp_percent` / `set_battle_stages` / `set_battle_options` / `set_capture_options` / `set_exp_options` 与三个结果读取接口 |
+| `tests/test_export.gd` | 新增 `_test_battle_calc()`（+约 40 项逻辑断言）与战斗计算器界面断言（+约 27 项），总数 433 → **500** |
+| `README.md`、`CHANGELOG.md` | 补充战斗计算器功能、操作说明、截图清单、目录结构、测试覆盖，并更新「尚未包含」中的完整对战流程说明 |
+| `screenshots/24_battle_damage.png`、`25_battle_capture_exp.png` | 新增 2 张截图：伤害 / 命中与捕捉判定、滚动到底部的捕获率与经验 / 升级结果 |
+
+### 伤害 / 命中
+
+- 依据 `CalculateBaseDamage`：伤害 = (⌊(⌊2×等级/5+2⌋ × 威力 × 攻 / 防) / 50⌋ + 2) × 本系 1.5 × 属性倍率（逐属性取整）× 随机 85–100%，暴击 ×2 且无视攻方下降 / 守方上升等级；双打多体招式 ×0.5、反射壁（物理）/ 光墙（特殊）双打 ×2/3、灼伤物理 ×0.5（毅力除外）。
+- 特性与状态：飘浮 / 蓄水 / 蓄电 / 引火与 0× 属性直接免疫并说明原因；神奇守护仅效果绝佳才可造成伤害；厚脂肪、大力士 / 纯力、毅力、活力、茂盛 / 猛火 / 激流 / 虫之预感、沙隐、复眼、天气（晴雨对火水、非晴雨对日光束）、无关天气 / 神秘守护均按原版处理。
+- 界面显示招式属性 / 分类 / 威力 / 命中 / PP / 目标 / 效果说明，攻击与防御方六项实数、普通 16 档伤害范围与平均、可击倒比例、暴击范围与暴击率、命中率及所有修正备注；变化招式标注不造成直接伤害。
+
+### 捕捉
+
+- 依据 `Cmd_handleballthrow`：`odds = ⌊捕获率 × 球倍率 / 10⌋ × (3×最大HP − 2×当前HP) / (3×最大HP)`，睡眠 / 冰冻 ×2、其它异常 ×1.5，`odds > 254` 直接捕获；否则 `b = 1048560 / ⌊√⌊√(16711680 / odds)⌋⌋`，单次摇晃概率 `b / 65536`，捕获概率为四次方。大师球必定捕获。
+- 球种倍率：精灵 / 豪华 / 先机 1×、超级 1.5×、高级 2×、狩猎 1.5×，捕网球（水 / 虫 3×）、潜水球（水中 3.5×）、巢穴球（Lv<40 按等级）、重复球（已捕获 3×）、计时球（回合加成，最高 4×）。
+- 界面显示目标当前 HP、状态、球种倍率、判定值算式以及摇晃阈值与单次 / 总捕获概率。
+
+### 经验 / 升级
+
+- 六条成长曲线（快、中快、中慢、慢、 erratic、 fluctuating）与 `Cmd_getexp`：`⌊基础经验值 × 击败等级 / 7⌋`，参战宝可梦平分（至少 1），再依次应用幸运蛋、训练家战、交换各 ×1.5（向下取整）。
+- 界面显示击败目标、逐步骤算式、实际获得经验、当前等级进度（当前级内经验 / 距下一级还需 / 升级后等级 / 是否满级）以及该成长曲线 Lv50 / Lv100 所需总经验。
+
+### 验证结果
+
+- `tests/test_export.gd`：**500 PASS / 0 FAIL**（原 433）。
+- `tests/test_vm.gd`：**424 PASS / 0 FAIL**（无回归；全量冒烟剩余占位指令 0 种）。
+- 截图目检 1280×800 下伤害面板（喷火龙火花对妙蛙种子 45–54 / 暴击 91–108、捕捉 6.25%）与滚动到底部的捕捉（高级球 + 睡眠 62.42%）/ 经验面板，排版完整无截断。
+
+
+## 2026-12-17（十）：培育 / 个体值计算器
+
+### 修改文件
+
+| 文件 | 变更 |
+|---|---|
+| `scripts/breeding_calc.gd` | **新增**：纯逻辑计算模块。25 种性格表（`gNatureStatTable`）与修正文案；第三世代能力值公式 `calc_stats` / `stat_floor`；兼容性 `compatibility`（`GetDaycareCompatibilityScore` 全部规则与评分 0/20/50/70）；蛋物种反推 `build_parent_map` / `base_egg_species` 与 `child_species`（基础形态、尼多兰 / 甜甜萤性别分支、Lax / Sea Incense、Light Ball）；性格遗传 `roll_nature`（母方 / 百变怪携带不变之石 50%）；原版 IV 继承 `inherit_ivs`（含 `RemoveIVIndexFromList` 删除下标 bug）；`simulate_egg` / `simulate_eggs` 单枚与批量模拟 |
+| `scripts/main.gd` | 顶栏新增「培育计算」按钮与 `calc` 视图；新增 `_build_calc_body`（左侧 386 物种列表 + 搜索，右侧能力值表格、性格 / 等级 / IV / EV 输入与培育区）；新增 `select_calc_species` / `set_calc_inputs` / `set_calc_parents` / `set_calc_parent_ivs` / `simulate_calc_egg` / `simulate_calc_eggs` 等接口；宝可梦图鉴底部新增 `calc:<物种>` 链接；顶栏压缩统计文案与搜索框宽度以适配 5 个视图按钮 |
+| `tests/test_export.gd` | 新增 `_test_breeding_calc()`（+25 项逻辑断言）与培育计算器界面断言（+32 项），总数 376 → **433** |
+| `README.md`、`CHANGELOG.md` | 补充计算器功能、截图清单、目录结构、测试覆盖并移除待办中的培育计算项 |
+| `screenshots/21_calc_stats.png` … `23_calc_egg.png` | 新增 3 张截图：能力值计算、亲代与兼容性信息、模拟孵蛋结果 |
+
+### 能力值计算
+
+- 公式对齐 `CalculateMonStats` / `ModifyStatByNature`：HP = ⌊(2×种族 + 个体 + ⌊努力/4⌋) × 等级 / 100⌋ + 等级 + 10；其余 = (⌊…⌋ + 5) × 性格修正 / 100（向下取整，性格 +10% / -10%）。
+- 界面选择物种（386 种实时搜索）后显示基础种族值，等级 1–100、25 种性格下拉，六项个体值 0–31 与努力值 0–255 输入，实时显示六项实数值、性格 ↑ / ↓ 标记、性格说明与六项合计；努力值合计超过 510 时标红并提示「超出上限」；提供「个体全 31」「努力清零」。
+
+### 培育 / 孵蛋模拟
+
+- 亲代 A / B 各自选择物种、性格、携带道具（无 / 不变之石 / Lax Incense / Sea Incense / Light Ball）与六项个体值，并可勾选「亲代来自不同训练家」。
+- 兼容性按原版评分：同种同训练家 50、同训练家异种 20、不同训练家同种 70、不同训练家异种 50、百变怪 20 / 50；双百变怪、未发现蛋组、无性别、同性别、无共同蛋组均判为不相容并给出原因。
+- 后代物种从母方（或百变怪时的另一方）沿进化链反推基础形态，处理 `NIDORAN_F ↔ NIDORAN_M`、`ILLUMISE ↔ VOLBEAT` 各 50% 分支，`WYNAUT / AZURILL` 需 Lax / Sea Incense（否则为 WOBBUFFET / MARILL），`PICHU` 配合 Light Ball 提示学会 VOLT TACKLE；显示孵化轮数 × 255 步及熔岩铠甲 / 火焰身躯减半提示。
+- 模拟孵化：IV 继承复刻绿宝石原版 `InheritIVs` 的列表删除下标 bug（HP 仅第 1 次可被选中、防御不参与第 3 次、特防可重复选中），3 项分别 50% 取自亲代 A / B，其余随机 0–31；性格按母方（或百变怪）携带不变之石 50% 遗传；结果展示后代物种、性别、性格、特性、六项 IV 与合计、Lv5 能力值与孵化步数，并支持 100 枚批量统计（平均个体、最高、单项 31 次数、5V 数量、后代分布）。
+
+### 验证结果
+
+- `tests/test_export.gd`：**433 PASS / 0 FAIL**（原 376）。
+- `tests/test_vm.gd`：**424 PASS / 0 FAIL**（无回归；全量冒烟剩余占位指令 0 种）。
+- 截图目检计算器初始布局、培育信息与模拟结果，排版清晰无截断；顶栏 5 个视图按钮与统计完整显示。
+
+
+## 2026-12-17（九）：叫声目录补齐未引用的 unused wav
+
+### 修改文件
+
+| 文件 | 变更 |
+|---|---|
+| `tools/export_pokeemerald.py` | `_parse_cries()` 在按物种拷贝 386 个 wav 后，遍历 `sound/direct_sound_samples/cries/` 下全部 `.wav`，把未被物种引用的 `unused_265.wav`、`unused_268.wav` 一并拷贝到 `data/cries/`（源目录 388 个 wav 全部到位） |
+| `data/cries/unused_265.wav`、`data/cries/unused_268.wav` | 新增 2 个未引用叫声（4708 B / 8860 B），目录共 388 个 wav |
+| `tests/test_export.gd` | 新增 2 项断言（`data/cries` 共 388 个 wav、两个 unused 文件字节数与 RIFF/WAVE 头），总数 374 → **376** |
+| `README.md`、`CHANGELOG.md` | 同步叫声目录数量与测试数字 |
+
+### 验证结果
+
+- `tests/test_export.gd`：**376 PASS / 0 FAIL**。
+- `tests/test_vm.gd`：**424 PASS / 0 FAIL**（无回归）。
+
+
+## 2026-12-17（八）：宝可梦数据再补全（叫声 / 形态差异 / 招式机制）
+
+### 修改文件
+
+| 文件 | 变更 |
+|---|---|
+| `tools/export_pokeemerald.py` | 新增 `_parse_cries()`（解析 `src/data/pokemon/cry_ids.h` 与 `sound/cry_tables.inc`，为 386 种写入 `cry{id, file, bytes}` 并把 `sound/direct_sound_samples/cries/*.wav` 拷贝到 `data/cries/`）；新增 `_parse_forms()`（CASTFORM 天气 4 形态、DEOXYS 解析 `sDeoxysBaseStats`、UNOWN 28 形态、SPINDA 斑点参数）；新增 198 项 `MOVE_EFFECT_CN` 与 `MOVE_TARGET_CN` 中文映射、`_move_damage_class()` 第 3 世代类别判定；`export_moves()` 新增 `damage_class / effect_desc / target_name / target_desc / flags` 字段 |
+| `data/pokemon.json`、`data/moves.json`、`data/cries/*.wav` | 386 种新增 `cry` 与 `forms`；355 招新增类别 / 目标说明 / 效果说明 / 6 项标志；新增 386 个 GBA 原始叫声 wav（8 位单声道 10512 Hz，共约 3.8 MB） |
+| `scripts/main.gd` | 图鉴详情新增「形态差异」块（天气 4 形态 / 固定速度形态种族值 / 28 字母表 / 斑点组合）与叫声行（`▶ 播放叫声` / `■ 停止叫声`，`cry:` / `stopcry:` 元链接）；新增 `_load_cry_stream()`（手工解析 RIFF/WAVE 为 `AudioStreamWAV`，无符号 8 位转有符号）、`play_species_cry()`、`stop_species_cry()`；招式行新增机制行（类别 · 目标 · 追加概率与效果说明 · 标志） |
+| `tests/test_export.gd` | 新增 `_test_pokemon_extras()`（+16 项数据断言）与图鉴界面断言（+23 项），总数 335 → **374** |
+| `README.md`、`CHANGELOG.md` | 补充叫声 / 形态 / 招式字段说明、数据格式、截图清单、测试项与待办调整 |
+| `screenshots/18_pokemon_forms.png` … `20_pokemon_deoxys.png` | 新增 3 张截图：CASTFORM 形态与叫声行、WURMPLE 招式机制行、DEOXYS 固定速度形态 |
+
+### 叫声
+
+- 导出器按 `SpeciesToCryId` 语义计算 1 基叫声编号：1–251 直接用物种编号（BULBASAUR #1 … CELEBI #251），旧版未知图腾（252–276）用 UNOWN #201，277 起（丰缘新增）查 `gSpeciesIdToCryId`（TREECKO #273 … CHIMECHO #387）。
+- 每个物种的 `cry` 记录 `{id, file, bytes}`，`file` 指向 `data/cries/<物种小写>.wav`；386 个 wav 全部拷贝自 pokeemerald 的 GBA 原始取样。
+- 图鉴「叫声」行点击 `▶ 播放叫声` 时，前端读取 wav 头部的 `fmt `/`data` 块构造 `AudioStreamWAV`（`FORMAT_8_BITS`、`mix_rate = 10512`、单声道、禁用循环；WAV 无符号 8 位采样逐字节加 128 转为 Godot 有符号 8 位），播放中该行变为 `■ 停止叫声`，播放结束或停止后自动恢复。
+
+### 形态差异
+
+- **CASTFORM**：`{kind: "weather", ability: "FORECAST", items: [NORMAL / SUNNY→FIRE / RAINY→WATER / SNOWY→ICE]}`，对应 `CastformDataTypeChange` 与 `graphics/pokemon/castform/*`；图鉴显示形态名、属性与触发天气（无天气 / 晴天 / 雨天 / 冰雹）。
+- **DEOXYS**：绿宝石通过 `GetDeoxysStat` 在战斗中使用 `sDeoxysBaseStats`（速度形态 50 / 95 / 90 / 95 / 90 / 180，合计 600），`forms` 以 `{kind: "fixed", items: [{key: "SPEED", types, base_stats, total, sprite}]}` 记录，图鉴显示形态与六项数值并注明来源。
+- **UNOWN**：`{kind: "letters", selector: "personality", count: 28, items: [A–Z, !, ?]}`，形态由性格值经 `GET_UNOWN_LETTER` 计算。
+- **SPINDA**：`{kind: "spots", spot_count: 4, bits_per_spot: 8, positions_per_spot: 256}`，图鉴显示「4 个斑点 · 每斑点 8 位（256 个位置）· 共 4,294,967,296 种组合」。
+
+### 招式机制
+
+- 新增字段：`damage_class`（威力 0 为 `status`，其余按第 3 世代属性划分 `physical` / `special`；355 条中物理 137 / 特殊 79 / 变化 139）、`effect_desc`（198 种实招效果的中文机制说明）、`target_name` / `target_desc`（8 种 `MOVE_TARGET_*` 的中文短名与说明）、`flags{contact, protect, magic_coat, snatch, mirror_move, kings_rock}`。
+- 图鉴升级招式在原有参数行与英文效果描述下方新增机制行，例如 `物理 · 目标 单体 · 普通攻击，无追加效果 · 接触 / 可保护 / 可被模仿 / 王者之证`、`变化 · 目标 对手全体 · 降低目标攻击 1 级 · 可保护 / 吃魔法反射 / 可被模仿`、`物理 · 目标 单体 · 追加 30%：攻击并可能使目标中毒 · 可保护 / 可被模仿`。
+
+### 验证结果
+
+- `tests/test_export.gd`：**374 PASS / 0 FAIL**（原 335）。
+- `tests/test_vm.gd`：**424 PASS / 0 FAIL**（无回归；全量冒烟剩余占位指令 0 种）。
+- 截图目检 CASTFORM 形态差异、WURMPLE 招式机制行与 DEOXYS 固定速度形态，排版正常无截断。
+
+
+## 2026-12-17（七）：文本表浏览器、全局搜索与脚本调试器
+
+### 修改文件
+
+| 文件 | 变更 |
+|---|---|
+| `scripts/script_vm.gd` | 新增调试支持：`breakpoints` / `set_breakpoint` / `clear_breakpoints`（标签入口与 `label:pc` 指令级断点，`paused` 状态与 `breakpoint` / `step` / `rewind` 结束原因）；`step_one` / `step_over` 单步与步过；`snapshot` / `restore` 完整状态快照；`record_history` 自动历史与 `rewind(steps_back)` 回退；`run()` 支持从 `paused` 继续且同一标签入口不重复暂停；`reset()` 清空历史但保留断点 |
+| `scripts/main.gd` | 新增「文本表」视图：7,955 条文本的 `ItemList` 列表、按标签 / 内容 / 文件搜索、详情面板（来源、原文、预览、GBA 十六进制转储、逐 token 字节明细、重编码校验与分类统计）；新增顶栏全局搜索（0.18 秒防抖 / 回车 / Esc，跨地图 / 训练家 / 宝可梦 / 脚本 / 文本分类结果面板与 `map:` `trainer:` `species:` `script:` `text:` 链接）；新增脚本调试器（脚本视图 `○` / `●` 断点标记与 `bp:` 元链接、运行面板调试工具条：单步 / 步过 / 继续 / 回退 / 跳转标签、断点暂停位置与下一指令显示、状态监视扩展为变量 24 项与标志 12 项）；顶栏整合全局搜索并压缩统计文案以适配 1280 窗口 |
+| `tests/test_export.gd` | 新增文本表浏览器与全局搜索界面断言（+30 项），总数 305 → **335** |
+| `tests/test_vm.gd` | 新增 `_test_debugger()`（+17 项 VM 断点 / 单步 / 步过 / 快照 / 回退）与调试器界面断言（+24 项），总数 383 → **424** |
+| `README.md`、`CHANGELOG.md` | 补充文本表、全局搜索、调试器说明与调试 API、截图清单、测试项与待办说明 |
+| `screenshots/12_text_browser.png` … `17_debug_watch.png` | 新增 6 张截图：文本表详情、字节明细滚动、全局搜索、脚本断点标记、调试器暂停面板、状态监视 |
+
+### 文本表浏览器
+
+- 顶部新增「文本表」按钮，视图复用 `texts.json` 与 `charmap.json`：左侧列出 7,955 条文本（`ItemList`，可搜索标签 / 正文 / 来源文件，计数显示「显示 N / 7955」），右侧为完整详情。
+- 详情包含：标签、来源 `文件:行号`、字符数、GBA 字节数、盲文标记；源码原文与解码换行后的预览；按 8 字节/行着色的十六进制转储（`FC`/`FD`/`F9`–`FE` 控制字节为蓝色、`FF` 结束符为金色）；逐 token 字节明细（偏移 / 原始字节 / 含义；超过 240 个 token 时截断并提示剩余数量）；字节总数、结束符、重编码一致性校验与 token 分类统计（字符 / 转义 / 占位符 / 控制码 / 符号 / 多字节 / 结束符）。
+- 脚本视图中的参数与「引用文本」标签改为可点击的 `text:` 链接，跳转到文本表并选中对应条目；提供 `select_text_by_label()` / `set_texts_search_text()` 供测试与界面调用。
+
+### 全局搜索
+
+- 顶栏右侧搜索框输入即搜（`Timer` 0.18 秒防抖，回车立即执行，Esc 或清空关闭结果面板），结果以浮层按 **地图 / 训练家 / 宝可梦 / 脚本 / 文本** 分类显示命中总数与最多 8 条示例，超出显示「另 N 项」。
+- 索引首次搜索时构建：地图匹配名称 / ID；训练家匹配名称 / ID / 职业与队伍物种；宝可梦匹配名称 / 物种键 / 全国图鉴编号；脚本匹配标签与全部指令参数；文本匹配标签与正文。
+- 结果均为元链接（`map:` / `trainer:` / `species:` / `script:` / `text:`），点击后切换对应视图并选中，同时关闭结果面板；提供 `set_global_search_text()` 同步接口。
+
+### 脚本调试器
+
+- **断点**：脚本详情每条指令前显示 `○`（未设置）/ `●` 红色（已设置），点击切换；断点同步到 `vm.breakpoints`（`label:pc`），运行到该指令前暂停，日志输出 `● 命中断点：标签:指令`，运行面板显示当前标签、指令序号、调用栈深度与下一条指令；同一标签入口断点恢复后不在入口重复暂停。
+- **单步 / 步过 / 继续 / 回退**：运行面板新增调试工具条。单步执行一条指令后暂停（`step`）；步过跨过 `call` / `callstd` 子脚本回到调用点下一条指令；继续从暂停处运行至结束 / 等待选择 / 下一个断点；回退恢复上一步操作前的完整状态（变量、标志、背包、日志与 GBA 预览同步回退），历史为空时禁用按钮。
+- **跳转标签**：工具条第二行输入任意事件脚本标签并点击「跳转」（或回车），即可从该标签重新开始运行；不存在的标签输入框标红且不改变当前脚本。
+- **状态监视**：运行面板状态区列出本次运行修改的变量（最多 24 项，超出折叠）、置位 / 清除的标志（最多 12 项）、背包、金钱与队伍；等待选择时禁用单步 / 继续按钮。
+
+### 验证结果
+
+- `tests/test_export.gd`：**335 PASS / 0 FAIL**。
+- `tests/test_vm.gd`：**424 PASS / 0 FAIL**（全量冒烟剩余占位 0 种）。
+- 截图目检文本表、全局搜索面板、断点标记、调试器暂停面板与状态监视布局，无溢出或截断。
+
+
+## 2026-12-17（六）：宝可梦扩展数据与图鉴补全
+
+### 修改文件
+
+| 文件 | 变更 |
+|---|---|
+| `tools/export_pokeemerald.py` | 新增 C 文本字面量解析、图鉴条目 / 全国图鉴编号解析、特性说明、招式描述、属性相性表解析与野生分布聚合；`export_pokemon` 写入图鉴字段、`ability_details`、`wild_locations`；`export_moves` 写入 `description`；新增 `export_type_chart` 输出 `type_chart.json`；主流程与 manifest 记录 `type_chart` 与文件清单 |
+| `data/pokemon.json` | 386 种新增 `national_dex / category / height_dm / weight_hg / pokedex_text / ability_details / wild_locations` |
+| `data/moves.json` | 354 条实招新增 `description` 效果描述（`MOVE_NONE` 为空） |
+| `data/type_chart.json` | 新增 17×17 属性相性表（`types` 与 `chart`，倍率 0 / 0.5 / 1 / 2） |
+| `scripts/main.gd` | 加载 `type_chart.json`；宝可梦详情新增图鉴介绍、特性说明、攻防属性相性、野生分布（可点击地图链接）与升级招式效果描述；图鉴编号改用全国图鉴编号；`_on_meta_clicked` 支持 `map:` 链接跳转地图浏览 |
+| `tests/test_export.gd` | 新增 `_test_pokemon_extra()`（+25 项数据校验）与宝可梦图鉴界面断言（+15 项）；总数升至 305 项 |
+| `README.md`、`CHANGELOG.md` | 补充新数据格式、界面说明、截图清单、测试项，更新「宝可梦扩展数据」待办 |
+| `screenshots/10_pokemon_browser.png`、`screenshots/11_pokemon_wild_moves.png` | 更新 / 新增宝可梦图鉴截图（展示图鉴介绍、属性相性、野生分布与招式描述） |
+
+### 导出数据
+
+- **图鉴数据**：按 `include/constants/pokedex.h` 的全国图鉴枚举与 `pokedex_entries.h` / `pokedex_text.h` 解析 386 种宝可梦的编号、分类、身高（dm）、体重（hg）与 4 行介绍文本；修复物种 ID 与图鉴编号不一致的情况（如 CHIMECHO 物种 ID 411、图鉴编号 #358）。
+- **特性说明**：解析 `src/data/text/abilities.h` 的 78 条描述并按 `gAbilityDescriptionPointers` 挂到物种的 `ability_details`（id / name / description）。
+- **招式描述**：解析 `src/data/text/move_descriptions.h` 的 354 条实招描述并写入 `moves.json` 的 `description`。
+- **属性相性**：解析 `src/battle_main.c` 的 `gTypeEffectiveness`，生成 17×17 矩阵（17 种实属性，不含 `???`；过滤 `TYPE_FORESIGHT` 行）。
+- **野生分布**：由 `wild_encounters.json` 按物种聚合到 `wild_locations`：805 条记录、覆盖 132 种宝可梦，含地图名 / 地图 ID / 方式 / 等级区间 / 几率；方式含草丛、冲浪、碎岩与三档钓竿。
+
+### 界面
+
+- 宝可梦详情头部显示全国图鉴编号；新增「图鉴介绍」区块（分类、身高、体重与介绍段落）。
+- 特性一栏直接附带效果说明；新增「属性相性」区块，列出每个属性的攻击效果（2× / ½× / 0×）与综合防御弱点 / 抵抗 / 免疫。
+- 新增「野生分布」区块：按地图 + 方式列出等级区间与遭遇几率，地图名可点击跳转到地图浏览并选中对应地图；超过 12 处折叠为「…另 N 处未显示」。
+- 升级招式在参数行下方以小字显示效果描述；代码统一替换 `\n`、合并断行连字符（如 `full-\nbody` → `full-body`）。
+
+### 验证结果
+
+- `tests/test_export.gd`：**305 PASS / 0 FAIL**。
+- `tests/test_vm.gd`：**383 PASS / 0 FAIL**（全量冒烟剩余占位 0 种）。
+- 重新截图目检图鉴介绍、属性相性、野生分布与招式描述布局。
+
+## 2026-12-17（五）：运行面板新增 GBA 字节预览界面
+
+### 修改文件
+
+| 文件 | 变更 |
+|---|---|
+| `scripts/script_vm.gd` | 新增 `tokenize_gba_text(bytes)`，把 GBA 字节切分为 `{offset, hex, text, kind}` token（字符 / 转义 / 占位符 / 控制码 / 符号 / 多字节符号 / EOS / 未知字节）；`decode_gba_text` 改为拼接 token 文本，行为不变 |
+| `scripts/main.gd` | 运行面板底部停靠「GBA 字节预览」面板：对话切换（`◀` / `▶`）、当前对话文本、8 字节/行十六进制转储（控制字节高亮）、逐 token 字节明细滚动区、字节数与重编码一致性校验；日志中的 GBA 摘要缩短为单行可点击链接并接入 `gba:` 元链接，新消息产生时自动切到最新一条 |
+| `tests/test_vm.gd` | 新增 `tokenize_gba_text` 切分断言与 GBA 预览面板界面断言（+22 项）；全量测试升至 383 项 |
+| `README.md`、`CHANGELOG.md` | 补充运行面板字节预览说明、API、测试项与截图描述 |
+| `screenshots/08_script_runner_done.png` | 重截：展示停靠的 GBA 字节预览面板、十六进制转储与字节明细 |
+
+### 界面与交互
+
+- 面板固定停靠在运行面板底部（不随日志滚动消失），仅在运行视图且有可用对话字节时显示；返回脚本详情后隐藏。
+- 每条 `say` 日志的 GBA 摘要显示为 `GBA C2 D9 E0 …（N 字节）` 可点击链接，点击后预览面板跳转到对应对话。
+- 十六进制转储按 8 字节一行排版，含 4 位十六进制偏移；`FC`/`FD`/`F9`/`FA`/`FB`/`FE` 等控制与占位字节以蓝色显示，`FF` 结束符以金色显示。
+- 字节明细逐 token 列出偏移、原始字节与含义（如 `字符 'I'`、`换行 \n`、`占位符 {PLAYER}`、`控制码 {PAUSE 15}`、`符号 {POKEBLOCK}`、`结束符 EOS（FF）`），支持独立滚动并带悬停提示。
+- 底部元信息显示总字节数、是否含 `FF` 结束符，以及解码后重新编码是否与原始字节一致。
+
+### 验证结果
+
+- `tests/test_export.gd`：**265 PASS / 0 FAIL**。
+- `tests/test_vm.gd`：**383 PASS / 0 FAIL**（全量冒烟剩余占位 0 种）。
+- 重新截图目检面板布局无溢出或重叠。
+
+## 2026-12-17（四）：GBA 字符集映射与文本字节导出
+
+### 修改文件
+
+| 文件 | 变更 |
+|---|---|
+| `tools/export_pokeemerald.py` | 新增 `charmap.txt` 解析（字符 / 转义 / 常量 / 反向表 / 控制码长度 / 占位符与符号）、`encode_gba_text` / `decode_gba_text` 与 `export_charmap`；`export_scripts` 为每条文本写入 `gba` 十六进制字节并统计编码结果；主流程导出 `charmap.json` 并写入 manifest |
+| `data/charmap.json` | 新导出字符映射表：309 字符、3 转义、741 常量、25 种 `FC` 控制码、13 个文本占位符及解码反向表 |
+| `data/scripts/texts.json` | 每条文本新增 `gba` 字段（大写十六进制 GBA 字节，含 `FF` 终止符）；7955 条全部编码成功（总字节 749,686） |
+| `scripts/script_vm.gd` | 新增 `charmap_data` / `encode_gba_text` / `decode_gba_text` / `gba_hex` 与 `last_gba_error`；对话日志 `say` 条目附带 `gba` 字段；新增 `_emit_say_raw` 统一运行时台词编码 |
+| `scripts/main.gd` | 运行面板每条对话下方显示 GBA 字节预览（前 24 字节） |
+| `tests/test_export.gd` | 新增 `_test_charmap()` 及字符表 / `gba` 字段校验（+30 项） |
+| `tests/test_vm.gd` | 新增 `_test_gba_text()`（样例编码、往返、错误处理、全部 7955 条与导出 `gba` 逐条一致、日志 `gba`）与界面 GBA 预览断言 |
+| `README.md`、`CHANGELOG.md` | 补充 GBA 字符集数据格式、VM API、运行面板说明，更新测试数字与待办（移除字符集映射，保留中文翻译待办） |
+| `screenshots/08_script_runner_done.png` | 重截：运行面板对话含 GBA 字节预览 |
+
+### 导出与编解码规则
+
+- 解析自 pokeemerald `charmap.txt`：带引号条目归入 `chars`（字符 → 字节，`$` → `FF`）或 `escapes`（`\n`/`\p`/`\l` → `FE`/`FB`/`FA`），标识符条目归入 `constants`（`PKMN`、`POKEBLOCK`、`PLAYER`/`STR_VAR_1..3` 等占位符、`PAUSE`/`COLOR`/`CLEAR_TO` 等控制码与颜色 / 字体参数）。
+- 同一字节对应多个字符时按 **ASCII > 拉丁字符 / 通用标点 > 日文假名** 消解（`B4` → `'`、`1B` → `é`），并排除控制字节；`placeholders` / `named_symbols` / `multi_symbols` 用于把 `FD xx`、箭头、`F9xx` 符号与 `POKEBLOCK` 还原为 `{NAME}`。
+- 控制码参数长度按 `string_util.c` 的 `sTextControlCodeLengths`：`COLOR`/`HIGHLIGHT`/`SHADOW`/`PAUSE`/`CLEAR_TO` 等 1 字节，`COLOR_HIGHLIGHT_SHADOW` 3 字节，`PLAY_BGM`/`PLAY_SE` 2 字节；解码输出 `{COLOR RED}`、`{PAUSE 15}`、`{CLEAR_TO 10}` 等可再编码的源码标签。
+- 导出器对 7955 条文本做编码并与解码往返校验（0 失败、0 不一致）；VM 侧采用同一映射，测试逐条比对 `texts.json` 的 `gba` 字段。
+
+### 验证结果
+
+- `tests/test_export.gd`：**265 PASS / 0 FAIL**。
+- `tests/test_vm.gd`：**361 PASS / 0 FAIL**（全量冒烟剩余占位 0 种）。
+
+## 2026-12-17（三）：导出宝可梦详细数据并新增宝可梦图鉴
+
+### 修改文件
+
+| 文件 | 变更 |
+|---|---|
+| `tools/export_pokeemerald.py` | 新增物种信息、进化表、升级 / TM·HM / 蛋招式、招式参数、特性名解析，输出 `pokemon.json` 与 `moves.json`；主流程改为 8 步并写入 manifest 统计 |
+| `data/pokemon.json`、`data/moves.json` | 新导出 386 种宝可梦详细数据与 355 条招式参数（重新导出全部数据） |
+| `scripts/main.gd` | 顶部新增「宝可梦图鉴」视图；新增宝可梦列表、搜索、详情面板（属性标签、能力值条、概览、进化、招式表）；训练家队伍与地图遭遇中的物种名可点击跳转 |
+| `tests/test_export.gd` | 新增 31 项宝可梦数据校验与 15 项宝可梦图鉴界面断言 |
+| `README.md`、`CHANGELOG.md` | 补充数据格式、界面说明、截图清单与测试项 |
+| `screenshots/10_pokemon_browser.png` | 宝可梦图鉴界面截图 |
+
+### 导出数据
+
+- `pokemon.json`：`count = 386`，每项包含编号、名称、属性、六项种族值与总和、捕获率、基础经验、努力值、特性、性别比例、孵化周期、亲密度、成长速度、蛋组、体色、常见 / 稀有携带道具、进化链、升级招式、TM/HM 招式与蛋招式。
+- `moves.json`：`count = 355`，每项包含名称、属性、威力、命中、PP、效果标识、追加效果几率、目标与优先度。
+- 数据全部校验：386 种均有属性 / 特性 / 能力值 / 升级招式，学习表与进化目标引用均有效。
+
+### 界面
+
+- 顶部视图按钮扩展为「地图浏览 / 训练家图鉴 / 宝可梦图鉴」。
+- 宝可梦列表按编号排序，可按中英文属性、名称、编号与特性搜索，显示「显示 N / 386」。
+- 详情面板：彩色属性标签、六项能力值数值与条形图、合计；特性、性别比例、捕获率 / 基础经验、成长速度、蛋组、孵化周期与步数、亲密度、体色、携带道具；带中文条件的进化链（可点击跳转）；升级招式逐条显示等级、属性、威力、命中、PP 与优先度，另列 TM/HM 与蛋招式。
+- `species:` BBCode 链接接入 `_on_meta_clicked`，训练家详情与地图遭遇表的物种名均可跳转到宝可梦图鉴。
+
+### 验证结果
+
+- `tests/test_export.gd`：**235 PASS / 0 FAIL**。
+- `tests/test_vm.gd`：**325 PASS / 0 FAIL**。
+
+## 2026-12-17（二）：新增训练家图鉴界面
+
+### 修改文件
+
+| 文件 | 变更 |
+|---|---|
+| `scripts/main.gd` | 加载完整 `trainers.json`；顶部新增「地图浏览 / 训练家图鉴」视图切换；新增训练家列表、搜索、详情面板与公开方法 `set_view` / `select_trainer_by_id` / `set_trainer_search_text` |
+| `tests/test_export.gd` | 新增 15 项训练家图鉴界面断言（列表数量、视图切换、详情内容、搜索、返回地图） |
+| `README.md` | 补充训练家图鉴说明、截图清单与测试项，移除「训练家浏览界面」待办 |
+| `screenshots/09_trainer_browser.png` | 训练家图鉴界面截图 |
+
+### 界面
+
+- 顶部提供「地图浏览」「训练家图鉴」两个视图按钮，切换时保留地图与训练家各自的选中状态。
+- 训练家列表展示 854 名带队伍训练家（跳过 `NONE` 占位），行文本为「名字 · 职业」；可按训练家名、ID、职业、队伍物种实时搜索并显示「显示 N / 854」。
+- 详情面板显示名字、ID、职业（英文名与符号 ID）、单打 / 双打、持有道具，以及队伍配置：物种、等级、IV 字段、携带道具、自定义招式（无自定义招式时标注「按等级默认学习」）。
+- 道具名经 `names.json` 的 `items` 表还原为英文显示名。
+
+### 验证结果
+
+- `tests/test_export.gd`：**189 PASS / 0 FAIL**。
+- `tests/test_vm.gd`：**325 PASS / 0 FAIL**。
+
+## 2026-12-17：补齐事件脚本 208 种占位指令钩子
+
+### 背景与口径
+
+全量脚本冒烟此前记录的 `stub_calls` 实际累计触发 **2135 次调用，覆盖 208 种不同 opcode**（`waiting_input` 的脚本数为 939，并非占位指令数）。本次为这 208 种指令全部实现内置钩子，使全量冒烟不再产生占位记录，同时在运行面板中保留可读的结果。
+
+### 修改文件
+
+| 文件 | 变更 |
+|---|---|
+| `scripts/script_vm.gd` | 新增指令钩子分发、外部钩子 API、状态字段、208 种指令的内置语义，以及 `checkitemtype` / `bufferdecorationname` 修正 |
+| `tests/test_vm.gd` | 新增 `_test_command_hooks()`，更新占位断言与全量冒烟断言，补充真实脚本用例 |
+| `README.md` | 更新状态字段、钩子说明、限制、测试项与冒烟数字 |
+
+### `scripts/script_vm.gd`
+
+- **钩子分发与外部 API**
+  - `_exec` 的未知指令分支先调用 `_exec_command_hook(op, c)`，命中则写入 `handled_ops`，未命中才记入 `stub_calls`。
+  - 新增 `set_command_handler(op, handler)` / `clear_command_handler(op)`，外部处理器（`handler(vm, cmd)`）优先于内置实现，可覆盖或扩展任意指令。
+  - 新增 `command_hooks`、`facility_data`、`aux_state`、`decorations`、`runtime_text`、`pending_warp` 状态字段，`reset()` 会一并清空。
+- **通用指令钩子**
+  - 传送：`setwarp` 记录 `pending_warp` 与日志；`warpdoor`、`warpwhitefade`、`warphole`、`warpmossdeepgym` 追加 `warp_requests`。
+  - 文本 / 名称：`messageinstant`、`braillemessage`、`closebraillemessage`、`buffercontestname`、`buffertrainername`、`buffertrainerclassname`；`msgbox` 支持显示 `gStringVar4` 等运行时文本缓冲区。
+  - 背包 / 队伍：`checkpartymove`（按队伍招式查找并写 `VAR_RESULT` / `VAR_0x8004`）、`buffertrainer*`、`checkdecorspace`、`adddecoration`（去重计数）、`givedecoration`（经 `Std_ObtainDecoration` 发奖）。
+  - 其他：`checkpartymove`、`getpokenewsactive`、旋转机关四指令、华丽大赛三指令、`choosecontestmon`、`trywondercardscript`、`selectapproachingtrainer`、`lockfortrainer`。
+  - `callstd`：支持标准脚本常量（`STD_SCRIPTS`）、标准脚本序号（`STD_SCRIPT_LIST`）与标签名，跳转执行真实 `Std_*` 脚本。
+- **对战设施**
+  - 通用 `*_set` / `*_get` / `*_save` / `*_init` 以 `family_FRn_DATA_*` 键存入 `facility_data`，模拟 `CHALLENGE_STATUS`、`BATTLE_NUM`、`LVL_MODE`、`PAUSED`、连胜、积分、奖章、保存与初始化。
+  - `frontier_*`：状态、结果、积分上限 9999、奖章上限 2、连胜递增、对手 / 训练家名称缓冲、参赛资格检查。
+  - `tower_*`、`dome_*`、`arena_*`、`factory_*`、`palace_*`、`pike_*`、`pyramid_*` 各自的数据、回合 / 对手 / 提示文本、房间状态、连胜与奖励钩子。
+  - 三座战斗帐篷（`slateporttent_*`、`verdanturftent_*`、`fallarbortent_*`、`battletent_*`）：奖品抽取、领取入包、对手文本与队伍生成占位。
+  - `trainerhill_*`：奖励领取（`ITEM_RARE_CANDY`）、计时、胜负与存档标志模拟。
+  - `apprentice_*`：问答计数、等级模式、文本缓冲与 `YES_NO` / 等级 / 赠予 / 物种 / 招式多选菜单。
+- **修正**
+  - `checkitemtype` 不再固定返回 `1`，按道具名返回 `POCKET_ITEMS` / `POCKET_TM_HM` / `POCKET_BERRIES` 的常量 ID，使 `STD_FIND_ITEM` 等真实脚本能走通分支。
+  - `bufferdecorationname` 使用变量值解析装饰名。
+  - 新增 `VAR_ALIASES`（`ITEMID`、`AMOUNT`、`NUM_OPPONENTS`）与 `MULTI_PARTY_SIZE`、`FRONTIER_PARTY_SIZE` 等常量。
+
+### `tests/test_vm.gd`
+
+- 新增 `_test_command_hooks()`，覆盖通用钩子、三座帐篷、训练家山丘、学徒，以及真实脚本：华丽大赛树果玩偶领取、金字塔寻宝 `STD_FIND_ITEM`、对战塔学徒多级菜单、训练家山丘奖励文本；并验证外部 `set_command_handler` 的优先级与恢复。
+- 原「未实现指令记入 `stub_calls`」用例改用未知指令 `totally_unknown_op`。
+- 全量冒烟增加 `stub_ops.is_empty()` 断言；断言数字更新为 6,639 结束 / 947 等待输入 / 68 步数上限，剩余占位 0 种。
+
+### 验证结果
+
+- `tests/test_vm.gd`：**325 PASS / 0 FAIL**（冒烟 64,277 步，占位 0 种）。
+- `tests/test_export.gd`：**174 PASS / 0 FAIL**。
+- 压缩包排除 `.godot` 与 `__pycache__`，在干净目录导入后两项测试均通过。

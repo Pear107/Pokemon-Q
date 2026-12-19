@@ -1,0 +1,1722 @@
+{
+ "source": "pokeemerald src/data/script_menu.h + src/strings.c",
+ "count": 114,
+ "lists": {
+  "MULTI_BRINEY_ON_DEWFORD": {
+   "id": 0,
+   "list": "MultichoiceList_BrineyOnDewford",
+   "items": [
+    "gText_Petalburg",
+    "gText_Slateport",
+    "gText_Exit"
+   ],
+   "texts": [
+    "PETALBURG",
+    "SLATEPORT",
+    "EXIT"
+   ]
+  },
+  "MULTI_PC": {
+   "id": 1,
+   "list": "MultichoiceList_Exit",
+   "items": [
+    "gText_Exit"
+   ],
+   "texts": [
+    "EXIT"
+   ]
+  },
+  "MULTI_ENTERINFO": {
+   "id": 2,
+   "list": "MultichoiceList_EnterInfo",
+   "items": [
+    "gText_Enter2",
+    "gText_Info2",
+    "gText_Exit"
+   ],
+   "texts": [
+    "ENTER",
+    "INFO",
+    "EXIT"
+   ]
+  },
+  "MULTI_CONTEST_INFO": {
+   "id": 3,
+   "list": "MultichoiceList_ContestInfo",
+   "items": [
+    "gText_WhatsAContest",
+    "gText_TypesOfContests",
+    "gText_Ranks",
+    "gText_Cancel2"
+   ],
+   "texts": [
+    "What's a CONTEST?",
+    "Types of CONTESTS",
+    "Ranks",
+    "CANCEL"
+   ]
+  },
+  "MULTI_CONTEST_TYPE": {
+   "id": 4,
+   "list": "MultichoiceList_ContestType",
+   "items": [
+    "gText_CoolnessContest",
+    "gText_BeautyContest",
+    "gText_CutenessContest",
+    "gText_SmartnessContest",
+    "gText_ToughnessContest",
+    "gText_Exit"
+   ],
+   "texts": [
+    "COOLNESS CONTEST",
+    "BEAUTY CONTEST",
+    "CUTENESS CONTEST",
+    "SMARTNESS CONTEST",
+    "TOUGHNESS CONTEST",
+    "EXIT"
+   ]
+  },
+  "MULTI_BASE_PC_NO_REGISTRY": {
+   "id": 5,
+   "list": "MultichoiceList_BasePCNoRegistry",
+   "items": [
+    "gText_Decoration2",
+    "gText_PackUp",
+    "gText_Exit"
+   ],
+   "texts": [
+    "DECORATION",
+    "PACK UP",
+    "EXIT"
+   ]
+  },
+  "MULTI_BASE_PC_WITH_REGISTRY": {
+   "id": 6,
+   "list": "MultichoiceList_BasePCWithRegistry",
+   "items": [
+    "gText_Decoration2",
+    "gText_PackUp",
+    "gText_Registry",
+    "gText_Exit"
+   ],
+   "texts": [
+    "DECORATION",
+    "PACK UP",
+    "REGISTRY",
+    "EXIT"
+   ]
+  },
+  "MULTI_REGISTER_MENU": {
+   "id": 7,
+   "list": "MultichoiceList_RegisterMenu",
+   "items": [
+    "gMenuText_Register",
+    "gText_Registry",
+    "gText_Information",
+    "gText_Cancel2"
+   ],
+   "texts": [
+    "REGISTER",
+    "REGISTRY",
+    "INFORMATION",
+    "CANCEL"
+   ]
+  },
+  "MULTI_SSTIDAL_LILYCOVE": {
+   "id": 8,
+   "list": "MultichoiceList_Exit",
+   "items": [
+    "gText_Exit"
+   ],
+   "texts": [
+    "EXIT"
+   ]
+  },
+  "MULTI_UNUSED_9": {
+   "id": 9,
+   "list": "MultichoiceList_Exit",
+   "items": [
+    "gText_Exit"
+   ],
+   "texts": [
+    "EXIT"
+   ]
+  },
+  "MULTI_UNUSED_10": {
+   "id": 10,
+   "list": "MultichoiceList_Exit",
+   "items": [
+    "gText_Exit"
+   ],
+   "texts": [
+    "EXIT"
+   ]
+  },
+  "MULTI_FRONTIER_PASS_INFO": {
+   "id": 11,
+   "list": "MultichoiceList_FrontierPassInfo",
+   "items": [
+    "gText_Symbols2",
+    "gText_Record3",
+    "gText_BattlePts",
+    "gText_Exit"
+   ],
+   "texts": [
+    "SYMBOLS",
+    "RECORD",
+    "BATTLE PTS",
+    "EXIT"
+   ]
+  },
+  "MULTI_BIKE": {
+   "id": 12,
+   "list": "MultichoiceList_Bike",
+   "items": [
+    "gText_Mach",
+    "gText_Acro"
+   ],
+   "texts": [
+    "MACH",
+    "ACRO"
+   ]
+  },
+  "MULTI_STATUS_INFO": {
+   "id": 13,
+   "list": "MultichoiceList_StatusInfo",
+   "items": [
+    "gText_Psn",
+    "gText_Par",
+    "gText_Slp",
+    "gText_Brn",
+    "gText_Frz",
+    "gText_Exit"
+   ],
+   "texts": [
+    "PSN",
+    "PAR",
+    "SLP",
+    "BRN",
+    "FRZ",
+    "EXIT"
+   ]
+  },
+  "MULTI_BRINEY_OFF_DEWFORD": {
+   "id": 14,
+   "list": "MultichoiceList_BrineyOffDewford",
+   "items": [
+    "gText_Dewford",
+    "gText_Exit"
+   ],
+   "texts": [
+    "DEWFORD",
+    "EXIT"
+   ]
+  },
+  "MULTI_UNUSED_15": {
+   "id": 15,
+   "list": "MultichoiceList_Exit",
+   "items": [
+    "gText_Exit"
+   ],
+   "texts": [
+    "EXIT"
+   ]
+  },
+  "MULTI_VIEWED_PAINTINGS": {
+   "id": 16,
+   "list": "MultichoiceList_ViewedPaintings",
+   "items": [
+    "gText_SawIt",
+    "gText_NotYet"
+   ],
+   "texts": [
+    "Saw it",
+    "Not yet"
+   ]
+  },
+  "MULTI_YESNOINFO": {
+   "id": 17,
+   "list": "MultichoiceList_YesNoInfo",
+   "items": [
+    "gText_Yes",
+    "gText_No",
+    "gText_Info2"
+   ],
+   "texts": [
+    "YES",
+    "NO",
+    "INFO"
+   ]
+  },
+  "MULTI_BATTLE_MODE": {
+   "id": 18,
+   "list": "MultichoiceList_BattleMode",
+   "items": [
+    "gText_SingleBattle",
+    "gText_DoubleBattle",
+    "gText_MultiBattle",
+    "gText_Info2",
+    "gText_Exit"
+   ],
+   "texts": [
+    "SINGLE BATTLE",
+    "DOUBLE BATTLE",
+    "MULTI BATTLE",
+    "INFO",
+    "EXIT"
+   ]
+  },
+  "MULTI_UNUSED_19": {
+   "id": 19,
+   "list": "MultichoiceList_Exit",
+   "items": [
+    "gText_Exit"
+   ],
+   "texts": [
+    "EXIT"
+   ]
+  },
+  "MULTI_YESNOINFO_2": {
+   "id": 20,
+   "list": "MultichoiceList_YesNoInfo2",
+   "items": [
+    "gText_Yes",
+    "gText_No",
+    "gText_Info2"
+   ],
+   "texts": [
+    "YES",
+    "NO",
+    "INFO"
+   ]
+  },
+  "MULTI_UNUSED_21": {
+   "id": 21,
+   "list": "MultichoiceList_Exit",
+   "items": [
+    "gText_Exit"
+   ],
+   "texts": [
+    "EXIT"
+   ]
+  },
+  "MULTI_UNUSED_22": {
+   "id": 22,
+   "list": "MultichoiceList_Exit",
+   "items": [
+    "gText_Exit"
+   ],
+   "texts": [
+    "EXIT"
+   ]
+  },
+  "MULTI_CHALLENGEINFO": {
+   "id": 23,
+   "list": "MultichoiceList_ChallengeInfo",
+   "items": [
+    "gText_Challenge",
+    "gText_Info3",
+    "gText_Exit"
+   ],
+   "texts": [
+    "CHALLENGE",
+    "INFO",
+    "EXIT"
+   ]
+  },
+  "MULTI_LEVEL_MODE": {
+   "id": 24,
+   "list": "MultichoiceList_LevelMode",
+   "items": [
+    "gText_Lv50",
+    "gText_OpenLevel",
+    "gText_Exit"
+   ],
+   "texts": [
+    "LV. 50",
+    "OPEN LEVEL",
+    "EXIT"
+   ]
+  },
+  "MULTI_MECHADOLL1_Q1": {
+   "id": 25,
+   "list": "MultichoiceList_Mechadoll1_Q1",
+   "items": [
+    "gTrickHouse_Mechadoll_Oddish",
+    "gTrickHouse_Mechadoll_Poochyena",
+    "gTrickHouse_Mechadoll_Taillow"
+   ],
+   "texts": [
+    "gTrickHouse_Mechadoll_Oddish",
+    "gTrickHouse_Mechadoll_Poochyena",
+    "gTrickHouse_Mechadoll_Taillow"
+   ]
+  },
+  "MULTI_MECHADOLL1_Q2": {
+   "id": 26,
+   "list": "MultichoiceList_Mechadoll1_Q2",
+   "items": [
+    "gTrickHouse_Mechadoll_Azurill",
+    "gTrickHouse_Mechadoll_Lotad",
+    "gTrickHouse_Mechadoll_Wingull"
+   ],
+   "texts": [
+    "gTrickHouse_Mechadoll_Azurill",
+    "gTrickHouse_Mechadoll_Lotad",
+    "gTrickHouse_Mechadoll_Wingull"
+   ]
+  },
+  "MULTI_MECHADOLL1_Q3": {
+   "id": 27,
+   "list": "MultichoiceList_Mechadoll1_Q3",
+   "items": [
+    "gTrickHouse_Mechadoll_Dustox",
+    "gTrickHouse_Mechadoll_Zubat",
+    "gTrickHouse_Mechadoll_Nincada"
+   ],
+   "texts": [
+    "gTrickHouse_Mechadoll_Dustox",
+    "gTrickHouse_Mechadoll_Zubat",
+    "gTrickHouse_Mechadoll_Nincada"
+   ]
+  },
+  "MULTI_MECHADOLL2_Q1": {
+   "id": 28,
+   "list": "MultichoiceList_Mechadoll2_Q1",
+   "items": [
+    "gTrickHouse_Mechadoll_Ralts",
+    "gTrickHouse_Mechadoll_Zigzagoon",
+    "gTrickHouse_Mechadoll_Slakoth"
+   ],
+   "texts": [
+    "gTrickHouse_Mechadoll_Ralts",
+    "gTrickHouse_Mechadoll_Zigzagoon",
+    "gTrickHouse_Mechadoll_Slakoth"
+   ]
+  },
+  "MULTI_MECHADOLL2_Q2": {
+   "id": 29,
+   "list": "MultichoiceList_Mechadoll2_Q2",
+   "items": [
+    "gTrickHouse_Mechadoll_Poochyena2",
+    "gTrickHouse_Mechadoll_Shroomish",
+    "gTrickHouse_Mechadoll_Zigzagoon2"
+   ],
+   "texts": [
+    "gTrickHouse_Mechadoll_Poochyena2",
+    "gTrickHouse_Mechadoll_Shroomish",
+    "gTrickHouse_Mechadoll_Zigzagoon2"
+   ]
+  },
+  "MULTI_MECHADOLL2_Q3": {
+   "id": 30,
+   "list": "MultichoiceList_Mechadoll2_Q3",
+   "items": [
+    "gTrickHouse_Mechadoll_Poochyena3",
+    "gTrickHouse_Mechadoll_Zubat2",
+    "gTrickHouse_Mechadoll_Carvanha"
+   ],
+   "texts": [
+    "gTrickHouse_Mechadoll_Poochyena3",
+    "gTrickHouse_Mechadoll_Zubat2",
+    "gTrickHouse_Mechadoll_Carvanha"
+   ]
+  },
+  "MULTI_MECHADOLL3_Q1": {
+   "id": 31,
+   "list": "MultichoiceList_Mechadoll3_Q1",
+   "items": [
+    "gTrickHouse_Mechadoll_BurnHeal",
+    "gTrickHouse_Mechadoll_HarborMail",
+    "gTrickHouse_Mechadoll_SamePrice"
+   ],
+   "texts": [
+    "gTrickHouse_Mechadoll_BurnHeal",
+    "gTrickHouse_Mechadoll_HarborMail",
+    "gTrickHouse_Mechadoll_SamePrice"
+   ]
+  },
+  "MULTI_MECHADOLL3_Q2": {
+   "id": 32,
+   "list": "MultichoiceList_Mechadoll3_Q2",
+   "items": [
+    "gTrickHouse_Mechadoll_60Yen",
+    "gTrickHouse_Mechadoll_55Yen",
+    "gTrickHouse_Mechadoll_Nothing"
+   ],
+   "texts": [
+    "gTrickHouse_Mechadoll_60Yen",
+    "gTrickHouse_Mechadoll_55Yen",
+    "gTrickHouse_Mechadoll_Nothing"
+   ]
+  },
+  "MULTI_MECHADOLL3_Q3": {
+   "id": 33,
+   "list": "MultichoiceList_Mechadoll3_Q3",
+   "items": [
+    "gTrickHouse_Mechadoll_CostMore",
+    "gTrickHouse_Mechadoll_CostLess",
+    "gTrickHouse_Mechadoll_SamePrice2"
+   ],
+   "texts": [
+    "gTrickHouse_Mechadoll_CostMore",
+    "gTrickHouse_Mechadoll_CostLess",
+    "gTrickHouse_Mechadoll_SamePrice2"
+   ]
+  },
+  "MULTI_MECHADOLL4_Q1": {
+   "id": 34,
+   "list": "MultichoiceList_Mechadoll4_Q1",
+   "items": [
+    "gTrickHouse_Mechadoll_Male",
+    "gTrickHouse_Mechadoll_Female",
+    "gTrickHouse_Mechadoll_Neither"
+   ],
+   "texts": [
+    "gTrickHouse_Mechadoll_Male",
+    "gTrickHouse_Mechadoll_Female",
+    "gTrickHouse_Mechadoll_Neither"
+   ]
+  },
+  "MULTI_MECHADOLL4_Q2": {
+   "id": 35,
+   "list": "MultichoiceList_Mechadoll4_Q2",
+   "items": [
+    "gTrickHouse_Mechadoll_ElderlyMen",
+    "gTrickHouse_Mechadoll_ElderlyLadies",
+    "gTrickHouse_Mechadoll_SameNumber"
+   ],
+   "texts": [
+    "gTrickHouse_Mechadoll_ElderlyMen",
+    "gTrickHouse_Mechadoll_ElderlyLadies",
+    "gTrickHouse_Mechadoll_SameNumber"
+   ]
+  },
+  "MULTI_MECHADOLL4_Q3": {
+   "id": 36,
+   "list": "MultichoiceList_Mechadoll4_Q3",
+   "items": [
+    "gTrickHouse_Mechadoll_None",
+    "gTrickHouse_Mechadoll_One",
+    "gTrickHouse_Mechadoll_Two"
+   ],
+   "texts": [
+    "gTrickHouse_Mechadoll_None",
+    "gTrickHouse_Mechadoll_One",
+    "gTrickHouse_Mechadoll_Two"
+   ]
+  },
+  "MULTI_MECHADOLL5_Q1": {
+   "id": 37,
+   "list": "MultichoiceList_Mechadoll5_Q1",
+   "items": [
+    "gTrickHouse_Mechadoll_Two2",
+    "gTrickHouse_Mechadoll_Three",
+    "gTrickHouse_Mechadoll_Four"
+   ],
+   "texts": [
+    "gTrickHouse_Mechadoll_Two2",
+    "gTrickHouse_Mechadoll_Three",
+    "gTrickHouse_Mechadoll_Four"
+   ]
+  },
+  "MULTI_MECHADOLL5_Q2": {
+   "id": 38,
+   "list": "MultichoiceList_Mechadoll5_Q2",
+   "items": [
+    "gTrickHouse_Mechadoll_Six",
+    "gTrickHouse_Mechadoll_Seven",
+    "gTrickHouse_Mechadoll_Eight"
+   ],
+   "texts": [
+    "gTrickHouse_Mechadoll_Six",
+    "gTrickHouse_Mechadoll_Seven",
+    "gTrickHouse_Mechadoll_Eight"
+   ]
+  },
+  "MULTI_MECHADOLL5_Q3": {
+   "id": 39,
+   "list": "MultichoiceList_Mechadoll5_Q3",
+   "items": [
+    "gTrickHouse_Mechadoll_Six2",
+    "gTrickHouse_Mechadoll_Seven2",
+    "gTrickHouse_Mechadoll_Eight2"
+   ],
+   "texts": [
+    "gTrickHouse_Mechadoll_Six2",
+    "gTrickHouse_Mechadoll_Seven2",
+    "gTrickHouse_Mechadoll_Eight2"
+   ]
+  },
+  "MULTI_UNUSED_40": {
+   "id": 40,
+   "list": "MultichoiceList_Exit",
+   "items": [
+    "gText_Exit"
+   ],
+   "texts": [
+    "EXIT"
+   ]
+  },
+  "MULTI_UNUSED_41": {
+   "id": 41,
+   "list": "MultichoiceList_Exit",
+   "items": [
+    "gText_Exit"
+   ],
+   "texts": [
+    "EXIT"
+   ]
+  },
+  "MULTI_VENDING_MACHINE": {
+   "id": 42,
+   "list": "MultichoiceList_VendingMachine",
+   "items": [
+    "gText_FreshWaterAndPrice",
+    "gText_SodaPopAndPrice",
+    "gText_LemonadeAndPrice",
+    "gText_Exit"
+   ],
+   "texts": [
+    "FRESH WATER{CLEAR_TO 72}¥200",
+    "SODA POP{CLEAR_TO 72}¥300",
+    "LEMONADE{CLEAR_TO 72}¥350",
+    "EXIT"
+   ]
+  },
+  "MULTI_MACH_BIKE_INFO": {
+   "id": 43,
+   "list": "MultichoiceList_MachBikeInfo",
+   "items": [
+    "gText_HowToRide",
+    "gText_HowToTurn",
+    "gText_SandySlopes",
+    "gText_Exit"
+   ],
+   "texts": [
+    "HOW TO RIDE",
+    "HOW TO TURN",
+    "SANDY SLOPES",
+    "EXIT"
+   ]
+  },
+  "MULTI_ACRO_BIKE_INFO": {
+   "id": 44,
+   "list": "MultichoiceList_AcroBikeInfo",
+   "items": [
+    "gText_Wheelies",
+    "gText_BunnyHops",
+    "gText_Jump",
+    "gText_Exit"
+   ],
+   "texts": [
+    "WHEELIES",
+    "BUNNY-HOPS",
+    "JUMP",
+    "EXIT"
+   ]
+  },
+  "MULTI_SATISFACTION": {
+   "id": 45,
+   "list": "MultichoiceList_Satisfaction",
+   "items": [
+    "gText_Satisfied",
+    "gText_Dissatisfied"
+   ],
+   "texts": [
+    "Satisfied",
+    "Dissatisfied"
+   ]
+  },
+  "MULTI_STERN_DEEPSEA": {
+   "id": 46,
+   "list": "MultichoiceList_SternDeepSea",
+   "items": [
+    "gText_DeepSeaTooth",
+    "gText_DeepSeaScale",
+    "gText_Exit"
+   ],
+   "texts": [
+    "DEEPSEATOOTH",
+    "DEEPSEASCALE",
+    "EXIT"
+   ]
+  },
+  "MULTI_UNUSED_ASH_VENDOR": {
+   "id": 47,
+   "list": "MultichoiceList_UnusedAshVendor",
+   "items": [
+    "gText_BlueFlute2",
+    "gText_YellowFlute2",
+    "gText_RedFlute2",
+    "gText_WhiteFlute2",
+    "gText_BlackFlute2",
+    "gText_GlassChair",
+    "gText_GlassDesk",
+    "gText_Cancel2"
+   ],
+   "texts": [
+    "BLUE FLUTE",
+    "YELLOW FLUTE",
+    "RED FLUTE",
+    "WHITE FLUTE",
+    "BLACK FLUTE",
+    "GLASS CHAIR",
+    "GLASS DESK",
+    "CANCEL"
+   ]
+  },
+  "MULTI_GAME_CORNER_DOLLS": {
+   "id": 48,
+   "list": "MultichoiceList_GameCornerDolls",
+   "items": [
+    "gText_TreeckoDollAndPrice",
+    "gText_TorchicDollAndPrice",
+    "gText_MudkipDollAndPrice",
+    "gText_Exit"
+   ],
+   "texts": [
+    "TREECKO DOLL 1,000 COINS",
+    "TORCHIC DOLL 1,000 COINS",
+    "MUDKIP DOLL   1,000 COINS",
+    "EXIT"
+   ]
+  },
+  "MULTI_GAME_CORNER_COINS": {
+   "id": 49,
+   "list": "MultichoiceList_GameCornerCoins",
+   "items": [
+    "gText_50CoinsAndPrice",
+    "gText_500CoinsAndPrice",
+    "gText_Exit"
+   ],
+   "texts": [
+    "  50 COINS    ¥1,000",
+    "500 COINS  ¥10,000",
+    "EXIT"
+   ]
+  },
+  "MULTI_HOWS_FISHING": {
+   "id": 50,
+   "list": "MultichoiceList_HowsFishing",
+   "items": [
+    "gText_Excellent2",
+    "gText_NotSoGood"
+   ],
+   "texts": [
+    "Excellent",
+    "Not so good"
+   ]
+  },
+  "MULTI_UNUSED_51": {
+   "id": 51,
+   "list": "MultichoiceList_Exit",
+   "items": [
+    "gText_Exit"
+   ],
+   "texts": [
+    "EXIT"
+   ]
+  },
+  "MULTI_SSTIDAL_SLATEPORT_WITH_BF": {
+   "id": 52,
+   "list": "MultichoiceList_SSTidalSlateportWithBF",
+   "items": [
+    "gText_LilycoveCity",
+    "gText_BattleFrontier",
+    "gText_Exit"
+   ],
+   "texts": [
+    "LILYCOVE CITY",
+    "BATTLE FRONTIER",
+    "EXIT"
+   ]
+  },
+  "MULTI_SSTIDAL_BATTLE_FRONTIER": {
+   "id": 53,
+   "list": "MultichoiceList_SSTidalBattleFrontier",
+   "items": [
+    "gText_SlateportCity",
+    "gText_LilycoveCity",
+    "gText_Exit"
+   ],
+   "texts": [
+    "SLATEPORT CITY",
+    "LILYCOVE CITY",
+    "EXIT"
+   ]
+  },
+  "MULTI_RIGHTLEFT": {
+   "id": 54,
+   "list": "MultichoiceList_RightLeft",
+   "items": [
+    "gText_Right",
+    "gText_Left"
+   ],
+   "texts": [
+    "Right",
+    "Left"
+   ]
+  },
+  "MULTI_GAME_CORNER_TMS": {
+   "id": 55,
+   "list": "MultichoiceList_GameCornerTMs",
+   "items": [
+    "gText_TM32AndPrice",
+    "gText_TM29AndPrice",
+    "gText_TM35AndPrice",
+    "gText_TM24AndPrice",
+    "gText_TM13AndPrice",
+    "gText_Exit"
+   ],
+   "texts": [
+    "TM32{CLEAR_TO 72}1,500 COINS",
+    "TM29{CLEAR_TO 72}3,500 COINS",
+    "TM35{CLEAR_TO 72}4,000 COINS",
+    "TM24{CLEAR_TO 72}4,000 COINS",
+    "TM13{CLEAR_TO 72}4,000 COINS",
+    "EXIT"
+   ]
+  },
+  "MULTI_SSTIDAL_SLATEPORT_NO_BF": {
+   "id": 56,
+   "list": "MultichoiceList_SSTidalSlateportNoBF",
+   "items": [
+    "gText_LilycoveCity",
+    "gText_Exit"
+   ],
+   "texts": [
+    "LILYCOVE CITY",
+    "EXIT"
+   ]
+  },
+  "MULTI_FLOORS": {
+   "id": 57,
+   "list": "MultichoiceList_Floors",
+   "items": [
+    "gText_5F",
+    "gText_4F",
+    "gText_3F",
+    "gText_2F",
+    "gText_1F",
+    "gText_Exit"
+   ],
+   "texts": [
+    "5F",
+    "4F",
+    "3F",
+    "2F",
+    "1F",
+    "EXIT"
+   ]
+  },
+  "MULTI_SHARDS_R": {
+   "id": 58,
+   "list": "MultichoiceList_ShardsR",
+   "items": [
+    "gText_RedShard",
+    "gText_Exit"
+   ],
+   "texts": [
+    "RED SHARD",
+    "EXIT"
+   ]
+  },
+  "MULTI_SHARDS_Y": {
+   "id": 59,
+   "list": "MultichoiceList_ShardsY",
+   "items": [
+    "gText_YellowShard",
+    "gText_Exit"
+   ],
+   "texts": [
+    "YELLOW SHARD",
+    "EXIT"
+   ]
+  },
+  "MULTI_SHARDS_RY": {
+   "id": 60,
+   "list": "MultichoiceList_ShardsRY",
+   "items": [
+    "gText_RedShard",
+    "gText_YellowShard",
+    "gText_Exit"
+   ],
+   "texts": [
+    "RED SHARD",
+    "YELLOW SHARD",
+    "EXIT"
+   ]
+  },
+  "MULTI_SHARDS_B": {
+   "id": 61,
+   "list": "MultichoiceList_ShardsB",
+   "items": [
+    "gText_BlueShard",
+    "gText_Exit"
+   ],
+   "texts": [
+    "BLUE SHARD",
+    "EXIT"
+   ]
+  },
+  "MULTI_SHARDS_RB": {
+   "id": 62,
+   "list": "MultichoiceList_ShardsRB",
+   "items": [
+    "gText_RedShard",
+    "gText_BlueShard",
+    "gText_Exit"
+   ],
+   "texts": [
+    "RED SHARD",
+    "BLUE SHARD",
+    "EXIT"
+   ]
+  },
+  "MULTI_SHARDS_YB": {
+   "id": 63,
+   "list": "MultichoiceList_ShardsYB",
+   "items": [
+    "gText_YellowShard",
+    "gText_BlueShard",
+    "gText_Exit"
+   ],
+   "texts": [
+    "YELLOW SHARD",
+    "BLUE SHARD",
+    "EXIT"
+   ]
+  },
+  "MULTI_SHARDS_RYB": {
+   "id": 64,
+   "list": "MultichoiceList_ShardsRYB",
+   "items": [
+    "gText_RedShard",
+    "gText_YellowShard",
+    "gText_BlueShard",
+    "gText_Exit"
+   ],
+   "texts": [
+    "RED SHARD",
+    "YELLOW SHARD",
+    "BLUE SHARD",
+    "EXIT"
+   ]
+  },
+  "MULTI_SHARDS_G": {
+   "id": 65,
+   "list": "MultichoiceList_ShardsG",
+   "items": [
+    "gText_GreenShard",
+    "gText_Exit"
+   ],
+   "texts": [
+    "GREEN SHARD",
+    "EXIT"
+   ]
+  },
+  "MULTI_SHARDS_RG": {
+   "id": 66,
+   "list": "MultichoiceList_ShardsRG",
+   "items": [
+    "gText_RedShard",
+    "gText_GreenShard",
+    "gText_Exit"
+   ],
+   "texts": [
+    "RED SHARD",
+    "GREEN SHARD",
+    "EXIT"
+   ]
+  },
+  "MULTI_SHARDS_YG": {
+   "id": 67,
+   "list": "MultichoiceList_ShardsYG",
+   "items": [
+    "gText_YellowShard",
+    "gText_GreenShard",
+    "gText_Exit"
+   ],
+   "texts": [
+    "YELLOW SHARD",
+    "GREEN SHARD",
+    "EXIT"
+   ]
+  },
+  "MULTI_SHARDS_RYG": {
+   "id": 68,
+   "list": "MultichoiceList_ShardsRYG",
+   "items": [
+    "gText_RedShard",
+    "gText_YellowShard",
+    "gText_GreenShard",
+    "gText_Exit"
+   ],
+   "texts": [
+    "RED SHARD",
+    "YELLOW SHARD",
+    "GREEN SHARD",
+    "EXIT"
+   ]
+  },
+  "MULTI_SHARDS_BG": {
+   "id": 69,
+   "list": "MultichoiceList_ShardsBG",
+   "items": [
+    "gText_BlueShard",
+    "gText_GreenShard",
+    "gText_Exit"
+   ],
+   "texts": [
+    "BLUE SHARD",
+    "GREEN SHARD",
+    "EXIT"
+   ]
+  },
+  "MULTI_SHARDS_RBG": {
+   "id": 70,
+   "list": "MultichoiceList_ShardsRBG",
+   "items": [
+    "gText_RedShard",
+    "gText_BlueShard",
+    "gText_GreenShard",
+    "gText_Exit"
+   ],
+   "texts": [
+    "RED SHARD",
+    "BLUE SHARD",
+    "GREEN SHARD",
+    "EXIT"
+   ]
+  },
+  "MULTI_SHARDS_YBG": {
+   "id": 71,
+   "list": "MultichoiceList_ShardsYBG",
+   "items": [
+    "gText_YellowShard",
+    "gText_BlueShard",
+    "gText_GreenShard",
+    "gText_Exit"
+   ],
+   "texts": [
+    "YELLOW SHARD",
+    "BLUE SHARD",
+    "GREEN SHARD",
+    "EXIT"
+   ]
+  },
+  "MULTI_SHARDS_RYBG": {
+   "id": 72,
+   "list": "MultichoiceList_ShardsRYBG",
+   "items": [
+    "gText_RedShard",
+    "gText_YellowShard",
+    "gText_BlueShard",
+    "gText_GreenShard",
+    "gText_Exit"
+   ],
+   "texts": [
+    "RED SHARD",
+    "YELLOW SHARD",
+    "BLUE SHARD",
+    "GREEN SHARD",
+    "EXIT"
+   ]
+  },
+  "MULTI_TOURNEY_WITH_RECORD": {
+   "id": 73,
+   "list": "MultichoiceList_TourneyWithRecord",
+   "items": [
+    "gText_Opponent",
+    "gText_Tourney_Tree",
+    "gText_ReadyToStart",
+    "gText_Record2",
+    "gText_Rest",
+    "gText_Retire"
+   ],
+   "texts": [
+    "OPPONENT",
+    "TOURNEY TREE",
+    "READY TO START",
+    "RECORD",
+    "REST",
+    "RETIRE"
+   ]
+  },
+  "MULTI_CABLE_CLUB_NO_RECORD_MIX": {
+   "id": 74,
+   "list": "MultichoiceList_LinkServicesNoRecordBerry",
+   "items": [
+    "gText_TradeCenter",
+    "gText_Colosseum",
+    "gText_Exit"
+   ],
+   "texts": [
+    "TRADE CENTER",
+    "COLOSSEUM",
+    "EXIT"
+   ]
+  },
+  "MULTI_WIRELESS_NO_RECORD_BERRY": {
+   "id": 75,
+   "list": "MultichoiceList_LinkServicesNoRecordBerry",
+   "items": [
+    "gText_TradeCenter",
+    "gText_Colosseum",
+    "gText_Exit"
+   ],
+   "texts": [
+    "TRADE CENTER",
+    "COLOSSEUM",
+    "EXIT"
+   ]
+  },
+  "MULTI_CABLE_CLUB_WITH_RECORD_MIX": {
+   "id": 76,
+   "list": "MultichoiceList_LinkServicesNoBerry",
+   "items": [
+    "gText_TradeCenter",
+    "gText_Colosseum",
+    "gText_RecordCorner",
+    "gText_Exit"
+   ],
+   "texts": [
+    "TRADE CENTER",
+    "COLOSSEUM",
+    "RECORD CORNER",
+    "EXIT"
+   ]
+  },
+  "MULTI_WIRELESS_NO_BERRY": {
+   "id": 77,
+   "list": "MultichoiceList_LinkServicesNoBerry",
+   "items": [
+    "gText_TradeCenter",
+    "gText_Colosseum",
+    "gText_RecordCorner",
+    "gText_Exit"
+   ],
+   "texts": [
+    "TRADE CENTER",
+    "COLOSSEUM",
+    "RECORD CORNER",
+    "EXIT"
+   ]
+  },
+  "MULTI_WIRELESS_NO_RECORD": {
+   "id": 78,
+   "list": "MultichoiceList_LinkServicesNoRecord",
+   "items": [
+    "gText_TradeCenter",
+    "gText_Colosseum",
+    "gText_BerryCrush3",
+    "gText_Exit"
+   ],
+   "texts": [
+    "TRADE CENTER",
+    "COLOSSEUM",
+    "BERRY CRUSH",
+    "EXIT"
+   ]
+  },
+  "MULTI_WIRELESS_ALL_SERVICES": {
+   "id": 79,
+   "list": "MultichoiceList_LinkServicesAll",
+   "items": [
+    "gText_TradeCenter",
+    "gText_Colosseum",
+    "gText_RecordCorner",
+    "gText_BerryCrush3",
+    "gText_Exit"
+   ],
+   "texts": [
+    "TRADE CENTER",
+    "COLOSSEUM",
+    "RECORD CORNER",
+    "BERRY CRUSH",
+    "EXIT"
+   ]
+  },
+  "MULTI_WIRELESS_MINIGAME": {
+   "id": 80,
+   "list": "MultichoiceList_WirelessMinigame",
+   "items": [
+    "gText_PokemonJump",
+    "gText_DodrioBerryPicking",
+    "gText_Exit"
+   ],
+   "texts": [
+    "POKéMON JUMP",
+    "DODRIO BERRY-PICKING",
+    "EXIT"
+   ]
+  },
+  "MULTI_LINK_LEADER": {
+   "id": 81,
+   "list": "MultichoiceList_LinkLeader",
+   "items": [
+    "gText_JoinGroup",
+    "gText_BecomeLeader",
+    "gText_Exit"
+   ],
+   "texts": [
+    "JOIN GROUP",
+    "BECOME LEADER",
+    "EXIT"
+   ]
+  },
+  "MULTI_CONTEST_RANK": {
+   "id": 82,
+   "list": "MultichoiceList_ContestRank",
+   "items": [
+    "gText_NormalRank",
+    "gText_SuperRank",
+    "gText_HyperRank",
+    "gText_MasterRank",
+    "gText_Exit"
+   ],
+   "texts": [
+    "NORMAL RANK",
+    "SUPER RANK",
+    "HYPER RANK",
+    "MASTER RANK",
+    "EXIT"
+   ]
+  },
+  "MULTI_FRONTIER_ITEM_CHOOSE": {
+   "id": 83,
+   "list": "MultichoiceList_FrontierItemChoose",
+   "items": [
+    "gText_BattleBag",
+    "gText_HeldItem",
+    "gText_Exit"
+   ],
+   "texts": [
+    "BATTLE BAG",
+    "HELD ITEM",
+    "EXIT"
+   ]
+  },
+  "MULTI_LINK_CONTEST_INFO": {
+   "id": 84,
+   "list": "MultichoiceList_LinkContestInfo",
+   "items": [
+    "gText_LinkContest",
+    "gText_AboutE_Mode",
+    "gText_AboutG_Mode",
+    "gText_Cancel2"
+   ],
+   "texts": [
+    "LINK CONTEST",
+    "ABOUT E-MODE",
+    "ABOUT G-MODE",
+    "CANCEL"
+   ]
+  },
+  "MULTI_LINK_CONTEST_MODE": {
+   "id": 85,
+   "list": "MultichoiceList_LinkContestMode",
+   "items": [
+    "gText_E_Mode",
+    "gText_G_Mode",
+    "gText_Exit"
+   ],
+   "texts": [
+    "E-MODE",
+    "G-MODE",
+    "EXIT"
+   ]
+  },
+  "MULTI_FORCED_START_MENU": {
+   "id": 86,
+   "list": "MultichoiceList_ForcedStartMenu",
+   "items": [
+    "gText_MenuOptionPokedex",
+    "gText_MenuOptionPokemon",
+    "gText_MenuOptionBag",
+    "gText_MenuOptionPokenav",
+    "gText_Blank",
+    "gText_MenuOptionSave",
+    "gText_MenuOptionOption",
+    "gText_MenuOptionExit"
+   ],
+   "texts": [
+    "POKéDEX",
+    "POKéMON",
+    "BAG",
+    "POKéNAV",
+    "",
+    "SAVE",
+    "OPTION",
+    "EXIT"
+   ]
+  },
+  "MULTI_FRONTIER_GAMBLER_BET": {
+   "id": 87,
+   "list": "MultichoiceList_FrontierGamblerBet",
+   "items": [
+    "gText_5BP",
+    "gText_10BP",
+    "gText_15BP",
+    "gText_Exit"
+   ],
+   "texts": [
+    "  5BP",
+    "10BP",
+    "15BP",
+    "EXIT"
+   ]
+  },
+  "MULTI_TENT": {
+   "id": 88,
+   "list": "MultichoiceList_Tent",
+   "items": [
+    "gText_RedTent",
+    "gText_BlueTent"
+   ],
+   "texts": [
+    "RED TENT",
+    "BLUE TENT"
+   ]
+  },
+  "MULTI_UNUSED_SSTIDAL_1": {
+   "id": 89,
+   "list": "MultichoiceList_UnusedSSTidal1",
+   "items": [
+    "gText_SouthernIsland",
+    "gText_BirthIsland",
+    "gText_Exit"
+   ],
+   "texts": [
+    "SOUTHERN ISLAND",
+    "BIRTH ISLAND",
+    "EXIT"
+   ]
+  },
+  "MULTI_UNUSED_SSTIDAL_2": {
+   "id": 90,
+   "list": "MultichoiceList_UnusedSSTidal2",
+   "items": [
+    "gText_SouthernIsland",
+    "gText_FarawayIsland",
+    "gText_Exit"
+   ],
+   "texts": [
+    "SOUTHERN ISLAND",
+    "FARAWAY ISLAND",
+    "EXIT"
+   ]
+  },
+  "MULTI_UNUSED_SSTIDAL_3": {
+   "id": 91,
+   "list": "MultichoiceList_UnusedSSTidal3",
+   "items": [
+    "gText_BirthIsland",
+    "gText_FarawayIsland",
+    "gText_Exit"
+   ],
+   "texts": [
+    "BIRTH ISLAND",
+    "FARAWAY ISLAND",
+    "EXIT"
+   ]
+  },
+  "MULTI_UNUSED_SSTIDAL_4": {
+   "id": 92,
+   "list": "MultichoiceList_UnusedSSTidal4",
+   "items": [
+    "gText_SouthernIsland",
+    "gText_BirthIsland",
+    "gText_FarawayIsland",
+    "gText_Exit"
+   ],
+   "texts": [
+    "SOUTHERN ISLAND",
+    "BIRTH ISLAND",
+    "FARAWAY ISLAND",
+    "EXIT"
+   ]
+  },
+  "MULTI_FOSSIL": {
+   "id": 93,
+   "list": "MultichoiceList_Fossil",
+   "items": [
+    "gText_ClawFossil",
+    "gText_RootFossil",
+    "gText_Exit"
+   ],
+   "texts": [
+    "CLAW FOSSIL",
+    "ROOT FOSSIL",
+    "EXIT"
+   ]
+  },
+  "MULTI_YESNO": {
+   "id": 94,
+   "list": "MultichoiceList_YesNo",
+   "items": [
+    "gText_Yes",
+    "gText_No4"
+   ],
+   "texts": [
+    "YES",
+    "NO"
+   ]
+  },
+  "MULTI_FRONTIER_RULES": {
+   "id": 95,
+   "list": "MultichoiceList_FrontierRules",
+   "items": [
+    "gText_TwoStyles",
+    "gText_Lv50_3",
+    "gText_OpenLevel2",
+    "gText_MonTypeAndNo",
+    "gText_HoldItems",
+    "gText_Exit"
+   ],
+   "texts": [
+    "TWO STYLES",
+    "LV. 50",
+    "OPEN LEVEL",
+    "{PKMN} TYPE & NO.",
+    "HOLD ITEMS",
+    "EXIT"
+   ]
+  },
+  "MULTI_BATTLE_ARENA_RULES": {
+   "id": 96,
+   "list": "MultichoiceList_BattleArenaRules",
+   "items": [
+    "gText_BattleRules",
+    "gText_JudgeMind",
+    "gText_JudgeSkill",
+    "gText_JudgeBody",
+    "gText_Exit"
+   ],
+   "texts": [
+    "BATTLE RULES",
+    "JUDGE: MIND",
+    "JUDGE: SKILL",
+    "JUDGE: BODY",
+    "EXIT"
+   ]
+  },
+  "MULTI_BATTLE_TOWER_RULES": {
+   "id": 97,
+   "list": "MultichoiceList_BattleTowerRules",
+   "items": [
+    "gText_TowerInfo",
+    "gText_BattleMon",
+    "gText_BattleSalon",
+    "gText_MultiLink2",
+    "gText_Exit"
+   ],
+   "texts": [
+    "TOWER INFO",
+    "BATTLE {PKMN}",
+    "BATTLE SALON",
+    "MULTI-LINK",
+    "EXIT"
+   ]
+  },
+  "MULTI_BATTLE_DOME_RULES": {
+   "id": 98,
+   "list": "MultichoiceList_BattleDomeRules",
+   "items": [
+    "gText_Matchup",
+    "gText_TourneyTree",
+    "gText_DoubleKO",
+    "gText_Exit"
+   ],
+   "texts": [
+    "MATCHUP",
+    "TOURNEY TREE",
+    "DOUBLE KO",
+    "EXIT"
+   ]
+  },
+  "MULTI_BATTLE_FACTORY_RULES": {
+   "id": 99,
+   "list": "MultichoiceList_BattleFactoryRules",
+   "items": [
+    "gText_BasicRules",
+    "gText_SwapPartners",
+    "gText_SwapNumber",
+    "gText_SwapNotes",
+    "gText_OpenLevel3",
+    "gText_Exit"
+   ],
+   "texts": [
+    "BASIC RULES",
+    "SWAP: PARTNER",
+    "SWAP: NUMBER",
+    "SWAP: NOTES",
+    "OPEN LEVEL",
+    "EXIT"
+   ]
+  },
+  "MULTI_BATTLE_PALACE_RULES": {
+   "id": 100,
+   "list": "MultichoiceList_BattlePalaceRules",
+   "items": [
+    "gText_BattleBasics",
+    "gText_PokemonNature",
+    "gText_PokemonMoves",
+    "gText_Underpowered",
+    "gText_WhenInDanger",
+    "gText_Exit"
+   ],
+   "texts": [
+    "BATTLE BASICS",
+    "POKéMON NATURE",
+    "POKéMON MOVES",
+    "UNDERPOWERED",
+    "WHEN IN DANGER",
+    "EXIT"
+   ]
+  },
+  "MULTI_BATTLE_PYRAMID_RULES": {
+   "id": 101,
+   "list": "MultichoiceList_BattlePyramidRules",
+   "items": [
+    "gText_PyramidPokemon",
+    "gText_PyramidTrainers",
+    "gText_PyramidMaze",
+    "gText_BattleBag2",
+    "gText_Exit"
+   ],
+   "texts": [
+    "PYRAMID: POKéMON",
+    "PYRAMID: TRAINERS",
+    "PYRAMID: MAZE",
+    "BATTLE BAG",
+    "EXIT"
+   ]
+  },
+  "MULTI_BATTLE_PIKE_RULES": {
+   "id": 102,
+   "list": "MultichoiceList_BattlePikeRules",
+   "items": [
+    "gText_PokenavAndBag",
+    "gText_HeldItems",
+    "gText_PokemonOrder",
+    "gText_Exit"
+   ],
+   "texts": [
+    "POKéNAV AND BAG",
+    "HELD ITEMS",
+    "POKéMON ORDER",
+    "EXIT"
+   ]
+  },
+  "MULTI_GO_ON_RECORD_REST_RETIRE": {
+   "id": 103,
+   "list": "MultichoiceList_GoOnRecordRestRetire",
+   "items": [
+    "gText_GoOn",
+    "gText_Record2",
+    "gText_Rest",
+    "gText_Retire"
+   ],
+   "texts": [
+    "GO ON",
+    "RECORD",
+    "REST",
+    "RETIRE"
+   ]
+  },
+  "MULTI_GO_ON_REST_RETIRE": {
+   "id": 104,
+   "list": "MultichoiceList_GoOnRestRetire",
+   "items": [
+    "gText_GoOn",
+    "gText_Rest",
+    "gText_Retire"
+   ],
+   "texts": [
+    "GO ON",
+    "REST",
+    "RETIRE"
+   ]
+  },
+  "MULTI_GO_ON_RECORD_RETIRE": {
+   "id": 105,
+   "list": "MultichoiceList_GoOnRecordRetire",
+   "items": [
+    "gText_GoOn",
+    "gText_Record2",
+    "gText_Retire"
+   ],
+   "texts": [
+    "GO ON",
+    "RECORD",
+    "RETIRE"
+   ]
+  },
+  "MULTI_GO_ON_RETIRE": {
+   "id": 106,
+   "list": "MultichoiceList_GoOnRetire",
+   "items": [
+    "gText_GoOn",
+    "gText_Retire"
+   ],
+   "texts": [
+    "GO ON",
+    "RETIRE"
+   ]
+  },
+  "MULTI_TOURNEY_NO_RECORD": {
+   "id": 107,
+   "list": "MultichoiceList_TourneyNoRecord",
+   "items": [
+    "gText_Opponent",
+    "gText_Tourney_Tree",
+    "gText_ReadyToStart",
+    "gText_Rest",
+    "gText_Retire"
+   ],
+   "texts": [
+    "OPPONENT",
+    "TOURNEY TREE",
+    "READY TO START",
+    "REST",
+    "RETIRE"
+   ]
+  },
+  "MULTI_TV_LATI": {
+   "id": 108,
+   "list": "MultichoiceList_TVLati",
+   "items": [
+    "gText_Red",
+    "gText_Blue"
+   ],
+   "texts": [
+    "RED",
+    "BLUE"
+   ]
+  },
+  "MULTI_BATTLE_TOWER_FEELINGS": {
+   "id": 109,
+   "list": "MultichoiceList_BattleTowerFeelings",
+   "items": [
+    "gText_IllBattleNow",
+    "gText_IWon",
+    "gText_ILost",
+    "gText_IWontTell"
+   ],
+   "texts": [
+    "I'll battle now!",
+    "I won!",
+    "I lost!",
+    "I won't tell."
+   ]
+  },
+  "MULTI_WHERES_RAYQUAZA": {
+   "id": 110,
+   "list": "MultichoiceList_WheresRayquaza",
+   "items": [
+    "gText_CaveOfOrigin",
+    "gText_MtPyre",
+    "gText_SkyPillar",
+    "gText_DontRemember"
+   ],
+   "texts": [
+    "CAVE OF ORIGIN",
+    "MT. PYRE",
+    "SKY PILLAR",
+    "Don't remember"
+   ]
+  },
+  "MULTI_SLATEPORT_TENT_RULES": {
+   "id": 111,
+   "list": "MultichoiceList_SlateportTentRules",
+   "items": [
+    "gText_BasicRules",
+    "gText_SwapPartners",
+    "gText_SwapNumber",
+    "gText_SwapNotes",
+    "gText_BattlePokemon",
+    "gText_Exit"
+   ],
+   "texts": [
+    "BASIC RULES",
+    "SWAP: PARTNER",
+    "SWAP: NUMBER",
+    "SWAP: NOTES",
+    "BATTLE POKéMON",
+    "EXIT"
+   ]
+  },
+  "MULTI_FALLARBOR_TENT_RULES": {
+   "id": 112,
+   "list": "MultichoiceList_FallarborTentRules",
+   "items": [
+    "gText_BattleTrainers",
+    "gText_BattleRules",
+    "gText_JudgeMind",
+    "gText_JudgeSkill",
+    "gText_JudgeBody",
+    "gText_Exit"
+   ],
+   "texts": [
+    "BATTLE TRAINERS",
+    "BATTLE RULES",
+    "JUDGE: MIND",
+    "JUDGE: SKILL",
+    "JUDGE: BODY",
+    "EXIT"
+   ]
+  },
+  "MULTI_TAG_MATCH_TYPE": {
+   "id": 113,
+   "list": "MultichoiceList_TagMatchType",
+   "items": [
+    "gText_NormalTagMatch",
+    "gText_VarietyTagMatch",
+    "gText_UniqueTagMatch",
+    "gText_ExpertTagMatch",
+    "gText_Exit"
+   ],
+   "texts": [
+    "NORMAL TAG MATCH",
+    "VARIETY TAG MATCH",
+    "UNIQUE TAG MATCH",
+    "EXPERT TAG MATCH",
+    "EXIT"
+   ]
+  }
+ },
+ "stdstrings": {
+  "STDSTRING_COOL": "COOL",
+  "STDSTRING_BEAUTY": "BEAUTY",
+  "STDSTRING_CUTE": "CUTE",
+  "STDSTRING_SMART": "SMART",
+  "STDSTRING_TOUGH": "TOUGH",
+  "STDSTRING_NORMAL": "NORMAL",
+  "STDSTRING_SUPER": "SUPER",
+  "STDSTRING_HYPER": "HYPER",
+  "STDSTRING_MASTER": "MASTER",
+  "STDSTRING_COOL2": "COOL",
+  "STDSTRING_BEAUTY2": "BEAUTY",
+  "STDSTRING_CUTE2": "CUTE",
+  "STDSTRING_SMART2": "SMART",
+  "STDSTRING_TOUGH2": "TOUGH",
+  "STDSTRING_ITEMS": "ITEMS",
+  "STDSTRING_KEYITEMS": "KEY ITEMS",
+  "STDSTRING_POKEBALLS": "POKé BALLS",
+  "STDSTRING_TMHMS": "TMs & HMs",
+  "STDSTRING_BERRIES": "BERRIES",
+  "STDSTRING_SINGLE": "SINGLE",
+  "STDSTRING_DOUBLE": "DOUBLE",
+  "STDSTRING_MULTI": "MULTI",
+  "STDSTRING_MULTI_LINK": "MULTI-LINK",
+  "STDSTRING_BATTLE_TOWER": "BATTLE TOWER",
+  "STDSTRING_BATTLE_DOME": "BATTLE DOME",
+  "STDSTRING_BATTLE_FACTORY": "BATTLE FACTORY",
+  "STDSTRING_BATTLE_PALACE": "BATTLE PALACE",
+  "STDSTRING_BATTLE_ARENA": "BATTLE ARENA",
+  "STDSTRING_BATTLE_PIKE": "BATTLE PIKE",
+  "STDSTRING_BATTLE_PYRAMID": "BATTLE PYRAMID"
+ }
+}

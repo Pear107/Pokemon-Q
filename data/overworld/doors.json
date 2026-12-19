@@ -1,0 +1,892 @@
+{
+  "source": "pokeemerald src/field_door.c + graphics/door_anims",
+  "frame_w": 16,
+  "frame_h": 16,
+  "phases": [
+    [
+      0,
+      1
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      4,
+      5
+    ]
+  ],
+  "styles": {
+    "general": {
+      "file": "general.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "frames": 6
+    },
+    "poke_center": {
+      "file": "poke_center.png",
+      "sound": "sliding",
+      "size": 1,
+      "palette": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "frames": 6
+    },
+    "gym": {
+      "file": "gym.png",
+      "sound": "sliding",
+      "size": 1,
+      "palette": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "frames": 6
+    },
+    "poke_mart": {
+      "file": "poke_mart.png",
+      "sound": "sliding",
+      "size": 1,
+      "palette": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "frames": 6
+    },
+    "littleroot": {
+      "file": "littleroot.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        10,
+        10,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "frames": 6
+    },
+    "birchs_lab": {
+      "file": "birchs_lab.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "frames": 6
+    },
+    "rustboro_tan": {
+      "file": "rustboro_tan.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11
+      ],
+      "frames": 6
+    },
+    "rustboro_gray": {
+      "file": "rustboro_gray.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "frames": 6
+    },
+    "fallarbor_light_roof": {
+      "file": "fallarbor_light_roof.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "frames": 6
+    },
+    "oldale": {
+      "file": "oldale.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        10,
+        10,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "frames": 6
+    },
+    "mauville": {
+      "file": "mauville.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "frames": 6
+    },
+    "verdanturf": {
+      "file": "verdanturf.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        6,
+        6,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "frames": 6
+    },
+    "slateport": {
+      "file": "slateport.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        6,
+        6,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "frames": 6
+    },
+    "dewford": {
+      "file": "dewford.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "frames": 6
+    },
+    "contest": {
+      "file": "contest.png",
+      "sound": "sliding",
+      "size": 1,
+      "palette": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "frames": 6
+    },
+    "lilycove": {
+      "file": "lilycove.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "frames": 6
+    },
+    "lilycove_wooden": {
+      "file": "lilycove_wooden.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "frames": 6
+    },
+    "mossdeep": {
+      "file": "mossdeep.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        9,
+        9,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "frames": 6
+    },
+    "sootopolis_peaked_roof": {
+      "file": "sootopolis_peaked_roof.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "frames": 6
+    },
+    "sootopolis": {
+      "file": "sootopolis.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "frames": 6
+    },
+    "pokemon_league": {
+      "file": "pokemon_league.png",
+      "sound": "sliding",
+      "size": 1,
+      "palette": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "frames": 6
+    },
+    "pacifidlog": {
+      "file": "pacifidlog.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "frames": 6
+    },
+    "petalburg_gym": {
+      "file": "petalburg_gym.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "frames": 6
+    },
+    "cycling_road": {
+      "file": "cycling_road.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "frames": 6
+    },
+    "lilycove_dept_store": {
+      "file": "lilycove_dept_store.png",
+      "sound": "sliding",
+      "size": 1,
+      "palette": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "frames": 6
+    },
+    "safari_zone": {
+      "file": "safari_zone.png",
+      "sound": "sliding",
+      "size": 1,
+      "palette": [
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "frames": 6
+    },
+    "mossdeep_space_center": {
+      "file": "mossdeep_space_center.png",
+      "sound": "sliding",
+      "size": 1,
+      "palette": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "frames": 6
+    },
+    "cable_club": {
+      "file": "cable_club.png",
+      "sound": "sliding",
+      "size": 1,
+      "palette": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "frames": 6
+    },
+    "abandoned_ship": {
+      "file": "abandoned_ship.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "frames": 6
+    },
+    "fallarbor_dark_roof": {
+      "file": "fallarbor_dark_roof.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        11,
+        11,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "frames": 6
+    },
+    "abandoned_ship_room": {
+      "file": "abandoned_ship_room.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "frames": 6
+    },
+    "lilycove_dept_store_elevator": {
+      "file": "lilycove_dept_store_elevator.png",
+      "sound": "sliding",
+      "size": 1,
+      "palette": [
+        6,
+        6,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "frames": 6
+    },
+    "battle_tower_old": {
+      "file": "battle_tower_old.png",
+      "sound": "sliding",
+      "size": 1,
+      "palette": [
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "frames": 6
+    },
+    "battle_tower_elevator": {
+      "file": "battle_tower_elevator.png",
+      "sound": "sliding",
+      "size": 1,
+      "palette": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "frames": 6
+    },
+    "unused_battle_frontier": {
+      "file": "unused_battle_frontier.png",
+      "sound": "sliding",
+      "size": 1,
+      "palette": [
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "frames": 6
+    },
+    "battle_dome": {
+      "file": "battle_dome.png",
+      "sound": "sliding",
+      "size": 1,
+      "palette": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "frames": 6
+    },
+    "battle_factory": {
+      "file": "battle_factory.png",
+      "sound": "sliding",
+      "size": 1,
+      "palette": [
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "frames": 6
+    },
+    "battle_tower": {
+      "file": "battle_tower.png",
+      "sound": "sliding",
+      "size": 1,
+      "palette": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "frames": 6
+    },
+    "battle_arena": {
+      "file": "battle_arena.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "frames": 6
+    },
+    "battle_arena_lobby": {
+      "file": "battle_arena_lobby.png",
+      "sound": "arena",
+      "size": 1,
+      "palette": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "frames": 6
+    },
+    "battle_dome_lobby": {
+      "file": "battle_dome_lobby.png",
+      "sound": "sliding",
+      "size": 1,
+      "palette": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "frames": 6
+    },
+    "battle_palace_lobby": {
+      "file": "battle_palace_lobby.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "frames": 6
+    },
+    "battle_tent": {
+      "file": "battle_tent.png",
+      "sound": "sliding",
+      "size": 1,
+      "palette": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "frames": 8
+    },
+    "battle_dome_corridor": {
+      "file": "battle_dome_corridor.png",
+      "sound": "sliding",
+      "size": 1,
+      "palette": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "frames": 6
+    },
+    "battle_tower_multi_corridor": {
+      "file": "battle_tower_multi_corridor.png",
+      "sound": "sliding",
+      "size": 2,
+      "palette": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "frames": 6
+    },
+    "battle_frontier": {
+      "file": "battle_frontier.png",
+      "sound": "normal",
+      "size": 1,
+      "palette": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "frames": 6
+    },
+    "battle_frontier_sliding": {
+      "file": "battle_frontier_sliding.png",
+      "sound": "sliding",
+      "size": 1,
+      "palette": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "frames": 6
+    },
+    "battle_dome_pre_battle_room": {
+      "file": "battle_dome_pre_battle_room.png",
+      "sound": "sliding",
+      "size": 1,
+      "palette": [
+        9,
+        9,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "frames": 6
+    },
+    "battle_tent_interior": {
+      "file": "battle_tent_interior.png",
+      "sound": "sliding",
+      "size": 1,
+      "palette": [
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "frames": 8
+    },
+    "trainer_hill_lobby_elevator": {
+      "file": "trainer_hill_lobby_elevator.png",
+      "sound": "sliding",
+      "size": 1,
+      "palette": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "frames": 6
+    },
+    "trainer_hill_roof_elevator": {
+      "file": "trainer_hill_roof_elevator.png",
+      "sound": "sliding",
+      "size": 1,
+      "palette": [
+        9,
+        9,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "frames": 6
+    }
+  },
+  "by_metatile": {
+    "33": "general",
+    "97": "poke_center",
+    "461": "gym",
+    "65": "poke_mart",
+    "584": "littleroot",
+    "585": "birchs_lab",
+    "559": "rustboro_tan",
+    "543": "rustboro_gray",
+    "677": "fallarbor_light_roof",
+    "647": "oldale",
+    "684": "mauville",
+    "929": "verdanturf",
+    "732": "slateport",
+    "549": "dewford",
+    "475": "contest",
+    "582": "lilycove",
+    "654": "lilycove_wooden",
+    "673": "mossdeep",
+    "540": "sootopolis_peaked_roof",
+    "542": "sootopolis",
+    "541": "pokemon_league",
+    "538": "pacifidlog",
+    "548": "petalburg_gym",
+    "649": "cycling_road",
+    "780": "lilycove_dept_store",
+    "813": "safari_zone",
+    "749": "mossdeep_space_center",
+    "612": "cable_club",
+    "555": "abandoned_ship",
+    "759": "fallarbor_dark_roof",
+    "663": "abandoned_ship_room",
+    "645": "lilycove_dept_store_elevator",
+    "605": "battle_tower_old",
+    "526": "battle_tower_elevator",
+    "944": "unused_battle_frontier",
+    "650": "battle_dome",
+    "611": "battle_factory",
+    "809": "battle_tower",
+    "657": "battle_arena",
+    "539": "battle_arena_lobby",
+    "521": "battle_dome_lobby",
+    "537": "battle_palace_lobby",
+    "915": "battle_tent",
+    "980": "battle_tent",
+    "876": "battle_tent",
+    "606": "battle_dome_corridor",
+    "685": "battle_tower_multi_corridor",
+    "1020": "battle_frontier",
+    "918": "battle_frontier_sliding",
+    "522": "battle_dome_pre_battle_room",
+    "619": "battle_tent_interior",
+    "812": "trainer_hill_lobby_elevator",
+    "899": "trainer_hill_roof_elevator"
+  }
+}

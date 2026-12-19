@@ -1,0 +1,724 @@
+{
+ "source": "pokeemerald src/pokenav*.c src/region_map.c graphics/pokenav",
+ "options": [
+  "hoenn_map",
+  "condition",
+  "match_call",
+  "ribbons",
+  "switch_off",
+  "party",
+  "search",
+  "cool",
+  "beauty",
+  "cute",
+  "smart",
+  "tough",
+  "cancel"
+ ],
+ "option_banks": {
+  "hoenn_map": 0,
+  "condition": 1,
+  "match_call": 4,
+  "ribbons": 2,
+  "switch_off": 3,
+  "party": 1,
+  "search": 1,
+  "cool": 4,
+  "beauty": 1,
+  "cute": 2,
+  "smart": 0,
+  "tough": 0,
+  "cancel": 3
+ },
+ "descriptions": {
+  "MAP": "Check the map of the HOENN region.",
+  "CONDITION": "Check POKéMON in detail.",
+  "MATCH_CALL": "Call a registered TRAINER.",
+  "RIBBONS": "Check obtained RIBBONS.",
+  "SWITCH_OFF": "Put away the POKéNAV.",
+  "PARTY": "Check party POKéMON in detail.",
+  "SEARCH": "Check all POKéMON in detail.",
+  "CANCEL": "Return to the POKéNAV menu.",
+  "COOL": "Find cool POKéMON.",
+  "BEAUTY": "Find beautiful POKéMON.",
+  "CUTE": "Find cute POKéMON.",
+  "SMART": "Find smart POKéMON.",
+  "TOUGH": "Find tough POKéMON.",
+  "SEARCH_CANCEL": "Return to the CONDITION menu.",
+  "NO_RIBBON_WINNERS": "There are no RIBBON winners."
+ },
+ "help": {
+  "MAP_OUT": "{A_BUTTON}ZOOM {B_BUTTON}CANCEL",
+  "MAP_IN": "{A_BUTTON}FULL {B_BUTTON}CANCEL",
+  "COND_LIST": "{A_BUTTON}CONDITION {B_BUTTON}CANCEL",
+  "COND_STATUS": "{A_BUTTON}MARKINGS {B_BUTTON}CANCEL",
+  "COND_MARKINGS": "{A_BUTTON}SELECT MARK {B_BUTTON}CANCEL",
+  "MC_LIST": "{A_BUTTON}MENU {B_BUTTON}CANCEL",
+  "MC_CALL": "{A_BUTTON}OK {B_BUTTON}CANCEL",
+  "MC_CHECK": "{B_BUTTON}CANCEL",
+  "RIB_LIST": "{A_BUTTON}RIBBONS {B_BUTTON}CANCEL",
+  "RIB_ICONS": "{A_BUTTON}CHECK {B_BUTTON}CANCEL",
+  "RIB_CHECK": "{B_BUTTON}CANCEL"
+ },
+ "ribbon_order": [
+  "CHAMPION_RIBBON",
+  "COOL_RIBBON_NORMAL",
+  "COOL_RIBBON_SUPER",
+  "COOL_RIBBON_HYPER",
+  "COOL_RIBBON_MASTER",
+  "BEAUTY_RIBBON_NORMAL",
+  "BEAUTY_RIBBON_SUPER",
+  "BEAUTY_RIBBON_HYPER",
+  "BEAUTY_RIBBON_MASTER",
+  "CUTE_RIBBON_NORMAL",
+  "CUTE_RIBBON_SUPER",
+  "CUTE_RIBBON_HYPER",
+  "CUTE_RIBBON_MASTER",
+  "SMART_RIBBON_NORMAL",
+  "SMART_RIBBON_SUPER",
+  "SMART_RIBBON_HYPER",
+  "SMART_RIBBON_MASTER",
+  "TOUGH_RIBBON_NORMAL",
+  "TOUGH_RIBBON_SUPER",
+  "TOUGH_RIBBON_HYPER",
+  "TOUGH_RIBBON_MASTER",
+  "WINNING_RIBBON",
+  "VICTORY_RIBBON",
+  "ARTIST_RIBBON",
+  "EFFORT_RIBBON",
+  "MARINE_RIBBON",
+  "LAND_RIBBON",
+  "SKY_RIBBON",
+  "COUNTRY_RIBBON",
+  "NATIONAL_RIBBON",
+  "EARTH_RIBBON",
+  "WORLD_RIBBON"
+ ],
+ "ribbon_gfx": [
+  {
+   "id": "CHAMPION_RIBBON",
+   "icon": 0,
+   "pal": 1
+  },
+  {
+   "id": "COOL_RIBBON_NORMAL",
+   "icon": 1,
+   "pal": 1
+  },
+  {
+   "id": "COOL_RIBBON_SUPER",
+   "icon": 2,
+   "pal": 1
+  },
+  {
+   "id": "COOL_RIBBON_HYPER",
+   "icon": 3,
+   "pal": 1
+  },
+  {
+   "id": "COOL_RIBBON_MASTER",
+   "icon": 4,
+   "pal": 1
+  },
+  {
+   "id": "BEAUTY_RIBBON_NORMAL",
+   "icon": 1,
+   "pal": 2
+  },
+  {
+   "id": "BEAUTY_RIBBON_SUPER",
+   "icon": 2,
+   "pal": 2
+  },
+  {
+   "id": "BEAUTY_RIBBON_HYPER",
+   "icon": 3,
+   "pal": 2
+  },
+  {
+   "id": "BEAUTY_RIBBON_MASTER",
+   "icon": 4,
+   "pal": 2
+  },
+  {
+   "id": "CUTE_RIBBON_NORMAL",
+   "icon": 1,
+   "pal": 3
+  },
+  {
+   "id": "CUTE_RIBBON_SUPER",
+   "icon": 2,
+   "pal": 3
+  },
+  {
+   "id": "CUTE_RIBBON_HYPER",
+   "icon": 3,
+   "pal": 3
+  },
+  {
+   "id": "CUTE_RIBBON_MASTER",
+   "icon": 4,
+   "pal": 3
+  },
+  {
+   "id": "SMART_RIBBON_NORMAL",
+   "icon": 1,
+   "pal": 4
+  },
+  {
+   "id": "SMART_RIBBON_SUPER",
+   "icon": 2,
+   "pal": 4
+  },
+  {
+   "id": "SMART_RIBBON_HYPER",
+   "icon": 3,
+   "pal": 4
+  },
+  {
+   "id": "SMART_RIBBON_MASTER",
+   "icon": 4,
+   "pal": 4
+  },
+  {
+   "id": "TOUGH_RIBBON_NORMAL",
+   "icon": 1,
+   "pal": 5
+  },
+  {
+   "id": "TOUGH_RIBBON_SUPER",
+   "icon": 2,
+   "pal": 5
+  },
+  {
+   "id": "TOUGH_RIBBON_HYPER",
+   "icon": 3,
+   "pal": 5
+  },
+  {
+   "id": "TOUGH_RIBBON_MASTER",
+   "icon": 4,
+   "pal": 5
+  },
+  {
+   "id": "WINNING_RIBBON",
+   "icon": 5,
+   "pal": 1
+  },
+  {
+   "id": "VICTORY_RIBBON",
+   "icon": 6,
+   "pal": 1
+  },
+  {
+   "id": "ARTIST_RIBBON",
+   "icon": 7,
+   "pal": 2
+  },
+  {
+   "id": "EFFORT_RIBBON",
+   "icon": 8,
+   "pal": 3
+  },
+  {
+   "id": "MARINE_RIBBON",
+   "icon": 9,
+   "pal": 2
+  },
+  {
+   "id": "LAND_RIBBON",
+   "icon": 9,
+   "pal": 4
+  },
+  {
+   "id": "SKY_RIBBON",
+   "icon": 9,
+   "pal": 5
+  },
+  {
+   "id": "COUNTRY_RIBBON",
+   "icon": 10,
+   "pal": 4
+  },
+  {
+   "id": "NATIONAL_RIBBON",
+   "icon": 10,
+   "pal": 5
+  },
+  {
+   "id": "EARTH_RIBBON",
+   "icon": 11,
+   "pal": 1
+  },
+  {
+   "id": "WORLD_RIBBON",
+   "icon": 11,
+   "pal": 2
+  }
+ ],
+ "match_call": [
+  {
+   "key": "MC_HEADER_MR_STONE",
+   "name": "MR. STONE",
+   "desc": "DEVON PRES",
+   "mapsec": "MAPSEC_RUSTBORO_CITY",
+   "flag": "0xFFFF",
+   "type": "MC_TYPE_NPC",
+   "rematch": "",
+   "gender": "",
+   "trainer_name": "",
+   "rematch_trainer": "",
+   "check": false,
+   "front_pic": "",
+   "call_text": "MR. STONE: Oh? {PLAYER}{KUN}!\\pSince you called me, the POKéNAV\\nmust be working properly!\\pOther people will be registered,\\nso try calling them up, too!\\pGood! Good!\\nYou seem to be quite happy!\\pHm…\\nHow could I know that?\\pIt's because I'm looking down at\\nyou from my office window!\\pWahahaha!\\nSee you again!$"
+  },
+  {
+   "key": "MC_HEADER_PROF_BIRCH",
+   "name": "PROF. BIRCH",
+   "desc": "{PKMN} PROF.",
+   "mapsec": "0",
+   "flag": "FLAG_ENABLE_PROF_BIRCH_MATCH_CALL",
+   "type": "MC_TYPE_BIRCH",
+   "rematch": "",
+   "gender": "",
+   "trainer_name": "",
+   "rematch_trainer": "",
+   "check": false,
+   "front_pic": "",
+   "call_text": "PROF. BIRCH: Oh, {PLAYER}{KUN}!\\nI've already heard about you!\\pIt seems your POKéNAV's been\\nupgraded with MATCH CALL.\\pWell, I should register, too!\\pThat way, I'd be able to examine\\nyour POKéDEX even while you're\\lout in the field.\\p… … … … … …$"
+  },
+  {
+   "key": "MC_HEADER_BRENDAN",
+   "name": "BRENDAN",
+   "desc": "RAD NEIGHBOR",
+   "mapsec": "MAPSEC_NONE",
+   "flag": "FLAG_ENABLE_RIVAL_MATCH_CALL",
+   "type": "MC_TYPE_RIVAL",
+   "rematch": "",
+   "gender": "FEMALE",
+   "trainer_name": "",
+   "rematch_trainer": "",
+   "check": true,
+   "front_pic": "brendan",
+   "strategy": "Battle with knowledge!",
+   "pokemon": "I will use various POKéMON.",
+   "intro1": "I'll be a better POKéMON",
+   "intro2": "prof than my father is!",
+   "call_text": "BRENDAN: Hey, {PLAYER}!\\pMR. BRINEY retired as a SAILOR,\\nbut I still see him out on the sea\\lwith his pet PEEKO sometimes.\\pI guess he must love\\nthe sea still.$"
+  },
+  {
+   "key": "MC_HEADER_MAY",
+   "name": "MAY",
+   "desc": "RAD NEIGHBOR",
+   "mapsec": "MAPSEC_NONE",
+   "flag": "FLAG_ENABLE_RIVAL_MATCH_CALL",
+   "type": "MC_TYPE_RIVAL",
+   "rematch": "",
+   "gender": "MALE",
+   "trainer_name": "",
+   "rematch_trainer": "",
+   "check": true,
+   "front_pic": "may",
+   "strategy": "I'm not so good at battles.",
+   "pokemon": "I'll use any POKéMON!",
+   "intro1": "My POKéMON and I help",
+   "intro2": "my father's research.",
+   "call_text": "MAY: Hi, {PLAYER}{KUN}!\\pMR. BRINEY retired as a SAILOR,\\nbut I still see him out on the sea\\lwith his pet PEEKO sometimes.\\pHe must love the sea still.$"
+  },
+  {
+   "key": "MC_HEADER_WALLY",
+   "name": "WALLY",
+   "desc": "{PKMN} LOVER",
+   "mapsec": "0",
+   "flag": "FLAG_ENABLE_WALLY_MATCH_CALL",
+   "type": "MC_TYPE_WALLY",
+   "rematch": "REMATCH_WALLY_VR",
+   "gender": "",
+   "trainer_name": "WALLY",
+   "rematch_trainer": "WALLY_VR_2",
+   "check": true,
+   "front_pic": "wally",
+   "strategy": "We let it all hang out.",
+   "pokemon": "The 1st POKéMON I caught.",
+   "intro1": "POKéMON and I have grown",
+   "intro2": "stronger together.",
+   "call_text": "WALLY: Oh, {PLAYER}!\\pI've been getting healthier and\\nmore physically fit.\\pI hope I can become a TRAINER like\\nyou soon, {PLAYER}!$"
+  },
+  {
+   "key": "MC_HEADER_NORMAN",
+   "name": "DAD",
+   "desc": "RELIABLE ONE",
+   "mapsec": "MAPSEC_PETALBURG_CITY",
+   "flag": "FLAG_ENABLE_NORMAN_MATCH_CALL",
+   "type": "MC_TYPE_LEADER",
+   "rematch": "REMATCH_NORMAN",
+   "gender": "",
+   "trainer_name": "NORMAN",
+   "rematch_trainer": "NORMAN_1",
+   "check": true,
+   "front_pic": "leader_norman",
+   "strategy": "I flexibly adapt my style.",
+   "pokemon": "Grown in a balanced manner.",
+   "intro1": "I walk the 30 minutes from",
+   "intro2": "home to here every day.",
+   "call_text": "DAD: In RUSTBORO, there's a man\\nthat goes by the odd name of\\lthe CUTTER.\\pIf you're in the area, you should\\npay him a visit.$"
+  },
+  {
+   "key": "MC_HEADER_MOM",
+   "name": "MOM",
+   "desc": "CALM & KIND",
+   "mapsec": "MAPSEC_LITTLEROOT_TOWN",
+   "flag": "FLAG_ENABLE_MOM_MATCH_CALL",
+   "type": "MC_TYPE_NPC",
+   "rematch": "",
+   "gender": "",
+   "trainer_name": "",
+   "rematch_trainer": "",
+   "check": false,
+   "front_pic": "",
+   "call_text": "MOM: Your father and you…\\nEveryone is captivated by POKéMON.\\pWhat is the charm of POKéMON?\\pMe?\\nI adore POKéMON that help me with\\lmy everyday chores.$"
+  },
+  {
+   "key": "MC_HEADER_STEVEN",
+   "name": "STEVEN",
+   "desc": "HARD AS ROCK",
+   "mapsec": "MAPSEC_NONE",
+   "flag": "FLAG_REGISTERED_STEVEN_POKENAV",
+   "type": "MC_TYPE_NPC",
+   "rematch": "",
+   "gender": "",
+   "trainer_name": "",
+   "rematch_trainer": "",
+   "check": true,
+   "front_pic": "steven",
+   "strategy": "Attack the weak points!",
+   "pokemon": "Ultimate STEEL POKéMON.",
+   "intro1": "I'm the strongest and most",
+   "intro2": "energetic after all!",
+   "call_text": "STEVEN: Hi, {PLAYER}{KUN}!\\pHave you been to MAUVILLE\\nalready?\\pYou should visit the BIKE SHOP\\nand get a MACH BIKE.\\pThen, try exploring the GRANITE\\nCAVE thoroughly.\\pYou may make a new discovery\\nthere.$"
+  },
+  {
+   "key": "MC_HEADER_SCOTT",
+   "name": "SCOTT",
+   "desc": "ELUSIVE EYES",
+   "mapsec": "MAPSEC_NONE",
+   "flag": "FLAG_ENABLE_SCOTT_MATCH_CALL",
+   "type": "MC_TYPE_NPC",
+   "rematch": "",
+   "gender": "",
+   "trainer_name": "",
+   "rematch_trainer": "",
+   "check": false,
+   "front_pic": "",
+   "call_text": "SCOTT: Howdy, {PLAYER}{KUN}!\\pYou know how POKéMON can be found\\neverywhere?\\pLike in the mountains, in the sea,\\nin tall grass anywhere?\\pJust like POKéMON, you can find\\nTRAINERS everywhere, too.\\pAs a result, I have to hurry\\neverywhere, too. Busy, busy!$"
+  },
+  {
+   "key": "MC_HEADER_ROXANNE",
+   "name": "ROXANNE",
+   "desc": "ROCKIN' WHIZ",
+   "mapsec": "MAPSEC_RUSTBORO_CITY",
+   "flag": "FLAG_ENABLE_ROXANNE_MATCH_CALL",
+   "type": "MC_TYPE_LEADER",
+   "rematch": "REMATCH_ROXANNE",
+   "gender": "",
+   "trainer_name": "ROXANNE",
+   "rematch_trainer": "ROXANNE_1",
+   "check": true,
+   "front_pic": "leader_roxanne",
+   "strategy": "ROCK-type power attack.",
+   "pokemon": "I prefer rock-hard POKéMON.",
+   "intro1": "A LEADER of a big GYM bears",
+   "intro2": "a lot of responsibility.",
+   "call_text": "ROXANNE: Oh, hello, {PLAYER}!\\pI've been hard at work retraining\\nsince we met.\\pI will still need some more time\\nbefore I can reopen the GYM.\\pBut when I do, please visit my GYM\\nfor a rematch!$"
+  },
+  {
+   "key": "MC_HEADER_BRAWLY",
+   "name": "BRAWLY",
+   "desc": "THE BIG HIT",
+   "mapsec": "MAPSEC_DEWFORD_TOWN",
+   "flag": "FLAG_ENABLE_BRAWLY_MATCH_CALL",
+   "type": "MC_TYPE_LEADER",
+   "rematch": "REMATCH_BRAWLY",
+   "gender": "",
+   "trainer_name": "BRAWLY",
+   "rematch_trainer": "BRAWLY_1",
+   "check": true,
+   "front_pic": "leader_brawly",
+   "strategy": "Direct physical action!",
+   "pokemon": "FIGHTING POKéMON rule!",
+   "intro1": "The world awaits me as the",
+   "intro2": "next big wave!",
+   "call_text": "BRAWLY: Hey, there, {PLAYER}{KUN}!\\pI learned a lot from the battle we\\nhad together.\\pI intend to do my training over,\\nthen reopen the GYM.\\pIt's going to take some time before\\nI'm ready to run the GYM again.\\pBut if I can reopen the GYM,\\nI want you to challenge us again.$"
+  },
+  {
+   "key": "MC_HEADER_WATTSON",
+   "name": "WATTSON",
+   "desc": "SWELL SHOCK",
+   "mapsec": "MAPSEC_MAUVILLE_CITY",
+   "flag": "FLAG_ENABLE_WATTSON_MATCH_CALL",
+   "type": "MC_TYPE_LEADER",
+   "rematch": "REMATCH_WATTSON",
+   "gender": "",
+   "trainer_name": "WATTSON",
+   "rematch_trainer": "WATTSON_1",
+   "check": true,
+   "front_pic": "leader_wattson",
+   "strategy": "I choose to electrify.",
+   "pokemon": "Get shocked by electricity!",
+   "intro1": "One must never throw a",
+   "intro2": "match. Even I must not.",
+   "call_text": "WATTSON: Oh, it's you!\\pAfter you left, I've been redoing\\nmy training from scratch.\\pI'd say I could use a wee bit more\\ntime to reopen my GYM.\\pYou'll have to wait till then!\\nWahahahaha!$"
+  },
+  {
+   "key": "MC_HEADER_FLANNERY",
+   "name": "FLANNERY",
+   "desc": "PASSION BURN",
+   "mapsec": "MAPSEC_LAVARIDGE_TOWN",
+   "flag": "FLAG_ENABLE_FLANNERY_MATCH_CALL",
+   "type": "MC_TYPE_LEADER",
+   "rematch": "REMATCH_FLANNERY",
+   "gender": "",
+   "trainer_name": "FLANNERY",
+   "rematch_trainer": "FLANNERY_1",
+   "check": true,
+   "front_pic": "leader_flannery",
+   "strategy": "Battle aggressively.",
+   "pokemon": "Burn with passion!",
+   "intro1": "Completely wash away daily",
+   "intro2": "fatigue in hot springs!",
+   "call_text": "FLANNERY: {PLAYER}…\\pWhen we battled, I learned exactly\\nhow immature I was.\\pBut I'm not done yet!\\pI'm going to redo my training and\\nreopen the GYM.\\pWhen the time comes, {PLAYER},\\nplease challenge us again.$"
+  },
+  {
+   "key": "MC_HEADER_WINONA",
+   "name": "WINONA",
+   "desc": "SKY TAMER",
+   "mapsec": "MAPSEC_FORTREE_CITY",
+   "flag": "FLAG_ENABLE_WINONA_MATCH_CALL",
+   "type": "MC_TYPE_LEADER",
+   "rematch": "REMATCH_WINONA",
+   "gender": "",
+   "trainer_name": "WINONA",
+   "rematch_trainer": "WINONA_1",
+   "check": true,
+   "front_pic": "leader_winona",
+   "strategy": "I take advantage of speed.",
+   "pokemon": "Graceful sky dancers.",
+   "intro1": "The ultimate would be to",
+   "intro2": "live as one with nature.",
+   "call_text": "WINONA: Hello, {PLAYER}!\\pThanks to our battle, I've come\\nto understand my weak points!\\pWhen I reopen the GYM, I won't go\\ndown in defeat again!$"
+  },
+  {
+   "key": "MC_HEADER_TATE_LIZA",
+   "name": "TATE&LIZA",
+   "desc": "MYSTIC DUO",
+   "mapsec": "MAPSEC_MOSSDEEP_CITY",
+   "flag": "FLAG_ENABLE_TATE_AND_LIZA_MATCH_CALL",
+   "type": "MC_TYPE_LEADER",
+   "rematch": "REMATCH_TATE_AND_LIZA",
+   "gender": "",
+   "trainer_name": "TATE&LIZA",
+   "rematch_trainer": "TATE_AND_LIZA_1",
+   "check": true,
+   "front_pic": "leader_tate_and_liza",
+   "strategy": "We battle in cooperation.",
+   "pokemon": "Always friendly POKéMON.",
+   "intro1": "Papa has trouble telling",
+   "intro2": "the two of us apart!",
+   "call_text": "TATE: Oh! You're…\\nLIZA: {PLAYER}!\\pTATE: We're in training again…\\nLIZA: So we can reopen our GYM!\\pTATE: When our GYM is ready…\\nLIZA: When our GYM is ready…\\pTATE: A mark'll appear by our name…\\nLIZA: On the MATCH CALL list.$"
+  },
+  {
+   "key": "MC_HEADER_JUAN",
+   "name": "JUAN",
+   "desc": "DANDY CHARM",
+   "mapsec": "MAPSEC_SOOTOPOLIS_CITY",
+   "flag": "FLAG_ENABLE_JUAN_MATCH_CALL",
+   "type": "MC_TYPE_LEADER",
+   "rematch": "REMATCH_JUAN",
+   "gender": "",
+   "trainer_name": "JUAN",
+   "rematch_trainer": "JUAN_1",
+   "check": true,
+   "front_pic": "leader_juan",
+   "strategy": "I use splendid waterpower.",
+   "pokemon": "POKéMON of elegance!",
+   "intro1": "The adulation of beautiful",
+   "intro2": "ladies fills me with energy!",
+   "call_text": "JUAN: Hmm…\\n{PLAYER}{KUN}… Was it?\\pOur battle together--it brought\\nto me memories of when I first\\lencountered WALLACE.\\pPerhaps you are a genius who may\\nyet surpass WALLACE!$"
+  },
+  {
+   "key": "MC_HEADER_SIDNEY",
+   "name": "SIDNEY",
+   "desc": "ELITE FOUR",
+   "mapsec": "MAPSEC_EVER_GRANDE_CITY",
+   "flag": "FLAG_REGISTERED_SIDNEY",
+   "type": "MC_TYPE_LEADER",
+   "rematch": "REMATCH_SIDNEY",
+   "gender": "",
+   "trainer_name": "SIDNEY",
+   "rematch_trainer": "SIDNEY",
+   "check": true,
+   "front_pic": "elite_four_sidney",
+   "strategy": "Offense over defense!",
+   "pokemon": "The DARK side's beauties.",
+   "intro1": "They said I was a punk, but",
+   "intro2": "I'm one of the ELITE FOUR!",
+   "call_text": "SIDNEY: Yo, {PLAYER}!\\pIf you want to battle with me\\nagain, you come on back whenever\\lyou like to the POKéMON LEAGUE.\\pI'll always be here!\\nI'll be waiting!$"
+  },
+  {
+   "key": "MC_HEADER_PHOEBE",
+   "name": "PHOEBE",
+   "desc": "ELITE FOUR",
+   "mapsec": "MAPSEC_EVER_GRANDE_CITY",
+   "flag": "FLAG_REGISTERED_PHOEBE",
+   "type": "MC_TYPE_LEADER",
+   "rematch": "REMATCH_PHOEBE",
+   "gender": "",
+   "trainer_name": "PHOEBE",
+   "rematch_trainer": "PHOEBE",
+   "check": true,
+   "front_pic": "elite_four_phoebe",
+   "strategy": "Confuse and confound.",
+   "pokemon": "There's nothing definite.",
+   "intro1": "I wonder how my grandma at",
+   "intro2": "MT. PYRE is doing?",
+   "call_text": "PHOEBE: Hi, {PLAYER}!\\pHow about coming back here again\\nsometime?\\pI'd like to see how much tighter\\nyour bond has grown with your\\lPOKéMON.$"
+  },
+  {
+   "key": "MC_HEADER_GLACIA",
+   "name": "GLACIA",
+   "desc": "ELITE FOUR",
+   "mapsec": "MAPSEC_EVER_GRANDE_CITY",
+   "flag": "FLAG_REGISTERED_GLACIA",
+   "type": "MC_TYPE_LEADER",
+   "rematch": "REMATCH_GLACIA",
+   "gender": "",
+   "trainer_name": "GLACIA",
+   "rematch_trainer": "GLACIA",
+   "check": true,
+   "front_pic": "elite_four_glacia",
+   "strategy": "I use items for help.",
+   "pokemon": "Flaming passion in icy cold!",
+   "intro1": "The ICE type can be better",
+   "intro2": "trained in this hot land.",
+   "call_text": "GLACIA: Hello, {PLAYER}.\\pI trust you haven't become\\ncomplacent with your power?\\pIf you feel the need to cool your\\nhot emotions just a little, do come\\lto the POKéMON LEAGUE…$"
+  },
+  {
+   "key": "MC_HEADER_DRAKE",
+   "name": "DRAKE",
+   "desc": "ELITE FOUR",
+   "mapsec": "MAPSEC_EVER_GRANDE_CITY",
+   "flag": "FLAG_REGISTERED_DRAKE",
+   "type": "MC_TYPE_LEADER",
+   "rematch": "REMATCH_DRAKE",
+   "gender": "",
+   "trainer_name": "DRAKE",
+   "rematch_trainer": "DRAKE",
+   "check": true,
+   "front_pic": "elite_four_drake",
+   "strategy": "Harness strong abilities.",
+   "pokemon": "The raw power of DRAGONS!",
+   "intro1": "I dedicate myself to the",
+   "intro2": "POKéMON that saved me.",
+   "call_text": "DRAKE: That voice… {PLAYER}, is it?\\nYou sound well…\\pI understand that there is now\\na facility called the BATTLE\\lFRONTIER that tests the skills of\\lTRAINERS.\\pHowever, if you wish to have real\\nbattles, there is no substitute for\\lthe POKéMON LEAGUE!\\pDon't you agree, {PLAYER}?$"
+  },
+  {
+   "key": "MC_HEADER_WALLACE",
+   "name": "WALLACE",
+   "desc": "CHAMPION",
+   "mapsec": "MAPSEC_EVER_GRANDE_CITY",
+   "flag": "FLAG_REGISTERED_WALLACE",
+   "type": "MC_TYPE_LEADER",
+   "rematch": "REMATCH_WALLACE",
+   "gender": "",
+   "trainer_name": "WALLACE",
+   "rematch_trainer": "WALLACE",
+   "check": true,
+   "front_pic": "champion_wallace",
+   "strategy": "Dignity and respect.",
+   "pokemon": "I prefer POKéMON of grace.",
+   "intro1": "I represent beauty as",
+   "intro2": "well as intelligence.",
+   "call_text": "WALLACE: Hello, {PLAYER}{KUN}.\\nHave you met STEVEN?\\pHe is…\\nActually incredibly skilled.\\pHowever, he's an odd soul who\\nrarely battles.\\pInstead, he would rather look for\\nrare stones.\\pI'm sure he's digging in a cave or\\na craggy mountain somewhere.\\pBut what is a rare stone exactly?\\nAll I can think of is a METEORITE…$"
+  }
+ ],
+ "city_maps": {
+  "MAPSEC_LITTLEROOT_TOWN": [
+   "littleroot_0"
+  ],
+  "MAPSEC_OLDALE_TOWN": [
+   "oldale_0"
+  ],
+  "MAPSEC_DEWFORD_TOWN": [
+   "dewford_0"
+  ],
+  "MAPSEC_LAVARIDGE_TOWN": [
+   "lavaridge_0"
+  ],
+  "MAPSEC_FALLARBOR_TOWN": [
+   "fallarbor_0"
+  ],
+  "MAPSEC_VERDANTURF_TOWN": [
+   "verdanturf_0"
+  ],
+  "MAPSEC_PACIFIDLOG_TOWN": [
+   "pacifidlog_0"
+  ],
+  "MAPSEC_PETALBURG_CITY": [
+   "petalburg_0"
+  ],
+  "MAPSEC_SLATEPORT_CITY": [
+   "slateport_0",
+   "slateport_1"
+  ],
+  "MAPSEC_MAUVILLE_CITY": [
+   "mauville_0",
+   "mauville_1"
+  ],
+  "MAPSEC_RUSTBORO_CITY": [
+   "rustboro_0",
+   "rustboro_1"
+  ],
+  "MAPSEC_FORTREE_CITY": [
+   "fortree_0"
+  ],
+  "MAPSEC_LILYCOVE_CITY": [
+   "lilycove_0",
+   "lilycove_1"
+  ],
+  "MAPSEC_MOSSDEEP_CITY": [
+   "mossdeep_0",
+   "mossdeep_1"
+  ],
+  "MAPSEC_SOOTOPOLIS_CITY": [
+   "sootopolis_0"
+  ],
+  "MAPSEC_EVER_GRANDE_CITY": [
+   "ever_grande_0",
+   "ever_grande_1"
+  ]
+ },
+ "city_map_order": [
+  "littleroot_0",
+  "oldale_0",
+  "dewford_0",
+  "lavaridge_0",
+  "fallarbor_0",
+  "verdanturf_0",
+  "pacifidlog_0",
+  "petalburg_0",
+  "slateport_0",
+  "slateport_1",
+  "mauville_0",
+  "mauville_1",
+  "rustboro_0",
+  "rustboro_1",
+  "fortree_0",
+  "lilycove_0",
+  "lilycove_1",
+  "mossdeep_0",
+  "mossdeep_1",
+  "sootopolis_0",
+  "ever_grande_0",
+  "ever_grande_1"
+ ]
+}

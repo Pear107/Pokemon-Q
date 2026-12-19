@@ -1,0 +1,5109 @@
+{
+ "species": {
+  "NONE": {
+   "id": 0,
+   "name": "??????????"
+  },
+  "BULBASAUR": {
+   "id": 1,
+   "name": "BULBASAUR"
+  },
+  "IVYSAUR": {
+   "id": 2,
+   "name": "IVYSAUR"
+  },
+  "VENUSAUR": {
+   "id": 3,
+   "name": "VENUSAUR"
+  },
+  "CHARMANDER": {
+   "id": 4,
+   "name": "CHARMANDER"
+  },
+  "CHARMELEON": {
+   "id": 5,
+   "name": "CHARMELEON"
+  },
+  "CHARIZARD": {
+   "id": 6,
+   "name": "CHARIZARD"
+  },
+  "SQUIRTLE": {
+   "id": 7,
+   "name": "SQUIRTLE"
+  },
+  "WARTORTLE": {
+   "id": 8,
+   "name": "WARTORTLE"
+  },
+  "BLASTOISE": {
+   "id": 9,
+   "name": "BLASTOISE"
+  },
+  "CATERPIE": {
+   "id": 10,
+   "name": "CATERPIE"
+  },
+  "METAPOD": {
+   "id": 11,
+   "name": "METAPOD"
+  },
+  "BUTTERFREE": {
+   "id": 12,
+   "name": "BUTTERFREE"
+  },
+  "WEEDLE": {
+   "id": 13,
+   "name": "WEEDLE"
+  },
+  "KAKUNA": {
+   "id": 14,
+   "name": "KAKUNA"
+  },
+  "BEEDRILL": {
+   "id": 15,
+   "name": "BEEDRILL"
+  },
+  "PIDGEY": {
+   "id": 16,
+   "name": "PIDGEY"
+  },
+  "PIDGEOTTO": {
+   "id": 17,
+   "name": "PIDGEOTTO"
+  },
+  "PIDGEOT": {
+   "id": 18,
+   "name": "PIDGEOT"
+  },
+  "RATTATA": {
+   "id": 19,
+   "name": "RATTATA"
+  },
+  "RATICATE": {
+   "id": 20,
+   "name": "RATICATE"
+  },
+  "SPEAROW": {
+   "id": 21,
+   "name": "SPEAROW"
+  },
+  "FEAROW": {
+   "id": 22,
+   "name": "FEAROW"
+  },
+  "EKANS": {
+   "id": 23,
+   "name": "EKANS"
+  },
+  "ARBOK": {
+   "id": 24,
+   "name": "ARBOK"
+  },
+  "PIKACHU": {
+   "id": 25,
+   "name": "PIKACHU"
+  },
+  "RAICHU": {
+   "id": 26,
+   "name": "RAICHU"
+  },
+  "SANDSHREW": {
+   "id": 27,
+   "name": "SANDSHREW"
+  },
+  "SANDSLASH": {
+   "id": 28,
+   "name": "SANDSLASH"
+  },
+  "NIDORAN_F": {
+   "id": 29,
+   "name": "NIDORAN♀"
+  },
+  "NIDORINA": {
+   "id": 30,
+   "name": "NIDORINA"
+  },
+  "NIDOQUEEN": {
+   "id": 31,
+   "name": "NIDOQUEEN"
+  },
+  "NIDORAN_M": {
+   "id": 32,
+   "name": "NIDORAN♂"
+  },
+  "NIDORINO": {
+   "id": 33,
+   "name": "NIDORINO"
+  },
+  "NIDOKING": {
+   "id": 34,
+   "name": "NIDOKING"
+  },
+  "CLEFAIRY": {
+   "id": 35,
+   "name": "CLEFAIRY"
+  },
+  "CLEFABLE": {
+   "id": 36,
+   "name": "CLEFABLE"
+  },
+  "VULPIX": {
+   "id": 37,
+   "name": "VULPIX"
+  },
+  "NINETALES": {
+   "id": 38,
+   "name": "NINETALES"
+  },
+  "JIGGLYPUFF": {
+   "id": 39,
+   "name": "JIGGLYPUFF"
+  },
+  "WIGGLYTUFF": {
+   "id": 40,
+   "name": "WIGGLYTUFF"
+  },
+  "ZUBAT": {
+   "id": 41,
+   "name": "ZUBAT"
+  },
+  "GOLBAT": {
+   "id": 42,
+   "name": "GOLBAT"
+  },
+  "ODDISH": {
+   "id": 43,
+   "name": "ODDISH"
+  },
+  "GLOOM": {
+   "id": 44,
+   "name": "GLOOM"
+  },
+  "VILEPLUME": {
+   "id": 45,
+   "name": "VILEPLUME"
+  },
+  "PARAS": {
+   "id": 46,
+   "name": "PARAS"
+  },
+  "PARASECT": {
+   "id": 47,
+   "name": "PARASECT"
+  },
+  "VENONAT": {
+   "id": 48,
+   "name": "VENONAT"
+  },
+  "VENOMOTH": {
+   "id": 49,
+   "name": "VENOMOTH"
+  },
+  "DIGLETT": {
+   "id": 50,
+   "name": "DIGLETT"
+  },
+  "DUGTRIO": {
+   "id": 51,
+   "name": "DUGTRIO"
+  },
+  "MEOWTH": {
+   "id": 52,
+   "name": "MEOWTH"
+  },
+  "PERSIAN": {
+   "id": 53,
+   "name": "PERSIAN"
+  },
+  "PSYDUCK": {
+   "id": 54,
+   "name": "PSYDUCK"
+  },
+  "GOLDUCK": {
+   "id": 55,
+   "name": "GOLDUCK"
+  },
+  "MANKEY": {
+   "id": 56,
+   "name": "MANKEY"
+  },
+  "PRIMEAPE": {
+   "id": 57,
+   "name": "PRIMEAPE"
+  },
+  "GROWLITHE": {
+   "id": 58,
+   "name": "GROWLITHE"
+  },
+  "ARCANINE": {
+   "id": 59,
+   "name": "ARCANINE"
+  },
+  "POLIWAG": {
+   "id": 60,
+   "name": "POLIWAG"
+  },
+  "POLIWHIRL": {
+   "id": 61,
+   "name": "POLIWHIRL"
+  },
+  "POLIWRATH": {
+   "id": 62,
+   "name": "POLIWRATH"
+  },
+  "ABRA": {
+   "id": 63,
+   "name": "ABRA"
+  },
+  "KADABRA": {
+   "id": 64,
+   "name": "KADABRA"
+  },
+  "ALAKAZAM": {
+   "id": 65,
+   "name": "ALAKAZAM"
+  },
+  "MACHOP": {
+   "id": 66,
+   "name": "MACHOP"
+  },
+  "MACHOKE": {
+   "id": 67,
+   "name": "MACHOKE"
+  },
+  "MACHAMP": {
+   "id": 68,
+   "name": "MACHAMP"
+  },
+  "BELLSPROUT": {
+   "id": 69,
+   "name": "BELLSPROUT"
+  },
+  "WEEPINBELL": {
+   "id": 70,
+   "name": "WEEPINBELL"
+  },
+  "VICTREEBEL": {
+   "id": 71,
+   "name": "VICTREEBEL"
+  },
+  "TENTACOOL": {
+   "id": 72,
+   "name": "TENTACOOL"
+  },
+  "TENTACRUEL": {
+   "id": 73,
+   "name": "TENTACRUEL"
+  },
+  "GEODUDE": {
+   "id": 74,
+   "name": "GEODUDE"
+  },
+  "GRAVELER": {
+   "id": 75,
+   "name": "GRAVELER"
+  },
+  "GOLEM": {
+   "id": 76,
+   "name": "GOLEM"
+  },
+  "PONYTA": {
+   "id": 77,
+   "name": "PONYTA"
+  },
+  "RAPIDASH": {
+   "id": 78,
+   "name": "RAPIDASH"
+  },
+  "SLOWPOKE": {
+   "id": 79,
+   "name": "SLOWPOKE"
+  },
+  "SLOWBRO": {
+   "id": 80,
+   "name": "SLOWBRO"
+  },
+  "MAGNEMITE": {
+   "id": 81,
+   "name": "MAGNEMITE"
+  },
+  "MAGNETON": {
+   "id": 82,
+   "name": "MAGNETON"
+  },
+  "FARFETCHD": {
+   "id": 83,
+   "name": "FARFETCH'D"
+  },
+  "DODUO": {
+   "id": 84,
+   "name": "DODUO"
+  },
+  "DODRIO": {
+   "id": 85,
+   "name": "DODRIO"
+  },
+  "SEEL": {
+   "id": 86,
+   "name": "SEEL"
+  },
+  "DEWGONG": {
+   "id": 87,
+   "name": "DEWGONG"
+  },
+  "GRIMER": {
+   "id": 88,
+   "name": "GRIMER"
+  },
+  "MUK": {
+   "id": 89,
+   "name": "MUK"
+  },
+  "SHELLDER": {
+   "id": 90,
+   "name": "SHELLDER"
+  },
+  "CLOYSTER": {
+   "id": 91,
+   "name": "CLOYSTER"
+  },
+  "GASTLY": {
+   "id": 92,
+   "name": "GASTLY"
+  },
+  "HAUNTER": {
+   "id": 93,
+   "name": "HAUNTER"
+  },
+  "GENGAR": {
+   "id": 94,
+   "name": "GENGAR"
+  },
+  "ONIX": {
+   "id": 95,
+   "name": "ONIX"
+  },
+  "DROWZEE": {
+   "id": 96,
+   "name": "DROWZEE"
+  },
+  "HYPNO": {
+   "id": 97,
+   "name": "HYPNO"
+  },
+  "KRABBY": {
+   "id": 98,
+   "name": "KRABBY"
+  },
+  "KINGLER": {
+   "id": 99,
+   "name": "KINGLER"
+  },
+  "VOLTORB": {
+   "id": 100,
+   "name": "VOLTORB"
+  },
+  "ELECTRODE": {
+   "id": 101,
+   "name": "ELECTRODE"
+  },
+  "EXEGGCUTE": {
+   "id": 102,
+   "name": "EXEGGCUTE"
+  },
+  "EXEGGUTOR": {
+   "id": 103,
+   "name": "EXEGGUTOR"
+  },
+  "CUBONE": {
+   "id": 104,
+   "name": "CUBONE"
+  },
+  "MAROWAK": {
+   "id": 105,
+   "name": "MAROWAK"
+  },
+  "HITMONLEE": {
+   "id": 106,
+   "name": "HITMONLEE"
+  },
+  "HITMONCHAN": {
+   "id": 107,
+   "name": "HITMONCHAN"
+  },
+  "LICKITUNG": {
+   "id": 108,
+   "name": "LICKITUNG"
+  },
+  "KOFFING": {
+   "id": 109,
+   "name": "KOFFING"
+  },
+  "WEEZING": {
+   "id": 110,
+   "name": "WEEZING"
+  },
+  "RHYHORN": {
+   "id": 111,
+   "name": "RHYHORN"
+  },
+  "RHYDON": {
+   "id": 112,
+   "name": "RHYDON"
+  },
+  "CHANSEY": {
+   "id": 113,
+   "name": "CHANSEY"
+  },
+  "TANGELA": {
+   "id": 114,
+   "name": "TANGELA"
+  },
+  "KANGASKHAN": {
+   "id": 115,
+   "name": "KANGASKHAN"
+  },
+  "HORSEA": {
+   "id": 116,
+   "name": "HORSEA"
+  },
+  "SEADRA": {
+   "id": 117,
+   "name": "SEADRA"
+  },
+  "GOLDEEN": {
+   "id": 118,
+   "name": "GOLDEEN"
+  },
+  "SEAKING": {
+   "id": 119,
+   "name": "SEAKING"
+  },
+  "STARYU": {
+   "id": 120,
+   "name": "STARYU"
+  },
+  "STARMIE": {
+   "id": 121,
+   "name": "STARMIE"
+  },
+  "MR_MIME": {
+   "id": 122,
+   "name": "MR. MIME"
+  },
+  "SCYTHER": {
+   "id": 123,
+   "name": "SCYTHER"
+  },
+  "JYNX": {
+   "id": 124,
+   "name": "JYNX"
+  },
+  "ELECTABUZZ": {
+   "id": 125,
+   "name": "ELECTABUZZ"
+  },
+  "MAGMAR": {
+   "id": 126,
+   "name": "MAGMAR"
+  },
+  "PINSIR": {
+   "id": 127,
+   "name": "PINSIR"
+  },
+  "TAUROS": {
+   "id": 128,
+   "name": "TAUROS"
+  },
+  "MAGIKARP": {
+   "id": 129,
+   "name": "MAGIKARP"
+  },
+  "GYARADOS": {
+   "id": 130,
+   "name": "GYARADOS"
+  },
+  "LAPRAS": {
+   "id": 131,
+   "name": "LAPRAS"
+  },
+  "DITTO": {
+   "id": 132,
+   "name": "DITTO"
+  },
+  "EEVEE": {
+   "id": 133,
+   "name": "EEVEE"
+  },
+  "VAPOREON": {
+   "id": 134,
+   "name": "VAPOREON"
+  },
+  "JOLTEON": {
+   "id": 135,
+   "name": "JOLTEON"
+  },
+  "FLAREON": {
+   "id": 136,
+   "name": "FLAREON"
+  },
+  "PORYGON": {
+   "id": 137,
+   "name": "PORYGON"
+  },
+  "OMANYTE": {
+   "id": 138,
+   "name": "OMANYTE"
+  },
+  "OMASTAR": {
+   "id": 139,
+   "name": "OMASTAR"
+  },
+  "KABUTO": {
+   "id": 140,
+   "name": "KABUTO"
+  },
+  "KABUTOPS": {
+   "id": 141,
+   "name": "KABUTOPS"
+  },
+  "AERODACTYL": {
+   "id": 142,
+   "name": "AERODACTYL"
+  },
+  "SNORLAX": {
+   "id": 143,
+   "name": "SNORLAX"
+  },
+  "ARTICUNO": {
+   "id": 144,
+   "name": "ARTICUNO"
+  },
+  "ZAPDOS": {
+   "id": 145,
+   "name": "ZAPDOS"
+  },
+  "MOLTRES": {
+   "id": 146,
+   "name": "MOLTRES"
+  },
+  "DRATINI": {
+   "id": 147,
+   "name": "DRATINI"
+  },
+  "DRAGONAIR": {
+   "id": 148,
+   "name": "DRAGONAIR"
+  },
+  "DRAGONITE": {
+   "id": 149,
+   "name": "DRAGONITE"
+  },
+  "MEWTWO": {
+   "id": 150,
+   "name": "MEWTWO"
+  },
+  "MEW": {
+   "id": 151,
+   "name": "MEW"
+  },
+  "CHIKORITA": {
+   "id": 152,
+   "name": "CHIKORITA"
+  },
+  "BAYLEEF": {
+   "id": 153,
+   "name": "BAYLEEF"
+  },
+  "MEGANIUM": {
+   "id": 154,
+   "name": "MEGANIUM"
+  },
+  "CYNDAQUIL": {
+   "id": 155,
+   "name": "CYNDAQUIL"
+  },
+  "QUILAVA": {
+   "id": 156,
+   "name": "QUILAVA"
+  },
+  "TYPHLOSION": {
+   "id": 157,
+   "name": "TYPHLOSION"
+  },
+  "TOTODILE": {
+   "id": 158,
+   "name": "TOTODILE"
+  },
+  "CROCONAW": {
+   "id": 159,
+   "name": "CROCONAW"
+  },
+  "FERALIGATR": {
+   "id": 160,
+   "name": "FERALIGATR"
+  },
+  "SENTRET": {
+   "id": 161,
+   "name": "SENTRET"
+  },
+  "FURRET": {
+   "id": 162,
+   "name": "FURRET"
+  },
+  "HOOTHOOT": {
+   "id": 163,
+   "name": "HOOTHOOT"
+  },
+  "NOCTOWL": {
+   "id": 164,
+   "name": "NOCTOWL"
+  },
+  "LEDYBA": {
+   "id": 165,
+   "name": "LEDYBA"
+  },
+  "LEDIAN": {
+   "id": 166,
+   "name": "LEDIAN"
+  },
+  "SPINARAK": {
+   "id": 167,
+   "name": "SPINARAK"
+  },
+  "ARIADOS": {
+   "id": 168,
+   "name": "ARIADOS"
+  },
+  "CROBAT": {
+   "id": 169,
+   "name": "CROBAT"
+  },
+  "CHINCHOU": {
+   "id": 170,
+   "name": "CHINCHOU"
+  },
+  "LANTURN": {
+   "id": 171,
+   "name": "LANTURN"
+  },
+  "PICHU": {
+   "id": 172,
+   "name": "PICHU"
+  },
+  "CLEFFA": {
+   "id": 173,
+   "name": "CLEFFA"
+  },
+  "IGGLYBUFF": {
+   "id": 174,
+   "name": "IGGLYBUFF"
+  },
+  "TOGEPI": {
+   "id": 175,
+   "name": "TOGEPI"
+  },
+  "TOGETIC": {
+   "id": 176,
+   "name": "TOGETIC"
+  },
+  "NATU": {
+   "id": 177,
+   "name": "NATU"
+  },
+  "XATU": {
+   "id": 178,
+   "name": "XATU"
+  },
+  "MAREEP": {
+   "id": 179,
+   "name": "MAREEP"
+  },
+  "FLAAFFY": {
+   "id": 180,
+   "name": "FLAAFFY"
+  },
+  "AMPHAROS": {
+   "id": 181,
+   "name": "AMPHAROS"
+  },
+  "BELLOSSOM": {
+   "id": 182,
+   "name": "BELLOSSOM"
+  },
+  "MARILL": {
+   "id": 183,
+   "name": "MARILL"
+  },
+  "AZUMARILL": {
+   "id": 184,
+   "name": "AZUMARILL"
+  },
+  "SUDOWOODO": {
+   "id": 185,
+   "name": "SUDOWOODO"
+  },
+  "POLITOED": {
+   "id": 186,
+   "name": "POLITOED"
+  },
+  "HOPPIP": {
+   "id": 187,
+   "name": "HOPPIP"
+  },
+  "SKIPLOOM": {
+   "id": 188,
+   "name": "SKIPLOOM"
+  },
+  "JUMPLUFF": {
+   "id": 189,
+   "name": "JUMPLUFF"
+  },
+  "AIPOM": {
+   "id": 190,
+   "name": "AIPOM"
+  },
+  "SUNKERN": {
+   "id": 191,
+   "name": "SUNKERN"
+  },
+  "SUNFLORA": {
+   "id": 192,
+   "name": "SUNFLORA"
+  },
+  "YANMA": {
+   "id": 193,
+   "name": "YANMA"
+  },
+  "WOOPER": {
+   "id": 194,
+   "name": "WOOPER"
+  },
+  "QUAGSIRE": {
+   "id": 195,
+   "name": "QUAGSIRE"
+  },
+  "ESPEON": {
+   "id": 196,
+   "name": "ESPEON"
+  },
+  "UMBREON": {
+   "id": 197,
+   "name": "UMBREON"
+  },
+  "MURKROW": {
+   "id": 198,
+   "name": "MURKROW"
+  },
+  "SLOWKING": {
+   "id": 199,
+   "name": "SLOWKING"
+  },
+  "MISDREAVUS": {
+   "id": 200,
+   "name": "MISDREAVUS"
+  },
+  "UNOWN": {
+   "id": 201,
+   "name": "UNOWN"
+  },
+  "WOBBUFFET": {
+   "id": 202,
+   "name": "WOBBUFFET"
+  },
+  "GIRAFARIG": {
+   "id": 203,
+   "name": "GIRAFARIG"
+  },
+  "PINECO": {
+   "id": 204,
+   "name": "PINECO"
+  },
+  "FORRETRESS": {
+   "id": 205,
+   "name": "FORRETRESS"
+  },
+  "DUNSPARCE": {
+   "id": 206,
+   "name": "DUNSPARCE"
+  },
+  "GLIGAR": {
+   "id": 207,
+   "name": "GLIGAR"
+  },
+  "STEELIX": {
+   "id": 208,
+   "name": "STEELIX"
+  },
+  "SNUBBULL": {
+   "id": 209,
+   "name": "SNUBBULL"
+  },
+  "GRANBULL": {
+   "id": 210,
+   "name": "GRANBULL"
+  },
+  "QWILFISH": {
+   "id": 211,
+   "name": "QWILFISH"
+  },
+  "SCIZOR": {
+   "id": 212,
+   "name": "SCIZOR"
+  },
+  "SHUCKLE": {
+   "id": 213,
+   "name": "SHUCKLE"
+  },
+  "HERACROSS": {
+   "id": 214,
+   "name": "HERACROSS"
+  },
+  "SNEASEL": {
+   "id": 215,
+   "name": "SNEASEL"
+  },
+  "TEDDIURSA": {
+   "id": 216,
+   "name": "TEDDIURSA"
+  },
+  "URSARING": {
+   "id": 217,
+   "name": "URSARING"
+  },
+  "SLUGMA": {
+   "id": 218,
+   "name": "SLUGMA"
+  },
+  "MAGCARGO": {
+   "id": 219,
+   "name": "MAGCARGO"
+  },
+  "SWINUB": {
+   "id": 220,
+   "name": "SWINUB"
+  },
+  "PILOSWINE": {
+   "id": 221,
+   "name": "PILOSWINE"
+  },
+  "CORSOLA": {
+   "id": 222,
+   "name": "CORSOLA"
+  },
+  "REMORAID": {
+   "id": 223,
+   "name": "REMORAID"
+  },
+  "OCTILLERY": {
+   "id": 224,
+   "name": "OCTILLERY"
+  },
+  "DELIBIRD": {
+   "id": 225,
+   "name": "DELIBIRD"
+  },
+  "MANTINE": {
+   "id": 226,
+   "name": "MANTINE"
+  },
+  "SKARMORY": {
+   "id": 227,
+   "name": "SKARMORY"
+  },
+  "HOUNDOUR": {
+   "id": 228,
+   "name": "HOUNDOUR"
+  },
+  "HOUNDOOM": {
+   "id": 229,
+   "name": "HOUNDOOM"
+  },
+  "KINGDRA": {
+   "id": 230,
+   "name": "KINGDRA"
+  },
+  "PHANPY": {
+   "id": 231,
+   "name": "PHANPY"
+  },
+  "DONPHAN": {
+   "id": 232,
+   "name": "DONPHAN"
+  },
+  "PORYGON2": {
+   "id": 233,
+   "name": "PORYGON2"
+  },
+  "STANTLER": {
+   "id": 234,
+   "name": "STANTLER"
+  },
+  "SMEARGLE": {
+   "id": 235,
+   "name": "SMEARGLE"
+  },
+  "TYROGUE": {
+   "id": 236,
+   "name": "TYROGUE"
+  },
+  "HITMONTOP": {
+   "id": 237,
+   "name": "HITMONTOP"
+  },
+  "SMOOCHUM": {
+   "id": 238,
+   "name": "SMOOCHUM"
+  },
+  "ELEKID": {
+   "id": 239,
+   "name": "ELEKID"
+  },
+  "MAGBY": {
+   "id": 240,
+   "name": "MAGBY"
+  },
+  "MILTANK": {
+   "id": 241,
+   "name": "MILTANK"
+  },
+  "BLISSEY": {
+   "id": 242,
+   "name": "BLISSEY"
+  },
+  "RAIKOU": {
+   "id": 243,
+   "name": "RAIKOU"
+  },
+  "ENTEI": {
+   "id": 244,
+   "name": "ENTEI"
+  },
+  "SUICUNE": {
+   "id": 245,
+   "name": "SUICUNE"
+  },
+  "LARVITAR": {
+   "id": 246,
+   "name": "LARVITAR"
+  },
+  "PUPITAR": {
+   "id": 247,
+   "name": "PUPITAR"
+  },
+  "TYRANITAR": {
+   "id": 248,
+   "name": "TYRANITAR"
+  },
+  "LUGIA": {
+   "id": 249,
+   "name": "LUGIA"
+  },
+  "HO_OH": {
+   "id": 250,
+   "name": "HO-OH"
+  },
+  "CELEBI": {
+   "id": 251,
+   "name": "CELEBI"
+  },
+  "OLD_UNOWN_B": {
+   "id": 252,
+   "name": "?"
+  },
+  "OLD_UNOWN_C": {
+   "id": 253,
+   "name": "?"
+  },
+  "OLD_UNOWN_D": {
+   "id": 254,
+   "name": "?"
+  },
+  "OLD_UNOWN_E": {
+   "id": 255,
+   "name": "?"
+  },
+  "OLD_UNOWN_F": {
+   "id": 256,
+   "name": "?"
+  },
+  "OLD_UNOWN_G": {
+   "id": 257,
+   "name": "?"
+  },
+  "OLD_UNOWN_H": {
+   "id": 258,
+   "name": "?"
+  },
+  "OLD_UNOWN_I": {
+   "id": 259,
+   "name": "?"
+  },
+  "OLD_UNOWN_J": {
+   "id": 260,
+   "name": "?"
+  },
+  "OLD_UNOWN_K": {
+   "id": 261,
+   "name": "?"
+  },
+  "OLD_UNOWN_L": {
+   "id": 262,
+   "name": "?"
+  },
+  "OLD_UNOWN_M": {
+   "id": 263,
+   "name": "?"
+  },
+  "OLD_UNOWN_N": {
+   "id": 264,
+   "name": "?"
+  },
+  "OLD_UNOWN_O": {
+   "id": 265,
+   "name": "?"
+  },
+  "OLD_UNOWN_P": {
+   "id": 266,
+   "name": "?"
+  },
+  "OLD_UNOWN_Q": {
+   "id": 267,
+   "name": "?"
+  },
+  "OLD_UNOWN_R": {
+   "id": 268,
+   "name": "?"
+  },
+  "OLD_UNOWN_S": {
+   "id": 269,
+   "name": "?"
+  },
+  "OLD_UNOWN_T": {
+   "id": 270,
+   "name": "?"
+  },
+  "OLD_UNOWN_U": {
+   "id": 271,
+   "name": "?"
+  },
+  "OLD_UNOWN_V": {
+   "id": 272,
+   "name": "?"
+  },
+  "OLD_UNOWN_W": {
+   "id": 273,
+   "name": "?"
+  },
+  "OLD_UNOWN_X": {
+   "id": 274,
+   "name": "?"
+  },
+  "OLD_UNOWN_Y": {
+   "id": 275,
+   "name": "?"
+  },
+  "OLD_UNOWN_Z": {
+   "id": 276,
+   "name": "?"
+  },
+  "TREECKO": {
+   "id": 277,
+   "name": "TREECKO"
+  },
+  "GROVYLE": {
+   "id": 278,
+   "name": "GROVYLE"
+  },
+  "SCEPTILE": {
+   "id": 279,
+   "name": "SCEPTILE"
+  },
+  "TORCHIC": {
+   "id": 280,
+   "name": "TORCHIC"
+  },
+  "COMBUSKEN": {
+   "id": 281,
+   "name": "COMBUSKEN"
+  },
+  "BLAZIKEN": {
+   "id": 282,
+   "name": "BLAZIKEN"
+  },
+  "MUDKIP": {
+   "id": 283,
+   "name": "MUDKIP"
+  },
+  "MARSHTOMP": {
+   "id": 284,
+   "name": "MARSHTOMP"
+  },
+  "SWAMPERT": {
+   "id": 285,
+   "name": "SWAMPERT"
+  },
+  "POOCHYENA": {
+   "id": 286,
+   "name": "POOCHYENA"
+  },
+  "MIGHTYENA": {
+   "id": 287,
+   "name": "MIGHTYENA"
+  },
+  "ZIGZAGOON": {
+   "id": 288,
+   "name": "ZIGZAGOON"
+  },
+  "LINOONE": {
+   "id": 289,
+   "name": "LINOONE"
+  },
+  "WURMPLE": {
+   "id": 290,
+   "name": "WURMPLE"
+  },
+  "SILCOON": {
+   "id": 291,
+   "name": "SILCOON"
+  },
+  "BEAUTIFLY": {
+   "id": 292,
+   "name": "BEAUTIFLY"
+  },
+  "CASCOON": {
+   "id": 293,
+   "name": "CASCOON"
+  },
+  "DUSTOX": {
+   "id": 294,
+   "name": "DUSTOX"
+  },
+  "LOTAD": {
+   "id": 295,
+   "name": "LOTAD"
+  },
+  "LOMBRE": {
+   "id": 296,
+   "name": "LOMBRE"
+  },
+  "LUDICOLO": {
+   "id": 297,
+   "name": "LUDICOLO"
+  },
+  "SEEDOT": {
+   "id": 298,
+   "name": "SEEDOT"
+  },
+  "NUZLEAF": {
+   "id": 299,
+   "name": "NUZLEAF"
+  },
+  "SHIFTRY": {
+   "id": 300,
+   "name": "SHIFTRY"
+  },
+  "NINCADA": {
+   "id": 301,
+   "name": "NINCADA"
+  },
+  "NINJASK": {
+   "id": 302,
+   "name": "NINJASK"
+  },
+  "SHEDINJA": {
+   "id": 303,
+   "name": "SHEDINJA"
+  },
+  "TAILLOW": {
+   "id": 304,
+   "name": "TAILLOW"
+  },
+  "SWELLOW": {
+   "id": 305,
+   "name": "SWELLOW"
+  },
+  "SHROOMISH": {
+   "id": 306,
+   "name": "SHROOMISH"
+  },
+  "BRELOOM": {
+   "id": 307,
+   "name": "BRELOOM"
+  },
+  "SPINDA": {
+   "id": 308,
+   "name": "SPINDA"
+  },
+  "WINGULL": {
+   "id": 309,
+   "name": "WINGULL"
+  },
+  "PELIPPER": {
+   "id": 310,
+   "name": "PELIPPER"
+  },
+  "SURSKIT": {
+   "id": 311,
+   "name": "SURSKIT"
+  },
+  "MASQUERAIN": {
+   "id": 312,
+   "name": "MASQUERAIN"
+  },
+  "WAILMER": {
+   "id": 313,
+   "name": "WAILMER"
+  },
+  "WAILORD": {
+   "id": 314,
+   "name": "WAILORD"
+  },
+  "SKITTY": {
+   "id": 315,
+   "name": "SKITTY"
+  },
+  "DELCATTY": {
+   "id": 316,
+   "name": "DELCATTY"
+  },
+  "KECLEON": {
+   "id": 317,
+   "name": "KECLEON"
+  },
+  "BALTOY": {
+   "id": 318,
+   "name": "BALTOY"
+  },
+  "CLAYDOL": {
+   "id": 319,
+   "name": "CLAYDOL"
+  },
+  "NOSEPASS": {
+   "id": 320,
+   "name": "NOSEPASS"
+  },
+  "TORKOAL": {
+   "id": 321,
+   "name": "TORKOAL"
+  },
+  "SABLEYE": {
+   "id": 322,
+   "name": "SABLEYE"
+  },
+  "BARBOACH": {
+   "id": 323,
+   "name": "BARBOACH"
+  },
+  "WHISCASH": {
+   "id": 324,
+   "name": "WHISCASH"
+  },
+  "LUVDISC": {
+   "id": 325,
+   "name": "LUVDISC"
+  },
+  "CORPHISH": {
+   "id": 326,
+   "name": "CORPHISH"
+  },
+  "CRAWDAUNT": {
+   "id": 327,
+   "name": "CRAWDAUNT"
+  },
+  "FEEBAS": {
+   "id": 328,
+   "name": "FEEBAS"
+  },
+  "MILOTIC": {
+   "id": 329,
+   "name": "MILOTIC"
+  },
+  "CARVANHA": {
+   "id": 330,
+   "name": "CARVANHA"
+  },
+  "SHARPEDO": {
+   "id": 331,
+   "name": "SHARPEDO"
+  },
+  "TRAPINCH": {
+   "id": 332,
+   "name": "TRAPINCH"
+  },
+  "VIBRAVA": {
+   "id": 333,
+   "name": "VIBRAVA"
+  },
+  "FLYGON": {
+   "id": 334,
+   "name": "FLYGON"
+  },
+  "MAKUHITA": {
+   "id": 335,
+   "name": "MAKUHITA"
+  },
+  "HARIYAMA": {
+   "id": 336,
+   "name": "HARIYAMA"
+  },
+  "ELECTRIKE": {
+   "id": 337,
+   "name": "ELECTRIKE"
+  },
+  "MANECTRIC": {
+   "id": 338,
+   "name": "MANECTRIC"
+  },
+  "NUMEL": {
+   "id": 339,
+   "name": "NUMEL"
+  },
+  "CAMERUPT": {
+   "id": 340,
+   "name": "CAMERUPT"
+  },
+  "SPHEAL": {
+   "id": 341,
+   "name": "SPHEAL"
+  },
+  "SEALEO": {
+   "id": 342,
+   "name": "SEALEO"
+  },
+  "WALREIN": {
+   "id": 343,
+   "name": "WALREIN"
+  },
+  "CACNEA": {
+   "id": 344,
+   "name": "CACNEA"
+  },
+  "CACTURNE": {
+   "id": 345,
+   "name": "CACTURNE"
+  },
+  "SNORUNT": {
+   "id": 346,
+   "name": "SNORUNT"
+  },
+  "GLALIE": {
+   "id": 347,
+   "name": "GLALIE"
+  },
+  "LUNATONE": {
+   "id": 348,
+   "name": "LUNATONE"
+  },
+  "SOLROCK": {
+   "id": 349,
+   "name": "SOLROCK"
+  },
+  "AZURILL": {
+   "id": 350,
+   "name": "AZURILL"
+  },
+  "SPOINK": {
+   "id": 351,
+   "name": "SPOINK"
+  },
+  "GRUMPIG": {
+   "id": 352,
+   "name": "GRUMPIG"
+  },
+  "PLUSLE": {
+   "id": 353,
+   "name": "PLUSLE"
+  },
+  "MINUN": {
+   "id": 354,
+   "name": "MINUN"
+  },
+  "MAWILE": {
+   "id": 355,
+   "name": "MAWILE"
+  },
+  "MEDITITE": {
+   "id": 356,
+   "name": "MEDITITE"
+  },
+  "MEDICHAM": {
+   "id": 357,
+   "name": "MEDICHAM"
+  },
+  "SWABLU": {
+   "id": 358,
+   "name": "SWABLU"
+  },
+  "ALTARIA": {
+   "id": 359,
+   "name": "ALTARIA"
+  },
+  "WYNAUT": {
+   "id": 360,
+   "name": "WYNAUT"
+  },
+  "DUSKULL": {
+   "id": 361,
+   "name": "DUSKULL"
+  },
+  "DUSCLOPS": {
+   "id": 362,
+   "name": "DUSCLOPS"
+  },
+  "ROSELIA": {
+   "id": 363,
+   "name": "ROSELIA"
+  },
+  "SLAKOTH": {
+   "id": 364,
+   "name": "SLAKOTH"
+  },
+  "VIGOROTH": {
+   "id": 365,
+   "name": "VIGOROTH"
+  },
+  "SLAKING": {
+   "id": 366,
+   "name": "SLAKING"
+  },
+  "GULPIN": {
+   "id": 367,
+   "name": "GULPIN"
+  },
+  "SWALOT": {
+   "id": 368,
+   "name": "SWALOT"
+  },
+  "TROPIUS": {
+   "id": 369,
+   "name": "TROPIUS"
+  },
+  "WHISMUR": {
+   "id": 370,
+   "name": "WHISMUR"
+  },
+  "LOUDRED": {
+   "id": 371,
+   "name": "LOUDRED"
+  },
+  "EXPLOUD": {
+   "id": 372,
+   "name": "EXPLOUD"
+  },
+  "CLAMPERL": {
+   "id": 373,
+   "name": "CLAMPERL"
+  },
+  "HUNTAIL": {
+   "id": 374,
+   "name": "HUNTAIL"
+  },
+  "GOREBYSS": {
+   "id": 375,
+   "name": "GOREBYSS"
+  },
+  "ABSOL": {
+   "id": 376,
+   "name": "ABSOL"
+  },
+  "SHUPPET": {
+   "id": 377,
+   "name": "SHUPPET"
+  },
+  "BANETTE": {
+   "id": 378,
+   "name": "BANETTE"
+  },
+  "SEVIPER": {
+   "id": 379,
+   "name": "SEVIPER"
+  },
+  "ZANGOOSE": {
+   "id": 380,
+   "name": "ZANGOOSE"
+  },
+  "RELICANTH": {
+   "id": 381,
+   "name": "RELICANTH"
+  },
+  "ARON": {
+   "id": 382,
+   "name": "ARON"
+  },
+  "LAIRON": {
+   "id": 383,
+   "name": "LAIRON"
+  },
+  "AGGRON": {
+   "id": 384,
+   "name": "AGGRON"
+  },
+  "CASTFORM": {
+   "id": 385,
+   "name": "CASTFORM"
+  },
+  "VOLBEAT": {
+   "id": 386,
+   "name": "VOLBEAT"
+  },
+  "ILLUMISE": {
+   "id": 387,
+   "name": "ILLUMISE"
+  },
+  "LILEEP": {
+   "id": 388,
+   "name": "LILEEP"
+  },
+  "CRADILY": {
+   "id": 389,
+   "name": "CRADILY"
+  },
+  "ANORITH": {
+   "id": 390,
+   "name": "ANORITH"
+  },
+  "ARMALDO": {
+   "id": 391,
+   "name": "ARMALDO"
+  },
+  "RALTS": {
+   "id": 392,
+   "name": "RALTS"
+  },
+  "KIRLIA": {
+   "id": 393,
+   "name": "KIRLIA"
+  },
+  "GARDEVOIR": {
+   "id": 394,
+   "name": "GARDEVOIR"
+  },
+  "BAGON": {
+   "id": 395,
+   "name": "BAGON"
+  },
+  "SHELGON": {
+   "id": 396,
+   "name": "SHELGON"
+  },
+  "SALAMENCE": {
+   "id": 397,
+   "name": "SALAMENCE"
+  },
+  "BELDUM": {
+   "id": 398,
+   "name": "BELDUM"
+  },
+  "METANG": {
+   "id": 399,
+   "name": "METANG"
+  },
+  "METAGROSS": {
+   "id": 400,
+   "name": "METAGROSS"
+  },
+  "REGIROCK": {
+   "id": 401,
+   "name": "REGIROCK"
+  },
+  "REGICE": {
+   "id": 402,
+   "name": "REGICE"
+  },
+  "REGISTEEL": {
+   "id": 403,
+   "name": "REGISTEEL"
+  },
+  "KYOGRE": {
+   "id": 404,
+   "name": "KYOGRE"
+  },
+  "GROUDON": {
+   "id": 405,
+   "name": "GROUDON"
+  },
+  "RAYQUAZA": {
+   "id": 406,
+   "name": "RAYQUAZA"
+  },
+  "LATIAS": {
+   "id": 407,
+   "name": "LATIAS"
+  },
+  "LATIOS": {
+   "id": 408,
+   "name": "LATIOS"
+  },
+  "JIRACHI": {
+   "id": 409,
+   "name": "JIRACHI"
+  },
+  "DEOXYS": {
+   "id": 410,
+   "name": "DEOXYS"
+  },
+  "CHIMECHO": {
+   "id": 411,
+   "name": "CHIMECHO"
+  }
+ },
+ "species_ids": {
+  "NONE": 0,
+  "BULBASAUR": 1,
+  "IVYSAUR": 2,
+  "VENUSAUR": 3,
+  "CHARMANDER": 4,
+  "CHARMELEON": 5,
+  "CHARIZARD": 6,
+  "SQUIRTLE": 7,
+  "WARTORTLE": 8,
+  "BLASTOISE": 9,
+  "CATERPIE": 10,
+  "METAPOD": 11,
+  "BUTTERFREE": 12,
+  "WEEDLE": 13,
+  "KAKUNA": 14,
+  "BEEDRILL": 15,
+  "PIDGEY": 16,
+  "PIDGEOTTO": 17,
+  "PIDGEOT": 18,
+  "RATTATA": 19,
+  "RATICATE": 20,
+  "SPEAROW": 21,
+  "FEAROW": 22,
+  "EKANS": 23,
+  "ARBOK": 24,
+  "PIKACHU": 25,
+  "RAICHU": 26,
+  "SANDSHREW": 27,
+  "SANDSLASH": 28,
+  "NIDORAN_F": 29,
+  "NIDORINA": 30,
+  "NIDOQUEEN": 31,
+  "NIDORAN_M": 32,
+  "NIDORINO": 33,
+  "NIDOKING": 34,
+  "CLEFAIRY": 35,
+  "CLEFABLE": 36,
+  "VULPIX": 37,
+  "NINETALES": 38,
+  "JIGGLYPUFF": 39,
+  "WIGGLYTUFF": 40,
+  "ZUBAT": 41,
+  "GOLBAT": 42,
+  "ODDISH": 43,
+  "GLOOM": 44,
+  "VILEPLUME": 45,
+  "PARAS": 46,
+  "PARASECT": 47,
+  "VENONAT": 48,
+  "VENOMOTH": 49,
+  "DIGLETT": 50,
+  "DUGTRIO": 51,
+  "MEOWTH": 52,
+  "PERSIAN": 53,
+  "PSYDUCK": 54,
+  "GOLDUCK": 55,
+  "MANKEY": 56,
+  "PRIMEAPE": 57,
+  "GROWLITHE": 58,
+  "ARCANINE": 59,
+  "POLIWAG": 60,
+  "POLIWHIRL": 61,
+  "POLIWRATH": 62,
+  "ABRA": 63,
+  "KADABRA": 64,
+  "ALAKAZAM": 65,
+  "MACHOP": 66,
+  "MACHOKE": 67,
+  "MACHAMP": 68,
+  "BELLSPROUT": 69,
+  "WEEPINBELL": 70,
+  "VICTREEBEL": 71,
+  "TENTACOOL": 72,
+  "TENTACRUEL": 73,
+  "GEODUDE": 74,
+  "GRAVELER": 75,
+  "GOLEM": 76,
+  "PONYTA": 77,
+  "RAPIDASH": 78,
+  "SLOWPOKE": 79,
+  "SLOWBRO": 80,
+  "MAGNEMITE": 81,
+  "MAGNETON": 82,
+  "FARFETCHD": 83,
+  "DODUO": 84,
+  "DODRIO": 85,
+  "SEEL": 86,
+  "DEWGONG": 87,
+  "GRIMER": 88,
+  "MUK": 89,
+  "SHELLDER": 90,
+  "CLOYSTER": 91,
+  "GASTLY": 92,
+  "HAUNTER": 93,
+  "GENGAR": 94,
+  "ONIX": 95,
+  "DROWZEE": 96,
+  "HYPNO": 97,
+  "KRABBY": 98,
+  "KINGLER": 99,
+  "VOLTORB": 100,
+  "ELECTRODE": 101,
+  "EXEGGCUTE": 102,
+  "EXEGGUTOR": 103,
+  "CUBONE": 104,
+  "MAROWAK": 105,
+  "HITMONLEE": 106,
+  "HITMONCHAN": 107,
+  "LICKITUNG": 108,
+  "KOFFING": 109,
+  "WEEZING": 110,
+  "RHYHORN": 111,
+  "RHYDON": 112,
+  "CHANSEY": 113,
+  "TANGELA": 114,
+  "KANGASKHAN": 115,
+  "HORSEA": 116,
+  "SEADRA": 117,
+  "GOLDEEN": 118,
+  "SEAKING": 119,
+  "STARYU": 120,
+  "STARMIE": 121,
+  "MR_MIME": 122,
+  "SCYTHER": 123,
+  "JYNX": 124,
+  "ELECTABUZZ": 125,
+  "MAGMAR": 126,
+  "PINSIR": 127,
+  "TAUROS": 128,
+  "MAGIKARP": 129,
+  "GYARADOS": 130,
+  "LAPRAS": 131,
+  "DITTO": 132,
+  "EEVEE": 133,
+  "VAPOREON": 134,
+  "JOLTEON": 135,
+  "FLAREON": 136,
+  "PORYGON": 137,
+  "OMANYTE": 138,
+  "OMASTAR": 139,
+  "KABUTO": 140,
+  "KABUTOPS": 141,
+  "AERODACTYL": 142,
+  "SNORLAX": 143,
+  "ARTICUNO": 144,
+  "ZAPDOS": 145,
+  "MOLTRES": 146,
+  "DRATINI": 147,
+  "DRAGONAIR": 148,
+  "DRAGONITE": 149,
+  "MEWTWO": 150,
+  "MEW": 151,
+  "CHIKORITA": 152,
+  "BAYLEEF": 153,
+  "MEGANIUM": 154,
+  "CYNDAQUIL": 155,
+  "QUILAVA": 156,
+  "TYPHLOSION": 157,
+  "TOTODILE": 158,
+  "CROCONAW": 159,
+  "FERALIGATR": 160,
+  "SENTRET": 161,
+  "FURRET": 162,
+  "HOOTHOOT": 163,
+  "NOCTOWL": 164,
+  "LEDYBA": 165,
+  "LEDIAN": 166,
+  "SPINARAK": 167,
+  "ARIADOS": 168,
+  "CROBAT": 169,
+  "CHINCHOU": 170,
+  "LANTURN": 171,
+  "PICHU": 172,
+  "CLEFFA": 173,
+  "IGGLYBUFF": 174,
+  "TOGEPI": 175,
+  "TOGETIC": 176,
+  "NATU": 177,
+  "XATU": 178,
+  "MAREEP": 179,
+  "FLAAFFY": 180,
+  "AMPHAROS": 181,
+  "BELLOSSOM": 182,
+  "MARILL": 183,
+  "AZUMARILL": 184,
+  "SUDOWOODO": 185,
+  "POLITOED": 186,
+  "HOPPIP": 187,
+  "SKIPLOOM": 188,
+  "JUMPLUFF": 189,
+  "AIPOM": 190,
+  "SUNKERN": 191,
+  "SUNFLORA": 192,
+  "YANMA": 193,
+  "WOOPER": 194,
+  "QUAGSIRE": 195,
+  "ESPEON": 196,
+  "UMBREON": 197,
+  "MURKROW": 198,
+  "SLOWKING": 199,
+  "MISDREAVUS": 200,
+  "UNOWN": 201,
+  "WOBBUFFET": 202,
+  "GIRAFARIG": 203,
+  "PINECO": 204,
+  "FORRETRESS": 205,
+  "DUNSPARCE": 206,
+  "GLIGAR": 207,
+  "STEELIX": 208,
+  "SNUBBULL": 209,
+  "GRANBULL": 210,
+  "QWILFISH": 211,
+  "SCIZOR": 212,
+  "SHUCKLE": 213,
+  "HERACROSS": 214,
+  "SNEASEL": 215,
+  "TEDDIURSA": 216,
+  "URSARING": 217,
+  "SLUGMA": 218,
+  "MAGCARGO": 219,
+  "SWINUB": 220,
+  "PILOSWINE": 221,
+  "CORSOLA": 222,
+  "REMORAID": 223,
+  "OCTILLERY": 224,
+  "DELIBIRD": 225,
+  "MANTINE": 226,
+  "SKARMORY": 227,
+  "HOUNDOUR": 228,
+  "HOUNDOOM": 229,
+  "KINGDRA": 230,
+  "PHANPY": 231,
+  "DONPHAN": 232,
+  "PORYGON2": 233,
+  "STANTLER": 234,
+  "SMEARGLE": 235,
+  "TYROGUE": 236,
+  "HITMONTOP": 237,
+  "SMOOCHUM": 238,
+  "ELEKID": 239,
+  "MAGBY": 240,
+  "MILTANK": 241,
+  "BLISSEY": 242,
+  "RAIKOU": 243,
+  "ENTEI": 244,
+  "SUICUNE": 245,
+  "LARVITAR": 246,
+  "PUPITAR": 247,
+  "TYRANITAR": 248,
+  "LUGIA": 249,
+  "HO_OH": 250,
+  "CELEBI": 251,
+  "OLD_UNOWN_B": 252,
+  "OLD_UNOWN_C": 253,
+  "OLD_UNOWN_D": 254,
+  "OLD_UNOWN_E": 255,
+  "OLD_UNOWN_F": 256,
+  "OLD_UNOWN_G": 257,
+  "OLD_UNOWN_H": 258,
+  "OLD_UNOWN_I": 259,
+  "OLD_UNOWN_J": 260,
+  "OLD_UNOWN_K": 261,
+  "OLD_UNOWN_L": 262,
+  "OLD_UNOWN_M": 263,
+  "OLD_UNOWN_N": 264,
+  "OLD_UNOWN_O": 265,
+  "OLD_UNOWN_P": 266,
+  "OLD_UNOWN_Q": 267,
+  "OLD_UNOWN_R": 268,
+  "OLD_UNOWN_S": 269,
+  "OLD_UNOWN_T": 270,
+  "OLD_UNOWN_U": 271,
+  "OLD_UNOWN_V": 272,
+  "OLD_UNOWN_W": 273,
+  "OLD_UNOWN_X": 274,
+  "OLD_UNOWN_Y": 275,
+  "OLD_UNOWN_Z": 276,
+  "TREECKO": 277,
+  "GROVYLE": 278,
+  "SCEPTILE": 279,
+  "TORCHIC": 280,
+  "COMBUSKEN": 281,
+  "BLAZIKEN": 282,
+  "MUDKIP": 283,
+  "MARSHTOMP": 284,
+  "SWAMPERT": 285,
+  "POOCHYENA": 286,
+  "MIGHTYENA": 287,
+  "ZIGZAGOON": 288,
+  "LINOONE": 289,
+  "WURMPLE": 290,
+  "SILCOON": 291,
+  "BEAUTIFLY": 292,
+  "CASCOON": 293,
+  "DUSTOX": 294,
+  "LOTAD": 295,
+  "LOMBRE": 296,
+  "LUDICOLO": 297,
+  "SEEDOT": 298,
+  "NUZLEAF": 299,
+  "SHIFTRY": 300,
+  "NINCADA": 301,
+  "NINJASK": 302,
+  "SHEDINJA": 303,
+  "TAILLOW": 304,
+  "SWELLOW": 305,
+  "SHROOMISH": 306,
+  "BRELOOM": 307,
+  "SPINDA": 308,
+  "WINGULL": 309,
+  "PELIPPER": 310,
+  "SURSKIT": 311,
+  "MASQUERAIN": 312,
+  "WAILMER": 313,
+  "WAILORD": 314,
+  "SKITTY": 315,
+  "DELCATTY": 316,
+  "KECLEON": 317,
+  "BALTOY": 318,
+  "CLAYDOL": 319,
+  "NOSEPASS": 320,
+  "TORKOAL": 321,
+  "SABLEYE": 322,
+  "BARBOACH": 323,
+  "WHISCASH": 324,
+  "LUVDISC": 325,
+  "CORPHISH": 326,
+  "CRAWDAUNT": 327,
+  "FEEBAS": 328,
+  "MILOTIC": 329,
+  "CARVANHA": 330,
+  "SHARPEDO": 331,
+  "TRAPINCH": 332,
+  "VIBRAVA": 333,
+  "FLYGON": 334,
+  "MAKUHITA": 335,
+  "HARIYAMA": 336,
+  "ELECTRIKE": 337,
+  "MANECTRIC": 338,
+  "NUMEL": 339,
+  "CAMERUPT": 340,
+  "SPHEAL": 341,
+  "SEALEO": 342,
+  "WALREIN": 343,
+  "CACNEA": 344,
+  "CACTURNE": 345,
+  "SNORUNT": 346,
+  "GLALIE": 347,
+  "LUNATONE": 348,
+  "SOLROCK": 349,
+  "AZURILL": 350,
+  "SPOINK": 351,
+  "GRUMPIG": 352,
+  "PLUSLE": 353,
+  "MINUN": 354,
+  "MAWILE": 355,
+  "MEDITITE": 356,
+  "MEDICHAM": 357,
+  "SWABLU": 358,
+  "ALTARIA": 359,
+  "WYNAUT": 360,
+  "DUSKULL": 361,
+  "DUSCLOPS": 362,
+  "ROSELIA": 363,
+  "SLAKOTH": 364,
+  "VIGOROTH": 365,
+  "SLAKING": 366,
+  "GULPIN": 367,
+  "SWALOT": 368,
+  "TROPIUS": 369,
+  "WHISMUR": 370,
+  "LOUDRED": 371,
+  "EXPLOUD": 372,
+  "CLAMPERL": 373,
+  "HUNTAIL": 374,
+  "GOREBYSS": 375,
+  "ABSOL": 376,
+  "SHUPPET": 377,
+  "BANETTE": 378,
+  "SEVIPER": 379,
+  "ZANGOOSE": 380,
+  "RELICANTH": 381,
+  "ARON": 382,
+  "LAIRON": 383,
+  "AGGRON": 384,
+  "CASTFORM": 385,
+  "VOLBEAT": 386,
+  "ILLUMISE": 387,
+  "LILEEP": 388,
+  "CRADILY": 389,
+  "ANORITH": 390,
+  "ARMALDO": 391,
+  "RALTS": 392,
+  "KIRLIA": 393,
+  "GARDEVOIR": 394,
+  "BAGON": 395,
+  "SHELGON": 396,
+  "SALAMENCE": 397,
+  "BELDUM": 398,
+  "METANG": 399,
+  "METAGROSS": 400,
+  "REGIROCK": 401,
+  "REGICE": 402,
+  "REGISTEEL": 403,
+  "KYOGRE": 404,
+  "GROUDON": 405,
+  "RAYQUAZA": 406,
+  "LATIAS": 407,
+  "LATIOS": 408,
+  "JIRACHI": 409,
+  "DEOXYS": 410,
+  "CHIMECHO": 411,
+  "EGG": 412
+ },
+ "moves": {
+  "NONE": {
+   "id": 0,
+   "name": "-"
+  },
+  "POUND": {
+   "id": 1,
+   "name": "POUND"
+  },
+  "KARATE_CHOP": {
+   "id": 2,
+   "name": "KARATE CHOP"
+  },
+  "DOUBLE_SLAP": {
+   "id": 3,
+   "name": "DOUBLESLAP"
+  },
+  "COMET_PUNCH": {
+   "id": 4,
+   "name": "COMET PUNCH"
+  },
+  "MEGA_PUNCH": {
+   "id": 5,
+   "name": "MEGA PUNCH"
+  },
+  "PAY_DAY": {
+   "id": 6,
+   "name": "PAY DAY"
+  },
+  "FIRE_PUNCH": {
+   "id": 7,
+   "name": "FIRE PUNCH"
+  },
+  "ICE_PUNCH": {
+   "id": 8,
+   "name": "ICE PUNCH"
+  },
+  "THUNDER_PUNCH": {
+   "id": 9,
+   "name": "THUNDERPUNCH"
+  },
+  "SCRATCH": {
+   "id": 10,
+   "name": "SCRATCH"
+  },
+  "VICE_GRIP": {
+   "id": 11,
+   "name": "VICEGRIP"
+  },
+  "GUILLOTINE": {
+   "id": 12,
+   "name": "GUILLOTINE"
+  },
+  "RAZOR_WIND": {
+   "id": 13,
+   "name": "RAZOR WIND"
+  },
+  "SWORDS_DANCE": {
+   "id": 14,
+   "name": "SWORDS DANCE"
+  },
+  "CUT": {
+   "id": 15,
+   "name": "CUT"
+  },
+  "GUST": {
+   "id": 16,
+   "name": "GUST"
+  },
+  "WING_ATTACK": {
+   "id": 17,
+   "name": "WING ATTACK"
+  },
+  "WHIRLWIND": {
+   "id": 18,
+   "name": "WHIRLWIND"
+  },
+  "FLY": {
+   "id": 19,
+   "name": "FLY"
+  },
+  "BIND": {
+   "id": 20,
+   "name": "BIND"
+  },
+  "SLAM": {
+   "id": 21,
+   "name": "SLAM"
+  },
+  "VINE_WHIP": {
+   "id": 22,
+   "name": "VINE WHIP"
+  },
+  "STOMP": {
+   "id": 23,
+   "name": "STOMP"
+  },
+  "DOUBLE_KICK": {
+   "id": 24,
+   "name": "DOUBLE KICK"
+  },
+  "MEGA_KICK": {
+   "id": 25,
+   "name": "MEGA KICK"
+  },
+  "JUMP_KICK": {
+   "id": 26,
+   "name": "JUMP KICK"
+  },
+  "ROLLING_KICK": {
+   "id": 27,
+   "name": "ROLLING KICK"
+  },
+  "SAND_ATTACK": {
+   "id": 28,
+   "name": "SAND-ATTACK"
+  },
+  "HEADBUTT": {
+   "id": 29,
+   "name": "HEADBUTT"
+  },
+  "HORN_ATTACK": {
+   "id": 30,
+   "name": "HORN ATTACK"
+  },
+  "FURY_ATTACK": {
+   "id": 31,
+   "name": "FURY ATTACK"
+  },
+  "HORN_DRILL": {
+   "id": 32,
+   "name": "HORN DRILL"
+  },
+  "TACKLE": {
+   "id": 33,
+   "name": "TACKLE"
+  },
+  "BODY_SLAM": {
+   "id": 34,
+   "name": "BODY SLAM"
+  },
+  "WRAP": {
+   "id": 35,
+   "name": "WRAP"
+  },
+  "TAKE_DOWN": {
+   "id": 36,
+   "name": "TAKE DOWN"
+  },
+  "THRASH": {
+   "id": 37,
+   "name": "THRASH"
+  },
+  "DOUBLE_EDGE": {
+   "id": 38,
+   "name": "DOUBLE-EDGE"
+  },
+  "TAIL_WHIP": {
+   "id": 39,
+   "name": "TAIL WHIP"
+  },
+  "POISON_STING": {
+   "id": 40,
+   "name": "POISON STING"
+  },
+  "TWINEEDLE": {
+   "id": 41,
+   "name": "TWINEEDLE"
+  },
+  "PIN_MISSILE": {
+   "id": 42,
+   "name": "PIN MISSILE"
+  },
+  "LEER": {
+   "id": 43,
+   "name": "LEER"
+  },
+  "BITE": {
+   "id": 44,
+   "name": "BITE"
+  },
+  "GROWL": {
+   "id": 45,
+   "name": "GROWL"
+  },
+  "ROAR": {
+   "id": 46,
+   "name": "ROAR"
+  },
+  "SING": {
+   "id": 47,
+   "name": "SING"
+  },
+  "SUPERSONIC": {
+   "id": 48,
+   "name": "SUPERSONIC"
+  },
+  "SONIC_BOOM": {
+   "id": 49,
+   "name": "SONICBOOM"
+  },
+  "DISABLE": {
+   "id": 50,
+   "name": "DISABLE"
+  },
+  "ACID": {
+   "id": 51,
+   "name": "ACID"
+  },
+  "EMBER": {
+   "id": 52,
+   "name": "EMBER"
+  },
+  "FLAMETHROWER": {
+   "id": 53,
+   "name": "FLAMETHROWER"
+  },
+  "MIST": {
+   "id": 54,
+   "name": "MIST"
+  },
+  "WATER_GUN": {
+   "id": 55,
+   "name": "WATER GUN"
+  },
+  "HYDRO_PUMP": {
+   "id": 56,
+   "name": "HYDRO PUMP"
+  },
+  "SURF": {
+   "id": 57,
+   "name": "SURF"
+  },
+  "ICE_BEAM": {
+   "id": 58,
+   "name": "ICE BEAM"
+  },
+  "BLIZZARD": {
+   "id": 59,
+   "name": "BLIZZARD"
+  },
+  "PSYBEAM": {
+   "id": 60,
+   "name": "PSYBEAM"
+  },
+  "BUBBLE_BEAM": {
+   "id": 61,
+   "name": "BUBBLEBEAM"
+  },
+  "AURORA_BEAM": {
+   "id": 62,
+   "name": "AURORA BEAM"
+  },
+  "HYPER_BEAM": {
+   "id": 63,
+   "name": "HYPER BEAM"
+  },
+  "PECK": {
+   "id": 64,
+   "name": "PECK"
+  },
+  "DRILL_PECK": {
+   "id": 65,
+   "name": "DRILL PECK"
+  },
+  "SUBMISSION": {
+   "id": 66,
+   "name": "SUBMISSION"
+  },
+  "LOW_KICK": {
+   "id": 67,
+   "name": "LOW KICK"
+  },
+  "COUNTER": {
+   "id": 68,
+   "name": "COUNTER"
+  },
+  "SEISMIC_TOSS": {
+   "id": 69,
+   "name": "SEISMIC TOSS"
+  },
+  "STRENGTH": {
+   "id": 70,
+   "name": "STRENGTH"
+  },
+  "ABSORB": {
+   "id": 71,
+   "name": "ABSORB"
+  },
+  "MEGA_DRAIN": {
+   "id": 72,
+   "name": "MEGA DRAIN"
+  },
+  "LEECH_SEED": {
+   "id": 73,
+   "name": "LEECH SEED"
+  },
+  "GROWTH": {
+   "id": 74,
+   "name": "GROWTH"
+  },
+  "RAZOR_LEAF": {
+   "id": 75,
+   "name": "RAZOR LEAF"
+  },
+  "SOLAR_BEAM": {
+   "id": 76,
+   "name": "SOLARBEAM"
+  },
+  "POISON_POWDER": {
+   "id": 77,
+   "name": "POISONPOWDER"
+  },
+  "STUN_SPORE": {
+   "id": 78,
+   "name": "STUN SPORE"
+  },
+  "SLEEP_POWDER": {
+   "id": 79,
+   "name": "SLEEP POWDER"
+  },
+  "PETAL_DANCE": {
+   "id": 80,
+   "name": "PETAL DANCE"
+  },
+  "STRING_SHOT": {
+   "id": 81,
+   "name": "STRING SHOT"
+  },
+  "DRAGON_RAGE": {
+   "id": 82,
+   "name": "DRAGON RAGE"
+  },
+  "FIRE_SPIN": {
+   "id": 83,
+   "name": "FIRE SPIN"
+  },
+  "THUNDER_SHOCK": {
+   "id": 84,
+   "name": "THUNDERSHOCK"
+  },
+  "THUNDERBOLT": {
+   "id": 85,
+   "name": "THUNDERBOLT"
+  },
+  "THUNDER_WAVE": {
+   "id": 86,
+   "name": "THUNDER WAVE"
+  },
+  "THUNDER": {
+   "id": 87,
+   "name": "THUNDER"
+  },
+  "ROCK_THROW": {
+   "id": 88,
+   "name": "ROCK THROW"
+  },
+  "EARTHQUAKE": {
+   "id": 89,
+   "name": "EARTHQUAKE"
+  },
+  "FISSURE": {
+   "id": 90,
+   "name": "FISSURE"
+  },
+  "DIG": {
+   "id": 91,
+   "name": "DIG"
+  },
+  "TOXIC": {
+   "id": 92,
+   "name": "TOXIC"
+  },
+  "CONFUSION": {
+   "id": 93,
+   "name": "CONFUSION"
+  },
+  "PSYCHIC": {
+   "id": 94,
+   "name": "PSYCHIC"
+  },
+  "HYPNOSIS": {
+   "id": 95,
+   "name": "HYPNOSIS"
+  },
+  "MEDITATE": {
+   "id": 96,
+   "name": "MEDITATE"
+  },
+  "AGILITY": {
+   "id": 97,
+   "name": "AGILITY"
+  },
+  "QUICK_ATTACK": {
+   "id": 98,
+   "name": "QUICK ATTACK"
+  },
+  "RAGE": {
+   "id": 99,
+   "name": "RAGE"
+  },
+  "TELEPORT": {
+   "id": 100,
+   "name": "TELEPORT"
+  },
+  "NIGHT_SHADE": {
+   "id": 101,
+   "name": "NIGHT SHADE"
+  },
+  "MIMIC": {
+   "id": 102,
+   "name": "MIMIC"
+  },
+  "SCREECH": {
+   "id": 103,
+   "name": "SCREECH"
+  },
+  "DOUBLE_TEAM": {
+   "id": 104,
+   "name": "DOUBLE TEAM"
+  },
+  "RECOVER": {
+   "id": 105,
+   "name": "RECOVER"
+  },
+  "HARDEN": {
+   "id": 106,
+   "name": "HARDEN"
+  },
+  "MINIMIZE": {
+   "id": 107,
+   "name": "MINIMIZE"
+  },
+  "SMOKESCREEN": {
+   "id": 108,
+   "name": "SMOKESCREEN"
+  },
+  "CONFUSE_RAY": {
+   "id": 109,
+   "name": "CONFUSE RAY"
+  },
+  "WITHDRAW": {
+   "id": 110,
+   "name": "WITHDRAW"
+  },
+  "DEFENSE_CURL": {
+   "id": 111,
+   "name": "DEFENSE CURL"
+  },
+  "BARRIER": {
+   "id": 112,
+   "name": "BARRIER"
+  },
+  "LIGHT_SCREEN": {
+   "id": 113,
+   "name": "LIGHT SCREEN"
+  },
+  "HAZE": {
+   "id": 114,
+   "name": "HAZE"
+  },
+  "REFLECT": {
+   "id": 115,
+   "name": "REFLECT"
+  },
+  "FOCUS_ENERGY": {
+   "id": 116,
+   "name": "FOCUS ENERGY"
+  },
+  "BIDE": {
+   "id": 117,
+   "name": "BIDE"
+  },
+  "METRONOME": {
+   "id": 118,
+   "name": "METRONOME"
+  },
+  "MIRROR_MOVE": {
+   "id": 119,
+   "name": "MIRROR MOVE"
+  },
+  "SELF_DESTRUCT": {
+   "id": 120,
+   "name": "SELFDESTRUCT"
+  },
+  "EGG_BOMB": {
+   "id": 121,
+   "name": "EGG BOMB"
+  },
+  "LICK": {
+   "id": 122,
+   "name": "LICK"
+  },
+  "SMOG": {
+   "id": 123,
+   "name": "SMOG"
+  },
+  "SLUDGE": {
+   "id": 124,
+   "name": "SLUDGE"
+  },
+  "BONE_CLUB": {
+   "id": 125,
+   "name": "BONE CLUB"
+  },
+  "FIRE_BLAST": {
+   "id": 126,
+   "name": "FIRE BLAST"
+  },
+  "WATERFALL": {
+   "id": 127,
+   "name": "WATERFALL"
+  },
+  "CLAMP": {
+   "id": 128,
+   "name": "CLAMP"
+  },
+  "SWIFT": {
+   "id": 129,
+   "name": "SWIFT"
+  },
+  "SKULL_BASH": {
+   "id": 130,
+   "name": "SKULL BASH"
+  },
+  "SPIKE_CANNON": {
+   "id": 131,
+   "name": "SPIKE CANNON"
+  },
+  "CONSTRICT": {
+   "id": 132,
+   "name": "CONSTRICT"
+  },
+  "AMNESIA": {
+   "id": 133,
+   "name": "AMNESIA"
+  },
+  "KINESIS": {
+   "id": 134,
+   "name": "KINESIS"
+  },
+  "SOFT_BOILED": {
+   "id": 135,
+   "name": "SOFTBOILED"
+  },
+  "HI_JUMP_KICK": {
+   "id": 136,
+   "name": "HI JUMP KICK"
+  },
+  "GLARE": {
+   "id": 137,
+   "name": "GLARE"
+  },
+  "DREAM_EATER": {
+   "id": 138,
+   "name": "DREAM EATER"
+  },
+  "POISON_GAS": {
+   "id": 139,
+   "name": "POISON GAS"
+  },
+  "BARRAGE": {
+   "id": 140,
+   "name": "BARRAGE"
+  },
+  "LEECH_LIFE": {
+   "id": 141,
+   "name": "LEECH LIFE"
+  },
+  "LOVELY_KISS": {
+   "id": 142,
+   "name": "LOVELY KISS"
+  },
+  "SKY_ATTACK": {
+   "id": 143,
+   "name": "SKY ATTACK"
+  },
+  "TRANSFORM": {
+   "id": 144,
+   "name": "TRANSFORM"
+  },
+  "BUBBLE": {
+   "id": 145,
+   "name": "BUBBLE"
+  },
+  "DIZZY_PUNCH": {
+   "id": 146,
+   "name": "DIZZY PUNCH"
+  },
+  "SPORE": {
+   "id": 147,
+   "name": "SPORE"
+  },
+  "FLASH": {
+   "id": 148,
+   "name": "FLASH"
+  },
+  "PSYWAVE": {
+   "id": 149,
+   "name": "PSYWAVE"
+  },
+  "SPLASH": {
+   "id": 150,
+   "name": "SPLASH"
+  },
+  "ACID_ARMOR": {
+   "id": 151,
+   "name": "ACID ARMOR"
+  },
+  "CRABHAMMER": {
+   "id": 152,
+   "name": "CRABHAMMER"
+  },
+  "EXPLOSION": {
+   "id": 153,
+   "name": "EXPLOSION"
+  },
+  "FURY_SWIPES": {
+   "id": 154,
+   "name": "FURY SWIPES"
+  },
+  "BONEMERANG": {
+   "id": 155,
+   "name": "BONEMERANG"
+  },
+  "REST": {
+   "id": 156,
+   "name": "REST"
+  },
+  "ROCK_SLIDE": {
+   "id": 157,
+   "name": "ROCK SLIDE"
+  },
+  "HYPER_FANG": {
+   "id": 158,
+   "name": "HYPER FANG"
+  },
+  "SHARPEN": {
+   "id": 159,
+   "name": "SHARPEN"
+  },
+  "CONVERSION": {
+   "id": 160,
+   "name": "CONVERSION"
+  },
+  "TRI_ATTACK": {
+   "id": 161,
+   "name": "TRI ATTACK"
+  },
+  "SUPER_FANG": {
+   "id": 162,
+   "name": "SUPER FANG"
+  },
+  "SLASH": {
+   "id": 163,
+   "name": "SLASH"
+  },
+  "SUBSTITUTE": {
+   "id": 164,
+   "name": "SUBSTITUTE"
+  },
+  "STRUGGLE": {
+   "id": 165,
+   "name": "STRUGGLE"
+  },
+  "SKETCH": {
+   "id": 166,
+   "name": "SKETCH"
+  },
+  "TRIPLE_KICK": {
+   "id": 167,
+   "name": "TRIPLE KICK"
+  },
+  "THIEF": {
+   "id": 168,
+   "name": "THIEF"
+  },
+  "SPIDER_WEB": {
+   "id": 169,
+   "name": "SPIDER WEB"
+  },
+  "MIND_READER": {
+   "id": 170,
+   "name": "MIND READER"
+  },
+  "NIGHTMARE": {
+   "id": 171,
+   "name": "NIGHTMARE"
+  },
+  "FLAME_WHEEL": {
+   "id": 172,
+   "name": "FLAME WHEEL"
+  },
+  "SNORE": {
+   "id": 173,
+   "name": "SNORE"
+  },
+  "CURSE": {
+   "id": 174,
+   "name": "CURSE"
+  },
+  "FLAIL": {
+   "id": 175,
+   "name": "FLAIL"
+  },
+  "CONVERSION_2": {
+   "id": 176,
+   "name": "CONVERSION 2"
+  },
+  "AEROBLAST": {
+   "id": 177,
+   "name": "AEROBLAST"
+  },
+  "COTTON_SPORE": {
+   "id": 178,
+   "name": "COTTON SPORE"
+  },
+  "REVERSAL": {
+   "id": 179,
+   "name": "REVERSAL"
+  },
+  "SPITE": {
+   "id": 180,
+   "name": "SPITE"
+  },
+  "POWDER_SNOW": {
+   "id": 181,
+   "name": "POWDER SNOW"
+  },
+  "PROTECT": {
+   "id": 182,
+   "name": "PROTECT"
+  },
+  "MACH_PUNCH": {
+   "id": 183,
+   "name": "MACH PUNCH"
+  },
+  "SCARY_FACE": {
+   "id": 184,
+   "name": "SCARY FACE"
+  },
+  "FAINT_ATTACK": {
+   "id": 185,
+   "name": "FAINT ATTACK"
+  },
+  "SWEET_KISS": {
+   "id": 186,
+   "name": "SWEET KISS"
+  },
+  "BELLY_DRUM": {
+   "id": 187,
+   "name": "BELLY DRUM"
+  },
+  "SLUDGE_BOMB": {
+   "id": 188,
+   "name": "SLUDGE BOMB"
+  },
+  "MUD_SLAP": {
+   "id": 189,
+   "name": "MUD-SLAP"
+  },
+  "OCTAZOOKA": {
+   "id": 190,
+   "name": "OCTAZOOKA"
+  },
+  "SPIKES": {
+   "id": 191,
+   "name": "SPIKES"
+  },
+  "ZAP_CANNON": {
+   "id": 192,
+   "name": "ZAP CANNON"
+  },
+  "FORESIGHT": {
+   "id": 193,
+   "name": "FORESIGHT"
+  },
+  "DESTINY_BOND": {
+   "id": 194,
+   "name": "DESTINY BOND"
+  },
+  "PERISH_SONG": {
+   "id": 195,
+   "name": "PERISH SONG"
+  },
+  "ICY_WIND": {
+   "id": 196,
+   "name": "ICY WIND"
+  },
+  "DETECT": {
+   "id": 197,
+   "name": "DETECT"
+  },
+  "BONE_RUSH": {
+   "id": 198,
+   "name": "BONE RUSH"
+  },
+  "LOCK_ON": {
+   "id": 199,
+   "name": "LOCK-ON"
+  },
+  "OUTRAGE": {
+   "id": 200,
+   "name": "OUTRAGE"
+  },
+  "SANDSTORM": {
+   "id": 201,
+   "name": "SANDSTORM"
+  },
+  "GIGA_DRAIN": {
+   "id": 202,
+   "name": "GIGA DRAIN"
+  },
+  "ENDURE": {
+   "id": 203,
+   "name": "ENDURE"
+  },
+  "CHARM": {
+   "id": 204,
+   "name": "CHARM"
+  },
+  "ROLLOUT": {
+   "id": 205,
+   "name": "ROLLOUT"
+  },
+  "FALSE_SWIPE": {
+   "id": 206,
+   "name": "FALSE SWIPE"
+  },
+  "SWAGGER": {
+   "id": 207,
+   "name": "SWAGGER"
+  },
+  "MILK_DRINK": {
+   "id": 208,
+   "name": "MILK DRINK"
+  },
+  "SPARK": {
+   "id": 209,
+   "name": "SPARK"
+  },
+  "FURY_CUTTER": {
+   "id": 210,
+   "name": "FURY CUTTER"
+  },
+  "STEEL_WING": {
+   "id": 211,
+   "name": "STEEL WING"
+  },
+  "MEAN_LOOK": {
+   "id": 212,
+   "name": "MEAN LOOK"
+  },
+  "ATTRACT": {
+   "id": 213,
+   "name": "ATTRACT"
+  },
+  "SLEEP_TALK": {
+   "id": 214,
+   "name": "SLEEP TALK"
+  },
+  "HEAL_BELL": {
+   "id": 215,
+   "name": "HEAL BELL"
+  },
+  "RETURN": {
+   "id": 216,
+   "name": "RETURN"
+  },
+  "PRESENT": {
+   "id": 217,
+   "name": "PRESENT"
+  },
+  "FRUSTRATION": {
+   "id": 218,
+   "name": "FRUSTRATION"
+  },
+  "SAFEGUARD": {
+   "id": 219,
+   "name": "SAFEGUARD"
+  },
+  "PAIN_SPLIT": {
+   "id": 220,
+   "name": "PAIN SPLIT"
+  },
+  "SACRED_FIRE": {
+   "id": 221,
+   "name": "SACRED FIRE"
+  },
+  "MAGNITUDE": {
+   "id": 222,
+   "name": "MAGNITUDE"
+  },
+  "DYNAMIC_PUNCH": {
+   "id": 223,
+   "name": "DYNAMICPUNCH"
+  },
+  "MEGAHORN": {
+   "id": 224,
+   "name": "MEGAHORN"
+  },
+  "DRAGON_BREATH": {
+   "id": 225,
+   "name": "DRAGONBREATH"
+  },
+  "BATON_PASS": {
+   "id": 226,
+   "name": "BATON PASS"
+  },
+  "ENCORE": {
+   "id": 227,
+   "name": "ENCORE"
+  },
+  "PURSUIT": {
+   "id": 228,
+   "name": "PURSUIT"
+  },
+  "RAPID_SPIN": {
+   "id": 229,
+   "name": "RAPID SPIN"
+  },
+  "SWEET_SCENT": {
+   "id": 230,
+   "name": "SWEET SCENT"
+  },
+  "IRON_TAIL": {
+   "id": 231,
+   "name": "IRON TAIL"
+  },
+  "METAL_CLAW": {
+   "id": 232,
+   "name": "METAL CLAW"
+  },
+  "VITAL_THROW": {
+   "id": 233,
+   "name": "VITAL THROW"
+  },
+  "MORNING_SUN": {
+   "id": 234,
+   "name": "MORNING SUN"
+  },
+  "SYNTHESIS": {
+   "id": 235,
+   "name": "SYNTHESIS"
+  },
+  "MOONLIGHT": {
+   "id": 236,
+   "name": "MOONLIGHT"
+  },
+  "HIDDEN_POWER": {
+   "id": 237,
+   "name": "HIDDEN POWER"
+  },
+  "CROSS_CHOP": {
+   "id": 238,
+   "name": "CROSS CHOP"
+  },
+  "TWISTER": {
+   "id": 239,
+   "name": "TWISTER"
+  },
+  "RAIN_DANCE": {
+   "id": 240,
+   "name": "RAIN DANCE"
+  },
+  "SUNNY_DAY": {
+   "id": 241,
+   "name": "SUNNY DAY"
+  },
+  "CRUNCH": {
+   "id": 242,
+   "name": "CRUNCH"
+  },
+  "MIRROR_COAT": {
+   "id": 243,
+   "name": "MIRROR COAT"
+  },
+  "PSYCH_UP": {
+   "id": 244,
+   "name": "PSYCH UP"
+  },
+  "EXTREME_SPEED": {
+   "id": 245,
+   "name": "EXTREMESPEED"
+  },
+  "ANCIENT_POWER": {
+   "id": 246,
+   "name": "ANCIENTPOWER"
+  },
+  "SHADOW_BALL": {
+   "id": 247,
+   "name": "SHADOW BALL"
+  },
+  "FUTURE_SIGHT": {
+   "id": 248,
+   "name": "FUTURE SIGHT"
+  },
+  "ROCK_SMASH": {
+   "id": 249,
+   "name": "ROCK SMASH"
+  },
+  "WHIRLPOOL": {
+   "id": 250,
+   "name": "WHIRLPOOL"
+  },
+  "BEAT_UP": {
+   "id": 251,
+   "name": "BEAT UP"
+  },
+  "FAKE_OUT": {
+   "id": 252,
+   "name": "FAKE OUT"
+  },
+  "UPROAR": {
+   "id": 253,
+   "name": "UPROAR"
+  },
+  "STOCKPILE": {
+   "id": 254,
+   "name": "STOCKPILE"
+  },
+  "SPIT_UP": {
+   "id": 255,
+   "name": "SPIT UP"
+  },
+  "SWALLOW": {
+   "id": 256,
+   "name": "SWALLOW"
+  },
+  "HEAT_WAVE": {
+   "id": 257,
+   "name": "HEAT WAVE"
+  },
+  "HAIL": {
+   "id": 258,
+   "name": "HAIL"
+  },
+  "TORMENT": {
+   "id": 259,
+   "name": "TORMENT"
+  },
+  "FLATTER": {
+   "id": 260,
+   "name": "FLATTER"
+  },
+  "WILL_O_WISP": {
+   "id": 261,
+   "name": "WILL-O-WISP"
+  },
+  "MEMENTO": {
+   "id": 262,
+   "name": "MEMENTO"
+  },
+  "FACADE": {
+   "id": 263,
+   "name": "FACADE"
+  },
+  "FOCUS_PUNCH": {
+   "id": 264,
+   "name": "FOCUS PUNCH"
+  },
+  "SMELLING_SALT": {
+   "id": 265,
+   "name": "SMELLINGSALT"
+  },
+  "FOLLOW_ME": {
+   "id": 266,
+   "name": "FOLLOW ME"
+  },
+  "NATURE_POWER": {
+   "id": 267,
+   "name": "NATURE POWER"
+  },
+  "CHARGE": {
+   "id": 268,
+   "name": "CHARGE"
+  },
+  "TAUNT": {
+   "id": 269,
+   "name": "TAUNT"
+  },
+  "HELPING_HAND": {
+   "id": 270,
+   "name": "HELPING HAND"
+  },
+  "TRICK": {
+   "id": 271,
+   "name": "TRICK"
+  },
+  "ROLE_PLAY": {
+   "id": 272,
+   "name": "ROLE PLAY"
+  },
+  "WISH": {
+   "id": 273,
+   "name": "WISH"
+  },
+  "ASSIST": {
+   "id": 274,
+   "name": "ASSIST"
+  },
+  "INGRAIN": {
+   "id": 275,
+   "name": "INGRAIN"
+  },
+  "SUPERPOWER": {
+   "id": 276,
+   "name": "SUPERPOWER"
+  },
+  "MAGIC_COAT": {
+   "id": 277,
+   "name": "MAGIC COAT"
+  },
+  "RECYCLE": {
+   "id": 278,
+   "name": "RECYCLE"
+  },
+  "REVENGE": {
+   "id": 279,
+   "name": "REVENGE"
+  },
+  "BRICK_BREAK": {
+   "id": 280,
+   "name": "BRICK BREAK"
+  },
+  "YAWN": {
+   "id": 281,
+   "name": "YAWN"
+  },
+  "KNOCK_OFF": {
+   "id": 282,
+   "name": "KNOCK OFF"
+  },
+  "ENDEAVOR": {
+   "id": 283,
+   "name": "ENDEAVOR"
+  },
+  "ERUPTION": {
+   "id": 284,
+   "name": "ERUPTION"
+  },
+  "SKILL_SWAP": {
+   "id": 285,
+   "name": "SKILL SWAP"
+  },
+  "IMPRISON": {
+   "id": 286,
+   "name": "IMPRISON"
+  },
+  "REFRESH": {
+   "id": 287,
+   "name": "REFRESH"
+  },
+  "GRUDGE": {
+   "id": 288,
+   "name": "GRUDGE"
+  },
+  "SNATCH": {
+   "id": 289,
+   "name": "SNATCH"
+  },
+  "SECRET_POWER": {
+   "id": 290,
+   "name": "SECRET POWER"
+  },
+  "DIVE": {
+   "id": 291,
+   "name": "DIVE"
+  },
+  "ARM_THRUST": {
+   "id": 292,
+   "name": "ARM THRUST"
+  },
+  "CAMOUFLAGE": {
+   "id": 293,
+   "name": "CAMOUFLAGE"
+  },
+  "TAIL_GLOW": {
+   "id": 294,
+   "name": "TAIL GLOW"
+  },
+  "LUSTER_PURGE": {
+   "id": 295,
+   "name": "LUSTER PURGE"
+  },
+  "MIST_BALL": {
+   "id": 296,
+   "name": "MIST BALL"
+  },
+  "FEATHER_DANCE": {
+   "id": 297,
+   "name": "FEATHERDANCE"
+  },
+  "TEETER_DANCE": {
+   "id": 298,
+   "name": "TEETER DANCE"
+  },
+  "BLAZE_KICK": {
+   "id": 299,
+   "name": "BLAZE KICK"
+  },
+  "MUD_SPORT": {
+   "id": 300,
+   "name": "MUD SPORT"
+  },
+  "ICE_BALL": {
+   "id": 301,
+   "name": "ICE BALL"
+  },
+  "NEEDLE_ARM": {
+   "id": 302,
+   "name": "NEEDLE ARM"
+  },
+  "SLACK_OFF": {
+   "id": 303,
+   "name": "SLACK OFF"
+  },
+  "HYPER_VOICE": {
+   "id": 304,
+   "name": "HYPER VOICE"
+  },
+  "POISON_FANG": {
+   "id": 305,
+   "name": "POISON FANG"
+  },
+  "CRUSH_CLAW": {
+   "id": 306,
+   "name": "CRUSH CLAW"
+  },
+  "BLAST_BURN": {
+   "id": 307,
+   "name": "BLAST BURN"
+  },
+  "HYDRO_CANNON": {
+   "id": 308,
+   "name": "HYDRO CANNON"
+  },
+  "METEOR_MASH": {
+   "id": 309,
+   "name": "METEOR MASH"
+  },
+  "ASTONISH": {
+   "id": 310,
+   "name": "ASTONISH"
+  },
+  "WEATHER_BALL": {
+   "id": 311,
+   "name": "WEATHER BALL"
+  },
+  "AROMATHERAPY": {
+   "id": 312,
+   "name": "AROMATHERAPY"
+  },
+  "FAKE_TEARS": {
+   "id": 313,
+   "name": "FAKE TEARS"
+  },
+  "AIR_CUTTER": {
+   "id": 314,
+   "name": "AIR CUTTER"
+  },
+  "OVERHEAT": {
+   "id": 315,
+   "name": "OVERHEAT"
+  },
+  "ODOR_SLEUTH": {
+   "id": 316,
+   "name": "ODOR SLEUTH"
+  },
+  "ROCK_TOMB": {
+   "id": 317,
+   "name": "ROCK TOMB"
+  },
+  "SILVER_WIND": {
+   "id": 318,
+   "name": "SILVER WIND"
+  },
+  "METAL_SOUND": {
+   "id": 319,
+   "name": "METAL SOUND"
+  },
+  "GRASS_WHISTLE": {
+   "id": 320,
+   "name": "GRASSWHISTLE"
+  },
+  "TICKLE": {
+   "id": 321,
+   "name": "TICKLE"
+  },
+  "COSMIC_POWER": {
+   "id": 322,
+   "name": "COSMIC POWER"
+  },
+  "WATER_SPOUT": {
+   "id": 323,
+   "name": "WATER SPOUT"
+  },
+  "SIGNAL_BEAM": {
+   "id": 324,
+   "name": "SIGNAL BEAM"
+  },
+  "SHADOW_PUNCH": {
+   "id": 325,
+   "name": "SHADOW PUNCH"
+  },
+  "EXTRASENSORY": {
+   "id": 326,
+   "name": "EXTRASENSORY"
+  },
+  "SKY_UPPERCUT": {
+   "id": 327,
+   "name": "SKY UPPERCUT"
+  },
+  "SAND_TOMB": {
+   "id": 328,
+   "name": "SAND TOMB"
+  },
+  "SHEER_COLD": {
+   "id": 329,
+   "name": "SHEER COLD"
+  },
+  "MUDDY_WATER": {
+   "id": 330,
+   "name": "MUDDY WATER"
+  },
+  "BULLET_SEED": {
+   "id": 331,
+   "name": "BULLET SEED"
+  },
+  "AERIAL_ACE": {
+   "id": 332,
+   "name": "AERIAL ACE"
+  },
+  "ICICLE_SPEAR": {
+   "id": 333,
+   "name": "ICICLE SPEAR"
+  },
+  "IRON_DEFENSE": {
+   "id": 334,
+   "name": "IRON DEFENSE"
+  },
+  "BLOCK": {
+   "id": 335,
+   "name": "BLOCK"
+  },
+  "HOWL": {
+   "id": 336,
+   "name": "HOWL"
+  },
+  "DRAGON_CLAW": {
+   "id": 337,
+   "name": "DRAGON CLAW"
+  },
+  "FRENZY_PLANT": {
+   "id": 338,
+   "name": "FRENZY PLANT"
+  },
+  "BULK_UP": {
+   "id": 339,
+   "name": "BULK UP"
+  },
+  "BOUNCE": {
+   "id": 340,
+   "name": "BOUNCE"
+  },
+  "MUD_SHOT": {
+   "id": 341,
+   "name": "MUD SHOT"
+  },
+  "POISON_TAIL": {
+   "id": 342,
+   "name": "POISON TAIL"
+  },
+  "COVET": {
+   "id": 343,
+   "name": "COVET"
+  },
+  "VOLT_TACKLE": {
+   "id": 344,
+   "name": "VOLT TACKLE"
+  },
+  "MAGICAL_LEAF": {
+   "id": 345,
+   "name": "MAGICAL LEAF"
+  },
+  "WATER_SPORT": {
+   "id": 346,
+   "name": "WATER SPORT"
+  },
+  "CALM_MIND": {
+   "id": 347,
+   "name": "CALM MIND"
+  },
+  "LEAF_BLADE": {
+   "id": 348,
+   "name": "LEAF BLADE"
+  },
+  "DRAGON_DANCE": {
+   "id": 349,
+   "name": "DRAGON DANCE"
+  },
+  "ROCK_BLAST": {
+   "id": 350,
+   "name": "ROCK BLAST"
+  },
+  "SHOCK_WAVE": {
+   "id": 351,
+   "name": "SHOCK WAVE"
+  },
+  "WATER_PULSE": {
+   "id": 352,
+   "name": "WATER PULSE"
+  },
+  "DOOM_DESIRE": {
+   "id": 353,
+   "name": "DOOM DESIRE"
+  },
+  "PSYCHO_BOOST": {
+   "id": 354,
+   "name": "PSYCHO BOOST"
+  }
+ },
+ "items": {
+  "NONE": {
+   "id": 0,
+   "name": "????????",
+   "price": 0
+  },
+  "MASTER_BALL": {
+   "id": 1,
+   "name": "MASTER BALL",
+   "price": 0
+  },
+  "ULTRA_BALL": {
+   "id": 2,
+   "name": "ULTRA BALL",
+   "price": 1200
+  },
+  "GREAT_BALL": {
+   "id": 3,
+   "name": "GREAT BALL",
+   "price": 600
+  },
+  "POKE_BALL": {
+   "id": 4,
+   "name": "POKé BALL",
+   "price": 200
+  },
+  "SAFARI_BALL": {
+   "id": 5,
+   "name": "SAFARI BALL",
+   "price": 0
+  },
+  "NET_BALL": {
+   "id": 6,
+   "name": "NET BALL",
+   "price": 1000
+  },
+  "DIVE_BALL": {
+   "id": 7,
+   "name": "DIVE BALL",
+   "price": 1000
+  },
+  "NEST_BALL": {
+   "id": 8,
+   "name": "NEST BALL",
+   "price": 1000
+  },
+  "REPEAT_BALL": {
+   "id": 9,
+   "name": "REPEAT BALL",
+   "price": 1000
+  },
+  "TIMER_BALL": {
+   "id": 10,
+   "name": "TIMER BALL",
+   "price": 1000
+  },
+  "LUXURY_BALL": {
+   "id": 11,
+   "name": "LUXURY BALL",
+   "price": 1000
+  },
+  "PREMIER_BALL": {
+   "id": 12,
+   "name": "PREMIER BALL",
+   "price": 200
+  },
+  "POTION": {
+   "id": 13,
+   "name": "POTION",
+   "price": 300
+  },
+  "ANTIDOTE": {
+   "id": 14,
+   "name": "ANTIDOTE",
+   "price": 100
+  },
+  "BURN_HEAL": {
+   "id": 15,
+   "name": "BURN HEAL",
+   "price": 250
+  },
+  "ICE_HEAL": {
+   "id": 16,
+   "name": "ICE HEAL",
+   "price": 250
+  },
+  "AWAKENING": {
+   "id": 17,
+   "name": "AWAKENING",
+   "price": 250
+  },
+  "PARALYZE_HEAL": {
+   "id": 18,
+   "name": "PARLYZ HEAL",
+   "price": 200
+  },
+  "FULL_RESTORE": {
+   "id": 19,
+   "name": "FULL RESTORE",
+   "price": 3000
+  },
+  "MAX_POTION": {
+   "id": 20,
+   "name": "MAX POTION",
+   "price": 2500
+  },
+  "HYPER_POTION": {
+   "id": 21,
+   "name": "HYPER POTION",
+   "price": 1200
+  },
+  "SUPER_POTION": {
+   "id": 22,
+   "name": "SUPER POTION",
+   "price": 700
+  },
+  "FULL_HEAL": {
+   "id": 23,
+   "name": "FULL HEAL",
+   "price": 600
+  },
+  "REVIVE": {
+   "id": 24,
+   "name": "REVIVE",
+   "price": 1500
+  },
+  "MAX_REVIVE": {
+   "id": 25,
+   "name": "MAX REVIVE",
+   "price": 4000
+  },
+  "FRESH_WATER": {
+   "id": 26,
+   "name": "FRESH WATER",
+   "price": 200
+  },
+  "SODA_POP": {
+   "id": 27,
+   "name": "SODA POP",
+   "price": 300
+  },
+  "LEMONADE": {
+   "id": 28,
+   "name": "LEMONADE",
+   "price": 350
+  },
+  "MOOMOO_MILK": {
+   "id": 29,
+   "name": "MOOMOO MILK",
+   "price": 500
+  },
+  "ENERGY_POWDER": {
+   "id": 30,
+   "name": "ENERGYPOWDER",
+   "price": 500
+  },
+  "ENERGY_ROOT": {
+   "id": 31,
+   "name": "ENERGY ROOT",
+   "price": 800
+  },
+  "HEAL_POWDER": {
+   "id": 32,
+   "name": "HEAL POWDER",
+   "price": 450
+  },
+  "REVIVAL_HERB": {
+   "id": 33,
+   "name": "REVIVAL HERB",
+   "price": 2800
+  },
+  "ETHER": {
+   "id": 34,
+   "name": "ETHER",
+   "price": 1200
+  },
+  "MAX_ETHER": {
+   "id": 35,
+   "name": "MAX ETHER",
+   "price": 2000
+  },
+  "ELIXIR": {
+   "id": 36,
+   "name": "ELIXIR",
+   "price": 3000
+  },
+  "MAX_ELIXIR": {
+   "id": 37,
+   "name": "MAX ELIXIR",
+   "price": 4500
+  },
+  "LAVA_COOKIE": {
+   "id": 38,
+   "name": "LAVA COOKIE",
+   "price": 200
+  },
+  "BLUE_FLUTE": {
+   "id": 39,
+   "name": "BLUE FLUTE",
+   "price": 100
+  },
+  "YELLOW_FLUTE": {
+   "id": 40,
+   "name": "YELLOW FLUTE",
+   "price": 200
+  },
+  "RED_FLUTE": {
+   "id": 41,
+   "name": "RED FLUTE",
+   "price": 300
+  },
+  "BLACK_FLUTE": {
+   "id": 42,
+   "name": "BLACK FLUTE",
+   "price": 400
+  },
+  "WHITE_FLUTE": {
+   "id": 43,
+   "name": "WHITE FLUTE",
+   "price": 500
+  },
+  "BERRY_JUICE": {
+   "id": 44,
+   "name": "BERRY JUICE",
+   "price": 100
+  },
+  "SACRED_ASH": {
+   "id": 45,
+   "name": "SACRED ASH",
+   "price": 200
+  },
+  "SHOAL_SALT": {
+   "id": 46,
+   "name": "SHOAL SALT",
+   "price": 20
+  },
+  "SHOAL_SHELL": {
+   "id": 47,
+   "name": "SHOAL SHELL",
+   "price": 20
+  },
+  "RED_SHARD": {
+   "id": 48,
+   "name": "RED SHARD",
+   "price": 200
+  },
+  "BLUE_SHARD": {
+   "id": 49,
+   "name": "BLUE SHARD",
+   "price": 200
+  },
+  "YELLOW_SHARD": {
+   "id": 50,
+   "name": "YELLOW SHARD",
+   "price": 200
+  },
+  "GREEN_SHARD": {
+   "id": 51,
+   "name": "GREEN SHARD",
+   "price": 200
+  },
+  "HP_UP": {
+   "id": 63,
+   "name": "HP UP",
+   "price": 9800
+  },
+  "PROTEIN": {
+   "id": 64,
+   "name": "PROTEIN",
+   "price": 9800
+  },
+  "IRON": {
+   "id": 65,
+   "name": "IRON",
+   "price": 9800
+  },
+  "CARBOS": {
+   "id": 66,
+   "name": "CARBOS",
+   "price": 9800
+  },
+  "CALCIUM": {
+   "id": 67,
+   "name": "CALCIUM",
+   "price": 9800
+  },
+  "RARE_CANDY": {
+   "id": 68,
+   "name": "RARE CANDY",
+   "price": 4800
+  },
+  "PP_UP": {
+   "id": 69,
+   "name": "PP UP",
+   "price": 9800
+  },
+  "ZINC": {
+   "id": 70,
+   "name": "ZINC",
+   "price": 9800
+  },
+  "PP_MAX": {
+   "id": 71,
+   "name": "PP MAX",
+   "price": 9800
+  },
+  "GUARD_SPEC": {
+   "id": 73,
+   "name": "GUARD SPEC.",
+   "price": 700
+  },
+  "DIRE_HIT": {
+   "id": 74,
+   "name": "DIRE HIT",
+   "price": 650
+  },
+  "X_ATTACK": {
+   "id": 75,
+   "name": "X ATTACK",
+   "price": 500
+  },
+  "X_DEFEND": {
+   "id": 76,
+   "name": "X DEFEND",
+   "price": 550
+  },
+  "X_SPEED": {
+   "id": 77,
+   "name": "X SPEED",
+   "price": 350
+  },
+  "X_ACCURACY": {
+   "id": 78,
+   "name": "X ACCURACY",
+   "price": 950
+  },
+  "X_SPECIAL": {
+   "id": 79,
+   "name": "X SPECIAL",
+   "price": 350
+  },
+  "POKE_DOLL": {
+   "id": 80,
+   "name": "POKé DOLL",
+   "price": 1000
+  },
+  "FLUFFY_TAIL": {
+   "id": 81,
+   "name": "FLUFFY TAIL",
+   "price": 1000
+  },
+  "SUPER_REPEL": {
+   "id": 83,
+   "name": "SUPER REPEL",
+   "price": 500
+  },
+  "MAX_REPEL": {
+   "id": 84,
+   "name": "MAX REPEL",
+   "price": 700
+  },
+  "ESCAPE_ROPE": {
+   "id": 85,
+   "name": "ESCAPE ROPE",
+   "price": 550
+  },
+  "REPEL": {
+   "id": 86,
+   "name": "REPEL",
+   "price": 350
+  },
+  "SUN_STONE": {
+   "id": 93,
+   "name": "SUN STONE",
+   "price": 2100
+  },
+  "MOON_STONE": {
+   "id": 94,
+   "name": "MOON STONE",
+   "price": 0
+  },
+  "FIRE_STONE": {
+   "id": 95,
+   "name": "FIRE STONE",
+   "price": 2100
+  },
+  "THUNDER_STONE": {
+   "id": 96,
+   "name": "THUNDERSTONE",
+   "price": 2100
+  },
+  "WATER_STONE": {
+   "id": 97,
+   "name": "WATER STONE",
+   "price": 2100
+  },
+  "LEAF_STONE": {
+   "id": 98,
+   "name": "LEAF STONE",
+   "price": 2100
+  },
+  "TINY_MUSHROOM": {
+   "id": 103,
+   "name": "TINYMUSHROOM",
+   "price": 500
+  },
+  "BIG_MUSHROOM": {
+   "id": 104,
+   "name": "BIG MUSHROOM",
+   "price": 5000
+  },
+  "PEARL": {
+   "id": 106,
+   "name": "PEARL",
+   "price": 1400
+  },
+  "BIG_PEARL": {
+   "id": 107,
+   "name": "BIG PEARL",
+   "price": 7500
+  },
+  "STARDUST": {
+   "id": 108,
+   "name": "STARDUST",
+   "price": 2000
+  },
+  "STAR_PIECE": {
+   "id": 109,
+   "name": "STAR PIECE",
+   "price": 9800
+  },
+  "NUGGET": {
+   "id": 110,
+   "name": "NUGGET",
+   "price": 10000
+  },
+  "HEART_SCALE": {
+   "id": 111,
+   "name": "HEART SCALE",
+   "price": 100
+  },
+  "ORANGE_MAIL": {
+   "id": 121,
+   "name": "ORANGE MAIL",
+   "price": 50
+  },
+  "HARBOR_MAIL": {
+   "id": 122,
+   "name": "HARBOR MAIL",
+   "price": 50
+  },
+  "GLITTER_MAIL": {
+   "id": 123,
+   "name": "GLITTER MAIL",
+   "price": 50
+  },
+  "MECH_MAIL": {
+   "id": 124,
+   "name": "MECH MAIL",
+   "price": 50
+  },
+  "WOOD_MAIL": {
+   "id": 125,
+   "name": "WOOD MAIL",
+   "price": 50
+  },
+  "WAVE_MAIL": {
+   "id": 126,
+   "name": "WAVE MAIL",
+   "price": 50
+  },
+  "BEAD_MAIL": {
+   "id": 127,
+   "name": "BEAD MAIL",
+   "price": 50
+  },
+  "SHADOW_MAIL": {
+   "id": 128,
+   "name": "SHADOW MAIL",
+   "price": 50
+  },
+  "TROPIC_MAIL": {
+   "id": 129,
+   "name": "TROPIC MAIL",
+   "price": 50
+  },
+  "DREAM_MAIL": {
+   "id": 130,
+   "name": "DREAM MAIL",
+   "price": 50
+  },
+  "FAB_MAIL": {
+   "id": 131,
+   "name": "FAB MAIL",
+   "price": 50
+  },
+  "RETRO_MAIL": {
+   "id": 132,
+   "name": "RETRO MAIL",
+   "price": 0
+  },
+  "CHERI_BERRY": {
+   "id": 133,
+   "name": "CHERI BERRY",
+   "price": 20
+  },
+  "CHESTO_BERRY": {
+   "id": 134,
+   "name": "CHESTO BERRY",
+   "price": 20
+  },
+  "PECHA_BERRY": {
+   "id": 135,
+   "name": "PECHA BERRY",
+   "price": 20
+  },
+  "RAWST_BERRY": {
+   "id": 136,
+   "name": "RAWST BERRY",
+   "price": 20
+  },
+  "ASPEAR_BERRY": {
+   "id": 137,
+   "name": "ASPEAR BERRY",
+   "price": 20
+  },
+  "LEPPA_BERRY": {
+   "id": 138,
+   "name": "LEPPA BERRY",
+   "price": 20
+  },
+  "ORAN_BERRY": {
+   "id": 139,
+   "name": "ORAN BERRY",
+   "price": 20
+  },
+  "PERSIM_BERRY": {
+   "id": 140,
+   "name": "PERSIM BERRY",
+   "price": 20
+  },
+  "LUM_BERRY": {
+   "id": 141,
+   "name": "LUM BERRY",
+   "price": 20
+  },
+  "SITRUS_BERRY": {
+   "id": 142,
+   "name": "SITRUS BERRY",
+   "price": 20
+  },
+  "FIGY_BERRY": {
+   "id": 143,
+   "name": "FIGY BERRY",
+   "price": 20
+  },
+  "WIKI_BERRY": {
+   "id": 144,
+   "name": "WIKI BERRY",
+   "price": 20
+  },
+  "MAGO_BERRY": {
+   "id": 145,
+   "name": "MAGO BERRY",
+   "price": 20
+  },
+  "AGUAV_BERRY": {
+   "id": 146,
+   "name": "AGUAV BERRY",
+   "price": 20
+  },
+  "IAPAPA_BERRY": {
+   "id": 147,
+   "name": "IAPAPA BERRY",
+   "price": 20
+  },
+  "RAZZ_BERRY": {
+   "id": 148,
+   "name": "RAZZ BERRY",
+   "price": 20
+  },
+  "BLUK_BERRY": {
+   "id": 149,
+   "name": "BLUK BERRY",
+   "price": 20
+  },
+  "NANAB_BERRY": {
+   "id": 150,
+   "name": "NANAB BERRY",
+   "price": 20
+  },
+  "WEPEAR_BERRY": {
+   "id": 151,
+   "name": "WEPEAR BERRY",
+   "price": 20
+  },
+  "PINAP_BERRY": {
+   "id": 152,
+   "name": "PINAP BERRY",
+   "price": 20
+  },
+  "POMEG_BERRY": {
+   "id": 153,
+   "name": "POMEG BERRY",
+   "price": 20
+  },
+  "KELPSY_BERRY": {
+   "id": 154,
+   "name": "KELPSY BERRY",
+   "price": 20
+  },
+  "QUALOT_BERRY": {
+   "id": 155,
+   "name": "QUALOT BERRY",
+   "price": 20
+  },
+  "HONDEW_BERRY": {
+   "id": 156,
+   "name": "HONDEW BERRY",
+   "price": 20
+  },
+  "GREPA_BERRY": {
+   "id": 157,
+   "name": "GREPA BERRY",
+   "price": 20
+  },
+  "TAMATO_BERRY": {
+   "id": 158,
+   "name": "TAMATO BERRY",
+   "price": 20
+  },
+  "CORNN_BERRY": {
+   "id": 159,
+   "name": "CORNN BERRY",
+   "price": 20
+  },
+  "MAGOST_BERRY": {
+   "id": 160,
+   "name": "MAGOST BERRY",
+   "price": 20
+  },
+  "RABUTA_BERRY": {
+   "id": 161,
+   "name": "RABUTA BERRY",
+   "price": 20
+  },
+  "NOMEL_BERRY": {
+   "id": 162,
+   "name": "NOMEL BERRY",
+   "price": 20
+  },
+  "SPELON_BERRY": {
+   "id": 163,
+   "name": "SPELON BERRY",
+   "price": 20
+  },
+  "PAMTRE_BERRY": {
+   "id": 164,
+   "name": "PAMTRE BERRY",
+   "price": 20
+  },
+  "WATMEL_BERRY": {
+   "id": 165,
+   "name": "WATMEL BERRY",
+   "price": 20
+  },
+  "DURIN_BERRY": {
+   "id": 166,
+   "name": "DURIN BERRY",
+   "price": 20
+  },
+  "BELUE_BERRY": {
+   "id": 167,
+   "name": "BELUE BERRY",
+   "price": 20
+  },
+  "LIECHI_BERRY": {
+   "id": 168,
+   "name": "LIECHI BERRY",
+   "price": 20
+  },
+  "GANLON_BERRY": {
+   "id": 169,
+   "name": "GANLON BERRY",
+   "price": 20
+  },
+  "SALAC_BERRY": {
+   "id": 170,
+   "name": "SALAC BERRY",
+   "price": 20
+  },
+  "PETAYA_BERRY": {
+   "id": 171,
+   "name": "PETAYA BERRY",
+   "price": 20
+  },
+  "APICOT_BERRY": {
+   "id": 172,
+   "name": "APICOT BERRY",
+   "price": 20
+  },
+  "LANSAT_BERRY": {
+   "id": 173,
+   "name": "LANSAT BERRY",
+   "price": 20
+  },
+  "STARF_BERRY": {
+   "id": 174,
+   "name": "STARF BERRY",
+   "price": 20
+  },
+  "ENIGMA_BERRY": {
+   "id": 175,
+   "name": "ENIGMA BERRY",
+   "price": 20
+  },
+  "BRIGHT_POWDER": {
+   "id": 179,
+   "name": "BRIGHTPOWDER",
+   "price": 10
+  },
+  "WHITE_HERB": {
+   "id": 180,
+   "name": "WHITE HERB",
+   "price": 100
+  },
+  "MACHO_BRACE": {
+   "id": 181,
+   "name": "MACHO BRACE",
+   "price": 3000
+  },
+  "EXP_SHARE": {
+   "id": 182,
+   "name": "EXP. SHARE",
+   "price": 3000
+  },
+  "QUICK_CLAW": {
+   "id": 183,
+   "name": "QUICK CLAW",
+   "price": 100
+  },
+  "SOOTHE_BELL": {
+   "id": 184,
+   "name": "SOOTHE BELL",
+   "price": 100
+  },
+  "MENTAL_HERB": {
+   "id": 185,
+   "name": "MENTAL HERB",
+   "price": 100
+  },
+  "CHOICE_BAND": {
+   "id": 186,
+   "name": "CHOICE BAND",
+   "price": 100
+  },
+  "KINGS_ROCK": {
+   "id": 187,
+   "name": "KING'S ROCK",
+   "price": 100
+  },
+  "SILVER_POWDER": {
+   "id": 188,
+   "name": "SILVERPOWDER",
+   "price": 100
+  },
+  "AMULET_COIN": {
+   "id": 189,
+   "name": "AMULET COIN",
+   "price": 100
+  },
+  "CLEANSE_TAG": {
+   "id": 190,
+   "name": "CLEANSE TAG",
+   "price": 200
+  },
+  "SOUL_DEW": {
+   "id": 191,
+   "name": "SOUL DEW",
+   "price": 200
+  },
+  "DEEP_SEA_TOOTH": {
+   "id": 192,
+   "name": "DEEPSEATOOTH",
+   "price": 200
+  },
+  "DEEP_SEA_SCALE": {
+   "id": 193,
+   "name": "DEEPSEASCALE",
+   "price": 200
+  },
+  "SMOKE_BALL": {
+   "id": 194,
+   "name": "SMOKE BALL",
+   "price": 200
+  },
+  "EVERSTONE": {
+   "id": 195,
+   "name": "EVERSTONE",
+   "price": 200
+  },
+  "FOCUS_BAND": {
+   "id": 196,
+   "name": "FOCUS BAND",
+   "price": 200
+  },
+  "LUCKY_EGG": {
+   "id": 197,
+   "name": "LUCKY EGG",
+   "price": 200
+  },
+  "SCOPE_LENS": {
+   "id": 198,
+   "name": "SCOPE LENS",
+   "price": 200
+  },
+  "METAL_COAT": {
+   "id": 199,
+   "name": "METAL COAT",
+   "price": 100
+  },
+  "LEFTOVERS": {
+   "id": 200,
+   "name": "LEFTOVERS",
+   "price": 200
+  },
+  "DRAGON_SCALE": {
+   "id": 201,
+   "name": "DRAGON SCALE",
+   "price": 2100
+  },
+  "LIGHT_BALL": {
+   "id": 202,
+   "name": "LIGHT BALL",
+   "price": 100
+  },
+  "SOFT_SAND": {
+   "id": 203,
+   "name": "SOFT SAND",
+   "price": 100
+  },
+  "HARD_STONE": {
+   "id": 204,
+   "name": "HARD STONE",
+   "price": 100
+  },
+  "MIRACLE_SEED": {
+   "id": 205,
+   "name": "MIRACLE SEED",
+   "price": 100
+  },
+  "BLACK_GLASSES": {
+   "id": 206,
+   "name": "BLACKGLASSES",
+   "price": 100
+  },
+  "BLACK_BELT": {
+   "id": 207,
+   "name": "BLACK BELT",
+   "price": 100
+  },
+  "MAGNET": {
+   "id": 208,
+   "name": "MAGNET",
+   "price": 100
+  },
+  "MYSTIC_WATER": {
+   "id": 209,
+   "name": "MYSTIC WATER",
+   "price": 100
+  },
+  "SHARP_BEAK": {
+   "id": 210,
+   "name": "SHARP BEAK",
+   "price": 100
+  },
+  "POISON_BARB": {
+   "id": 211,
+   "name": "POISON BARB",
+   "price": 100
+  },
+  "NEVER_MELT_ICE": {
+   "id": 212,
+   "name": "NEVERMELTICE",
+   "price": 100
+  },
+  "SPELL_TAG": {
+   "id": 213,
+   "name": "SPELL TAG",
+   "price": 100
+  },
+  "TWISTED_SPOON": {
+   "id": 214,
+   "name": "TWISTEDSPOON",
+   "price": 100
+  },
+  "CHARCOAL": {
+   "id": 215,
+   "name": "CHARCOAL",
+   "price": 9800
+  },
+  "DRAGON_FANG": {
+   "id": 216,
+   "name": "DRAGON FANG",
+   "price": 100
+  },
+  "SILK_SCARF": {
+   "id": 217,
+   "name": "SILK SCARF",
+   "price": 100
+  },
+  "UP_GRADE": {
+   "id": 218,
+   "name": "UP-GRADE",
+   "price": 2100
+  },
+  "SHELL_BELL": {
+   "id": 219,
+   "name": "SHELL BELL",
+   "price": 200
+  },
+  "SEA_INCENSE": {
+   "id": 220,
+   "name": "SEA INCENSE",
+   "price": 9600
+  },
+  "LAX_INCENSE": {
+   "id": 221,
+   "name": "LAX INCENSE",
+   "price": 9600
+  },
+  "LUCKY_PUNCH": {
+   "id": 222,
+   "name": "LUCKY PUNCH",
+   "price": 10
+  },
+  "METAL_POWDER": {
+   "id": 223,
+   "name": "METAL POWDER",
+   "price": 10
+  },
+  "THICK_CLUB": {
+   "id": 224,
+   "name": "THICK CLUB",
+   "price": 500
+  },
+  "STICK": {
+   "id": 225,
+   "name": "STICK",
+   "price": 200
+  },
+  "RED_SCARF": {
+   "id": 254,
+   "name": "RED SCARF",
+   "price": 100
+  },
+  "BLUE_SCARF": {
+   "id": 255,
+   "name": "BLUE SCARF",
+   "price": 100
+  },
+  "PINK_SCARF": {
+   "id": 256,
+   "name": "PINK SCARF",
+   "price": 100
+  },
+  "GREEN_SCARF": {
+   "id": 257,
+   "name": "GREEN SCARF",
+   "price": 100
+  },
+  "YELLOW_SCARF": {
+   "id": 258,
+   "name": "YELLOW SCARF",
+   "price": 100
+  },
+  "MACH_BIKE": {
+   "id": 259,
+   "name": "MACH BIKE",
+   "price": 0
+  },
+  "COIN_CASE": {
+   "id": 260,
+   "name": "COIN CASE",
+   "price": 0
+  },
+  "ITEMFINDER": {
+   "id": 261,
+   "name": "ITEMFINDER",
+   "price": 0
+  },
+  "OLD_ROD": {
+   "id": 262,
+   "name": "OLD ROD",
+   "price": 0
+  },
+  "GOOD_ROD": {
+   "id": 263,
+   "name": "GOOD ROD",
+   "price": 0
+  },
+  "SUPER_ROD": {
+   "id": 264,
+   "name": "SUPER ROD",
+   "price": 0
+  },
+  "SS_TICKET": {
+   "id": 265,
+   "name": "S.S. TICKET",
+   "price": 0
+  },
+  "CONTEST_PASS": {
+   "id": 266,
+   "name": "CONTEST PASS",
+   "price": 0
+  },
+  "WAILMER_PAIL": {
+   "id": 268,
+   "name": "WAILMER PAIL",
+   "price": 0
+  },
+  "DEVON_GOODS": {
+   "id": 269,
+   "name": "DEVON GOODS",
+   "price": 0
+  },
+  "SOOT_SACK": {
+   "id": 270,
+   "name": "SOOT SACK",
+   "price": 0
+  },
+  "BASEMENT_KEY": {
+   "id": 271,
+   "name": "BASEMENT KEY",
+   "price": 0
+  },
+  "ACRO_BIKE": {
+   "id": 272,
+   "name": "ACRO BIKE",
+   "price": 0
+  },
+  "POKEBLOCK_CASE": {
+   "id": 273,
+   "name": "{POKEBLOCK} CASE",
+   "price": 0
+  },
+  "LETTER": {
+   "id": 274,
+   "name": "LETTER",
+   "price": 0
+  },
+  "EON_TICKET": {
+   "id": 275,
+   "name": "EON TICKET",
+   "price": 0
+  },
+  "RED_ORB": {
+   "id": 276,
+   "name": "RED ORB",
+   "price": 0
+  },
+  "BLUE_ORB": {
+   "id": 277,
+   "name": "BLUE ORB",
+   "price": 0
+  },
+  "SCANNER": {
+   "id": 278,
+   "name": "SCANNER",
+   "price": 0
+  },
+  "GO_GOGGLES": {
+   "id": 279,
+   "name": "GO-GOGGLES",
+   "price": 0
+  },
+  "METEORITE": {
+   "id": 280,
+   "name": "METEORITE",
+   "price": 0
+  },
+  "ROOM_1_KEY": {
+   "id": 281,
+   "name": "RM. 1 KEY",
+   "price": 0
+  },
+  "ROOM_2_KEY": {
+   "id": 282,
+   "name": "RM. 2 KEY",
+   "price": 0
+  },
+  "ROOM_4_KEY": {
+   "id": 283,
+   "name": "RM. 4 KEY",
+   "price": 0
+  },
+  "ROOM_6_KEY": {
+   "id": 284,
+   "name": "RM. 6 KEY",
+   "price": 0
+  },
+  "STORAGE_KEY": {
+   "id": 285,
+   "name": "STORAGE KEY",
+   "price": 0
+  },
+  "ROOT_FOSSIL": {
+   "id": 286,
+   "name": "ROOT FOSSIL",
+   "price": 0
+  },
+  "CLAW_FOSSIL": {
+   "id": 287,
+   "name": "CLAW FOSSIL",
+   "price": 0
+  },
+  "DEVON_SCOPE": {
+   "id": 288,
+   "name": "DEVON SCOPE",
+   "price": 0
+  },
+  "TM01": {
+   "id": 289,
+   "name": "TM01",
+   "price": 3000
+  },
+  "TM02": {
+   "id": 290,
+   "name": "TM02",
+   "price": 3000
+  },
+  "TM03": {
+   "id": 291,
+   "name": "TM03",
+   "price": 3000
+  },
+  "TM04": {
+   "id": 292,
+   "name": "TM04",
+   "price": 3000
+  },
+  "TM05": {
+   "id": 293,
+   "name": "TM05",
+   "price": 1000
+  },
+  "TM06": {
+   "id": 294,
+   "name": "TM06",
+   "price": 3000
+  },
+  "TM07": {
+   "id": 295,
+   "name": "TM07",
+   "price": 3000
+  },
+  "TM08": {
+   "id": 296,
+   "name": "TM08",
+   "price": 3000
+  },
+  "TM09": {
+   "id": 297,
+   "name": "TM09",
+   "price": 3000
+  },
+  "TM10": {
+   "id": 298,
+   "name": "TM10",
+   "price": 3000
+  },
+  "TM11": {
+   "id": 299,
+   "name": "TM11",
+   "price": 2000
+  },
+  "TM12": {
+   "id": 300,
+   "name": "TM12",
+   "price": 3000
+  },
+  "TM13": {
+   "id": 301,
+   "name": "TM13",
+   "price": 3000
+  },
+  "TM14": {
+   "id": 302,
+   "name": "TM14",
+   "price": 5500
+  },
+  "TM15": {
+   "id": 303,
+   "name": "TM15",
+   "price": 7500
+  },
+  "TM16": {
+   "id": 304,
+   "name": "TM16",
+   "price": 3000
+  },
+  "TM17": {
+   "id": 305,
+   "name": "TM17",
+   "price": 3000
+  },
+  "TM18": {
+   "id": 306,
+   "name": "TM18",
+   "price": 2000
+  },
+  "TM19": {
+   "id": 307,
+   "name": "TM19",
+   "price": 3000
+  },
+  "TM20": {
+   "id": 308,
+   "name": "TM20",
+   "price": 3000
+  },
+  "TM21": {
+   "id": 309,
+   "name": "TM21",
+   "price": 1000
+  },
+  "TM22": {
+   "id": 310,
+   "name": "TM22",
+   "price": 3000
+  },
+  "TM23": {
+   "id": 311,
+   "name": "TM23",
+   "price": 3000
+  },
+  "TM24": {
+   "id": 312,
+   "name": "TM24",
+   "price": 3000
+  },
+  "TM25": {
+   "id": 313,
+   "name": "TM25",
+   "price": 5500
+  },
+  "TM26": {
+   "id": 314,
+   "name": "TM26",
+   "price": 3000
+  },
+  "TM27": {
+   "id": 315,
+   "name": "TM27",
+   "price": 1000
+  },
+  "TM28": {
+   "id": 316,
+   "name": "TM28",
+   "price": 2000
+  },
+  "TM29": {
+   "id": 317,
+   "name": "TM29",
+   "price": 2000
+  },
+  "TM30": {
+   "id": 318,
+   "name": "TM30",
+   "price": 3000
+  },
+  "TM31": {
+   "id": 319,
+   "name": "TM31",
+   "price": 3000
+  },
+  "TM32": {
+   "id": 320,
+   "name": "TM32",
+   "price": 2000
+  },
+  "TM33": {
+   "id": 321,
+   "name": "TM33",
+   "price": 3000
+  },
+  "TM34": {
+   "id": 322,
+   "name": "TM34",
+   "price": 3000
+  },
+  "TM35": {
+   "id": 323,
+   "name": "TM35",
+   "price": 3000
+  },
+  "TM36": {
+   "id": 324,
+   "name": "TM36",
+   "price": 1000
+  },
+  "TM37": {
+   "id": 325,
+   "name": "TM37",
+   "price": 2000
+  },
+  "TM38": {
+   "id": 326,
+   "name": "TM38",
+   "price": 5500
+  },
+  "TM39": {
+   "id": 327,
+   "name": "TM39",
+   "price": 3000
+  },
+  "TM40": {
+   "id": 328,
+   "name": "TM40",
+   "price": 3000
+  },
+  "TM41": {
+   "id": 329,
+   "name": "TM41",
+   "price": 3000
+  },
+  "TM42": {
+   "id": 330,
+   "name": "TM42",
+   "price": 3000
+  },
+  "TM43": {
+   "id": 331,
+   "name": "TM43",
+   "price": 3000
+  },
+  "TM44": {
+   "id": 332,
+   "name": "TM44",
+   "price": 3000
+  },
+  "TM45": {
+   "id": 333,
+   "name": "TM45",
+   "price": 3000
+  },
+  "TM46": {
+   "id": 334,
+   "name": "TM46",
+   "price": 3000
+  },
+  "TM47": {
+   "id": 335,
+   "name": "TM47",
+   "price": 3000
+  },
+  "TM48": {
+   "id": 336,
+   "name": "TM48",
+   "price": 3000
+  },
+  "TM49": {
+   "id": 337,
+   "name": "TM49",
+   "price": 3000
+  },
+  "TM50": {
+   "id": 338,
+   "name": "TM50",
+   "price": 3000
+  },
+  "HM01": {
+   "id": 339,
+   "name": "HM01",
+   "price": 0
+  },
+  "HM02": {
+   "id": 340,
+   "name": "HM02",
+   "price": 0
+  },
+  "HM03": {
+   "id": 341,
+   "name": "HM03",
+   "price": 0
+  },
+  "HM04": {
+   "id": 342,
+   "name": "HM04",
+   "price": 0
+  },
+  "HM05": {
+   "id": 343,
+   "name": "HM05",
+   "price": 0
+  },
+  "HM06": {
+   "id": 344,
+   "name": "HM06",
+   "price": 0
+  },
+  "HM07": {
+   "id": 345,
+   "name": "HM07",
+   "price": 0
+  },
+  "HM08": {
+   "id": 346,
+   "name": "HM08",
+   "price": 0
+  },
+  "OAKS_PARCEL": {
+   "id": 349,
+   "name": "OAK'S PARCEL",
+   "price": 0
+  },
+  "POKE_FLUTE": {
+   "id": 350,
+   "name": "POKé FLUTE",
+   "price": 0
+  },
+  "SECRET_KEY": {
+   "id": 351,
+   "name": "SECRET KEY",
+   "price": 0
+  },
+  "BIKE_VOUCHER": {
+   "id": 352,
+   "name": "BIKE VOUCHER",
+   "price": 0
+  },
+  "GOLD_TEETH": {
+   "id": 353,
+   "name": "GOLD TEETH",
+   "price": 0
+  },
+  "OLD_AMBER": {
+   "id": 354,
+   "name": "OLD AMBER",
+   "price": 0
+  },
+  "CARD_KEY": {
+   "id": 355,
+   "name": "CARD KEY",
+   "price": 0
+  },
+  "LIFT_KEY": {
+   "id": 356,
+   "name": "LIFT KEY",
+   "price": 0
+  },
+  "HELIX_FOSSIL": {
+   "id": 357,
+   "name": "HELIX FOSSIL",
+   "price": 0
+  },
+  "DOME_FOSSIL": {
+   "id": 358,
+   "name": "DOME FOSSIL",
+   "price": 0
+  },
+  "SILPH_SCOPE": {
+   "id": 359,
+   "name": "SILPH SCOPE",
+   "price": 0
+  },
+  "BICYCLE": {
+   "id": 360,
+   "name": "BICYCLE",
+   "price": 0
+  },
+  "TOWN_MAP": {
+   "id": 361,
+   "name": "TOWN MAP",
+   "price": 0
+  },
+  "VS_SEEKER": {
+   "id": 362,
+   "name": "VS SEEKER",
+   "price": 0
+  },
+  "FAME_CHECKER": {
+   "id": 363,
+   "name": "FAME CHECKER",
+   "price": 0
+  },
+  "TM_CASE": {
+   "id": 364,
+   "name": "TM CASE",
+   "price": 0
+  },
+  "BERRY_POUCH": {
+   "id": 365,
+   "name": "BERRY POUCH",
+   "price": 0
+  },
+  "TEACHY_TV": {
+   "id": 366,
+   "name": "TEACHY TV",
+   "price": 0
+  },
+  "TRI_PASS": {
+   "id": 367,
+   "name": "TRI-PASS",
+   "price": 0
+  },
+  "RAINBOW_PASS": {
+   "id": 368,
+   "name": "RAINBOW PASS",
+   "price": 0
+  },
+  "TEA": {
+   "id": 369,
+   "name": "TEA",
+   "price": 0
+  },
+  "MYSTIC_TICKET": {
+   "id": 370,
+   "name": "MYSTICTICKET",
+   "price": 0
+  },
+  "AURORA_TICKET": {
+   "id": 371,
+   "name": "AURORATICKET",
+   "price": 0
+  },
+  "POWDER_JAR": {
+   "id": 372,
+   "name": "POWDER JAR",
+   "price": 0
+  },
+  "RUBY": {
+   "id": 373,
+   "name": "RUBY",
+   "price": 0
+  },
+  "SAPPHIRE": {
+   "id": 374,
+   "name": "SAPPHIRE",
+   "price": 0
+  },
+  "MAGMA_EMBLEM": {
+   "id": 375,
+   "name": "MAGMA EMBLEM",
+   "price": 0
+  },
+  "OLD_SEA_MAP": {
+   "id": 376,
+   "name": "OLD SEA MAP",
+   "price": 0
+  }
+ },
+ "trainer_classes": {
+  "PKMN_TRAINER_1": "{PKMN} TRAINER",
+  "PKMN_TRAINER_2": "{PKMN} TRAINER",
+  "HIKER": "HIKER",
+  "TEAM_AQUA": "TEAM AQUA",
+  "PKMN_BREEDER": "{PKMN} BREEDER",
+  "COOLTRAINER": "COOLTRAINER",
+  "BIRD_KEEPER": "BIRD KEEPER",
+  "COLLECTOR": "COLLECTOR",
+  "SWIMMER_M": "SWIMMER♂",
+  "TEAM_MAGMA": "TEAM MAGMA",
+  "EXPERT": "EXPERT",
+  "AQUA_ADMIN": "AQUA ADMIN",
+  "BLACK_BELT": "BLACK BELT",
+  "AQUA_LEADER": "AQUA LEADER",
+  "HEX_MANIAC": "HEX MANIAC",
+  "AROMA_LADY": "AROMA LADY",
+  "RUIN_MANIAC": "RUIN MANIAC",
+  "INTERVIEWER": "INTERVIEWER",
+  "TUBER_F": "TUBER",
+  "TUBER_M": "TUBER",
+  "LADY": "LADY",
+  "BEAUTY": "BEAUTY",
+  "RICH_BOY": "RICH BOY",
+  "POKEMANIAC": "POKéMANIAC",
+  "GUITARIST": "GUITARIST",
+  "KINDLER": "KINDLER",
+  "CAMPER": "CAMPER",
+  "PICNICKER": "PICNICKER",
+  "BUG_MANIAC": "BUG MANIAC",
+  "PSYCHIC": "PSYCHIC",
+  "GENTLEMAN": "GENTLEMAN",
+  "ELITE_FOUR": "ELITE FOUR",
+  "LEADER": "LEADER",
+  "SCHOOL_KID": "SCHOOL KID",
+  "SR_AND_JR": "SR. AND JR.",
+  "WINSTRATE": "WINSTRATE",
+  "POKEFAN": "POKéFAN",
+  "YOUNGSTER": "YOUNGSTER",
+  "CHAMPION": "CHAMPION",
+  "FISHERMAN": "FISHERMAN",
+  "TRIATHLETE": "TRIATHLETE",
+  "DRAGON_TAMER": "DRAGON TAMER",
+  "NINJA_BOY": "NINJA BOY",
+  "BATTLE_GIRL": "BATTLE GIRL",
+  "PARASOL_LADY": "PARASOL LADY",
+  "SWIMMER_F": "SWIMMER♀",
+  "TWINS": "TWINS",
+  "SAILOR": "SAILOR",
+  "COOLTRAINER_2": "COOLTRAINER",
+  "MAGMA_ADMIN": "MAGMA ADMIN",
+  "RIVAL": "{PKMN} TRAINER",
+  "BUG_CATCHER": "BUG CATCHER",
+  "PKMN_RANGER": "{PKMN} RANGER",
+  "MAGMA_LEADER": "MAGMA LEADER",
+  "LASS": "LASS",
+  "YOUNG_COUPLE": "YOUNG COUPLE",
+  "OLD_COUPLE": "OLD COUPLE",
+  "SIS_AND_BRO": "SIS AND BRO",
+  "SALON_MAIDEN": "SALON MAIDEN",
+  "DOME_ACE": "DOME ACE",
+  "PALACE_MAVEN": "PALACE MAVEN",
+  "ARENA_TYCOON": "ARENA TYCOON",
+  "FACTORY_HEAD": "FACTORY HEAD",
+  "PIKE_QUEEN": "PIKE QUEEN",
+  "PYRAMID_KING": "PYRAMID KING",
+  "RS_PROTAG": "{PKMN} TRAINER"
+ }
+}

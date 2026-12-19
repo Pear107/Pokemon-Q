@@ -1,0 +1,58 @@
+{
+ "source": "pokeemerald (pret/pokeemerald, Pokémon Emerald BPEE)",
+ "maps": 518,
+ "layouts": 440,
+ "atlases": {
+  "pairs": 75
+ },
+ "atlases_used": 75,
+ "pokemon": 386,
+ "moves": 355,
+ "type_chart": 17,
+ "charmap": {
+  "chars": 309,
+  "escapes": 3,
+  "constants": 741,
+  "control_codes": 25,
+  "placeholders": 13
+ },
+ "scripts": {
+  "files": 554,
+  "labels": 17292,
+  "scripts": 7654,
+  "script_commands": 39367,
+  "movements": 1050,
+  "movement_steps": 7416,
+  "texts": 7955,
+  "text_chars": 802454,
+  "text_gba_encoded": 7955,
+  "text_gba_failed": 0,
+  "map_scripts": 630,
+  "map_script_entries": 1480,
+  "data_tables": 3,
+  "commands": 463,
+  "single_opcode_commands": 185,
+  "movement_commands": 159,
+  "vm_opcodes": 227,
+  "multichoice_lists": 114,
+  "stdstrings": 30
+ },
+ "files": [
+  "atlases.json",
+  "layouts.json",
+  "maps_index.json",
+  "wild_encounters.json",
+  "trainers.json",
+  "names.json",
+  "pokemon.json",
+  "moves.json",
+  "type_chart.json",
+  "charmap.json",
+  "scripts/index.json",
+  "scripts/scripts.json",
+  "scripts/movements.json",
+  "scripts/texts.json",
+  "scripts/tables.json",
+  "scripts/multichoice.json"
+ ]
+}
