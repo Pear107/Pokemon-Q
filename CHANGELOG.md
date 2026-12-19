@@ -1,5 +1,29 @@
 # 变更说明
 
+## 2026-12-19（五十五）：研究所对手外观（May 素材）修复 / 八道馆机关与道馆训练家全量验证
+
+- **需求**：研究所领图鉴截图（284）右侧女主角/对手外观不对；测试各道馆内部的机关与普通训练家。
+- **对手 / 女主角外观修复（`scripts/script_vm.gd`）**：
+  - 原版 `Common_EventScript_SetupRivalGfxId`：玩家 `MALE` 时对手为 `OBJ_EVENT_GFX_RIVAL_MAY_NORMAL`（105，May 绿头巾）；玩家 `FEMALE` 时对手为 `OBJ_EVENT_GFX_RIVAL_BRENDAN_NORMAL`（100）。
+  - 根因：`LOCALID_BIRCHS_LAB_RIVAL` 使用 `OBJ_EVENT_GFX_VAR_0`，脚本 VM 的 `_const_value()` 未识别 `OBJ_EVENT_GFX_*` 常量，把哈希值直接写入 `VAR_OBJ_GFX_ID_0`，`overworld._resolve_gfx()` 查不到而回退为 `OBJ_EVENT_GFX_BOY_1`（棕发 Brendan 素材）。
+  - 修复：`script_vm.gd` 增加静态 `_gfx_consts` 懒加载 `data/overworld/gfx_ids.json`，将全部 `OBJ_EVENT_GFX_*` 解析为原版编号；重跑全流程并确认 `screenshots/284_pokedex_received.png` 右侧对手已为 May。
+- **八道馆机关与训练家（`scripts/overworld.gd` / `scripts/script_vm.gd`）**：
+  - **Mauville**：`MauvilleGymPressSwitch / SetDefaultBarriers / DeactivatePuzzle`；开关（`PressedSwitch 518 / RaisedSwitch 517`）驱动光束 / 立柱 / 地板翻转；`OnLoad` 按 `VAR_MAUVILLE_GYM_STATE` 重放开关，`FLAG_MAUVILLE_GYM_BARRIERS_STATE` 置位时 `SetAltBarriers` 覆盖。
+  - **Petalburg**：8 房间 12 处滑门 `METATILE_PetalburgGym_SlidingDoor_Frame0..4`（536..540）及 `RoomEntrance_Left/Right`（528/529），`PetalburgGymSlideOpenRoomDoors / UnlockRoomDoors` 与 `OnLoad` 按 7 名训练家击败状态开房（state 6）/ 全开（state≥7），`OnWarp` state=1 令玩家朝北；`warpdoor` 支持变量坐标传送。
+  - **Fortree**：8 扇旋转门按原版 `rotating_gate.c` 重算 `GATE_ROT_INFO_N/S/W/E`（`GATE_ROT = (rotDir<<4)|(arm<<1)|longArm`，`ROTATE_ANTICLOCKWISE=1 / CLOCKWISE=2`，`GATE_ARM_NORTH..WEST=0..3`），朝向打包进 `VAR_TEMP_0..3`；`can_move` 中可旋转放行并旋转、否则阻挡，带 8 帧动画绘制。
+  - **Mossdeep**：5 色旋转地块（`METATILE_MossdeepGym_YellowArrow_Right=592` 起每色 8 块、前 4 块为右/下/左/上箭头）与 `initrotatingtilepuzzle / moverotatingtileobjects / turnrotatingtileobjects / freerotatingtilepuzzle` 事件；对象按所站箭头位移后按新旧图块差转向；色开关与 `WarpToEntrance(21,6)` 传送。
+  - **Sootopolis**：`OnTransition` 置 `VAR_ICE_STEP_COUNT=1`、`OnResume` 设 `STEP_CB_SOOTOPOLIS_ICE`、`OnLoad` 楼梯 metatile；薄冰（525/533）/ 裂纹冰（526）/ 破冰（518）状态机与 `VAR_TEMP_1..A` 行变量按 `bit(x-3)` 记录踩踏；`OnFrame` 在计数 8 / 28 / 67 分别解锁三组楼梯、计数 0 触发 `FallThroughIce` → `warphole` 到 B1F（保持落点坐标）。
+  - **Lavaridge**：1F / B1F `TRAINER_TYPE_BURIED` 训练家（`OnTransition SetTrainerTempVars / CheckBuryTrainers` 设 `MOVEMENT_TYPE_BURIED`）、四方向视野、`TRAINER_BATTLE_CONTINUE_SCRIPT + EventScript_CheckTrainerScript` 连续训练家（Cole+Gerald 同时发现、战后回调置 `VAR_TEMP_C` 并清 `VAR_TEMP_B`、Auto 显形）。
+  - **连续训练家（无事件脚本）**：`check_trainer_sight()` 将同时命中的后续脚本压入 `_pending_chain_scripts`；`script_vm._trainer_battle` 在无事件脚本且 `HasPendingTrainerScript` 为真时压入 `battle_cont_frames` 并跳 `EventScript_TryGetTrainerScript`，`gotobeatenscript -> int` 弹出下一脚本，最后一名战后弹帧回到第一名 `PostBattle` 对话。
+- **本轮修复的真实 bug**：
+  - `_layout_for_current()` 在无布局变体时直接返回 `_map_cache` 的字典/数组引用，`_gym_set_tile()` 就地修改 `metatiles` 导致机关图块跨 `start_map` 残留（Petalburg state=6 未开门格仍为 Frame4）；现始终复制 base 及 `metatiles / collisions / elevations` 数组后再套 layout variant 与 `_tile_overrides`。
+  - `set_var / set_flag` 只写 `_vars / _flags`，`OnFrame` 前 `_sync_vm_state()` 会用陈旧 `_vm.vars` 覆写（Sootopolis 计数 8 被冲回 2）；现同步写入 `_vm`，OnFrame 分支不再调用陈旧同步而是直接 `_begin_script`。
+  - `gotobeatenscript` 原为 `void` 被 `int(call)` 调用报错，改为 `-> int`。
+- **测试**：
+  - 新增 `tests/test_gyms.gd`（SceneTree 实机加载）：**64 PASS / 0 FAIL**——对手 GFX（MALE→RIVAL_MAY_NORMAL / FEMALE→RIVAL_BRENDAN_NORMAL、`_resolve_gfx`）；Mauville / Petalburg / Fortree / Mossdeep / Sootopolis / Lavaridge 各机关；10 张道馆图 **65 个训练家/馆主脚本**（战斗、旗标、奖金、无卡死）；**50/50** NORMAL/BURIED 训练家视野触发战斗并置旗标。
+  - `tests/test_vm.gd` **450 PASS / 0 FAIL**（Cole 断言更新为 PostBattle 续跑、`VAR_TEMP_C==1 && VAR_TEMP_B==0`、调用 `ShouldTryGetTrainerScript`）；`tests/test_export.gd` **2002 PASS / 0 FAIL**；`tests/full_playthrough2.gd` **38 SNAPS / 0 FAIL**（新生成 283 / 284 等截图）。
+- **已知简化项**：Fortree 旋转门贴图锚点 / 缩放与 8 帧动画未截图视觉细验，Trick House 旋转门 / 地块未接入；Petalburg 滑门简化为直接写 Frame4；Lavaridge 埋地训练家无感叹号 / 灰烬弹出 / 跳跃动画；Sootopolis 冰面无掉落 / 裂纹动画；重战 special（`ShouldTryRematchBattle / IsTrainerReadyForRematch`）恒 0 不实现重战。
+
 ## 2026-12-19（五十四）：图鉴列表对齐 / 研究所入馆 / 八道馆真实交互流程 / 卡面金额与时间核验
 
 - **需求**：图鉴界面木守宫被盖住、当前精灵没在光标上；研究所截图人物跑到房间外；第三张 8 徽章流程是否正常；卡面 TIME 0 与金额是否异常。

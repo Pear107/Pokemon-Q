@@ -126,6 +126,8 @@ static var _token_re: RegEx = null
 static var _charmap: Dictionary = {}
 static var _charmap_ready: bool = false
 static var _charmap_multi: Array = []   # 多字节命名符号 [{bytes: PackedByteArray, name: String}]（长→短）
+static var _gfx_consts: Dictionary = {} # OBJ_EVENT_GFX_* -> 编号（data/overworld/gfx_ids.json）
+static var _gfx_consts_ready: bool = false
 
 # ---- 运行状态 ----
 var status: String = "idle"          # idle / running / waiting_input / finished / error
@@ -148,10 +150,12 @@ var coins: int = 0
 var party: Array = []
 var objects: Dictionary = {}
 var tile_changes: Array = []
+var tile_change_gen: int = 0   # 每次 reset 递增，供 overworld 重置消费游标
 var warp_requests: Array = []
 var weather: String = ""
 var wild_battle: Dictionary = {}
 var battle_requests: Array = []   # 脚本触发的真实战斗请求（供 overworld 切入战斗场景）
+var battle_cont_frames: Array = []  # CONTINUE_SCRIPT 战后回调返回帧
 var last_battle_outcome: int = 0
 var player_trainer_id: int = 12345
 # ---- 绿宝石系统指令状态（时钟 / 场地效果 / 树果树 / 选项回调 / 神秘事件） ----
@@ -653,10 +657,12 @@ func reset(state: Dictionary = {}) -> void:
 	party.clear()
 	objects.clear()
 	tile_changes.clear()
+	tile_change_gen += 1
 	warp_requests.clear()
 	weather = ""
 	wild_battle = {}
 	battle_requests.clear()
+	battle_cont_frames.clear()
 	last_battle_outcome = 0
 	player_trainer_id = 12345
 	clock_hour = 10
@@ -724,6 +730,18 @@ func reset(state: Dictionary = {}) -> void:
 			string_vars[str(k)] = str((state["strings"] as Dictionary)[k])
 	if state.has("map"):
 		_load_map_context(str(state["map"]))
+	if state.has("object_overrides") and state["object_overrides"] is Dictionary:
+		for ok_v in (state["object_overrides"] as Dictionary).keys():
+			var ok := str(ok_v)
+			if not objects.has(ok) or not (objects[ok] is Dictionary):
+				continue
+			var ovd = (state["object_overrides"] as Dictionary)[ok_v]
+			if not (ovd is Dictionary):
+				continue
+			var oo := objects[ok] as Dictionary
+			for of in ["x", "y", "perm_x", "perm_y", "facing", "movement_type", "visible"]:
+				if (ovd as Dictionary).has(of):
+					oo[of] = (ovd as Dictionary)[of]
 	if state.has("npcs") and state["npcs"] is Array:
 		for n_v in (state["npcs"] as Array):
 			if not (n_v is Dictionary):
@@ -739,6 +757,10 @@ func reset(state: Dictionary = {}) -> void:
 					no["x"] = int(nd.get("x", 0))
 					no["y"] = int(nd.get("y", 0))
 					no["visible"] = bool(nd.get("visible", true))
+					if nd.has("facing"):
+						no["facing"] = int(nd["facing"])
+					if nd.has("movement_type"):
+						no["movement_type"] = str(nd["movement_type"])
 					break
 	if state.has("vars") and state["vars"] is Dictionary:
 		for k in (state["vars"] as Dictionary).keys():
@@ -1075,6 +1097,13 @@ func _step_once() -> void:
 
 
 func _finish(reason: String) -> void:
+	if reason == "end" and not battle_cont_frames.is_empty():
+		var bf := battle_cont_frames.pop_back() as Dictionary
+		current_label = str(bf.get("label", ""))
+		current_cmds = bf.get("cmds", []) as Array
+		pc = int(bf.get("pc", 0))
+		status = "running"
+		return
 	status = "finished"
 	end_reason = reason
 	pending_input = {}
@@ -1495,6 +1524,15 @@ func _eval_func(name: String, arg: int) -> int:
 func _const_value(ident: String) -> int:
 	if CONST_VALUES.has(ident):
 		return int(CONST_VALUES[ident]) & 0xFFFF
+	if ident.begins_with("OBJ_EVENT_GFX_"):
+		if not _gfx_consts_ready:
+			_gfx_consts_ready = true
+			var raw = JSON.parse_string(FileAccess.get_file_as_string("res://data/overworld/gfx_ids.json"))
+			if raw is Dictionary:
+				for k in (raw as Dictionary).keys():
+					_gfx_consts["OBJ_EVENT_GFX_" + str(k)] = int((raw as Dictionary)[k])
+		if _gfx_consts.has(ident):
+			return int(_gfx_consts[ident]) & 0xFFFF
 	return _symbol_id(ident)
 
 
@@ -2114,11 +2152,12 @@ func _exec(c: Array, op: String) -> void:
 				var last := str(c[c.size() - 1])
 				if last != "FALSE" and last != "TRUE" and _has_script(last):
 					ev = last
-			if mode.contains("CONTINUE_SCRIPT") and ev == "":
+			var cont := mode.contains("CONTINUE_SCRIPT")
+			if cont and ev == "":
 				# 6 参数形式（单打/双打等）：event_script 位于最后
 				if c.size() >= 8 and _has_script(str(c[7])):
 					ev = str(c[7])
-			_trainer_battle(tr, intro, lose, ev)
+			_trainer_battle(tr, intro, lose, ev, cont)
 		"trainerbattle_double", "trainerbattle_rematch_double":
 			handled_ops[op] = true
 			var trd := _arg(c, 1)
@@ -2130,8 +2169,12 @@ func _exec(c: Array, op: String) -> void:
 				if ca != "FALSE" and ca != "TRUE" and _has_script(ca):
 					evd = ca
 			_trainer_battle(trd, introd, losed, evd)
-		"dotrainerbattle", "gotopostbattlescript", "gotobeatenscript":
+		"dotrainerbattle", "gotopostbattlescript":
 			handled_ops[op] = true
+		"gotobeatenscript":
+			handled_ops[op] = true
+			if special_hooks.has("GotBeatenScript"):
+				int((special_hooks["GotBeatenScript"] as Callable).call(self))
 
 		# ---- 传送 / 世界 ----
 		"warp", "warpteleport", "warpsilent":
@@ -2356,6 +2399,11 @@ func _do_warp_hook(op: String, c: Array) -> void:
 	var wa := _value_text(_arg(c, 2, "0"))
 	var wb := _value_text(_arg(c, 3, "0"))
 	var wc := _value_text(_arg(c, 4, "0"))
+	if op == "warphole":
+		# 原版 ScrCmd_warphole：落到目标地图时保持当前玩家坐标
+		wa = str(player_pos.x)
+		wb = str(player_pos.y)
+		wc = "0"
 	warp_requests.append({"cmd": op, "map": wmap, "a": wa, "b": wb, "c": wc})
 	_emit_log({"kind": "warp", "text": "传送到 %s（%s, %s, %s）" % [wmap, wa, wb, wc], "map": wmap})
 	pending_warp = {}
@@ -2505,18 +2553,31 @@ func _hook_general(op: String, c: Array) -> bool:
 		"initrotatingtilepuzzle":
 			var is_trick := _value(_arg(c, 1, "0")) != 0
 			aux_state["rotating_puzzle"] = {"active": true, "trick_house": is_trick, "puzzle": 0, "turns": 0}
+			aux_state["rotating_events"] = [{"op": "init", "trick": is_trick}]
 		"freerotatingtilepuzzle":
 			aux_state.erase("rotating_puzzle")
+			var rqf = aux_state.get("rotating_events", [])
+			if rqf is Array:
+				(rqf as Array).append({"op": "free"})
+				aux_state["rotating_events"] = rqf
 		"moverotatingtileobjects":
 			var rp1 := _aux_dict("rotating_puzzle")
 			rp1["active"] = true
 			rp1["puzzle"] = _value(_arg(c, 1, "0"))
 			rp1["turns"] = int(rp1.get("turns", 0)) + 1
+			var rq1 = aux_state.get("rotating_events", [])
+			if rq1 is Array:
+				(rq1 as Array).append({"op": "move", "puzzle": int(rp1["puzzle"])})
+				aux_state["rotating_events"] = rq1
 			_emit_log({"kind": "info", "text": "旋转机关 P%d 移动物件（第 %d 次）" % [int(rp1["puzzle"]), int(rp1["turns"])]})
 		"turnrotatingtileobjects":
 			var rp2 := _aux_dict("rotating_puzzle")
 			rp2["active"] = true
 			rp2["turns"] = int(rp2.get("turns", 0)) + 1
+			var rq2 = aux_state.get("rotating_events", [])
+			if rq2 is Array:
+				(rq2 as Array).append({"op": "turn"})
+				aux_state["rotating_events"] = rq2
 			_emit_log({"kind": "info", "text": "旋转机关转向（第 %d 次）" % int(rp2["turns"])})
 		"choosecontestmon":
 			if party.size() > 0:
@@ -3291,7 +3352,7 @@ func _apply_movement(local_id: String, mov_label: String) -> void:
 		"kind": "move", "text": "%s 执行 %s（%d 步）" % [lid, mov_label, steps_list.size()], "target": lid, "movement": mov_label, "steps": steps_list.size(), "moved": walked,
 	})
 
-func _trainer_battle(trainer_tok: String, intro_label: String, lose_label: String, event_label: String) -> void:
+func _trainer_battle(trainer_tok: String, intro_label: String, lose_label: String, event_label: String, resume_after_event: bool = false) -> void:
 	var rec := _trainer_record(trainer_tok)
 	var display := _trainer_display(trainer_tok)
 	battle_requests.append({
@@ -3334,7 +3395,16 @@ func _trainer_battle(trainer_tok: String, intro_label: String, lose_label: Strin
 	if lose_label != "":
 		_emit_say(lose_label, "trainer")
 	if event_label != "" and _has_script(event_label):
+		if resume_after_event:
+			# 原版 CONTINUE_SCRIPT：战后先执行训练家回调脚本（如 Lavaridge CheckTrainerScript），
+			# 回调 end 后回到 trainerbattle 之后的原脚本继续（PostBattle 对话等）。
+			battle_cont_frames.append({"label": current_label, "cmds": current_cmds, "pc": pc})
 		_goto_label(event_label)
+	elif special_hooks.has("HasPendingTrainerScript") and int((special_hooks["HasPendingTrainerScript"] as Callable).call(self)) != 0 and _has_script("EventScript_TryGetTrainerScript"):
+		# 原版战后 gotobeatenscript → EventScript_TryGetTrainerScript：若同时有多名训练家发现玩家，
+		# 继续串联下一名训练家的脚本，全部结束后再回到当前脚本的 PostBattle 对话。
+		battle_cont_frames.append({"label": current_label, "cmds": current_cmds, "pc": pc})
+		_goto_label("EventScript_TryGetTrainerScript")
 
 
 func _market_items(label: String) -> Array:

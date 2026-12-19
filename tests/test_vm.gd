@@ -556,7 +556,13 @@ func _test_trainers_and_specials() -> void:
 	# trainerbattle CONTINUE_SCRIPT 带事件脚本
 	vm.start("LavaridgeTown_Gym_1F_EventScript_Cole", {"map": "LavaridgeTown_Gym_1F"})
 	vm.run()
-	_check(vm.status == "finished" and vm.current_label == "LavaridgeTown_Gym_EventScript_CheckTrainerScript", "trainerbattle CONTINUE_SCRIPT 跳转到事件脚本（%s）" % vm.current_label)
+	_check(vm.status == "finished" and _has_log(vm, "say", "Being buried in hot sand promotes"), "trainerbattle CONTINUE_SCRIPT 回调后继续执行 PostBattle 对话")
+	_check(vm.get_var("VAR_TEMP_C") == 1 and vm.get_var("VAR_TEMP_B") == 0, "CheckTrainerScript 的 SetTrainerTempVars 回调在战后执行（%d/%d）" % [vm.get_var("VAR_TEMP_B"), vm.get_var("VAR_TEMP_C")])
+	var saw_should := false
+	for sc in vm.special_calls:
+		if str((sc as Dictionary).get("name", "")) == "ShouldTryGetTrainerScript":
+			saw_should = true
+	_check(saw_should, "CheckTrainerScript 调用了 ShouldTryGetTrainerScript")
 
 	# 野生战斗
 	vm.start_commands([["setwildbattle", "SPECIES_ZIGZAGOON", "3"], ["dowildbattle"], ["end"]])

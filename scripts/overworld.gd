@@ -114,6 +114,23 @@ var _sprite_index: Dictionary = {}
 var _sprite_fallback: String = "OBJ_EVENT_GFX_BOY_1"
 var _gfx_ids: Dictionary = {}
 var _gfx_rev: Dictionary = {}
+var _metatile_labels: Dictionary = {}   # METATILE_* -> 编号（data/metatile_labels.json）
+var _tile_overrides: Dictionary = {}    # map_name -> {tile_index: {"mt": int, "coll": int}}
+var _tile_applied: int = 0              # 已消费的 _vm.tile_changes 数量
+var _tile_gen_seen: int = 0             # 已消费的 VM tile_change_gen（跨 reset 重置游标）
+var _obj_state: Dictionary = {}          # 当前地图对象持久覆盖（local_id/编号 -> x/y/perm/facing/movement_type/visible）
+var _step_callback: String = ""          # 原版 SetStepCallback 持久步进回调（STEP_CB_*）
+var _rot_gen_seen: int = 0               # 旋转地块事件游标所属 VM 代次
+var _rot_applied: int = 0                # 已消费的 rotating_events 数量
+var _rot_saved: Array = []               # 旋转地块机关保存的物件记录 [{idx, prev}]
+var _rot_is_trick: bool = false           # 当前旋转地块机关是否解密小屋版
+var _gate_ready: bool = false            # Fortree 旋转门机关是否已初始化
+var _gate_orientations: Array = []       # 8 个旋转门朝向（0/1/2/3 = 0/90/180/270）
+var _gate_anims: Dictionary = {}         # 门旋转动画 {idx: {from, dir, t}}
+var _soot_ice: Dictionary = {}           # 琉璃冰面步进状态机
+var _trainer_ret_scripts: int = 0        # 原版 sNoOfPossibleTrainerRetScripts（同时发现玩家的训练家数）
+var _pending_chain_scripts: Array = []   # 连续训练家脚本（gotobeatenscript）待执行标签
+var _gym_last_switch_tile: Vector2i = Vector2i(-1, -1)
 var _tex_cache: Dictionary = {}
 var _wild_lookup: Dictionary = {}      # 地图名 -> {map_id, spawns, stats...}
 var _wild_tables: Dictionary = {}      # MAP_ID -> 原版遇敌表
@@ -390,6 +407,7 @@ func _load_static_data() -> void:
     _gfx_ids = _read_json(OVERWORLD_DATA_DIR + "gfx_ids.json")
     for k in _gfx_ids.keys():
         _gfx_rev[int(_gfx_ids[k])] = str(k)
+    _metatile_labels = _read_json("res://data/metatile_labels.json")
     _wild_doc = _read_json(OVERWORLD_DATA_DIR + "wild_spawns.json")
     _wild_lookup = _wild_doc.get("maps", {})
     var et: Dictionary = _wild_doc.get("encounter_tiles", {})
@@ -511,25 +529,107 @@ func _clear_temp_event_data() -> void:
             if str(k).begins_with("FLAG_TEMP_"):
                 _vm.flags.erase(k)
 
+## 进入地图时清理机关/覆盖/对象持久状态（原版地图加载重新初始化地图网格与对象模板）
+func _reset_gym_map_state(map_name: String) -> void:
+    _tile_overrides.erase(map_name)
+    _tile_applied = 0
+    _obj_state.clear()
+    _step_callback = ""
+    _soot_ice.clear()
+    _gate_ready = false
+    _gate_orientations.clear()
+    _gate_anims.clear()
+    _rot_saved.clear()
+    _rot_applied = 0
+    _pending_chain_scripts.clear()
+    _trainer_ret_scripts = 0
+    _gym_last_switch_tile = Vector2i(-1, -1)
+
+func _metatile_id_of(v) -> int:
+    if v is int or v is float:
+        return int(v)
+    var t := str(v).strip_edges()
+    if t == "":
+        return -1
+    if t.is_valid_int():
+        return int(t)
+    if _metatile_labels.has(t):
+        return int(_metatile_labels[t])
+    return -1
+
+## 读取当前地图（含已在本次会话内立即生效的覆盖）的 metatile ID
+func _gym_tile_id(x: int, y: int) -> int:
+    var w := int(_cur_data.get("width", 0))
+    var h := int(_cur_data.get("height", 0))
+    if x < 0 or y < 0 or x >= w or y >= h:
+        return -1
+    var idx := y * w + x
+    var mts: Array = _cur_data.get("metatiles", []) as Array
+    if idx >= mts.size():
+        return -1
+    return int(mts[idx])
+
+## 道馆机关写 metatile：立即更新覆盖/当前地图数据并同步绘制（同时记录到 VM tile_changes 便于追踪）
+func _gym_set_tile(vm, x: int, y: int, label_or_id, impassable: bool) -> bool:
+    var mt := _metatile_id_of(label_or_id)
+    if mt < 0:
+        return false
+    var w := int(_cur_data.get("width", 0))
+    var h := int(_cur_data.get("height", 0))
+    if x < 0 or y < 0 or x >= w or y >= h:
+        return false
+    if not _tile_overrides.has(_cur_name):
+        _tile_overrides[_cur_name] = {}
+    var ov: Dictionary = _tile_overrides[_cur_name] as Dictionary
+    var idx := y * w + x
+    ov[idx] = {"mt": mt, "coll": 1 if impassable else 0}
+    var mts: Array = _cur_data.get("metatiles", []) as Array
+    var cols: Array = _cur_data.get("collisions", []) as Array
+    if idx < mts.size():
+        mts[idx] = mt
+    if idx < cols.size():
+        cols[idx] = 1 if impassable else 0
+    if _world_maps.size() > 0:
+        (_world_maps[0] as Dictionary)["data"] = _cur_data
+    if vm != null:
+        vm.tile_changes.append({"x": x, "y": y, "metatile": str(label_or_id), "impassable": impassable})
+    queue_redraw()
+    return true
+
 func _layout_for_current() -> Dictionary:
     var base: Dictionary = _get_map(_cur_name)
     var def_layout := str(base.get("layout", ""))
     var want := ""
     if _vm != null:
         want = str(_vm.map_layout_index)
-    if want == "" or want == def_layout:
-        return base
-    var v = _layout_variants.get(want)
-    if not (v is Dictionary):
-        return base
-    var vd: Dictionary = v as Dictionary
-    if int(vd.get("width", 0)) != int(base.get("width", 0)) or int(vd.get("height", 0)) != int(base.get("height", 0)):
-        return base
-    var d: Dictionary = base.duplicate(true)
-    d["layout"] = want
-    d["metatiles"] = (vd.get("metatiles", []) as Array).duplicate()
-    d["collisions"] = (vd.get("collisions", []) as Array).duplicate()
-    d["elevations"] = (vd.get("elevations", []) as Array).duplicate()
+    # 始终复制顶层与网格数组，避免道馆机关/临时图块覆盖写回 _map_cache 原始地图数据
+    var d: Dictionary = base.duplicate()
+    d["metatiles"] = (base.get("metatiles", []) as Array).duplicate()
+    d["collisions"] = (base.get("collisions", []) as Array).duplicate()
+    d["elevations"] = (base.get("elevations", []) as Array).duplicate()
+    if want != "" and want != def_layout:
+        var v = _layout_variants.get(want)
+        if v is Dictionary:
+            var vd: Dictionary = v as Dictionary
+            if int(vd.get("width", 0)) == int(base.get("width", 0)) and int(vd.get("height", 0)) == int(base.get("height", 0)):
+                d["layout"] = want
+                d["metatiles"] = (vd.get("metatiles", []) as Array).duplicate()
+                d["collisions"] = (vd.get("collisions", []) as Array).duplicate()
+                d["elevations"] = (vd.get("elevations", []) as Array).duplicate()
+    var ov = _tile_overrides.get(_cur_name, {})
+    if ov is Dictionary and not (ov as Dictionary).is_empty():
+        var mts: Array = d.get("metatiles", []) as Array
+        var cols: Array = d.get("collisions", []) as Array
+        for idx_v in (ov as Dictionary).keys():
+            var idx := int(idx_v)
+            if idx < 0 or idx >= mts.size():
+                continue
+            var o: Dictionary = ov[idx] as Dictionary
+            mts[idx] = int(o.get("mt", mts[idx]))
+            if idx < cols.size():
+                cols[idx] = int(o.get("coll", cols[idx]))
+        d["metatiles"] = mts
+        d["collisions"] = cols
     return d
 
 func _reset_map_layout() -> void:
@@ -537,6 +637,55 @@ func _reset_map_layout() -> void:
     if _vm != null:
         _vm.map_layout_index = ""
         _vm.aux_state.erase("map_layout")
+
+func _force_refresh_layout() -> void:
+    _layout_applied = "__force__"
+    _refresh_active_layout()
+
+func _apply_vm_tile_changes() -> bool:
+    if _vm == null:
+        return false
+    if _tile_gen_seen != _vm.tile_change_gen:
+        _tile_gen_seen = _vm.tile_change_gen
+        _tile_applied = 0
+    var changes: Array = _vm.tile_changes
+    if _tile_applied > changes.size():
+        _tile_applied = 0
+    if _tile_applied >= changes.size():
+        return false
+    if not _tile_overrides.has(_cur_name):
+        _tile_overrides[_cur_name] = {}
+    var ov: Dictionary = _tile_overrides[_cur_name] as Dictionary
+    var w := int(_cur_data.get("width", 0))
+    var any := false
+    while _tile_applied < changes.size():
+        var ch: Dictionary = changes[_tile_applied] as Dictionary
+        _tile_applied += 1
+        var x := int(ch.get("x", -1))
+        var y := int(ch.get("y", -1))
+        if x < 0 or y < 0 or x >= w:
+            continue
+        var idx := y * w + x
+        var mname := str(ch.get("metatile", ""))
+        var mt := int(_metatile_labels.get(mname, -1))
+        if mt < 0 and mname.is_valid_int():
+            mt = int(mname)
+        if mt < 0:
+            continue
+        var passable := bool(ch.get("impassable", false))
+        ov[idx] = {"mt": mt, "coll": 1 if passable else 0}
+        any = true
+    if any:
+        _cur_data = _layout_for_current()
+        if _world_maps.size() > 0:
+            (_world_maps[0] as Dictionary)["data"] = _cur_data
+        queue_redraw()
+    return any
+
+func _tile_set_label(x: int, y: int, label: String, passable: bool = false) -> void:
+    if _vm == null:
+        return
+    _vm.tile_changes.append({"x": x, "y": y, "metatile": label, "impassable": passable})
 
 func _refresh_active_layout() -> void:
     if _vm == null or _cur_name == "":
@@ -657,6 +806,7 @@ func start_map(map_name: String, opts: Dictionary = {}) -> bool:
         return false
     _cur_name = map_name
     _reset_map_layout()
+    _reset_gym_map_state(map_name)
     _build_world()
     _clear_temp_event_data()
     _rng.seed = int(opts.get("seed", 12345))
@@ -763,6 +913,7 @@ func _vm_state_for(map_name: String) -> Dictionary:
         "bag": (_vm.bag.duplicate(true) if _vm != null else {}),
         "money": (int(_vm.money) if _vm != null else 3000),
         "player_trainer_id": player_trainer_id,
+        "object_overrides": _obj_state.duplicate(true),
     }
 
 func _npc_state_list() -> Array:
@@ -772,6 +923,8 @@ func _npc_state_list() -> Array:
         out.append({
             "index": int(n.get("index", 0)), "local_id": str(n.get("local_id", "")),
             "x": int(n.get("x", 0)), "y": int(n.get("y", 0)),
+            "facing": int(n.get("facing", 1)),
+            "movement_type": str(n.get("movement_type", "")),
             "visible": bool(n.get("visible", true)),
         })
     return out
@@ -779,6 +932,7 @@ func _npc_state_list() -> Array:
 func _sync_vm_state() -> void:
     if _vm == null:
         return
+    _apply_vm_tile_changes()
     _vars = _vm.vars.duplicate(true)
     _flags = _vm.flags.duplicate(true)
     player_party = _vm.party.duplicate(true)
@@ -787,7 +941,13 @@ func _sync_vm_state() -> void:
         _ptile = _vm.player_pos
     if _vm.player_facing != 0:
         _pdir = _vm.player_facing
+    if _vm.step_callback != "":
+        if _step_callback != _vm.step_callback:
+            _step_callback = _vm.step_callback
+            _soot_ice.clear()
     _sync_vm_objects_to_npcs()
+    _capture_obj_state()
+    _apply_vm_rotating_events()
 
 func _sync_vm_objects_to_npcs() -> void:
     if _vm == null or _npcs.is_empty():
@@ -816,6 +976,676 @@ func _sync_vm_objects_to_npcs() -> void:
                 if not bool(o.get("visible", true)):
                     npc["visible"] = false
                 break
+
+func _capture_obj_state() -> void:
+    if _vm == null or _vm.current_map != _cur_name:
+        return
+    for k in _vm.objects.keys():
+        var o = _vm.objects[k]
+        if not (o is Dictionary):
+            continue
+        var kk := str(k)
+        var rec: Dictionary = {}
+        if _obj_state.has(kk) and _obj_state[kk] is Dictionary:
+            rec = (_obj_state[kk] as Dictionary).duplicate(true)
+        for f in ["x", "y", "perm_x", "perm_y", "facing", "movement_type", "visible"]:
+            if (o as Dictionary).has(f):
+                rec[f] = (o as Dictionary)[f]
+        _obj_state[kk] = rec
+
+
+func _obj_state_rec(idx: int, local_id: String) -> Dictionary:
+    for k in ([str(idx + 1), local_id] if local_id != "" else [str(idx + 1)]):
+        if _obj_state.has(k) and _obj_state[k] is Dictionary:
+            return _obj_state[k] as Dictionary
+    return {}
+
+
+func _obj_state_put(idx: int, local_id: String, key: String, value) -> void:
+    for k in ([str(idx + 1), local_id] if local_id != "" else [str(idx + 1)]):
+        if not _obj_state.has(k) or not (_obj_state[k] is Dictionary):
+            _obj_state[k] = {}
+        (_obj_state[k] as Dictionary)[key] = value
+
+
+func _npc_by_index(idx: int) -> Dictionary:
+    for npc_v in _npcs:
+        if int((npc_v as Dictionary).get("index", -1)) == idx:
+            return npc_v as Dictionary
+    return {}
+
+
+func _vm_obj_set_pos(idx: int, local_id: String, x: int, y: int) -> void:
+    if _vm == null:
+        return
+    for k in ([str(idx + 1), local_id] if local_id != "" else [str(idx + 1)]):
+        if _vm.objects.has(k) and _vm.objects[k] is Dictionary:
+            (_vm.objects[k] as Dictionary)["x"] = x
+            (_vm.objects[k] as Dictionary)["y"] = y
+
+
+# ---------------------------------------------------------------------------
+# Green/Red 旋转地块机关（MossdeepCity_Gym）事件消费
+# ---------------------------------------------------------------------------
+
+func _apply_vm_rotating_events() -> void:
+    if _vm == null or _vm.current_map != _cur_name:
+        return
+    if _rot_gen_seen != _vm.tile_change_gen:
+        _rot_gen_seen = _vm.tile_change_gen
+        _rot_applied = 0
+    var evs = _vm.aux_state.get("rotating_events", [])
+    if not (evs is Array):
+        return
+    if _rot_applied > (evs as Array).size():
+        _rot_applied = 0
+    while _rot_applied < (evs as Array).size():
+        var ev_v = (evs as Array)[_rot_applied]
+        _rot_applied += 1
+        if not (ev_v is Dictionary):
+            continue
+        var ev := ev_v as Dictionary
+        match str(ev.get("op", "")):
+            "init":
+                _rot_saved.clear()
+                _rot_is_trick = bool(ev.get("trick", false))
+            "free":
+                _rot_saved.clear()
+            "move":
+                _rot_puzzle_move_objects(int(ev.get("puzzle", 0)))
+            "turn":
+                _rot_puzzle_turn_objects()
+
+
+func _rot_puzzle_move_objects(puzzle: int) -> void:
+    if _cur_name != "MossdeepCity_Gym" or _rot_is_trick:
+        return
+    var objs: Array = _cur_data.get("object_events", []) as Array
+    for i in range(objs.size()):
+        var oe := objs[i] as Dictionary
+        var npc := _npc_by_index(i)
+        if npc.is_empty():
+            continue
+        var x := int(npc.get("x", 0))
+        var y := int(npc.get("y", 0))
+        var mt := _gym_tile_id(x, y)
+        if mt < 592:
+            continue
+        var rel := mt - 592
+        if rel / 8 >= 5 or rel / 8 != puzzle:
+            continue
+        var ptn := rel % 8
+        if ptn >= 4:
+            continue
+        var dx := 0
+        var dy := 0
+        match ptn:
+            0: dx = 1
+            1: dy = 1
+            2: dx = -1
+            3: dy = -1
+        var nx := x + dx
+        var ny := y + dy
+        var lid := str(npc.get("local_id", oe.get("local_id", "")))
+        npc["x"] = nx
+        npc["y"] = ny
+        _obj_state_put(i, lid, "x", nx)
+        _obj_state_put(i, lid, "y", ny)
+        _obj_state_put(i, lid, "perm_x", nx)
+        _obj_state_put(i, lid, "perm_y", ny)
+        _vm_obj_set_pos(i, lid, nx, ny)
+        _rot_saved.append({"idx": i, "prev": ptn})
+    queue_redraw()
+
+
+func _rot_puzzle_turn_objects() -> void:
+    if _cur_name != "MossdeepCity_Gym" or _rot_is_trick:
+        return
+    for rec_v in _rot_saved:
+        var rec := rec_v as Dictionary
+        var i := int(rec.get("idx", -1))
+        var prev := int(rec.get("prev", 0))
+        var npc := _npc_by_index(i)
+        if npc.is_empty():
+            continue
+        var x := int(npc.get("x", 0))
+        var y := int(npc.get("y", 0))
+        var mt := _gym_tile_id(x, y)
+        if mt < 592:
+            continue
+        var rel := mt - 592
+        if rel / 8 >= 5:
+            continue
+        var ptn := rel % 8
+        if ptn >= 4:
+            continue
+        var diff := ptn - prev
+        var rot := 2 # NONE
+        if diff < 0 or diff == 3:
+            rot = 1 if diff == -3 else 0
+        elif diff > 0 or diff == -3:
+            rot = 1
+        if rot == 2:
+            continue
+        var facing := int(npc.get("facing", DIR_S))
+        var nf := facing
+        if rot == 0: # CCW
+            match facing:
+                DIR_E: nf = DIR_N
+                DIR_S: nf = DIR_E
+                DIR_W: nf = DIR_S
+                DIR_N: nf = DIR_W
+        else: # CW
+            match facing:
+                DIR_E: nf = DIR_S
+                DIR_S: nf = DIR_W
+                DIR_W: nf = DIR_N
+                DIR_N: nf = DIR_E
+        var nmt := _face_movement_type(nf)
+        var lid := str(npc.get("local_id", ""))
+        npc["facing"] = nf
+        npc["movement_type"] = nmt
+        _obj_state_put(i, lid, "facing", nf)
+        _obj_state_put(i, lid, "movement_type", nmt)
+        if _vm != null:
+            for k in ([str(i + 1), lid] if lid != "" else [str(i + 1)]):
+                if _vm.objects.has(k) and _vm.objects[k] is Dictionary:
+                    (_vm.objects[k] as Dictionary)["facing"] = nf
+                    (_vm.objects[k] as Dictionary)["movement_type"] = nmt
+    queue_redraw()
+
+
+func _face_movement_type(dir: int) -> String:
+    match dir:
+        DIR_N: return "MOVEMENT_TYPE_FACE_UP"
+        DIR_S: return "MOVEMENT_TYPE_FACE_DOWN"
+        DIR_W: return "MOVEMENT_TYPE_FACE_LEFT"
+        DIR_E: return "MOVEMENT_TYPE_FACE_RIGHT"
+    return "MOVEMENT_TYPE_FACE_DOWN"
+
+
+# ---------------------------------------------------------------------------
+# Fortree 旋转门机关（原版 src/rotating_gate.c）
+# ---------------------------------------------------------------------------
+
+const FORTREE_GATES: Array = [
+    {"x": 6, "y": 7, "shape": 5, "ori": 1},
+    {"x": 9, "y": 15, "shape": 5, "ori": 2},
+    {"x": 3, "y": 19, "shape": 5, "ori": 1},
+    {"x": 2, "y": 6, "shape": 4, "ori": 1},
+    {"x": 9, "y": 12, "shape": 4, "ori": 0},
+    {"x": 6, "y": 23, "shape": 4, "ori": 0},
+    {"x": 12, "y": 22, "shape": 4, "ori": 0},
+    {"x": 6, "y": 3, "shape": 3, "ori": 2},
+]
+
+const GATE_ARM_LAYOUT: Array = [
+    [1, 0, 1, 0, 0, 0, 0, 0],
+    [1, 1, 1, 0, 0, 0, 0, 0],
+    [1, 0, 1, 1, 0, 0, 0, 0],
+    [1, 1, 1, 1, 0, 0, 0, 0],
+    [1, 0, 1, 0, 1, 0, 0, 0],
+    [1, 1, 1, 0, 1, 0, 0, 0],
+    [1, 0, 1, 1, 1, 0, 0, 0],
+    [1, 0, 1, 0, 1, 1, 0, 0],
+]
+
+# 原版 GATE_ROT(rotDir, arm, longArm) = (rotDir<<4)|(arm<<1)|longArm
+# rotDir: 1=逆时针(ROTATE_ANTICLOCKWISE) 2=顺时针(ROTATE_CLOCKWISE) 255=无
+const GATE_ROT_INFO_N: Array = [
+    255, 255, 255, 255,
+    39, 38, 18, 19,
+    255, 255, 255, 255,
+    255, 255, 255, 255,
+]
+const GATE_ROT_INFO_S: Array = [
+    255, 255, 255, 255,
+    255, 255, 255, 255,
+    23, 22, 34, 35,
+    255, 255, 255, 255,
+]
+const GATE_ROT_INFO_W: Array = [
+    255, 17, 255, 255,
+    255, 16, 255, 255,
+    255, 36, 255, 255,
+    255, 37, 255, 255,
+]
+const GATE_ROT_INFO_E: Array = [
+    255, 255, 33, 255,
+    255, 255, 32, 255,
+    255, 255, 20, 255,
+    255, 255, 21, 255,
+]
+
+const GATE_ARM_POS_CW: Array = [
+    Vector2i(0, -1), Vector2i(1, -2), Vector2i(0, 0), Vector2i(1, 0),
+    Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(-1, -1), Vector2i(-2, -1),
+]
+const GATE_ARM_POS_ACW: Array = [
+    Vector2i(-1, -1), Vector2i(-1, -2), Vector2i(0, -1), Vector2i(1, -1),
+    Vector2i(0, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(-2, 0),
+]
+
+
+func _gate_sync_vars(vm) -> void:
+    if vm == null or _gate_orientations.size() < 8:
+        return
+    for pair in range(4):
+        var lo := int(_gate_orientations[pair * 2]) & 0xFF
+        var hi := int(_gate_orientations[pair * 2 + 1]) & 0xFF
+        vm.set_var("VAR_TEMP_%d" % pair, lo | (hi << 8))
+    for pair in range(4):
+        _vars["VAR_TEMP_%d" % pair] = int(vm.get_var("VAR_TEMP_%d" % pair))
+
+
+func _vm_special_rotating_gate_init_puzzle(vm) -> int:
+    if _cur_name != "FortreeCity_Gym":
+        return 0
+    _gate_ready = true
+    _gate_orientations.clear()
+    for g_v in FORTREE_GATES:
+        _gate_orientations.append(int((g_v as Dictionary).get("ori", 0)))
+    _gate_anims.clear()
+    _gate_sync_vars(vm)
+    return 0
+
+
+func _vm_special_rotating_gate_init_graphics(vm) -> int:
+    if _cur_name != "FortreeCity_Gym":
+        return 0
+    _gate_ready = true
+    if _gate_orientations.size() != 8:
+        _gate_orientations.clear()
+        for g_v in FORTREE_GATES:
+            _gate_orientations.append(int((g_v as Dictionary).get("ori", 0)))
+    _gate_sync_vars(vm)
+    queue_redraw()
+    return 0
+
+
+func _gate_has_arm(gate_idx: int, arm_info: int) -> bool:
+    if gate_idx < 0 or gate_idx >= FORTREE_GATES.size() or gate_idx >= _gate_orientations.size():
+        return false
+    var arm := (arm_info >> 1) & 0x7
+    var is_long := arm_info & 1
+    var ori := int(_gate_orientations[gate_idx])
+    var ao := posmod(arm - ori, 4)
+    var shape := int((FORTREE_GATES[gate_idx] as Dictionary).get("shape", 0))
+    return int((GATE_ARM_LAYOUT[shape] as Array)[ao * 2 + is_long]) != 0
+
+
+func _gate_can_rotate(gate_idx: int, rot_dir: int) -> bool:
+    if rot_dir != 1 and rot_dir != 2:
+        return false
+    var arm_pos: Array = GATE_ARM_POS_ACW if rot_dir == 1 else GATE_ARM_POS_CW
+    var ori := int(_gate_orientations[gate_idx])
+    var g := FORTREE_GATES[gate_idx] as Dictionary
+    var gx := int(g.get("x", 0))
+    var gy := int(g.get("y", 0))
+    var shape := int(g.get("shape", 0))
+    var layout: Array = GATE_ARM_LAYOUT[shape] as Array
+    for i in range(4):
+        for j in range(2):
+            if int(layout[2 * i + j]) == 0:
+                continue
+            var arm_index := 2 * ((ori + i) % 4) + j
+            var off: Vector2i = arm_pos[arm_index] as Vector2i
+            var cell := _cell_at(gx + off.x, gy + off.y)
+            if int(cell.get("collision", 1)) != 0:
+                return false
+    return true
+
+
+func _gate_rotate(gate_idx: int, rot_dir: int) -> void:
+    var old := int(_gate_orientations[gate_idx])
+    # 1=逆时针 orientation-1，2=顺时针 orientation+1
+    var cw := rot_dir == 2
+    var new_ori := posmod(old + (1 if cw else -1), 4)
+    _gate_orientations[gate_idx] = new_ori
+    _gate_anims[gate_idx] = {"from": old, "dir": 1 if cw else -1, "t": 0}
+    if _vm != null and _cur_name == "FortreeCity_Gym":
+        var pair := gate_idx / 2
+        var lo := int(_gate_orientations[pair * 2]) & 0xFF
+        var hi := int(_gate_orientations[pair * 2 + 1]) & 0xFF
+        _vm.set_var("VAR_TEMP_%d" % pair, lo | (hi << 8))
+        _vars["VAR_TEMP_%d" % pair] = int(_vm.get_var("VAR_TEMP_%d" % pair))
+    queue_redraw()
+
+
+func _gate_rotation_info(direction: int, cx: int, cy: int) -> int:
+    var idx := cy * 4 + cx
+    if idx < 0 or idx >= 16:
+        return 255
+    match direction:
+        DIR_N: return int(GATE_ROT_INFO_N[idx])
+        DIR_S: return int(GATE_ROT_INFO_S[idx])
+        DIR_W: return int(GATE_ROT_INFO_W[idx])
+        DIR_E: return int(GATE_ROT_INFO_E[idx])
+    return 255
+
+
+## 原版 CheckForRotatingGatePuzzleCollision：返回 true 表示被门挡住；可旋转时旋转并放行
+func _check_rotating_gate_collision(direction: int, dest: Vector2i) -> bool:
+    if not _gate_ready or _cur_name != "FortreeCity_Gym" or _gate_orientations.size() != FORTREE_GATES.size():
+        return false
+    for i in range(FORTREE_GATES.size()):
+        var g := FORTREE_GATES[i] as Dictionary
+        var gx := int(g.get("x", 0))
+        var gy := int(g.get("y", 0))
+        if dest.x >= gx - 2 and dest.x <= gx + 1 and dest.y >= gy - 2 and dest.y <= gy + 1:
+            var cx := dest.x - gx + 2
+            var cy := dest.y - gy + 2
+            var info := _gate_rotation_info(direction, cx, cy)
+            if info != 255:
+                var rot_dir := (info >> 4) & 0xF
+                var arm_info := info & 0xF
+                if _gate_has_arm(i, arm_info):
+                    if _gate_can_rotate(i, rot_dir):
+                        _gate_rotate(i, rot_dir)
+                        return false
+                    return true
+    return false
+
+
+func _check_rotating_gate_collision_static(direction: int, dest: Vector2i) -> bool:
+    if not _gate_ready or _cur_name != "FortreeCity_Gym" or _gate_orientations.size() != FORTREE_GATES.size():
+        return false
+    for i in range(FORTREE_GATES.size()):
+        var g := FORTREE_GATES[i] as Dictionary
+        var gx := int(g.get("x", 0))
+        var gy := int(g.get("y", 0))
+        if dest.x >= gx - 2 and dest.x <= gx + 1 and dest.y >= gy - 2 and dest.y <= gy + 1:
+            var cx := dest.x - gx + 2
+            var cy := dest.y - gy + 2
+            var info := _gate_rotation_info(direction, cx, cy)
+            if info != 255:
+                var rot_dir := (info >> 4) & 0xF
+                var arm_info := info & 0xF
+                if _gate_has_arm(i, arm_info) and not _gate_can_rotate(i, rot_dir):
+                    return true
+    return false
+
+
+# ---------------------------------------------------------------------------
+# Mauville / Petalburg / Sootopolis 道馆 special
+# ---------------------------------------------------------------------------
+
+const MAUVILLE_SWITCH_COORDS: Array = [Vector2i(0, 15), Vector2i(4, 12), Vector2i(3, 9), Vector2i(8, 9)]
+
+func _ml(name: String) -> int:
+    return int(_metatile_labels.get("METATILE_MauvilleGym_" + name, -1))
+
+
+func _vm_special_mauville_press_switch(vm) -> int:
+    var sel := int(vm.get_var("VAR_0x8004"))
+    for i in range(MAUVILLE_SWITCH_COORDS.size()):
+        var p: Vector2i = MAUVILLE_SWITCH_COORDS[i] as Vector2i
+        _gym_set_tile(vm, p.x, p.y, "METATILE_MauvilleGym_PressedSwitch" if i == sel else "METATILE_MauvilleGym_RaisedSwitch", false)
+    return 0
+
+
+func _vm_special_mauville_default_barriers(vm) -> int:
+    var gh_on := [_ml("GreenBeamH1_On"), _ml("GreenBeamH2_On"), _ml("GreenBeamH3_On"), _ml("GreenBeamH4_On")]
+    var gh_off := [_ml("GreenBeamH1_Off"), _ml("GreenBeamH2_Off"), _ml("GreenBeamH3_Off"), _ml("GreenBeamH4_Off")]
+    var rh_on := [_ml("RedBeamH1_On"), _ml("RedBeamH2_On"), _ml("RedBeamH3_On"), _ml("RedBeamH4_On")]
+    var rh_off := [_ml("RedBeamH1_Off"), _ml("RedBeamH2_Off"), _ml("RedBeamH3_Off"), _ml("RedBeamH4_Off")]
+    var gv1_on := _ml("GreenBeamV1_On")
+    var gv2_on := _ml("GreenBeamV2_On")
+    var rv1_on := _ml("RedBeamV1_On")
+    var rv2_on := _ml("RedBeamV2_On")
+    var pb_on := _ml("PoleBottom_On")
+    var pb_off := _ml("PoleBottom_Off")
+    var pt_on := _ml("PoleTop_On")
+    var pt_off := _ml("PoleTop_Off")
+    var floor_t := _ml("FloorTile")
+    for y in range(5, 17):
+        for x in range(0, 9):
+            var mt := _gym_tile_id(x, y)
+            var handled := true
+            if mt == gh_on[0]: _gym_set_tile(vm, x, y, gh_off[0], false)
+            elif mt == gh_on[1]: _gym_set_tile(vm, x, y, gh_off[1], false)
+            elif mt == gh_on[2]: _gym_set_tile(vm, x, y, gh_off[2], false)
+            elif mt == gh_on[3]: _gym_set_tile(vm, x, y, gh_off[3], false)
+            elif mt == gh_off[0]: _gym_set_tile(vm, x, y, gh_on[0], false)
+            elif mt == gh_off[1]: _gym_set_tile(vm, x, y, gh_on[1], false)
+            elif mt == gh_off[2]: _gym_set_tile(vm, x, y, gh_on[2], true)
+            elif mt == gh_off[3]: _gym_set_tile(vm, x, y, gh_on[3], true)
+            elif mt == rh_on[0]: _gym_set_tile(vm, x, y, rh_off[0], false)
+            elif mt == rh_on[1]: _gym_set_tile(vm, x, y, rh_off[1], false)
+            elif mt == rh_on[2]: _gym_set_tile(vm, x, y, rh_off[2], false)
+            elif mt == rh_on[3]: _gym_set_tile(vm, x, y, rh_off[3], false)
+            elif mt == rh_off[0]: _gym_set_tile(vm, x, y, rh_on[0], false)
+            elif mt == rh_off[1]: _gym_set_tile(vm, x, y, rh_on[1], false)
+            elif mt == rh_off[2]: _gym_set_tile(vm, x, y, rh_on[2], true)
+            elif mt == rh_off[3]: _gym_set_tile(vm, x, y, rh_on[3], true)
+            elif mt == gv1_on: _gym_set_tile(vm, x, y, pb_on, true)
+            elif mt == gv2_on: _gym_set_tile(vm, x, y, floor_t, false)
+            elif mt == rv1_on: _gym_set_tile(vm, x, y, pb_off, true)
+            elif mt == rv2_on: _gym_set_tile(vm, x, y, floor_t, false)
+            elif mt == pb_on: _gym_set_tile(vm, x, y, gv1_on, true)
+            elif mt == floor_t:
+                if _gym_tile_id(x, y - 1) == gv1_on:
+                    _gym_set_tile(vm, x, y, gv2_on, true)
+                else:
+                    _gym_set_tile(vm, x, y, rv2_on, true)
+            elif mt == pb_off: _gym_set_tile(vm, x, y, rv1_on, true)
+            elif mt == pt_off: _gym_set_tile(vm, x, y, pt_on, true)
+            elif mt == pt_on: _gym_set_tile(vm, x, y, pt_off, false)
+            else: handled = false
+            if handled:
+                pass
+    return 0
+
+
+func _vm_special_mauville_deactivate_puzzle(vm) -> int:
+    for p_v in MAUVILLE_SWITCH_COORDS:
+        var p: Vector2i = p_v as Vector2i
+        _gym_set_tile(vm, p.x, p.y, "METATILE_MauvilleGym_PressedSwitch", false)
+    var gh_on := [_ml("GreenBeamH1_On"), _ml("GreenBeamH2_On"), _ml("GreenBeamH3_On"), _ml("GreenBeamH4_On")]
+    var gh_off := [_ml("GreenBeamH1_Off"), _ml("GreenBeamH2_Off"), _ml("GreenBeamH3_Off"), _ml("GreenBeamH4_Off")]
+    var rh_on := [_ml("RedBeamH1_On"), _ml("RedBeamH2_On"), _ml("RedBeamH3_On"), _ml("RedBeamH4_On")]
+    var rh_off := [_ml("RedBeamH1_Off"), _ml("RedBeamH2_Off"), _ml("RedBeamH3_Off"), _ml("RedBeamH4_Off")]
+    var gv1_on := _ml("GreenBeamV1_On")
+    var gv2_on := _ml("GreenBeamV2_On")
+    var rv1_on := _ml("RedBeamV1_On")
+    var rv2_on := _ml("RedBeamV2_On")
+    var pb_on := _ml("PoleBottom_On")
+    var pb_off := _ml("PoleBottom_Off")
+    var pt_on := _ml("PoleTop_On")
+    var pt_off := _ml("PoleTop_Off")
+    var floor_t := _ml("FloorTile")
+    for y in range(5, 17):
+        for x in range(0, 9):
+            var mt := _gym_tile_id(x, y)
+            for i in range(4):
+                if mt == gh_on[i]:
+                    _gym_set_tile(vm, x, y, gh_off[i], false)
+                elif mt == rh_on[i]:
+                    _gym_set_tile(vm, x, y, rh_off[i], false)
+            if mt == gv1_on: _gym_set_tile(vm, x, y, pb_on, true)
+            elif mt == rv1_on: _gym_set_tile(vm, x, y, pb_off, true)
+            elif mt == gv2_on or mt == rv2_on: _gym_set_tile(vm, x, y, floor_t, false)
+            elif mt == pt_on: _gym_set_tile(vm, x, y, pt_off, false)
+    return 0
+
+
+const PETALBURG_DOORS: Dictionary = {
+    1: [[1, 104], [7, 104]],
+    2: [[1, 78], [7, 78]],
+    3: [[1, 91], [7, 91]],
+    4: [[7, 39]],
+    5: [[1, 52], [7, 52]],
+    6: [[1, 65]],
+    7: [[7, 13]],
+    8: [[1, 26]],
+}
+
+
+func _petalburg_set_door_metatiles(vm, room: int, frame_idx: int) -> void:
+    if not PETALBURG_DOORS.has(room):
+        return
+    var base_mt := _metatile_id_of("METATILE_PetalburgGym_SlidingDoor_Frame%d" % clampi(frame_idx, 0, 4))
+    if base_mt < 0:
+        return
+    for c_v in (PETALBURG_DOORS[room] as Array):
+        var cx := int((c_v as Array)[0])
+        var cy := int((c_v as Array)[1])
+        _gym_set_tile(vm, cx, cy, base_mt, true)
+        _gym_set_tile(vm, cx, cy + 1, base_mt + 8, true)
+
+
+func _vm_special_petalburg_slide_open_doors(vm) -> int:
+    var room := int(vm.get_var("VAR_0x8004"))
+    _petalburg_set_door_metatiles(vm, room, 4)
+    return 0
+
+
+func _vm_special_petalburg_unlock_room_doors(vm) -> int:
+    var room := int(vm.get_var("VAR_0x8004"))
+    _petalburg_set_door_metatiles(vm, room, 4)
+    return 0
+
+
+const SOOT_ICE_ROW_VARS: Dictionary = {
+    6: "VAR_TEMP_1", 7: "VAR_TEMP_2", 8: "VAR_TEMP_3", 9: "VAR_TEMP_4",
+    12: "VAR_TEMP_5", 13: "VAR_TEMP_6", 14: "VAR_TEMP_7",
+    17: "VAR_TEMP_8", 18: "VAR_TEMP_9", 19: "VAR_TEMP_A",
+}
+
+
+func _soot_ice_in_region(x: int, y: int) -> bool:
+    return x >= 3 and x <= 13 and y >= 6 and y <= 19 and SOOT_ICE_ROW_VARS.has(y)
+
+
+func _soot_ice_visited(x: int, y: int) -> bool:
+    if not _soot_ice_in_region(x, y):
+        return false
+    var rn := str(SOOT_ICE_ROW_VARS[y])
+    return (int(_vars.get(rn, 0)) & (1 << (x - 3))) != 0
+
+
+func _soot_ice_mark_visited(x: int, y: int) -> void:
+    if not _soot_ice_in_region(x, y):
+        return
+    var rn := str(SOOT_ICE_ROW_VARS[y])
+    var nv := (int(_vars.get(rn, 0)) | (1 << (x - 3))) & 0xFFFF
+    _vars[rn] = nv
+    if _vm != null:
+        _vm.vars[rn] = nv
+
+
+func _vm_special_set_sootopolis_gym_cracked_ice_metatiles(vm) -> int:
+    if _cur_name != "SootopolisCity_Gym_1F":
+        return 0
+    var w := int(_cur_data.get("width", 0))
+    var h := int(_cur_data.get("height", 0))
+    for y in range(h):
+        for x in range(w):
+            if _soot_ice_visited(x, y):
+                _gym_set_tile(vm, x, y, "METATILE_SootopolisGym_Ice_Cracked", false)
+    return 0
+
+
+func _tick_gate_animations() -> void:
+    if _gate_anims.is_empty():
+        return
+    var done: Array = []
+    for k in _gate_anims.keys():
+        var a := _gate_anims[k] as Dictionary
+        a["t"] = int(a.get("t", 0)) + 1
+        if int(a["t"]) >= 8:
+            done.append(k)
+    for k in done:
+        _gate_anims.erase(k)
+    queue_redraw()
+
+
+func _tick_step_callback() -> void:
+    if _cur_name == "SootopolisCity_Gym_1F" and _step_callback == "STEP_CB_SOOTOPOLIS_ICE":
+        _tick_sootopolis_ice()
+
+
+func _tick_sootopolis_ice() -> void:
+    if _soot_ice.is_empty():
+        _soot_ice = {"state": 0, "prev": Vector2i(-999, -999), "delay": 0, "ice": Vector2i.ZERO}
+    var st := int(_soot_ice.get("state", 0))
+    var prev: Vector2i = _soot_ice.get("prev", Vector2i(-999, -999)) as Vector2i
+    match st:
+        0:
+            _soot_ice["prev"] = _ptile
+            _soot_ice["state"] = 1
+        1:
+            if _ptile == prev:
+                return
+            _soot_ice["prev"] = _ptile
+            var beh := int(_cell_at(_ptile.x, _ptile.y).get("behavior", 0))
+            if beh == _beh("MB_THIN_ICE"):
+                var cnt := (int(_vars.get("VAR_ICE_STEP_COUNT", 0)) + 1) & 0xFFFF
+                _vars["VAR_ICE_STEP_COUNT"] = cnt
+                if _vm != null:
+                    _vm.vars["VAR_ICE_STEP_COUNT"] = cnt
+                _soot_ice["delay"] = 4
+                _soot_ice["state"] = 2
+                _soot_ice["ice"] = _ptile
+            elif beh == _beh("MB_CRACKED_ICE"):
+                _vars["VAR_ICE_STEP_COUNT"] = 0
+                if _vm != null:
+                    _vm.vars["VAR_ICE_STEP_COUNT"] = 0
+                _soot_ice["delay"] = 4
+                _soot_ice["state"] = 3
+                _soot_ice["ice"] = _ptile
+        2:
+            var d2 := int(_soot_ice.get("delay", 0))
+            if d2 > 0:
+                _soot_ice["delay"] = d2 - 1
+            else:
+                var ip: Vector2i = _soot_ice.get("ice", Vector2i.ZERO) as Vector2i
+                _gym_set_tile(_vm, ip.x, ip.y, "METATILE_SootopolisGym_Ice_Cracked", false)
+                _soot_ice_mark_visited(ip.x, ip.y)
+                _soot_ice["state"] = 1
+        3:
+            var d3 := int(_soot_ice.get("delay", 0))
+            if d3 > 0:
+                _soot_ice["delay"] = d3 - 1
+            else:
+                var ip3: Vector2i = _soot_ice.get("ice", Vector2i.ZERO) as Vector2i
+                _gym_set_tile(_vm, ip3.x, ip3.y, "METATILE_SootopolisGym_Ice_Broken", false)
+                _soot_ice["state"] = 1
+
+
+func _vm_special_draw_whole_map_view(_vm) -> int:
+    queue_redraw()
+    return 0
+
+
+func _vm_special_should_try_get_trainer_script(_vm) -> int:
+    if not _pending_chain_scripts.is_empty():
+        return 1
+    _trainer_ret_scripts = 0
+    return 0
+
+
+func _vm_special_has_pending_trainer_script(_vm) -> int:
+    return 1 if not _pending_chain_scripts.is_empty() else 0
+
+
+func _vm_cmd_gotobeatenscript(vm) -> int:
+    if vm == null:
+        return 0
+    if not _pending_chain_scripts.is_empty():
+        var next_script := str(_pending_chain_scripts.pop_front())
+        if next_script != "" and vm._has_script(next_script):
+            vm._goto_label(next_script)
+    return 0
+
+
+func _vm_special_is_trainer_ready_for_rematch(vm) -> int:
+    return 0
+
+
+func _vm_special_should_try_rematch_battle(vm) -> int:
+    return 0
+
 
 func _script_token_value(tok: String) -> int:
     var t := tok.strip_edges()
@@ -858,7 +1688,6 @@ func _run_map_script_table(map_name: String, type_name: String) -> void:
             return
         if type_name == "MAP_SCRIPT_ON_FRAME_TABLE" and not _script_active and not _dialog_open:
             # OnFrame 脚本按完整事件脚本流程运行（可显示对话 / 进入战斗 / 传送）
-            _sync_vm_state()
             if _begin_script(label, "map", {}):
                 return
         _vm.start(label, _vm_state_for(map_name))
@@ -879,17 +1708,22 @@ func _run_map_scripts(map_name: String, types: Array) -> void:
     var tab = _tables.get(key)
     if not (tab is Dictionary):
         return
-    for ent in (tab as Dictionary).get("entries", []):
-        if not (ent is Array) or (ent as Array).size() < 3:
+    # 原版地图加载顺序：OnTransition → InitMap(OnLoad) → OnResume（与表内书写顺序无关）
+    var order: Array = ["MAP_SCRIPT_ON_TRANSITION", "MAP_SCRIPT_ON_LOAD", "MAP_SCRIPT_ON_RESUME"]
+    for want_type in order:
+        if not (str(want_type) in types):
             continue
-        if str(ent[0]) != "map_script":
-            continue
-        if not (str(ent[1]) in types):
-            continue
-        var label := str(ent[2])
-        _vm.start(label, _vm_state_for(map_name))
-        _vm.run(3000)
-        _sync_vm_state()
+        for ent in (tab as Dictionary).get("entries", []):
+            if not (ent is Array) or (ent as Array).size() < 3:
+                continue
+            if str(ent[0]) != "map_script":
+                continue
+            if str(ent[1]) != str(want_type):
+                continue
+            var label := str(ent[2])
+            _vm.start(label, _vm_state_for(map_name))
+            _vm.run(3000)
+            _sync_vm_state()
 
 func _refresh_npc_visibility() -> void:
     for npc in _npcs:
@@ -984,6 +1818,8 @@ func can_move(tile: Vector2i, dir: int, elevation: int, check_npc: bool = true) 
         if not surfing:
             return false
     if check_npc and not _npc_at_tile(target).is_empty():
+        return false
+    if _cur_name == "FortreeCity_Gym" and _check_rotating_gate_collision(dir, target):
         return false
     return true
 
@@ -1165,8 +2001,10 @@ func _check_connection_transition() -> void:
 func _switch_map(map_name: String, tile: Vector2i) -> void:
     _cur_name = map_name
     _reset_map_layout()
+    _reset_gym_map_state(map_name)
     _build_world()
     _clear_temp_event_data()
+    _npcs.clear()
     _ptile = tile
     _warp_grace = true
     if run_map_scripts:
@@ -1364,8 +2202,10 @@ func _apply_warp() -> void:
     var widx := _parse_int_token(str(_pending_warp.get("dest_warp_id", "0")))
     _cur_name = dest_id
     _reset_map_layout()
+    _reset_gym_map_state(dest_id)
     _build_world()
     _clear_temp_event_data()
+    _npcs.clear()
     var warps: Array = dest_data.get("warp_events", [])
     var placed := false
     if dyn_xy.x >= 0 and dyn_xy.y >= 0:
@@ -1466,6 +2306,32 @@ func _spawn_npcs(force_respawn: bool = false) -> void:
                     npc["facing"] = int(oo1["facing"])
                 if oo1.has("movement_type"):
                     npc["movement_type"] = str(oo1["movement_type"])
+        # 应用跨脚本/跨传持久对象覆盖（OnTransition setobjectxyperm / setobjectmovementtype 等）
+        var lid2 := str(oe.get("local_id", ""))
+        var keys2: Array[String] = [str(i + 1)]
+        if lid2 != "":
+            keys2.push_front(lid2)
+        for k2 in keys2:
+            if _obj_state.has(k2) and _obj_state[k2] is Dictionary:
+                var os := _obj_state[k2] as Dictionary
+                if os.has("perm_x"):
+                    nx = int(os["perm_x"])
+                elif os.has("x"):
+                    nx = int(os["x"])
+                if os.has("perm_y"):
+                    ny = int(os["perm_y"])
+                elif os.has("y"):
+                    ny = int(os["y"])
+                npc["x"] = nx
+                npc["y"] = ny
+                npc["home"] = Vector2i(nx, ny)
+                if os.has("facing"):
+                    npc["facing"] = int(os["facing"])
+                if os.has("movement_type"):
+                    npc["movement_type"] = str(os["movement_type"])
+                if os.has("visible") and not bool(os["visible"]):
+                    npc["visible"] = false
+                break
         _npcs.append(npc)
     _refresh_npc_visibility()
 
@@ -2979,20 +3845,55 @@ func _npc_trainer_id(script_label: String) -> String:
         if c.is_empty():
             continue
         var op := str(c[0])
+        if op == "trainerbattle" and c.size() > 2:
+            return str(c[2]).strip_edges()
         if op.begins_with("trainerbattle") and c.size() > 1:
             return str(c[1]).strip_edges()
     return ""
 
-## 原版 CheckForTrainersWantingBattle：TRAINER_TYPE_NORMAL 训练家沿朝向前方 sight 格发现玩家后主动发起脚本（trainerbattle_*）
+
+func _trainer_id_defeated(tid: String) -> bool:
+    if tid == "": return false
+    var t := tid.strip_edges()
+    var short := t.substr(8) if t.begins_with("TRAINER_") else t
+    return _flags.has("TRAINER_FLAG:" + t) or _flags.has("TRAINER_FLAG:TRAINER_" + short) or _flags.has("TRAINER_FLAG:" + short)
+
+
+func _npc_trainer_sees_player(npc: Dictionary, sight: int, dir: int) -> bool:
+    var base := Vector2i(int(npc.get("x", 0)), int(npc.get("y", 0)))
+    var vec: Vector2i = DIR_VEC[dir] as Vector2i
+    var w := int(_cur_data.get("width", 0))
+    var h := int(_cur_data.get("height", 0))
+    for step in range(1, sight + 1):
+        var tile := base + vec * step
+        if tile == _ptile:
+            return true
+        if tile.x < 0 or tile.y < 0 or tile.x >= w or tile.y >= h:
+            return false
+        if int(_cell_at(tile.x, tile.y).get("collision", 0)) != 0:
+            return false
+        for other_v in _npcs:
+            var other := other_v as Dictionary
+            if other == npc or not bool(other.get("visible", true)):
+                continue
+            if int(other.get("x", -1)) == tile.x and int(other.get("y", -1)) == tile.y:
+                return false
+    return false
+
+
+## 原版 CheckForTrainersWantingBattle：NORMAL 单向视野；BURIED / SEE_ALL_DIRECTIONS 四向视野。
+## 埋地训练家在发现玩家后弹出（切换为 FACE_* movementType 并面向玩家），再进入训练家战。
 func check_trainer_sight() -> bool:
     if _script_active or _dialog_open or _fade_mode != "none":
         return false
+    var matches: Array = []
     for npc_v in _npcs:
         var npc := npc_v as Dictionary
         if not bool(npc.get("visible", true)):
             continue
         var oe: Dictionary = npc.get("data", {}) as Dictionary
-        if str(oe.get("trainer_type", "")) != "TRAINER_TYPE_NORMAL":
+        var ttype := str(oe.get("trainer_type", ""))
+        if ttype != "TRAINER_TYPE_NORMAL" and ttype != "TRAINER_TYPE_BURIED" and ttype != "TRAINER_TYPE_SEE_ALL_DIRECTIONS":
             continue
         if bool(npc.get("moving", false)):
             continue
@@ -3000,32 +3901,52 @@ func check_trainer_sight() -> bool:
         if script == "" or script == "0x0":
             continue
         var tid := _npc_trainer_id(script)
-        if tid != "" and (_flags.has("TRAINER_FLAG:" + tid) or _flags.has("TRAINER_FLAG:TRAINER_" + tid.replace("TRAINER_", ""))):
+        if tid != "" and _trainer_id_defeated(tid):
             continue
         var sight := _parse_int_token(str(oe.get("trainer_sight_or_berry_tree_id", "0")))
         if sight <= 0:
             continue
-        var dir := int(npc.get("facing", DIR_S))
-        var vec: Vector2i = DIR_VEC[dir]
-        for step in range(1, sight + 1):
-            var tile := Vector2i(int(npc.get("x", 0)), int(npc.get("y", 0))) + vec * step
-            if tile == _ptile:
-                npc["facing"] = _opposite_dir(_pdir)
-                _begin_script(script, "object", npc)
-                return true
-            if tile.x < 0 or tile.y < 0 or tile.x >= int(_cur_data.get("width", 0)) or tile.y >= int(_cur_data.get("height", 0)):
+        var dirs: Array = []
+        if ttype == "TRAINER_TYPE_NORMAL":
+            dirs = [int(npc.get("facing", DIR_S))]
+        else:
+            dirs = [DIR_S, DIR_N, DIR_W, DIR_E]
+        var found_dir := 0
+        for d in dirs:
+            if _npc_trainer_sees_player(npc, sight, int(d)):
+                found_dir = int(d)
                 break
-            if int(_cell_at(tile.x, tile.y).get("collision", 0)) != 0:
-                break
-            var blocked := false
-            for other_v in _npcs:
-                var other := other_v as Dictionary
-                if other != npc and bool(other.get("visible", true)) and int(other.get("x", -1)) == tile.x and int(other.get("y", -1)) == tile.y:
-                    blocked = true
-                    break
-            if blocked:
-                break
-    return false
+        if found_dir != 0:
+            matches.append({"npc": npc, "script": script, "dir": found_dir, "buried": ttype == "TRAINER_TYPE_BURIED"})
+    if matches.is_empty():
+        return false
+    _trainer_ret_scripts = matches.size()
+    _pending_chain_scripts.clear()
+    for i in range(1, matches.size()):
+        _pending_chain_scripts.append(str((matches[i] as Dictionary).get("script", "")))
+    for m_v in matches:
+        var m := m_v as Dictionary
+        var npc := m["npc"] as Dictionary
+        var dir := int(m["dir"])
+        if bool(m.get("buried", false)):
+            var nmt := _face_movement_type(dir)
+            npc["facing"] = dir
+            npc["movement_type"] = nmt
+            npc["revealed"] = true
+            npc["visible"] = true
+            var idx := int(npc.get("index", -1))
+            var lid := str(npc.get("local_id", ""))
+            if idx >= 0:
+                _obj_state_put(idx, lid, "facing", dir)
+                _obj_state_put(idx, lid, "movement_type", nmt)
+                _obj_state_put(idx, lid, "visible", true)
+    var m0 := matches[0] as Dictionary
+    var npc0 := m0["npc"] as Dictionary
+    npc0["facing"] = int(m0["dir"])
+    _obj_state_put(int(npc0.get("index", -1)), str(npc0.get("local_id", "")), "facing", int(m0["dir"]))
+    _begin_script(str(m0["script"]), "object", npc0)
+    return true
+
 
 ## 隐藏道具拾取（bg_events type=hidden_item）：校验朝向 / 高度 / 标志，入包并置位标志。
 func _try_pickup_hidden_item(front: Vector2i) -> bool:
@@ -3229,6 +4150,9 @@ func _tick() -> void:
     _tick_player()
     if _fade_mode == "out":
         return
+    if not _dialog_open and not _script_active:
+        _tick_step_callback()
+    _tick_gate_animations()
     _tick_fishing()
     for npc in _npcs:
         _npc_tick(npc as Dictionary)
@@ -3552,6 +4476,29 @@ func _draw_rock_break(npc: Dictionary, world_px: Vector2, cam: Vector2) -> bool:
     draw_texture_rect_region(tex, dst, src)
     return true
 
+## 绘制 Fortree 旋转门：图像中心对齐地图坐标 (x,y) 的格子左上角像素，按朝向旋转。
+func _draw_rotating_gates(cam: Vector2) -> void:
+    if _cur_name != "FortreeCity_Gym" or not _gate_ready or _gate_orientations.size() < FORTREE_GATES.size():
+        return
+    for i in range(FORTREE_GATES.size()):
+        var g := FORTREE_GATES[i] as Dictionary
+        var shape := int(g.get("shape", 0))
+        var fname := ("l%d" % (shape + 1)) if shape < 4 else ("t%d" % (shape - 3))
+        var tex := _get_tex(OVERWORLD_ASSET_DIR + "rotating_gates/" + fname + ".png")
+        if tex == null:
+            continue
+        var angle := float(int(_gate_orientations[i])) * PI * 0.5
+        if _gate_anims.has(i):
+            var a := _gate_anims[i] as Dictionary
+            var t := clampf(float(int(a.get("t", 0)) + 1) / 8.0, 0.0, 1.0)
+            angle = (float(int(a.get("from", 0))) + float(int(a.get("dir", 1))) * t) * PI * 0.5
+        var center := Vector2(int(g.get("x", 0)) * TILE, int(g.get("y", 0)) * TILE) - cam
+        var sz := tex.get_size()
+        draw_set_transform(center, angle, Vector2.ONE)
+        draw_texture_rect(tex, Rect2(-sz * 0.5, sz), false)
+    draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
 ## 绘制门开合动画：门占上下两格 metatile，sprite 16×96 纵向 6 帧，
 ## 相位 0/1/2 分别取 (block0,1)/(block2,3)/(block4,5) 画在 (上门格,下门格)。
 func _draw_door_anim(cam: Vector2) -> void:
@@ -3639,6 +4586,8 @@ func _draw() -> void:
     for npc in _npcs:
         if not bool((npc as Dictionary).get("visible", true)):
             continue
+        if str((npc as Dictionary).get("movement_type", "")) == "MOVEMENT_TYPE_BURIED":
+            continue
         var nx := int((npc as Dictionary)["x"])
         var ny := int((npc as Dictionary)["y"])
         var world_p := Vector2(nx * TILE, ny * TILE)
@@ -3686,6 +4635,8 @@ func _draw() -> void:
         var tex_t: Texture2D = td[2]
         if tex_t != null:
             draw_texture_rect_region(tex_t, td[0], td[1])
+    # ---- 旋转门（FortreeCity_Gym，原版 OAM 精灵 64×64 / 32×32）----
+    _draw_rotating_gates(cam)
     # ---- 门开合动画：覆盖门上下两格 metatile（BG 层）----
     _draw_door_anim(cam)
     # 门动画覆盖静态门板后重绘玩家：原版角色是 OAM 精灵，恒定绘制在 BG 门之上。
@@ -6514,12 +7465,19 @@ func get_vars() -> Dictionary:
 func set_flag(flag: String, value: bool = true) -> void:
     if value:
         _flags[flag] = true
+        if _vm != null:
+            _vm.flags[flag] = true
     else:
         _flags.erase(flag)
+        if _vm != null:
+            _vm.flags.erase(flag)
     _refresh_npc_visibility()
 
 func set_var(var_name: String, value: int) -> void:
-    _vars[var_name] = value & 0xFFFF
+    var v := value & 0xFFFF
+    _vars[var_name] = v
+    if _vm != null:
+        _vm.vars[var_name] = v
 
 ## 门开合动画开关（测试可关闭以走旧版直接淡出）
 func set_door_animation_enabled(on: bool) -> void:
@@ -6736,6 +7694,21 @@ func _bind_gs_hooks() -> void:
     _vm.set_special_handler("AreLeadMonEVsMaxedOut", Callable(self, "_vm_special_lead_mon_evs_maxed"))
     _vm.set_special_handler("Special_AreLeadMonEVsMaxedOut", Callable(self, "_vm_special_lead_mon_evs_maxed"))
     _vm.set_special_handler("GiveMonArtistRibbon", Callable(self, "_vm_special_give_mon_artist_ribbon"))
+    # 道馆机关（原版 field_specials.c / field_tasks.c / rotating_gate.c）
+    _vm.set_special_handler("MauvilleGymPressSwitch", Callable(self, "_vm_special_mauville_press_switch"))
+    _vm.set_special_handler("MauvilleGymSetDefaultBarriers", Callable(self, "_vm_special_mauville_default_barriers"))
+    _vm.set_special_handler("MauvilleGymDeactivatePuzzle", Callable(self, "_vm_special_mauville_deactivate_puzzle"))
+    _vm.set_special_handler("PetalburgGymSlideOpenRoomDoors", Callable(self, "_vm_special_petalburg_slide_open_doors"))
+    _vm.set_special_handler("PetalburgGymUnlockRoomDoors", Callable(self, "_vm_special_petalburg_unlock_room_doors"))
+    _vm.set_special_handler("RotatingGate_InitPuzzle", Callable(self, "_vm_special_rotating_gate_init_puzzle"))
+    _vm.set_special_handler("RotatingGate_InitPuzzleAndGraphics", Callable(self, "_vm_special_rotating_gate_init_graphics"))
+    _vm.set_special_handler("SetSootopolisGymCrackedIceMetatiles", Callable(self, "_vm_special_set_sootopolis_gym_cracked_ice_metatiles"))
+    _vm.set_special_handler("DrawWholeMapView", Callable(self, "_vm_special_draw_whole_map_view"))
+    _vm.set_special_handler("ShouldTryGetTrainerScript", Callable(self, "_vm_special_should_try_get_trainer_script"))
+    _vm.set_special_handler("ShouldTryRematchBattle", Callable(self, "_vm_special_should_try_rematch_battle"))
+    _vm.set_special_handler("IsTrainerReadyForRematch", Callable(self, "_vm_special_is_trainer_ready_for_rematch"))
+    _vm.set_special_handler("GotBeatenScript", Callable(self, "_vm_cmd_gotobeatenscript"))
+    _vm.set_special_handler("HasPendingTrainerScript", Callable(self, "_vm_special_has_pending_trainer_script"))
 
 
 # ---- 系统状态公开接口 ----
