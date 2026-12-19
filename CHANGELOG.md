@@ -1,5 +1,11 @@
 # 变更说明
 
+## 2026-12-19（六十·补）：空昵称与背包空槽残留密文单独修复
+
+- **空昵称独立修复**：`scripts/save_binary.gd` 新增 `_encode_mon_nickname` / `_put_empty_nickname_raw`：空昵称保留空串且不再回退物种名；当原始昵称字节与规范编码（Box/Pokemon `FF 00...`、殿堂 `00...`）不同（如全 0 非规范 padding），解码时追加 `nickname_raw`（base64），重编码原样写回；覆盖队伍/箱子/培育屋/殿堂路径。对应测试见 `tests/test_save_sav.gd` `_test_empty_nickname_raw`。
+- **背包空槽残留密文独立修复**：`scripts/save_binary.gd` 新增 `reconcile_bag_slots`，将 `bag_slots` 完整槽位与当前背包聚合按原版 `AddBagItem/RemoveBagItem` 语义对账——未改动时原样保留槽序与空槽残留 `quantity`；背包变化时仍保留物品原槽位并更新数量、移除物品槽位 `quantity=0`、新增物品写入首个空槽，未触碰空槽残留 `quantity` 保持不变。`scripts/overworld.gd` 运行期改背包后不再丢弃 `bag_slots`，改为调用对账后再透传（未改动时仍逐字节原样保留）。对应测试见 `tests/test_save_sav.gd` `_test_bag_residual_ciphertext` 与 `_test_unmodeled_fields` 中运行期改背包断言。
+- **验证**：`tests/test_save_sav.gd` **119 PASS / 0 FAIL**（原 114 + 空昵称非规范原始字节 1 项 + 槽位对账 2 项 + 运行期改背包透传 1 项 + 原空昵称断言）；真实 `/tmp/real_rom.sav` 导入→重导出 14 个逻辑扇区 payload 仍为 **0 差异**（页脚 counter 除外）。
+
 ## 2026-12-19（六十）：SaveBlock1 剩余 718 字节按扇区逐段补齐（导入→重导出逐字节一致）
 
 - **需求**：“剩下那 718 字节按扇区逐段补上”——将真实 BPEE 存档 `/tmp/real_rom.sav` 与项目重导出档对比中 `SaveBlock1` 尚余的 718 个差异字节，按对应区段/字段逐段建模，使 `import_sav → export_sav` 往返逐字节一致，并继续兼容既有存档文档。
