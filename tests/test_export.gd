@@ -5327,9 +5327,18 @@ func _test_field_moves() -> void:
 	_check(bool(js["jumping"]), "站在 ledge 格朝对应方向走 → 启动跳跃动画")
 	var ji: Dictionary = js["jump"]
 	_check(str(ji.get("from", "")) == "(7, 6)" and str(ji.get("to", "")) == "(7, 8)" and int(ji.get("dir", 0)) == 1, "跳跃目标为 2 格外：(7,6) → (7,8) 朝南")
-	_check(str(js["player_gfx"]).ends_with("_FIELD_MOVE"), "跳跃中切换为 FIELD_MOVE 形态贴图")
+	_check(str(js["player_gfx"]).ends_with("_NORMAL"), "跳跃沿用普通行走贴图（原版 InitJumpRegular 只切 Go<dir> 行走动画，不切 FIELD_MOVE 取精灵球动作）")
+	var jp_early: int = int(ow.call("_player_move_prog"))
+	var jfr_early: Dictionary = ow.call("_sprite_frame", ow.call("_player_gfx_id"), 1, true, jp_early)
+	_check(jp_early == 0 and int(jfr_early.get("frame", -1)) == 3 and not bool(jfr_early.get("flip", true)),
+		"跳跃前 8 帧: GoSouth 迈步帧 frame 3（实际 prog=%d frame=%d）" % [jp_early, int(jfr_early.get("frame", -1))])
+	ow.call("step_frames", 8)
+	var jp_late: int = int(ow.call("_player_move_prog"))
+	var jfr_late: Dictionary = ow.call("_sprite_frame", ow.call("_player_gfx_id"), 1, true, jp_late)
+	_check(jp_late == 4 and int(jfr_late.get("frame", -1)) == 0 and not bool(jfr_late.get("flip", true)),
+		"跳跃后 8 帧: GoSouth 并脚帧 frame 0（实际 prog=%d frame=%d）" % [jp_late, int(jfr_late.get("frame", -1))])
 	ow.call("set_held_dir", 0)
-	ow.call("step_frames", 18)
+	ow.call("step_frames", 10)
 	_check(str(ow.call("get_player_tile")) == "(7, 8)" and not bool((ow.call("get_field_state") as Dictionary)["jumping"]), "跳跃 16 帧后落到 (7,8)，动画结束")
 	# 非对应方向不跳
 	ow.call("force_player_tile", Vector2i(7, 6))
@@ -8738,6 +8747,8 @@ func _test_round51() -> void:
 	var jump_x_first := 999.0
 	var jump_x_last := -999.0
 	var jump_cam_ys: Dictionary = {}
+	var jump_gfx_bad := 0
+	var jump_frames_seen := []
 	var saw_door_open := false
 	var saw_mom := false
 	var saw_talk := false
@@ -8761,6 +8772,12 @@ func _test_round51() -> void:
 			jump_x_last = maxf(jump_x_last, pp.x)
 			var cj: Vector2 = ow.call("_camera")
 			jump_cam_ys[cj.y] = true
+			var jgfx := str(ow.call("_player_gfx_id"))
+			var jmp := int(ow.call("_player_move_prog"))
+			var jfr: Dictionary = ow.call("_sprite_frame", jgfx, int(ics.get("player_facing", 0)), true, jmp)
+			if not jgfx.ends_with("_NORMAL") or not bool(jfr.get("flip", false)) or not ([7, 2] as Array).has(int(jfr.get("frame", -1))):
+				jump_gfx_bad += 1
+			jump_frames_seen.append([jmp, int(jfr.get("frame", -1)), bool(jfr.get("flip", false))])
 			if bool(ow.call("is_dialog_open")):
 				ow.call("advance_dialog")
 			else:
@@ -8790,6 +8807,9 @@ func _test_round51() -> void:
 		"下卡车过场: applywaitmovement jump_right 用原版 sJumpY_Normal 16 帧上抛（最大离地 %.0f px）" % jump_max_height)
 	_check(jump_frames == 16 and is_equal_approx(jump_x_first, 49.0) and is_equal_approx(jump_x_last, 64.0) and jump_cam_ys.size() == 1,
 		"下卡车跳跃: 16 帧、首帧已右移 1px (49→64)、相机只跟随地面坐标不随跳跃上下晃（frames=%d x=%.0f..%.0f camY种数=%d）" % [jump_frames, jump_x_first, jump_x_last, jump_cam_ys.size()])
+	_check(jump_gfx_bad == 0 and jump_frames_seen.size() == 16
+		and jump_frames_seen[0][1] == 7 and jump_frames_seen[0][2] and jump_frames_seen[15][1] == 2 and jump_frames_seen[15][2],
+		"下卡车跳跃贴图: 普通行走贴图朝东翻转，GoEast 前 8 帧 frame7（迈步）→ 后 8 帧 frame2（并脚），全程无 FIELD_MOVE 取精灵球帧（seen=%s）" % str(jump_frames_seen))
 	_check(saw_door_open and saw_mom, "下卡车过场: 妈妈开门走出（opendoor/waitdooranim/addobject MOM）")
 	_check(saw_talk and talk_pages_n >= 6 and talk_dialog_ok and talk_player_pos == Vector2i(4, 10),
 		"下卡车过场: 妈妈走到门口对话 OurNewHomeLetsGoInside（%d 页 / 玩家停在 (4,10) 等待确认；实际 saw=%s pages=%d textok=%s pos=%s）" % [talk_pages_n, str(saw_talk), talk_pages_n, str(talk_dialog_ok), str(talk_player_pos)])

@@ -3330,8 +3330,8 @@ func _player_gfx_id() -> String:
         return "OBJ_EVENT_GFX_MAY_FISHING" if not male else "OBJ_EVENT_GFX_BRENDAN_FISHING"
     if surfing:
         return "OBJ_EVENT_GFX_MAY_SURFING" if not male else "OBJ_EVENT_GFX_BRENDAN_SURFING"
-    if not _jump.is_empty() and bool(_jump.get("active", false)):
-        return "OBJ_EVENT_GFX_MAY_FIELD_MOVE" if not male else "OBJ_EVENT_GFX_BRENDAN_FIELD_MOVE"
+    # 跳跃（jump_right / ledge 跳）沿用普通行走贴图：原版 InitJumpRegular 只切换 Go<dir> 行走动画，
+    # FIELD_MOVE 贴图是使用密传机/野外技能“取出精灵球”的专用动作，不用于跳跃。
     if player_bike == "mach":
         return "OBJ_EVENT_GFX_MAY_MACH_BIKE" if not male else "OBJ_EVENT_GFX_BRENDAN_MACH_BIKE"
     if player_bike == "acro":
@@ -4657,6 +4657,13 @@ func _draw_actor(gfx_id: String, world_px: Vector2, cam: Vector2, facing: int, m
         draw_texture_rect_region(tex, dst, src)
 
 ## 绘制玩家：冲浪时在角色下方先画冲浪坐骑（宝可梦图标下半帧）
+## 玩家当前用于取动画帧的进度：原版 InitJumpRegular 用 Go<dir> 行走动画（每 pose 8 帧，16 帧跳 1 格 → 迈步→并脚两帧；
+## 2 格远跳 32 帧循环 4 个 pose），而不是普通行走的 4 帧/pose，更不是 FIELD_MOVE 取精灵球动画。
+func _player_move_prog() -> int:
+    if not _jump.is_empty() and bool(_jump.get("active", false)):
+        return (int(_jump.get("prog", 0)) >> 3) * 4
+    return _pprog
+
 func _draw_player(cam: Vector2) -> void:
     var px := _player_pixel()
     if surfing:
@@ -4666,7 +4673,7 @@ func _draw_player(cam: Vector2) -> void:
             var src := Rect2(0, frame * 32, 32, 32)
             var dst := Rect2((px - cam + Vector2(-8, -6)).floor(), Vector2(32, 32))
             draw_texture_rect_region(mount_tex, dst, src)
-    _draw_actor(_player_gfx_id(), px, cam, _pdir, _pmoving, _pprog)
+    _draw_actor(_player_gfx_id(), px, cam, _pdir, _pmoving, _player_move_prog())
 
 ## 绘制碎岩破碎动画：岩石精灵 4 帧（64×16 横向），按相位绘制覆盖原岩石。
 func _draw_rock_break(npc: Dictionary, world_px: Vector2, cam: Vector2) -> bool:
