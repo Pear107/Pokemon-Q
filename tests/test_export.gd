@@ -2133,7 +2133,7 @@ func _test_birch_speech() -> void:
 	await process_frame
 	bs.set("change_scene_on_start", false)
 	bs.set_process(false)
-	_check(bs.call("assets_loaded_ok") and bs.call("get_asset_paths").size() == 20, "载入 17 张原版素材（含原版像素字体/9-slice 白色边框/命名画面米黄横纹背景/命名按钮/三页真机键盘素材）+ 3 份元数据（get_asset_paths 20 项）全部成功")
+	_check(bs.call("assets_loaded_ok") and bs.call("get_asset_paths").size() == 23, "载入 20 张原版素材（含原版像素字体/9-slice 白色边框/命名画面米黄横纹背景/命名按钮/三页真机键盘素材/三页键盘左边框条）+ 3 份元数据（get_asset_paths 23 项）全部成功")
 	_check(str(bs.call("get_stage")) == "intro" and int(bs.call("get_frame")) == 0, "初始阶段为黑幕淡入（intro）")
 
 	# 黑幕淡入 → 平台/博士显现 → welcome 对话
@@ -2220,6 +2220,21 @@ func _test_birch_speech() -> void:
 				if has_cursor:
 					break
 			_check(not has_cursor, "命名键盘第 %d 页无选中框残留（选中框由代码动态绘制）" % pg)
+
+	# 键盘左边框条：背景 ns_background 取自蓝页帧，x17-19 残留蓝边；
+	# 小写/符号页需按页覆盖，边框条逐像素取自真机帧，颜色随页（棕/绿），非蓝。
+	var edge_base := "res://assets/gba/intro/birch_speech/ns_kb_edge%d.png"
+	var edge_colors := [Color8(156, 206, 231), Color8(247, 206, 165), Color8(198, 231, 156)]
+	for pg in range(3):
+		var ep := ProjectSettings.globalize_path(edge_base % pg)
+		var eimg := Image.load_from_file(ep)
+		_check(eimg != null and eimg.get_size() == Vector2i(3, 76),
+			"命名键盘第 %d 页左边框条存在且为 3×76（覆盖背景蓝边残留）" % pg)
+		if eimg != null:
+			var ec := eimg.get_pixel(1, 20)
+			var ewant: Color = edge_colors[pg]
+			_check(abs(ec.r8 - ewant.r8) < 6 and abs(ec.g8 - ewant.g8) < 6 and abs(ec.b8 - ewant.b8) < 6,
+				"命名键盘第 %d 页左边框条为对应页配色（蓝/棕/绿，非他页蓝边）" % pg)
 
 	# 命名：清空后逐字输入自定义名字，确认
 	for _i in range(8):

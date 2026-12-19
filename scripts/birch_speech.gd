@@ -259,7 +259,8 @@ func _load_tex(file_name: String) -> Texture2D:
 func _load_assets() -> void:
     for n in ["bs_sky", "bs_platform", "bs_birch", "bs_brendan", "bs_may", "bs_lotad", "bs_pokeball",
               "gba_font", "ui_border", "ns_background", "ui_cursor", "ui_ok", "ui_back", "ui_underscore",
-              "ns_kb_page0", "ns_kb_page1", "ns_kb_page2"]:
+              "ns_kb_page0", "ns_kb_page1", "ns_kb_page2",
+              "ns_kb_edge0", "ns_kb_edge1", "ns_kb_edge2"]:
         _textures[n] = _load_tex(n)
     _font_tex = _textures.get("gba_font")
 
@@ -267,7 +268,8 @@ func get_asset_paths() -> Array[String]:
     var out: Array[String] = []
     for n in ["bs_sky", "bs_platform", "bs_birch", "bs_brendan", "bs_may", "bs_lotad", "bs_pokeball",
               "gba_font", "ui_border", "ns_background", "ui_cursor", "ui_ok", "ui_back", "ui_underscore",
-              "ns_kb_page0", "ns_kb_page1", "ns_kb_page2"]:
+              "ns_kb_page0", "ns_kb_page1", "ns_kb_page2",
+              "ns_kb_edge0", "ns_kb_edge1", "ns_kb_edge2"]:
         out.append(ASSET_DIR + n + ".png")
     out.append(META_PATH)
     out.append(FONT_WIDTHS_PATH)
@@ -1131,6 +1133,12 @@ func _draw_naming_screen() -> void:
     # 按钮标签（lower/others/upper，含 SELECT/B BUTTON/START 提示框）全部 100% 原版像素，
     # 不再用代码重绘（旧方案字体模糊、sz 位置偏、upper/others 与 lower 不像）。
     var kb_page := clampi(_kb_page, 0, 2)
+    # 键盘区左侧边框 x17-19：背景 ns_background 取自蓝页空白帧，该处残留蓝色边框。
+    # 小写页(棕)/符号页(绿)必须按页覆盖为对应边框色，否则露出蓝边。
+    # edge 小图(3x76)逐像素取自原版真机帧 pg*_btn_*.ppm 的 x17-19。
+    var kb_edge: Texture2D = _textures.get("ns_kb_edge%d" % kb_page)
+    if kb_edge != null:
+        draw_texture_rect(kb_edge, Rect2(17, 76, 3, 76), false)
     var kb_tex: Texture2D = _textures.get("ns_kb_page%d" % kb_page)
     if kb_tex != null:
         draw_texture_rect(kb_tex, Rect2(20, 76, 208, 76), false)

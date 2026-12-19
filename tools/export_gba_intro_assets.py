@@ -1040,8 +1040,14 @@ def export_birch_ui(root, out, src_out):
     #   - 键盘区 (20,76)-(180,152) 取「光标在按钮行」的纯净帧（字母无选中框）
     #   - 按钮区 (180,76)-(228,152) 取「光标在字母区」的纯净帧（按钮无高亮）
     # 拼成 208×76。已随项目提交，不需要重跑本脚本生成。
+    #
+    # ns_kb_edge0/1/2.png（三页键盘左边框条，3×76）同样由 mGBA 真机帧烘焙：
+    #   - 逐像素取自 pg*_btn_*.ppm 的 (17,76)-(20,152)，即键盘区左侧 x17-19 三层边框。
+    #   - ns_background.png 取自蓝页空白帧，x17-19 残留蓝框；小写(棕)/符号(绿)页
+    #     若只画 ns_kb_page(从 x20 起) 会露出蓝边。绘制时先画 edge 小图覆盖 x17-19，
+    #     再画 ns_kb_page 覆盖 x20-228，边框色即随页正确（蓝/棕/绿）。
 
-    print("  birch_ui: gba_font.png, gba_font_widths.json, gba_charmap.json, ui_border.png, ns_background.png, ns_kb_page0/1/2.png, ui_cursor/ok/back/underscore.png")
+    print("  birch_ui: gba_font.png, gba_font_widths.json, gba_charmap.json, ui_border.png, ns_background.png, ns_kb_page0/1/2.png, ns_kb_edge0/1/2.png, ui_cursor/ok/back/underscore.png")
 
 
 if __name__ == "__main__":
