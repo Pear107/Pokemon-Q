@@ -1,4 +1,8 @@
-# 变更说明
+## 2026-12-19（画面修复·补）：标题界面精灵按 GBA 中心坐标定位（修正“歪了”）
+
+- **根因**：原版 `CreateSprite(template, x, y, ...)` 的坐标是精灵**中心点**（运行时 `oam.x = sprite.x + centerToCornerVecX`，64×32 精灵居中偏移 `(-32,-16)`，32×8 字符精灵偏移 `(-16,-4)`）；项目把 `VERSION_LEFT_X=98 / VERSION_RIGHT_X=162 / PRESS_Y=108 / COPYRIGHT_Y=148` 等中心坐标直接当作 TextureRect 左上角使用，导致 `EMERALD VERSION` 整体右移 32px、下移 16px，`PRESS START` 与版权行右移 24px、下移 4px，与标志/画面中心错位而呈现“歪了”。
+- **修复**：`scripts/title_screen.gd` 新增 `VERSION_DRAW_OFFSET = (-32,-16)`（两半横幅按中心坐标减半宽/半高定位）与 `BANNER_DRAW_OFFSET = (-24,-4)`（`PRESS START` / 版权行 5 段 32×8 字条按真实 ROM 抓帧对齐），构建节点与 `_update_visuals()` 统一应用；逻辑坐标（横幅 y 2→66 动画、`get_version_pos_y()`）保持不变。
+- **验证**：与 mGBA 真实 ROM 标题帧对比，`EMERALD VERSION`（白像素区 y 53–80、横幅 x 72–171）、`PRESS START`（x 76–164, y 106–109）、版权行（x 49–190, y 145–149）及 TM（x 187–198）的像素外框逐项完全一致；重新生成 `preview_title.gif`；`tests/test_export.gd` 更新节点坐标断言，2002 PASS / 0 FAIL。
 
 ## 2026-12-19（画面修复）：开场水滴 / 沙漠蜻蜓剪影过大、裂空座标题画面过浅与波浪斜纹
 

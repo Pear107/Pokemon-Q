@@ -53,6 +53,11 @@ const VERSION_Y_GOAL := 66
 const PRESS_X := 64
 const PRESS_Y := 108
 const COPYRIGHT_Y := 148
+# 原版精灵坐标为“中心点”（CreateSprite 的 x/y + OAM centerToCornerVec）：
+# EMERALD VERSION 两半各 64×32，节点左上角 = 中心 − (32, 16)。
+const VERSION_DRAW_OFFSET := Vector2(-32, -16)
+# PRESS START / 版权行原版为 5 段 32×8 精灵，按真实 ROM 抓帧对齐导出字条的左上角偏移。
+const BANNER_DRAW_OFFSET := Vector2(-24, -4)
 const SHINE_SPEED := 4.0
 const SHINE_FAST_SPEED := 8.0
 const SHINE_EXIT_X := 272.0
@@ -318,17 +323,17 @@ func _build_nodes() -> void:
 
 	# EMERALD VERSION 横幅（左右各 64×32）
 	_version_left = _mk_tex_rect(_mk_atlas(_tex_version, Rect2(0, 0, 64, 32)),
-		Vector2(VERSION_LEFT_X, VERSION_Y_START), Vector2(64, 32), "VersionLeft")
+		Vector2(VERSION_LEFT_X, VERSION_Y_START) + VERSION_DRAW_OFFSET, Vector2(64, 32), "VersionLeft")
 	_version_right = _mk_tex_rect(_mk_atlas(_tex_version, Rect2(64, 0, 64, 32)),
-		Vector2(VERSION_RIGHT_X, VERSION_Y_START), Vector2(64, 32), "VersionRight")
+		Vector2(VERSION_RIGHT_X, VERSION_Y_START) + VERSION_DRAW_OFFSET, Vector2(64, 32), "VersionRight")
 	_version_left.visible = false
 	_version_right.visible = false
 
 	# PRESS START 与版权字条（原版 5 段 32×8 拼接为 160×8）
 	_press_rect = _mk_tex_rect(_mk_atlas(_tex_press, Rect2(0, 0, 160, 8)),
-		Vector2(PRESS_X, PRESS_Y), Vector2(160, 8), "PressStart")
+		Vector2(PRESS_X, PRESS_Y) + BANNER_DRAW_OFFSET, Vector2(160, 8), "PressStart")
 	_copyright_rect = _mk_tex_rect(_mk_atlas(_tex_press, Rect2(0, 8, 160, 16)),
-		Vector2(PRESS_X, COPYRIGHT_Y), Vector2(160, 16), "Copyright")
+		Vector2(PRESS_X, COPYRIGHT_Y) + BANNER_DRAW_OFFSET, Vector2(160, 16), "Copyright")
 	_press_rect.visible = false
 	_copyright_rect.visible = false
 
@@ -600,11 +605,11 @@ func _update_visuals() -> void:
 			_logo_mat.set_shader_parameter("boost", _boost)
 	if _version_left != null:
 		_version_left.visible = _phase >= PHASE_VERSION and _phase != PHASE_FADE_IN
-		_version_left.position = Vector2(float(VERSION_LEFT_X), _version_y)
+		_version_left.position = Vector2(float(VERSION_LEFT_X), _version_y) + VERSION_DRAW_OFFSET
 		_version_left.modulate = Color(1, 1, 1, _version_alpha)
 	if _version_right != null:
 		_version_right.visible = _version_left.visible
-		_version_right.position = Vector2(float(VERSION_RIGHT_X), _version_y)
+		_version_right.position = Vector2(float(VERSION_RIGHT_X), _version_y) + VERSION_DRAW_OFFSET
 		_version_right.modulate = Color(1, 1, 1, _version_alpha)
 	if _press_rect != null:
 		_press_rect.visible = _phase >= PHASE_TITLE and _phase != PHASE_FADE_IN and _press_visible

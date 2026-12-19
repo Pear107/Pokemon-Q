@@ -1824,10 +1824,10 @@ func _test_title_screen() -> void:
 	_check(logo_rect != null and logo_rect.texture == logo_tex and logo_rect.position == Vector2(29, 32) and logo_rect.size == Vector2(256, 64), "Pokémon 标志节点：原版 8bpp 图 256×64，初始 (29, 32)（BG2Y=-32 偏移）")
 	var vl_at: AtlasTexture = vleft.texture as AtlasTexture
 	var vr_at: AtlasTexture = vright.texture as AtlasTexture
-	_check(vleft != null and vleft.position == Vector2(98, 2) and vright != null and vright.position == Vector2(162, 2) and vl_at != null and vl_at.region == Rect2(0, 0, 64, 32) and vr_at != null and vr_at.region == Rect2(64, 0, 64, 32) and not vleft.visible and not vright.visible, "EMERALD VERSION 横幅：左右两半 64×32 精灵，初始 y=2、x=98 / 162，未进入阶段 2 时隐藏")
+	_check(vleft != null and vleft.position == Vector2(66, -14) and vright != null and vright.position == Vector2(130, -14) and vl_at != null and vl_at.region == Rect2(0, 0, 64, 32) and vr_at != null and vr_at.region == Rect2(64, 0, 64, 32) and not vleft.visible and not vright.visible, "EMERALD VERSION 横幅：左右两半 64×32 精灵按原版中心坐标 (98/162, 2) 绘制为左上角 (66/130, -14)，未进入阶段 2 时隐藏")
 	var pr_at: AtlasTexture = press_rect.texture as AtlasTexture
 	var cp_at: AtlasTexture = copy_rect.texture as AtlasTexture
-	_check(press_rect != null and press_rect.position == Vector2(64, 108) and copy_rect != null and copy_rect.position == Vector2(64, 148) and pr_at != null and pr_at.region == Rect2(0, 0, 160, 8) and cp_at != null and cp_at.region == Rect2(0, 8, 160, 16) and not press_rect.visible and not copy_rect.visible, "PRESS START（y=108）与版权行（y=148）：原版 5 段 32×8 拼成 160×8，初始隐藏")
+	_check(press_rect != null and press_rect.position == Vector2(40, 104) and copy_rect != null and copy_rect.position == Vector2(40, 144) and pr_at != null and pr_at.region == Rect2(0, 0, 160, 8) and cp_at != null and cp_at.region == Rect2(0, 8, 160, 16) and not press_rect.visible and not copy_rect.visible, "PRESS START（原版中心 y=108）与版权行（y=148）：按原版精灵定位偏移绘制为 (40, 104) / (40, 144)，初始隐藏")
 	_check(cloud_mat != null and cloud_mat.shader != null and (title.get("_logo_mat") as ShaderMaterial).shader != null and title.call("get_shine_y") == 68.0, "标志扫光与云层波浪着色器就绪（原版扫光精灵 y=68）")
 	_check(not (title.get("_ray_rect") as TextureRect).visible and not (title.get("_cloud_rect") as ColorRect).visible and title.call("get_backdrop_color") == Color(0, 0, 0, 1) and title.call("get_fade_alpha") == 1.0, "初始为白色淡入前的黑底（云层与剪影隐藏）")
 
@@ -1894,7 +1894,7 @@ func _test_title_screen() -> void:
 	_check(is_equal_approx(mid_y, 34.0) and mid_alpha <= 0.01 and is_equal_approx(mid_shift, 16.0), "阶段 2 第 32 帧：横幅 y=34 下降中 / 仍透明，标志上滑到 y=16")
 	title.call("step_frames", 32)
 	_check(is_equal_approx(float(title.call("get_version_pos_y")), 66.0) and is_equal_approx(float(title.call("get_version_alpha")), 1.0) and is_equal_approx(float(title.call("get_logo_screen_pos").y), 0.0), "阶段 2 第 64 帧：横幅降至 y=66 并完全显形，标志回到 y=0 顶部")
-	_check(vleft.position == Vector2(98, 66) and vright.position == Vector2(162, 66) and is_equal_approx(vleft.modulate.a, 1.0) and title.call("get_backdrop_color") == Color(0, 0, 0, 1), "横幅节点位置与透明度同步（98/162, 66），背景保持黑色")
+	_check(vleft.position == Vector2(66, 50) and vright.position == Vector2(130, 50) and is_equal_approx(vleft.modulate.a, 1.0) and title.call("get_backdrop_color") == Color(0, 0, 0, 1), "横幅节点位置与透明度同步（中心 98/162, 66 → 左上角 66/130, 50），背景保持黑色")
 	title.call("step_frames", 25)
 	_check(int(title.call("get_phase")) == 2, "阶段 2 在 144 帧前保持 version")
 	var guard2 := 0
