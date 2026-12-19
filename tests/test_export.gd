@@ -2257,6 +2257,176 @@ func _test_birch_speech() -> void:
 			_check(abs(ec.r8 - ewant.r8) < 6 and abs(ec.g8 - ewant.g8) < 6 and abs(ec.b8 - ewant.b8) < 6,
 				"命名键盘第 %d 页左边框条为对应页配色（蓝/棕/绿，非他页蓝边）" % pg)
 
+	# ---- 命名界面修复回归：键盘素材无烘焙选框 / 二维光标按钮列 / 下划线摆动 / 箭头摆动 / 双色字形 ----
+	# 键盘素材若残留旧烘焙框（page0 粉框/白框、page1 浅框/混色、page2 黄框），会与动态光标叠成“两个光标”
+	var kb_ns_banned := [
+		[Color8(252, 111, 123), Color8(252, 253, 255)],
+		[Color8(255, 244, 224), Color8(240, 216, 216)],
+		[Color8(255, 255, 220), Color8(255, 211, 170)],
+	]
+	var kb_clean := true
+	for pg in range(3):
+		var kimg2 := Image.load_from_file(ProjectSettings.globalize_path(kb_base % pg))
+		var bc: Array = kb_ns_banned[pg]
+		for ky in range(kimg2.get_height()):
+			for kx in range(kimg2.get_width()):
+				var cp2 := kimg2.get_pixel(kx, ky)
+				for bcol in bc:
+					var bc2: Color = bcol
+					if cp2.r8 == bc2.r8 and cp2.g8 == bc2.g8 and cp2.b8 == bc2.b8:
+						kb_clean = false
+	_check(kb_clean, "三页命名键盘素材均无烘焙选框像素残留（page0 粉/白框、page1 浅框/混色、page2 黄框），不再与动态光标叠成双光标")
+
+	# 双色原版字形：主笔画 (99,99,99) + 阴影 (214,214,206)，6 宽、15 高 cell，墨迹 10 行（屏幕 y52-61）
+	var ga = bs.call("_ns_glyph_texture", "A")
+	var ga_fg := 0
+	var ga_sh := 0
+	var ga_size := Vector2i.ZERO
+	if ga != null:
+		var gaimg: Image = (ga as Texture2D).get_image()
+		ga_size = gaimg.get_size()
+		for gy in range(gaimg.get_height()):
+			for gx in range(gaimg.get_width()):
+				var gp := gaimg.get_pixel(gx, gy)
+				if gp.r8 == 99 and gp.g8 == 99 and gp.b8 == 99:
+					ga_fg += 1
+				elif gp.r8 == 214 and gp.g8 == 214 and gp.b8 == 206:
+					ga_sh += 1
+	_check(ga != null and ga_size == Vector2i(6, 15) and ga_fg == 22 and ga_sh == 24,
+		"命名区字形按真机双色绘制：A 字主笔画 22px (99,99,99) + 阴影 24px (214,214,206)（6×15 cell，%d/%d）" % [ga_fg, ga_sh])
+
+	# 二维光标：从字母列右侧进入按钮列（原版 col==colCount），按钮列 3 项循环映射
+	bs.call("_open_naming_screen")
+	for _i in range(8):
+		bs.call("kb_move", 1)
+	var st: Dictionary = bs.call("get_kb_state")
+	_check(int(st["col"]) == 8 and bool(st["on_buttons"]) and int(st["button"]) == 0 and int(st["row"]) == 0,
+		"命名光标右移 8 次进入右侧按钮列：row0 = 翻页按钮（on_buttons=true，button=0）")
+	bs.call("_naming_activate")
+	st = bs.call("get_kb_state")
+	_check(int(st["page"]) == 1 and bool(st["on_buttons"]) and int(st["col"]) == 8 and int(st["button"]) == 0,
+		"按钮列上按 A 激活翻页：切到小写页 page=1，光标仍留在按钮列（原版 onLastColumn）")
+	bs.call("kb_move_row", 1)
+	st = bs.call("get_kb_state")
+	_check(bool(st["on_buttons"]) and int(st["button"]) == 1 and str(st["char"]) == "",
+		"按钮列下移→BACK 按钮（button=1），字母光标隐藏（char 为空）")
+	bs.call("kb_move_row", 1)
+	st = bs.call("get_kb_state")
+	_check(bool(st["on_buttons"]) and int(st["button"]) == 2,
+		"按钮列再下移→OK 按钮（button=2）")
+	bs.call("kb_move_row", 1)
+	st = bs.call("get_kb_state")
+	_check(bool(st["on_buttons"]) and int(st["button"]) == 0,
+		"按钮列上下 3 项循环：OK 再下移回到翻页按钮（button=0）")
+	bs.call("kb_move_row", -1)
+	st = bs.call("get_kb_state")
+	_check(bool(st["on_buttons"]) and int(st["button"]) == 2,
+		"按钮列上移从翻页按钮循环到 OK 按钮（button=2）")
+	bs.call("kb_move", -1)
+	st = bs.call("get_kb_state")
+	_check(not bool(st["on_buttons"]) and int(st["col"]) == 7 and int(st["row"]) == 3,
+		"从 OK 按钮左移回到字母区：列=最后一列 7，行=3（原版 sButtonRowToKeyRow[2]=3）")
+	bs.call("kb_move", 1)
+	st = bs.call("get_kb_state")
+	_check(bool(st["on_buttons"]) and int(st["button"]) == 2 and int(st["row"]) == 2,
+		"从字母区 row3 右移进按钮列映射到 OK 按钮（原版 sKeyRowToButtonRow[3]=2）")
+	bs.call("kb_move", 1)
+	st = bs.call("get_kb_state")
+	_check(not bool(st["on_buttons"]) and int(st["col"]) == 0 and int(st["row"]) == 3,
+		"按钮列继续右移环绕回字母区 col=0，行按 sButtonRowToKeyRow[2]=3")
+	bs.call("kb_move", -1)
+	st = bs.call("get_kb_state")
+	_check(bool(st["on_buttons"]) and int(st["button"]) == 2,
+		"字母区 col0 左移环绕进入按钮列（row3→OK 按钮）")
+	# 从 BACK 按钮离开回到进入前保存的字母行
+	bs.call("_open_naming_screen")
+	bs.call("kb_move_row", 1)
+	bs.call("kb_move_row", 1)
+	bs.call("kb_move", -1)
+	st = bs.call("get_kb_state")
+	_check(bool(st["on_buttons"]) and int(st["button"]) == 1,
+		"字母区 row2 左移进入按钮列映射到 BACK 按钮（sKeyRowToButtonRow[2]=1）")
+	bs.call("kb_move", -1)
+	st = bs.call("get_kb_state")
+	_check(not bool(st["on_buttons"]) and int(st["row"]) == 2 and int(st["col"]) == 7,
+		"从 BACK 按钮左移离开按钮列，回到进入前保存的字母行 row2（原版 tButtonId）")
+	# START / 满 7 字自动跳 OK
+	bs.call("_open_naming_screen")
+	bs.call("kb_move_to_ok")
+	st = bs.call("get_kb_state")
+	_check(bool(st["on_buttons"]) and int(st["button"]) == 2 and int(st["col"]) == 8,
+		"kb_move_to_ok 把光标移到按钮列 OK（原版 MoveCursorToOKButton）")
+	bs.call("_open_naming_screen")
+	for _i in range(7):
+		bs.call("kb_type_char")
+	st = bs.call("get_kb_state")
+	_check((bs.call("get_name_chars") as Array).size() == 7 and bool(st["on_buttons"]) and int(st["button"]) == 2,
+		"连续输入 7 字后自动跳到 OK 按钮（原版 AddTextCharacter textFull → MOVE_TO_OK_BUTTON）")
+	bs.call("kb_type_char")
+	_check((bs.call("get_name_chars") as Array).size() == 7,
+		"满 7 字后不再追加字符（上限 NAME_MAX_LEN=7）")
+	# 翻页越界列夹取 + 按钮列保持
+	bs.call("_open_naming_screen")
+	bs.call("kb_move", 7)
+	bs.call("kb_page_next")
+	bs.call("kb_page_next")
+	st = bs.call("get_kb_state")
+	_check(int(st["page"]) == 2 and int(st["col"]) == 5 and not bool(st["on_buttons"]),
+		"字母页第 8 列切到符号页（6 列）时列号夹到最后一列 5")
+	bs.call("_open_naming_screen")
+	for _i in range(8):
+		bs.call("kb_move", 1)
+	bs.call("kb_page_next")
+	bs.call("kb_page_next")
+	st = bs.call("get_kb_state")
+	_check(int(st["page"]) == 2 and bool(st["on_buttons"]) and int(st["col"]) == 6 and int(st["button"]) == 0,
+		"按钮列上连续翻两页到符号页：列号随新页列数变为 6，仍在按钮列")
+	# BACK 按钮执行退格
+	bs.call("_open_naming_screen")
+	bs.call("kb_type_char")
+	bs.call("kb_type_char")
+	bs.call("kb_type_char")
+	bs.call("kb_move", -1)
+	bs.call("kb_move_row", 1)
+	bs.call("_naming_activate")
+	_check((bs.call("get_name_chars") as Array).size() == 2,
+		"按钮列 BACK 上按 A 删除最后一个字符（3→2）")
+	# 下划线摆动：{2,3,2,1} 每 9 帧换相位，位置变化复位
+	bs.call("_open_naming_screen")
+	bs.call("step_frames", 1)
+	var u0: int = int(bs.call("get_kb_state")["underscore_offset"])
+	bs.call("step_frames", 8)
+	var u1: int = int(bs.call("get_kb_state")["underscore_offset"])
+	bs.call("step_frames", 1)
+	var u2: int = int(bs.call("get_kb_state")["underscore_offset"])
+	_check(u0 == 2 and u1 == 2 and u2 == 3,
+		"当前输入格下划线按原版相位 {2,3,2,1} 每 9 帧下沉摆动（2→2→3，offset %d/%d/%d）" % [u0, u1, u2])
+	bs.call("step_frames", 9)
+	var u3: int = int(bs.call("get_kb_state")["underscore_offset"])
+	bs.call("step_frames", 9)
+	var u4: int = int(bs.call("get_kb_state")["underscore_offset"])
+	_check(u3 == 2 and u4 == 1,
+		"下划线相位持续循环 3→2→1（offset %d/%d）" % [u3, u4])
+	bs.call("kb_type_char")
+	bs.call("step_frames", 1)
+	st = bs.call("get_kb_state")
+	_check(int(st["name_pos"]) == 1 and int(st["underscore_idx"]) == 0 and int(st["underscore_offset"]) == 2,
+		"输入位置变化时下划线立即复位到相位 0（offset=2）并移到新空槽")
+	# 箭头左右摆动：{0,-4,-2,-1} 每 8 帧，真机墨迹左沿 90/86/88/89
+	bs.call("_open_naming_screen")
+	bs.call("step_frames", 8)
+	var a1: float = float(bs.call("get_kb_state")["arrow_x"])
+	bs.call("step_frames", 8)
+	var a2: float = float(bs.call("get_kb_state")["arrow_x"])
+	bs.call("step_frames", 8)
+	var a3: float = float(bs.call("get_kb_state")["arrow_x"])
+	bs.call("step_frames", 8)
+	var a4: float = float(bs.call("get_kb_state")["arrow_x"])
+	_check(is_equal_approx(a1, 86.0) and is_equal_approx(a2, 88.0) and is_equal_approx(a3, 89.0) and is_equal_approx(a4, 90.0),
+		"▶ 箭头每 8 帧按原版 {0,-4,-2,-1} 摆动（墨迹左沿 x=86/88/89/90，非静止）")
+	# 恢复空白初始状态，供后续既有“逐字输入—确认”断言使用
+	bs.call("_open_naming_screen")
+
 	# 命名：清空后逐字输入自定义名字，确认
 	for _i in range(8):
 		bs.call("kb_backspace")

@@ -133,12 +133,36 @@ const KB_ROW_STEP := 16.0
 # 选中框（原版浅粉描边 252,203,216，实测 12×16，中心对准字母中心）。
 const KB_CURSOR_W := 12.0
 const KB_CURSOR_H := 16.0
-# 三个独立按钮（原版 sprite：BACK x204 y116 / OK x204 y140 / page-swap x204 y83）
-# 光标 row：0..3=字母行，4=LOWER(翻页)，5=BACK(退格)，6=OK(确认)
-const KB_LOWER_ROW := 4
-const KB_BACK_ROW := 5
-const KB_OK_ROW := 6
-const KB_ROW_COUNT := 7
+# 原版键盘光标是二维的：列 0..列数-1 为字母键，列 == 列数 为「按钮列」（屏幕右侧三按钮）。
+# 字母页列数 8，符号页列数 6（sPageColumnCounts）。在按钮列上 row 0..2 = 翻页(LOWER/upper/others) / BACK / OK。
+# row → 按钮映射 sKeyRowToButtonRow = {0,1,1,2}；按钮 → row 映射 sButtonRowToKeyRow = {0,0,3}，
+# 从 BACK 行离开按钮列时回到进入前保存的行（原版 task->tButtonId）。
+const KB_BUTTON_PAGE := 0
+const KB_BUTTON_BACK := 1
+const KB_BUTTON_OK := 2
+const KB_BUTTON_COUNT := 3
+const KB_KEY_ROW_TO_BUTTON := [0, 1, 1, 2]
+const KB_BUTTON_TO_KEY_ROW := [0, 0, 3]
+# 符号页 6 列的字母中心 X（真机素材实测：屏幕 37.5/59.5/81.5/103.5/125.5/148.5）
+const KB_COL_X_SYMBOLS := [37.5, 59.5, 81.5, 103.5, 125.5, 148.5]
+# 按钮列高亮矩形（屏幕坐标，三按钮 lower / BACK / OK）
+const KB_BUTTON_RECTS := [Rect2(188, 77, 32, 14), Rect2(188, 106, 32, 14), Rect2(188, 128, 32, 14)]
+# 名字输入区（原版 inputCharBaseXPos=(240-7*8)/2+6=98）：每格 8px，文字顶 y=49。
+# 已输入字形用原版 FONT_NORMAL（6×10，墨迹落在 cell 第 3..12 行 → 屏幕 y52..61），
+# 双色：主笔画 (99,99,99) + 内置阴影 (214,214,206)，底行 y61 不碰下划线 y62。
+# 下划线基线 y=62（6×2：暗 57/灰 115），当前输入格按原版 {2,3,2,1} 下沉。
+# ▶ 箭头：原版精灵基准 x=93 + x[]={0,-4,-2,-1} → 墨迹左沿 x=90/86/88/89（真机帧实测）；
+# 背景烘焙帧箭头的墨迹左沿在 x=89（对应 -1 相位），所以绘制位移 = 90 + phase - 89。
+const NAME_BASE_X := 98.0
+const NAME_TEXT_Y := 49.0
+const NAME_UNDER_Y := 62.0
+const NAME_UNDER_OFFSETS := [2, 3, 2, 1]
+const NAME_TEXT_COLOR := Color8(99, 99, 99)
+const NAME_TEXT_SHADOW := Color8(214, 214, 206)
+const NAME_ARROW_SRC := Rect2(88, 51, 8, 9)   # 背景烘焙帧箭头切片（墨迹左沿在 x=89）
+const NAME_ARROW_BAKED_X := 89.0
+const NAME_ARROW_BASE_X := 90.0
+const NAME_ARROW_PHASE := [0.0, -4.0, -2.0, -1.0]
 
 ## 测试可将此项设为 false：done 后只进入完成态，不真正切换场景。
 var change_scene_on_start: bool = true
@@ -202,14 +226,20 @@ var _gender_menu_visible: bool = false
 
 # 命名画面
 var _kb_page: int = 0
-var _kb_col: int = 0
-var _kb_row: int = 0
+var _kb_col: int = 0          # 0..列数-1 = 字母键；== 列数 = 按钮列
+var _kb_row: int = 0          # 字母区 0..3 行；按钮列 0..2（翻页/BACK/OK）
+var _kb_saved_row: int = 0    # 进入按钮列前保存的字母行（原版 tButtonId）
 var _name_chars: Array = []
 var _name_input_done: bool = false
+var _und_pos: int = -1        # 下划线拨动动画：上次“当前输入格”
+var _und_idx: int = 0
+var _und_delay: int = 0
 
 # 原版 GBA 像素字体
 var _font_tex: Texture2D = null
 var _font_widths: Array = []
+var _ns_glyph_tex: Dictionary = {}   # 命名区双色字形贴图缓存（char code → ImageTexture）
+var _ns_glyph_img: Image = null       # 字体图集像素（懒加载，用于拆出双色掩码）
 var _charmap: Dictionary = {}
 
 # YES/NO 菜单
@@ -374,7 +404,7 @@ func _tick() -> void:
             if _advance_typing():
                 _open_naming_screen()
         ST_NAMING:
-            pass  # 交互阶段，由输入驱动
+            _tick_naming()
         ST_SOITS:
             _tick_soits()
         ST_YOURE:
@@ -797,8 +827,59 @@ func _open_naming_screen() -> void:
     _kb_page = 0
     _kb_col = 0
     _kb_row = 0
+    _kb_saved_row = 0
     _name_chars.clear()
     _name_input_done = false
+    _und_pos = -1
+    _und_idx = 0
+    _und_delay = 0
+
+func _tick_naming() -> void:
+    # 原版 SpriteCB_Underscore：当前输入格的下划线每帧 delay+1，>8 换下一相位 {2,3,2,1}；
+    # 输入位置变化时立即复位（回到相位 0）。
+    var pos := _name_input_pos()
+    if pos != _und_pos:
+        _und_pos = pos
+        _und_idx = 0
+        _und_delay = 0
+        return
+    _und_delay += 1
+    if _und_delay > 8:
+        _und_idx = (_und_idx + 1) % NAME_UNDER_OFFSETS.size()
+        _und_delay = 0
+
+func _name_input_pos() -> int:
+    # 原版 GetTextEntryPosition：第一个空槽；满 7 字时返回 maxChars-1
+    if _name_chars.size() >= NAME_MAX_LEN:
+        return NAME_MAX_LEN - 1
+    return _name_chars.size()
+
+func _name_arrow_phase() -> float:
+    var idx := int(_stage_frame / 8) % NAME_ARROW_PHASE.size()
+    return float(NAME_ARROW_PHASE[idx])
+
+func _name_arrow_x() -> float:
+    return NAME_ARROW_BASE_X + _name_arrow_phase()
+
+func _name_arrow_shift() -> float:
+    # 应用到背景切片（墨迹左沿 89）上的位移，使最终墨迹左沿 = BASE_X + phase
+    return _name_arrow_x() - NAME_ARROW_BAKED_X
+
+func _kb_col_count() -> int:
+    return 6 if _kb_page == 2 else KB_COLS
+
+func _kb_on_buttons() -> bool:
+    return _kb_col >= _kb_col_count()
+
+func _kb_button_index() -> int:
+    return clampi(_kb_row, 0, KB_BUTTON_COUNT - 1) if _kb_on_buttons() else -1
+
+func _kb_col_x(cc: int) -> float:
+    if _kb_page == 2:
+        if cc >= 0 and cc < KB_COL_X_SYMBOLS.size():
+            return float(KB_COL_X_SYMBOLS[cc])
+        return float(KB_COL_X[clampi(cc, 0, KB_COL_X.size() - 1)])
+    return float(KB_COL_X[clampi(cc, 0, KB_COL_X.size() - 1)])
 
 func _kb_key_at(row: int, col: int) -> String:
     if _kb_page < 0 or _kb_page >= KB_KEYS.size():
@@ -806,11 +887,13 @@ func _kb_key_at(row: int, col: int) -> String:
     if row < 0 or row >= KB_ROWS:
         return " "
     var s: String = KB_KEYS[_kb_page][row]
-    if col < 0 or col >= s.length():
+    if col < 0 or col >= _kb_col_count() or col >= s.length():
         return " "
     return s[col]
 
 func kb_current_char() -> String:
+    if _kb_on_buttons():
+        return ""
     return _kb_key_at(_kb_row, _kb_col)
 
 func get_kb_page() -> int:
@@ -819,40 +902,106 @@ func get_kb_page() -> int:
 func get_kb_keys_page() -> Array:
     return KB_KEYS
 
+func get_kb_state() -> Dictionary:
+    return {
+        "page": _kb_page, "col": _kb_col, "row": _kb_row,
+        "col_count": _kb_col_count(), "on_buttons": _kb_on_buttons(),
+        "button": _kb_button_index(), "char": kb_current_char(),
+        "name_pos": _name_input_pos(), "underscore_idx": _und_idx,
+        "underscore_offset": int(NAME_UNDER_OFFSETS[_und_idx]),
+        "arrow_dx": _name_arrow_shift(), "arrow_phase": _name_arrow_phase(),
+        "arrow_x": _name_arrow_x(),
+    }
+
 func kb_move(dc: int) -> void:
-    # 左右移动列，按当前行实际键数循环
-    var row: String = KB_KEYS[clampi(_kb_page, 0, KB_KEYS.size() - 1)][_kb_row]
-    _kb_col = wrapi(_kb_col + dc, 0, row.length())
+    # 左右移动列（原版 HandleDpadMovement）：越界时在「字母列 ↔ 按钮列」间环绕；
+    # 移到按钮列按当前行映射到对应按钮，离开按钮列时回到之前保存的字母行 / 按映射返回。
+    if dc == 0:
+        return
+    var cc := _kb_col_count()
+    var prev_col := _kb_col
+    var col := _kb_col + dc
+    if col < 0:
+        col = cc
+    if col > cc:
+        col = 0
+    var row := _kb_row
+    if col == cc and prev_col != cc:
+        _kb_saved_row = clampi(row, 0, KB_ROWS - 1)
+        row = int(KB_KEY_ROW_TO_BUTTON[clampi(row, 0, KB_ROWS - 1)])
+    elif prev_col == cc and col != cc:
+        if row == KB_BUTTON_BACK:
+            row = _kb_saved_row
+        else:
+            row = int(KB_BUTTON_TO_KEY_ROW[clampi(row, 0, KB_BUTTON_COUNT - 1)])
+    if col == cc:
+        row = clampi(row, 0, KB_BUTTON_COUNT - 1)
+        if row == KB_BUTTON_PAGE:
+            _kb_saved_row = KB_BUTTON_BACK
+        elif row == KB_BUTTON_OK:
+            _kb_saved_row = KB_BUTTON_OK
+    else:
+        row = clampi(row, 0, KB_ROWS - 1)
+    _kb_col = col
+    _kb_row = row
 
 func kb_move_row(dr: int) -> void:
-    # 上下移动行（0..3 字母行，4=LOWER，5=BACK，6=OK）；切到按钮行时列归零。
-    _kb_row = wrapi(_kb_row + dr, 0, KB_ROW_COUNT)
-    if _kb_row < KB_ROWS:
-        var row: String = KB_KEYS[clampi(_kb_page, 0, KB_KEYS.size() - 1)][_kb_row]
-        if _kb_col >= row.length():
-            _kb_col = row.length() - 1
+    # 上下移动：字母区 4 行循环；按钮列 3 个按钮循环（原版按钮列 y 环绕）。
+    if dr == 0:
+        return
+    if _kb_on_buttons():
+        _kb_row = wrapi(_kb_row + dr, 0, KB_BUTTON_COUNT)
+        if _kb_row == KB_BUTTON_PAGE:
+            _kb_saved_row = KB_BUTTON_BACK
+        elif _kb_row == KB_BUTTON_OK:
+            _kb_saved_row = KB_BUTTON_OK
     else:
-        _kb_col = 0
+        _kb_row = wrapi(_kb_row + dr, 0, KB_ROWS)
+        if _kb_col >= _kb_col_count():
+            _kb_col = _kb_col_count() - 1
+
+func kb_move_to_ok() -> void:
+    # 原版 MoveCursorToOKButton（START 键 / 名字写满 7 字自动跳转）
+    _kb_col = _kb_col_count()
+    _kb_row = KB_BUTTON_OK
+    _kb_saved_row = KB_BUTTON_OK
 
 func _kb_activate_button() -> void:
-    # 原版按钮快捷键：LOWER 翻页、BACK 退格、OK 确认
-    if _kb_row == KB_LOWER_ROW:
-        kb_page_next()
-    elif _kb_row == KB_BACK_ROW:
-        kb_backspace()
-    elif _kb_row == KB_OK_ROW:
-        confirm_name()
+    match _kb_button_index():
+        KB_BUTTON_PAGE:
+            kb_page_next()
+        KB_BUTTON_BACK:
+            kb_backspace()
+        KB_BUTTON_OK:
+            confirm_name()
 
 func kb_page_next() -> void:
+    var old_cc := _kb_col_count()
+    # 原版 MainState_WaitPageSwap：切页前光标若在按钮列，切页后仍留在按钮列（列号重新对齐新页）；
+    # 否则列号超出新页列数时夹到最后一列（如符号页 6 列 → 字母页 8 列不会超，字母页→符号页会夹）。
+    var on_last_column := _kb_col >= old_cc
     _kb_page = wrapi(_kb_page + 1, 0, KB_KEYS.size())
+    var cc := _kb_col_count()
+    if on_last_column:
+        _kb_col = cc
+        _kb_row = clampi(_kb_row, 0, KB_BUTTON_COUNT - 1)
+    else:
+        if _kb_col >= cc:
+            _kb_col = cc - 1
+        _kb_row = clampi(_kb_row, 0, KB_ROWS - 1)
+    _und_pos = -1
 
 func kb_type_char() -> void:
     if _name_chars.size() < NAME_MAX_LEN:
         _name_chars.append(kb_current_char())
+        if _name_chars.size() >= NAME_MAX_LEN:
+            # 写满 7 字后原版自动把光标移到 OK 按钮
+            kb_move_to_ok()
 
 func kb_backspace() -> void:
     if _name_chars.size() > 0:
         _name_chars.pop_back()
+        _und_pos = -1
 
 func confirm_name() -> void:
     if _stage != ST_NAMING or _name_chars.size() == 0:
@@ -1112,6 +1261,49 @@ func _gba_draw_text(pos: Vector2, text: String, col: Color = C_TEXT,
         draw_texture_rect_region(_font_tex, Rect2(x, y, cw, FONT_GLYPH_H), src, col, false)
         x += cw
 
+## 命名区专用字形贴图：从 gba_font 图集拆出双色 RGBA。
+## 原版 FONT_NORMAL 字形是 2bpp：主笔画色 + 右下阴影色（图集里阴影 alpha=96/255、主笔画 255）。
+## 真机命名帧实测：主笔画 (99,99,99)、阴影 (214,214,206)、其余透明露出白底。
+func _ns_glyph_texture(ch: String) -> Texture2D:
+    var code := _char_code(ch)
+    if code < 0 or code >= 512:
+        return null
+    if _ns_glyph_tex.has(code):
+        return _ns_glyph_tex[code]
+    var out_tex: Texture2D = null
+    if _font_tex != null:
+        if _ns_glyph_img == null:
+            _ns_glyph_img = _font_tex.get_image()
+            if _ns_glyph_img != null and _ns_glyph_img.is_compressed():
+                _ns_glyph_img.decompress()
+        if _ns_glyph_img != null:
+            var fw := clampi(_char_width(ch), 1, FONT_CELL)
+            var img := Image.create(fw, FONT_GLYPH_H, false, Image.FORMAT_RGBA8)
+            img.fill(Color(0, 0, 0, 0))
+            var sx := (code % 16) * FONT_CELL
+            var sy := (code / 16) * FONT_CELL
+            var iw := _ns_glyph_img.get_width()
+            var ih := _ns_glyph_img.get_height()
+            for yy in range(FONT_GLYPH_H):
+                for xx in range(fw):
+                    if sx + xx >= iw or sy + yy >= ih:
+                        continue
+                    var a := _ns_glyph_img.get_pixel(sx + xx, sy + yy).a
+                    if a <= 0.05:
+                        continue
+                    var c: Color = NAME_TEXT_COLOR if a > 0.6 else NAME_TEXT_SHADOW
+                    img.set_pixel(xx, yy, c)
+            out_tex = ImageTexture.create_from_image(img)
+    _ns_glyph_tex[code] = out_tex
+    return out_tex
+
+func _ns_draw_char(pos: Vector2, ch: String) -> void:
+    var tex := _ns_glyph_texture(ch)
+    if tex == null:
+        _gba_draw_text(pos, ch, NAME_TEXT_COLOR)
+        return
+    draw_texture(tex, pos)
+
 ## 原版 message_box 边框（ui_border.png 40×24）：
 ##   [0..16 左角][16..24 顶/底中段][24..40 右角] × [0..8 上][8..16 中][16..24 下]
 ## 圆角宽 16px，侧边厚 8px，内部白底（与原版 NewGameBirchSpeech_CreateDialogueWindowBorder 一致）。
@@ -1194,13 +1386,33 @@ func _draw_naming_screen() -> void:
     else:
         draw_rect(Rect2(0, 0, GBA_WIDTH, GBA_HEIGHT), Color(0.94, 0.92, 0.80))
 
-    # 名字输入：原版在 ▶ 箭头（x74-82）之后逐字显示，起点 x86，每字 8px。
-    # 背景已画好箭头和下划线长度条，这里只填已输入字符（深蓝黑字，原版无阴影）。
-    var name_str := ""
-    for c in _name_chars:
-        name_str += c
-    if name_str.length() > 0:
-        _gba_draw_text(Vector2(86.0, 52.0), name_str, C_TEXT)
+    # 名字输入区动态元素（原版 inputCharBaseXPos=98，每格 8px，文字顶 y=49）：
+    #   1) ▶ 箭头：背景烘焙帧墨迹在 x=89..94；先擦白再按原版相位 {0,-4,-2,-1}（基准墨迹 x=90 → 90/86/88/89）
+    #      平移重贴背景切片（每 8 帧换相位），不再是静止箭头。
+    #   2) 7 个下划线（6×2 像素，y=62 暗 57 / y=63 灰 115）：全部擦除重画（只擦 y62-65，保留 y67 浅边线），
+    #      当前输入格按 {2,3,2,1} 下沉摆动；静态背景把首格烘焙成下沉态，若不重画全部，移动输入位置后
+    #      首格会一直停在下沉位。
+    #   3) 已输入字符：逐格固定 8px 步进（原版 IsWideLetter 恒 FALSE），用双色原版字形（灰 99 + 浅影 214）
+    #      画在 cell y3..12 → 屏幕 y52..61，底行与下划线 y62 之间留 0px 空白但不再深色压住下标。
+    if bg != null:
+        var arrow_dx := _name_arrow_shift()
+        draw_rect(Rect2(84, 50, 13, 11), Color(1, 1, 1))
+        draw_texture_rect_region(bg, Rect2(NAME_ARROW_SRC.position.x + arrow_dx, NAME_ARROW_SRC.position.y, NAME_ARROW_SRC.size.x, NAME_ARROW_SRC.size.y), NAME_ARROW_SRC)
+    else:
+        draw_colored_polygon(PackedVector2Array([Vector2(93, 52), Vector2(93, 60), Vector2(99, 56)]), Color(0.22, 0.22, 0.22, 1))
+    draw_rect(Rect2(97, NAME_UNDER_Y, 56, 4), Color(1, 1, 1))
+    for i in range(_name_chars.size()):
+        if i >= NAME_MAX_LEN:
+            break
+        _ns_draw_char(Vector2(NAME_BASE_X + i * 8.0, NAME_TEXT_Y), str(_name_chars[i]))
+    var cur_pos := _name_input_pos()
+    for i in range(NAME_MAX_LEN):
+        var ux := NAME_BASE_X + i * 8.0
+        var uy := NAME_UNDER_Y
+        if i == cur_pos:
+            uy += float(NAME_UNDER_OFFSETS[_und_idx])
+        draw_rect(Rect2(ux, uy, 6, 1), Color8(57, 57, 57))
+        draw_rect(Rect2(ux, uy + 1.0, 6, 1), Color8(115, 115, 115))
 
     # 键盘+按钮区：三页素材直接取自原版真机帧（ns_kb_page0/1/2.png，208×76），
     # 覆盖屏幕 x20-228 y76-152。字母、背景色（大写蓝灰/小写棕橙/符号绿）、
@@ -1217,19 +1429,22 @@ func _draw_naming_screen() -> void:
     if kb_tex != null:
         draw_texture_rect(kb_tex, Rect2(20, 76, 208, 76), false)
 
-    # 动态选中光标：字母行画浅粉框（原版 252,203,216，中心对准字母中心）；
-    # 按钮行画浅粉小三角。光标是唯一动态元素，随方向键移动。
-    if _kb_row < KB_ROWS:
-        var row: String = str(KB_KEYS[kb_page][_kb_row])
-        var cc := clampi(_kb_col, 0, row.length() - 1)
-        if cc < KB_COL_X.size():
-            var cx: float = float(KB_COL_X[cc])
-            var cy: float = KB_BASE_Y + _kb_row * KB_ROW_STEP
-            _draw_kb_cursor(cx, cy)
+    # 动态选中光标：字母列画浅粉框（原版 252,203,216，中心对准字母中心，符号页用 6 列坐标）；
+    # 按钮列不画字母框（原版光标精灵在按钮列隐藏），改为对应按钮闪烁高亮（原版按钮调色板脉动）。
+    if not _kb_on_buttons():
+        var cy := KB_BASE_Y + _kb_row * KB_ROW_STEP
+        _draw_kb_cursor(_kb_col_x(_kb_col), cy)
     else:
-        # 按钮行：LOWER/BACK/OK 三按钮中心 y≈84/116/140，三角在 x186。
-        var by := 84.0 + (_kb_row - KB_ROWS) * 28.0
-        _draw_triangle(Vector2(186.0, by + 2.0), Color(252.0 / 255.0, 203.0 / 255.0, 216.0 / 255.0, 1.0))
+        _draw_kb_button_highlight(_kb_button_index())
+
+func _draw_kb_button_highlight(button: int) -> void:
+    if button < 0 or button >= KB_BUTTON_RECTS.size():
+        return
+    var r: Rect2 = KB_BUTTON_RECTS[button]
+    var pulse := 0.5 + 0.5 * sin(float(_frame) * 0.45)
+    var edge := Color(1.0, 0.55, 0.68, 1.0).lerp(Color(1.0, 0.90, 0.45, 1.0), pulse)
+    draw_rect(r, Color(edge.r, edge.g, edge.b, 0.18 + 0.22 * pulse))
+    draw_rect(r, edge, false, 2.0)
 
 func _draw_kb_cursor(cx: float, top_y: float) -> void:
     # 原版选中字母框：浅粉描边（真机取色 252,203,216），实测 12×16，
@@ -1257,7 +1472,7 @@ func _draw_yesno() -> void:
 # 输入处理
 # ---------------------------------------------------------------------------
 func _naming_activate() -> void:
-    if _kb_row >= KB_LOWER_ROW:
+    if _kb_on_buttons():
         _kb_activate_button()
     else:
         kb_type_char()
@@ -1301,22 +1516,20 @@ func _unhandled_input(event: InputEvent) -> void:
                     choose_gender(_gender_cursor)
             ST_NAMING:
                 match k.keycode:
-                    KEY_LEFT:
+                    KEY_LEFT, KEY_A:
                         kb_move(-1)
-                    KEY_RIGHT:
+                    KEY_RIGHT, KEY_D:
                         kb_move(1)
-                    KEY_UP:
+                    KEY_UP, KEY_W:
                         kb_move_row(-1)
-                    KEY_DOWN:
+                    KEY_DOWN, KEY_S:
                         kb_move_row(1)
-                    KEY_TAB:
+                    KEY_TAB, KEY_SHIFT:
                         kb_page_next()
-                    KEY_BACKSPACE:
+                    KEY_BACKSPACE, KEY_X:
                         kb_backspace()
-                    KEY_ENTER:
+                    KEY_ENTER, KEY_KP_ENTER, KEY_Z, KEY_SPACE:
                         _naming_activate()
-                    KEY_SPACE:
-                        kb_type_char()
             ST_SOITS:
                 if _yesno_visible:
                     if k.keycode in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]:
