@@ -1,3 +1,12 @@
+## 2026-12-19（补）：命名界面"白底深蓝边"修掉，按原版真机取色还原
+
+实机测试发现命名界面（选择人物输入姓名）的 banner / 输入框 / 键盘框是"白底 + 深蓝边 `#3152CD`"，与原版绿宝石不符；对照 mGBA 真实 ROM 命名画面帧逐像素取色修复：
+
+- **根因**：`tools/export_gba_intro_assets.py` 合成 `ns_background.png` 时把窗口边框画成深蓝 `(49,82,205)`（早前错误近似，误用 `keyboard.pal` 的深蓝索引），键盘区画成白底、无顶部蓝条；原版命名画面根本没有这个深蓝窗口框。
+- **原版真机取色**（mgba 抓帧 `n210`）：顶部 MOVE/OK/BACK 蓝条 `#1073E7`=(16,115,231)；banner / 输入框白底 + 银灰框 `(140,140,132)`/`(198,189,181)`；键盘区蓝灰底 `#7BAAC6`=(123,173,198) + 浅蓝框 `(156,206,231)`/`(181,222,247)`；键盘字母白色 + 深灰阴影。
+- **修复**：`tools/export_gba_intro_assets.py` 重写命名背景合成——补顶部蓝条、窗口改白底银灰框、键盘区改蓝灰底 + 浅蓝框、删除全部深蓝 `#3152CD`；重新生成 `assets/gba/intro/birch_speech/ns_background.png`（深蓝像素数归零）。`scripts/birch_speech.gd::_draw_naming_screen()` 键盘字母色由深蓝黑改为 `C_WHITE`（适配蓝灰底），同步更新过时注释。
+- **验证**：与 mGBA 真机帧 `full_n210` 并排对比，顶部蓝条 / 白底银灰框 / 蓝灰键盘白字均对齐；xvfb 实机渲染 `naming_after.png` 取色确认键盘底 `(123,173,198)`、无深蓝残留；`tests/test_export.gd` 新增 4 条命名配色断言（顶部蓝条 / 键盘蓝灰底 / banner 白底 / 无 `#3152CD`），**2006 PASS / 0 FAIL**；`test_save.gd` 43、`test_save_sav.gd` 119、`test_vm.gd` 450、`test_gyms.gd` 64 均 PASS。
+
 ## 2026-12-19（新游戏开场修复）：主菜单/命名 UI 对齐原版、精灵球尺寸、莲叶童子时序、卡车开场
 
 实机测试发现从标题进入 NEW GAME 后开场流程与原版 BPEE 不符，对照 pokeemerald `main_menu.c` / `naming_screen.c` / `overworld.c` 与 mGBA 真实 ROM 帧逐项修复：

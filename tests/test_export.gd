@@ -2164,6 +2164,25 @@ func _test_birch_speech() -> void:
 	_check(int(bs.call("get_player_x")) == 180, "选择性别后主角保持右侧 x=180（原版位置，不提前移到中心）")
 	_check(_bs_step_stage(bs, "naming", 2000), "whats_name 打印完成进入命名画面（naming）")
 	_check((bs.call("get_name_chars") as Array).size() == 0, "命名画面输入框初始为空（原版 copyExistingString=FALSE，不预填名字）")
+	# 命名画面配色按原版真机取色：顶部蓝条 #1073E7、键盘蓝灰底 #7BAAC6、无深蓝 #3152CD 框
+	var ns_img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/gba/intro/birch_speech/ns_background.png"))
+	var ns_top := ns_img.get_pixel(120, 3)
+	var ns_kb := ns_img.get_pixel(120, 100)
+	var ns_bnr := ns_img.get_pixel(120, 14)
+	_check(ns_top.r8 == 16 and ns_top.g8 == 115 and ns_top.b8 == 231,
+		"命名界面顶部蓝条 #1073E7（原版真机取色，非深蓝）")
+	_check(ns_kb.r8 == 123 and ns_kb.g8 == 173 and ns_kb.b8 == 198,
+		"命名界面键盘区蓝灰底 #7BAAC6（原版真机取色，非白底深蓝框）")
+	_check(ns_bnr.r8 == 255 and ns_bnr.g8 == 255 and ns_bnr.b8 == 255,
+		"命名界面 banner 白底（原版白底银灰框，深蓝框已修掉）")
+	var ns_no_navy := true
+	for ny in range(160):
+		for nx in range(240):
+			var p := ns_img.get_pixel(nx, ny)
+			if p.r8 == 49 and p.g8 == 82 and p.b8 == 205:
+				ns_no_navy = false
+				break
+	_check(ns_no_navy, "命名界面无深蓝 #3152CD 边框残留（原版命名画面无此色）")
 
 	# 命名：清空后逐字输入自定义名字，确认
 	for _i in range(8):

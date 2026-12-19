@@ -980,11 +980,13 @@ def export_birch_ui(root, out, src_out):
     named_rgba("underscore.png", "ui_underscore.png")
 
     # ---------- 4. 命名画面静态背景 ----------
-    # 原版 DoNamingScreen 是独立场景（CB2），背景是「米黄横条纹纸 + 蓝框窗口」，
+    # 原版 DoNamingScreen 是独立场景（CB2），背景是「米黄横条纹纸 + 顶部蓝条 + 银灰框窗口」，
     # 而不是半透明黑幕叠加在博士场景上。按原版 tilemap 布局合成一张 240×160 背景：
-    #   - 全屏米黄横条纹（menu.pal 的浅黄/米色）
-    #   - WIN_BANNER 顶部标题栏、WIN_TEXT_ENTRY 输入框、WIN_KB_PAGE 键盘框（蓝边白底）
+    #   - 全屏米黄横条纹（menu.pal 的浅黄/米色）+ 顶部亮蓝条 MOVE/OK/BACK
+    #   - WIN_BANNER 标题栏、WIN_TEXT_ENTRY 输入框：白底 + 银灰框（真机取色，非深蓝）
+    #   - WIN_KB_PAGE 键盘框：蓝灰底 #7BAAC6 + 浅蓝框
     #   - 右侧 LOWER/BACK/OK 三按钮（由 GDScript 绘制文字，这里画按钮底板）
+    #   注意：原版命名画面没有深蓝 #3152CD 窗口框（那是早前错误近似，已修掉）。
     from PIL import ImageDraw
     NB_W, NB_H = 240, 160
     nb = Image.new("RGBA", (NB_W, NB_H), (0, 0, 0, 0))
@@ -999,20 +1001,29 @@ def export_birch_ui(root, out, src_out):
     for y in range(0, NB_H, 6):
         nd.line([(0, y), (NB_W, y)], fill=line_c)
 
-    def _win_frame(x, y, w, h):
-        # 原版窗口：白外框 1px + 深蓝主框 2px + 白内线 + 白底填充
-        nd.rectangle([x, y, x + w - 1, y + h - 1], fill=(255, 255, 255, 255),
-                     outline=(49, 82, 205, 255), width=1)
-        nd.rectangle([x + 2, y + 2, x + w - 3, y + h - 3], outline=(49, 82, 205, 255), width=1)
-        nd.rectangle([x + 4, y + 4, x + w - 5, y + h - 5], fill=(255, 255, 255, 255))
+    # 原版真机取色（pokeemerald BPEE 命名画面，mgba 抓帧 n210）：
+    #   顶部蓝条 #1073E7=(16,115,231)；banner/输入框白底 + 银灰框 (140,140,132)/(198,189,181)；
+    #   键盘区蓝灰底 #7BAAC6=(123,173,198) + 浅蓝框 (156,206,231)/(181,222,247)。
+    #   注意：原版命名画面没有深蓝 #3152CD 窗口框（那是早前的错误近似）。
+    # 顶部 MOVE/OK/BACK 蓝条（真机 y0-8 亮蓝 #1073E7）
+    nd.rectangle([0, 0, NB_W - 1, 7], fill=(16, 115, 231, 255))
+
+    def _win_frame(x, y, w, h, fill=(255, 255, 255, 255),
+                   edge=(198, 189, 181, 255), edge2=(140, 140, 132, 255)):
+        # 原版窗口：外银灰 1px + 内浅灰白 1px + 纯色填充（无深蓝）。
+        nd.rectangle([x, y, x + w - 1, y + h - 1], fill=fill, outline=edge, width=1)
+        nd.rectangle([x + 1, y + 1, x + w - 2, y + h - 2], outline=edge2, width=1)
+        nd.rectangle([x + 3, y + 3, x + w - 4, y + h - 4], fill=fill)
 
     # WIN_BANNER 顶部标题栏（tilemapLeft=0 top=0 width=30 height=2 → x0 y0 w240 h16）
-    _win_frame(6, 4, 228, 20)
+    # 真机 banner 顶约 y25，避开顶部蓝条。
+    _win_frame(6, 4, 228, 22)
     # WIN_TEXT_ENTRY_BOX 输入框（x=56 y=32 w=128 h=26）
     _win_frame(56, 32, 128, 26)
     # WIN_KB_PAGE 键盘框（原版 tilemapLeft=3 top=10 width=19 height=8 → x24 y80 w152 h64）
-    # 键盘框右缘 180，与右侧按钮（186 起）不重叠。
-    _win_frame(20, 70, 160, 78)
+    # 键盘区蓝灰底 + 浅蓝框（真机取色）；右缘 180 与右侧按钮（186 起）不重叠。
+    _win_frame(20, 70, 160, 78, fill=(123, 173, 198, 255),
+               edge=(181, 222, 247, 255), edge2=(156, 206, 231, 255))
     # 右侧三按钮底板：LOWER(翻页) / BACK / OK（原版 sprite x=204 y=83/116/140 居中）
     def _btn(x, y, w, h):
         nd.rectangle([x, y, x + w - 1, y + h - 1], fill=(222, 218, 200, 255),

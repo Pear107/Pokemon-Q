@@ -1089,9 +1089,11 @@ func _draw_gender_menu() -> void:
             _gba_draw_text(Vector2(mx + 14, ty), labels[i])
 
 func _draw_naming_screen() -> void:
-    # 原版命名画面（naming_screen.c）：素材 ns_background.png 已画好全部框（蓝边白底）：
-    #   banner x6-234 y4-24 / 输入框 x56-184 y32-58 / 键盘 x20-180 y70-148 / 右侧三按钮 x184-228。
-    # 蓝色框是素材自带，这里只负责填文字；窗口坐标与原版 tilemap 一致。
+    # 原版命名画面（naming_screen.c）：素材 ns_background.png 已画好全部框，配色按真机取色：
+    #   顶部蓝条 #1073E7 / banner+输入框白底银灰框 / 键盘蓝灰底 #7BAAC6+浅蓝框 / 右侧三按钮。
+    #   无深蓝 #3152CD 窗口框（那是早前错误近似，已按原版修掉）。
+    #   框体坐标：banner x6-234 / 输入框 x56-184 / 键盘 x20-180 / 右侧按钮 x184-228。
+    # 框体是素材自带，这里只负责填文字；窗口坐标与原版 tilemap 一致。
     var bg: Texture2D = _textures.get("ns_background")
     if bg != null:
         draw_texture_rect(bg, Rect2(0, 0, GBA_WIDTH, GBA_HEIGHT), false)
@@ -1131,7 +1133,9 @@ func _draw_naming_screen() -> void:
                 draw_rect(Rect2(kx - 2, base_y - 1, 11, 14), C_CURSOR)
             if ch == " ":
                 continue
-            _gba_draw_text(Vector2(kx, base_y), ch, C_WHITE if selected else C_TEXT)
+            # 原版键盘区是蓝灰底 + 白字（真机取色 #FFFFFF + #636363 阴影），
+            # 不是早前白底深蓝字。
+            _gba_draw_text(Vector2(kx, base_y), ch, C_WHITE)
 
     # 右侧三按钮（原版独立 sprite）：MOVE / BACK / OK，白底字，选中红底反白。
     # 素材框 x184-228，三按钮 y≈76-100 / 110-134 / 144-160。
