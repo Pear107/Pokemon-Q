@@ -4919,7 +4919,10 @@ func _draw() -> void:
         else:
             var npc2: Dictionary = it["npc"]
             if not _draw_rock_break(npc2, it["world_px"], cam_spr):
-                _draw_actor(str(npc2.get("gfx", "")), it["world_px"], cam_spr, int(npc2.get("facing", DIR_S)), bool(npc2.get("moving", false)), int(it["prog"]))
+                # 与普通优先级 / 门重绘一致：高优先级 NPC 的 IN_PLACE 原地动画也按 anim_t 推进
+                var npc2_moving := bool(npc2.get("moving", false))
+                var npc2_in_place := str(npc2.get("movement_type", "")).contains("IN_PLACE") and not npc2_moving
+                _draw_actor(str(npc2.get("gfx", "")), it["world_px"], cam_spr, int(npc2.get("facing", DIR_S)), npc2_moving or npc2_in_place, int(it["prog"]) if npc2_moving else (int(npc2.get("anim_t", 0)) % 16))
     # ---- 调试覆盖：空气墙 / 事件 / 坐标 ----
     if debug_overlay:
         for r in dbg_imps:

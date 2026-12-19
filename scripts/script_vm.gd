@@ -1970,9 +1970,24 @@ func _exec(c: Array, op: String) -> void:
 			handled_ops[op] = true
 			_buffer_string(_arg(c, 1), "BOX " + str(max(1, _value(_arg(c, 2, "0")) + 1)))
 
-		# ---- 锁定 / 动作控制（无实际画面，直接通过） ----
-		"lock", "lockall", "release", "releaseall", "faceplayer":
+		# ---- 锁定 / 动作控制 ----
+		"lock", "lockall", "release", "releaseall":
 			handled_ops[op] = true
+		"faceplayer":
+			# 原版 ScrCmd_faceplayer：gSelectedObjectEvent（VAR_LAST_TALKED）面向玩家所朝的反方向
+			# （旧实现当无操作，脚本里单独 faceplayer 时 NPC 不会转向玩家）
+			handled_ops[op] = true
+			var fp_lid := str(get_var("VAR_LAST_TALKED"))
+			var fp_key := _object_key(fp_lid)
+			if fp_key != "" and fp_key != "0" and objects.has(fp_key) and objects[fp_key] is Dictionary:
+				var fp_dir := 0
+				match player_facing:
+					DIR_S: fp_dir = DIR_N
+					DIR_N: fp_dir = DIR_S
+					DIR_W: fp_dir = DIR_E
+					DIR_E: fp_dir = DIR_W
+				if fp_dir != 0:
+					(objects[fp_key] as Dictionary)["facing"] = fp_dir
 
 		# ---- 移动 / 物件 ----
 		"applymovement", "applywaitmovement":
@@ -3333,6 +3348,28 @@ func _apply_movement(local_id: String, mov_label: String) -> void:
 		if act == "set_visible":
 			if not is_player:
 				obj["visible"] = true
+			continue
+		if act == "face_player" or act == "face_away_player":
+			# 原版 MovementAction_FacePlayer_Step0 / FaceAwayPlayer_Step0：
+			# GetDirectionToFace(x, y, playerX, playerY) 先比 x 再比 y（旧实现当空操作跳过）
+			if not is_player:
+				var fpdir := DIR_S
+				if ox > player_pos.x:
+					fpdir = DIR_W
+				elif ox < player_pos.x:
+					fpdir = DIR_E
+				elif oy > player_pos.y:
+					fpdir = DIR_N
+				if act == "face_away_player":
+					if fpdir == DIR_S:
+						fpdir = DIR_N
+					elif fpdir == DIR_N:
+						fpdir = DIR_S
+					elif fpdir == DIR_W:
+						fpdir = DIR_E
+					else:
+						fpdir = DIR_W
+				obj["facing"] = fpdir
 			continue
 		var fdir := _facing_from_move(act)
 		if fdir != 0:

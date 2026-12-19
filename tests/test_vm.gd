@@ -677,6 +677,28 @@ func _test_movement_and_world() -> void:
 	# 物件显隐
 	_run_blocks(vm, {"Main": [["setobjectxy", "X", "1", "1"], ["removeobject", "X"], ["addobject", "X"], ["hideplayer"], ["showplayer"], ["end"]]}, "Main")
 	_check(bool(vm.objects["X"]["visible"]) and vm.player_visible, "removeobject/addobject/showplayer/hideplayer 切换可见性")
+	# face_player / face_away_player 方向动作与 faceplayer 指令（原版 GetDirectionToFace / ScrCmd_faceplayer）
+	vm.clear_custom()
+	vm.define_movement("MOVE_FACE_PLAYER", [["face_player"], ["step_end"]])
+	vm.define_movement("MOVE_FACE_AWAY", [["face_away_player"], ["step_end"]])
+	_run_blocks(vm, {"Main": [
+		["setobjectxy", "OBJ", "10", "5"],
+		["setobjectxy", "OBJ2", "10", "5"],
+		["setobjectxy", "LOCALID_PLAYER", "5", "5"],
+		["applymovement", "OBJ", "MOVE_FACE_PLAYER"],
+		["applymovement", "OBJ2", "MOVE_FACE_AWAY"],
+		["end"],
+	]}, "Main")
+	_check(int((vm.objects["OBJ"] as Dictionary).get("facing", 0)) == 3 and int((vm.objects["OBJ2"] as Dictionary).get("facing", 0)) == 4,
+		"face_player/face_away_player 按原版 GetDirectionToFace 转向玩家（左→西 3 / 背向→东 4，实际 %s/%s）" % [str((vm.objects["OBJ"] as Dictionary).get("facing", -1)), str((vm.objects["OBJ2"] as Dictionary).get("facing", -1))])
+	vm.start_commands([
+		["setvar", "VAR_LAST_TALKED", "1"],
+		["faceplayer"],
+		["end"],
+	], {"map": "PetalburgCity", "player_facing": 4})
+	vm.run()
+	_check(vm.status == "finished" and int((vm.objects["1"] as Dictionary).get("facing", 0)) == 3,
+		"faceplayer 指令：玩家朝东(4)时 VAR_LAST_TALKED 对象转向反方向西(3)（实际 %s）" % str((vm.objects["1"] as Dictionary).get("facing", -1)))
 	# 真实地图上下文：PetalburgCity 初始对象从地图加载
 	vm.start_commands([["end"]], {"map": "PetalburgCity"})
 	_check(vm.objects.size() > 0 and vm.objects.has("1") and int(vm.objects["1"]["x"]) == 16, "指定 map 时载入地图物件初始坐标")

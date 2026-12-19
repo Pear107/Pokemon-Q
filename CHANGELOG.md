@@ -1,3 +1,12 @@
+## 2026-12-20（补13）：全包旧代码审计 + 修复残留 VM 方向动作旧实现
+
+用户要求检查压缩包内是否还有别的旧代码。逐项审计并修复两处残留旧实现：
+
+- **压缩包审计**：`/workspace/hoenn_godot.zip` 内 22 个 `scripts/*.gd`、7 个 `.tscn` 及项目配置与仓库 HEAD 逐字节一致（`diff -rq` 排除 `.git/.godot` 零差异）；无备份 / `.bak` / `.orig` / 临时探针 / 嵌套压缩包 / `__pycache__` / 重复旧目录。唯一非 Git 内容是 `.gitignore` 排除的 `.godot/`（7,846 个 Godot 导入缓存与编辑器 folding 配置，不含任何 `.gd/.tscn` 源码；`filesystem_cache8` 仅引用现有 7 个场景脚本，`uid_cache.bin` 无已删探针/旧脚本记录，保留用于干净解压直接运行）。同功能重复实现排查：`_cell_at` 仅在 `overworld.gd` 一处做 2×2 边界循环（已修）；地图浏览器 `map_canvas.gd::_draw` 的边界索引 `((by+2)%2)*2+((bx+2)%2)` 等价于局部坐标奇偶 `(bx&1)+((by&1)<<1)`，核对本已正确；精灵翻转仅 `overworld.gd::_sprite_frame` 一处，已含单帧 inanimate 分支；相机 `_cam_pan` 仅在 `overworld.gd` 经 `_camera()` 统一；开场过场拦截仅 `StepOffTruck*` 与 `*House_1F_EnterHouseMovingIn` 两个 label，无旧同步路径残留；`_apply_intro_enter_flags` 通过 `_vm.set_var/flag` 同步，不会被 VM 回写覆盖。其余源码中“旧”标记（`main.gd` 视口外透明旧桌面控件供回归测试、`battle.gd` 缺素材时的程序化渐变兜底、`door_animation_enabled=false` 测试开关）均为有意保留的兼容/兜底，不影响正常流程。
+- **修复 `script_vm.gd` 残留旧实现：`faceplayer` / `face_player` / `face_away_player` 原为空操作**：原版 `ScrCmd_faceplayer` 让 `gSelectedObjectEvent`（对应 `VAR_LAST_TALKED`）面向玩家所朝的反方向；`MovementAction_FacePlayer_Step0 / FaceAwayPlayer_Step0` 用 `GetDirectionToFace`（先比 x 再比 y）面向/背向玩家。旧 VM 把 `faceplayer` 归入 `lock/release` 直接通过、`_apply_movement` 把 `face_*` 一律跳过，导致 568 条 `faceplayer` 指令与 78 处 `Common_Movement_FacePlayer`（如 PetalburgCity_GymBoy、RustboroCity_Rival 等过场）/ `Common_Movement_FaceAwayPlayer` 中 NPC 不转向。现补齐：`faceplayer` 按 `player_facing` 反方向写 `objects[VAR_LAST_TALKED]["facing"]`；`face_player` / `face_away_player` 按原版 `GetDirectionToFace(x,y,playerX,playerY)`（x 优先，同 x 再比 y）写 NPC 朝向，玩家自身跳过。
+- **修复 `overworld.gd::_draw` 高优先级精灵原地动画不一致**：普通优先级与门重绘分支都处理 `MOVEMENT_TYPE_*IN_PLACE` 的 `walk_in_place` 动画（`moving or in_place`、`anim_t % 16`），高优先级（elevation 4/5/7/9/11/13/14）分支只传 `moving` 且不传 `anim_t`，导致桥上/高台 NPC 原地踏步不动；现统一为同一逻辑。
+- **验证**：`tests/test_vm.gd` 新增 2 项断言（`face_player` 左侧→西 3 / `face_away_player`→东 4；`faceplayer` 玩家朝东时对象转向西 3）→ **459 PASS / 0 FAIL**；`test_export.gd` **2101 PASS / 0 FAIL**；回归 `test_extras` 47 / `test_save` 45 / `test_save_sav` 119 / `test_gyms` 64 全 PASS，`full_playthrough2` 与 `full_playthrough` 均 **0 FAIL**。
+
 ## 2026-12-19（补12）：修复地图边界 2×2 树图块错位（旁边的树只显示一半）
 
 用户复测：未白镇旁边的树不对，只显示了一半。定位到 border 边界 2×2 循环索引奇偶写反：
