@@ -5328,6 +5328,7 @@ func _test_field_moves() -> void:
 	var ji: Dictionary = js["jump"]
 	_check(str(ji.get("from", "")) == "(7, 6)" and str(ji.get("to", "")) == "(7, 8)" and int(ji.get("dir", 0)) == 1, "跳跃目标为 2 格外：(7,6) → (7,8) 朝南")
 	_check(str(js["player_gfx"]).ends_with("_NORMAL"), "跳跃沿用普通行走贴图（原版 InitJumpRegular 只切 Go<dir> 行走动画，不切 FIELD_MOVE 取精灵球动作）")
+	_check(bool(ow.call("_player_anim_moving")), "跳台跳跃虽 _pmoving=false，绘制仍按 Go<dir> 行走帧（不静止站立）")
 	var jp_early: int = int(ow.call("_player_move_prog"))
 	var jfr_early: Dictionary = ow.call("_sprite_frame", ow.call("_player_gfx_id"), 1, true, jp_early)
 	_check(jp_early == 0 and int(jfr_early.get("frame", -1)) == 3 and not bool(jfr_early.get("flip", true)),

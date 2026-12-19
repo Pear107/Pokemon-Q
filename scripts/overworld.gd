@@ -4664,6 +4664,10 @@ func _player_move_prog() -> int:
         return (int(_jump.get("prog", 0)) >> 3) * 4
     return _pprog
 
+## 跳跃中（含 ledge 跳时 `_pmoving=false`）仍按行走动画帧绘制，避免落地前定格为站立帧。
+func _player_anim_moving() -> bool:
+    return _pmoving or (not _jump.is_empty() and bool(_jump.get("active", false)))
+
 func _draw_player(cam: Vector2) -> void:
     var px := _player_pixel()
     if surfing:
@@ -4673,7 +4677,7 @@ func _draw_player(cam: Vector2) -> void:
             var src := Rect2(0, frame * 32, 32, 32)
             var dst := Rect2((px - cam + Vector2(-8, -6)).floor(), Vector2(32, 32))
             draw_texture_rect_region(mount_tex, dst, src)
-    _draw_actor(_player_gfx_id(), px, cam, _pdir, _pmoving, _player_move_prog())
+    _draw_actor(_player_gfx_id(), px, cam, _pdir, _player_anim_moving(), _player_move_prog())
 
 ## 绘制碎岩破碎动画：岩石精灵 4 帧（64×16 横向），按相位绘制覆盖原岩石。
 func _draw_rock_break(npc: Dictionary, world_px: Vector2, cam: Vector2) -> bool:
