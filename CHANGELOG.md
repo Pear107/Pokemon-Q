@@ -1,3 +1,17 @@
+## 2026-12-19（补10）：修复卡车开场四处实机问题（卡车方向反 / 下车跳跃朝向与相机 / NPC 被门遮挡 / 1F 门口对话位置朝向与时机）
+
+用户实机反馈四点：卡车行驶方向反了、人物下车跳跃方向不对、NPC 被门盖住、1F 进屋门口对话时人物位置不对。对照 pokeemerald 逐项定位：
+
+- **卡车方向反了（原版 `field_camera.c::SetCameraPanning / UpdateCameraPanning`）**：原版 `SetCameraPanning(h,v)` 把 pan 同时加进 BG 滚动寄存器（`BGxHOFS/VOFS = fieldOffset + pan`）与精灵偏移（`gSpriteCoordOffsetX = gTotalCameraPixelOffsetX - pan`），BG 与人物精灵的屏幕位移**同为 −pan**；只有卡车三个纸箱另用 `SetObjectEventSpritePosByLocalIdAndMap(…, BOX_X_OFFSET − pan, …)` 写 `sprite->x2/y2` 叠加偏移（`y2` 用于跳动/刹停，`x2` 在刹车时再滑 2px）。旧实现 `cam_spr = cam − _cam_pan * 2.0` 双重补偿，导致行驶颠簸/刹车横移时玩家与 NPC 相对车厢背景反向/错位。改为 `cam_spr = cam`（BG 与精灵共用 `_camera() = ground − CAM + _cam_pan`），箱子仍按原版在 `_truck_box_off` 中写 `基准 − pan`。
+- **下车跳跃方向不对（原版 `ResetInitialPlayerAvatarState` / `InitJump` / `DoJumpSpriteMovement`）**：旧实现新游戏初始朝向为东（`DIR_E`），且过场开始前玩家已转向；原版新游戏默认朝南，动态传送落点 (3,10)/(12,10) 为普通地面 → `GetAdjustedInitialDirection` 返回南；15 帧候场后 `jump_right` 的 `InitJump` 才 `SetObjectEventDirection(DIR_EAST)` 转向东起跳。修复：`system_new_game` 默认 `dir = DIR_S`；`_start_intro_cutscene` 置 `_pdir/_move_dir = DIR_S`；`delay15→jump` 时 `_intro_cut.t = 1` 让 `prog = 0..15` 恰好 16 帧对应 `sJumpY_Normal[0..15]`；跳跃水平位移补上原版 `DoJumpSpriteMovement` 首帧 `Step1(+1px)`（`prog+1`/16，x 49→64，第 16 帧落地到 (4,10)/(13,10)）；`_player_ground_pixel()` 与 `_player_pixel()` 拆分，**相机只跟随地面坐标不随跳跃高度上下晃**（旧 `_camera()` 取含跳跃高度的 `_player_pixel()`）。
+- **NPC 被门盖住（原版角色是 OAM 精灵，绘制在 BG 门图块之上）**：旧 `_draw()` 在 `_draw_door_anim(cam)` 画完门动画（覆盖门上下两格 BG metatile）后只重绘玩家，妈妈站在门口/走出门时被门板图块遮住。新增 `_draw_npcs_over_door(cam)`：门动画激活时把可见且非 `MOVEMENT_TYPE_BURIED`、精灵包围盒与门格 `(x,y-1..y)` 相交的 NPC（含移动位移与 `IN_PLACE` 动画相位）按 y 排序后在门动画之上重绘，再重绘玩家。
+- **1F 进屋门口对话位置/朝向/时机不对（原版 `LittlerootTown_*House_1F_OnFrame → EnterHouseMovingIn → players_house.inc`）**：旧实现由脚本 VM 同步执行：`faceplayer` 不转向、`walk_in_place` 只改朝向、`msgbox` 前玩家已被挪到 (8,7) 且朝向错误。新增 `_movein_cut` 逐帧过场（`_begin_script` 拦截 `LittlerootTown_BrendansHouse_1F/MaysHouse_1F_EventScript_EnterHouseMovingIn` 转 `_script_kind="cutscene"`）：
+  1. `dialog1`：玩家停在传送落点 (8,8)/(2,8) 朝北、妈妈在 `MoveMomToDoor` 的 (9,8)/(1,8) 朝北，弹出 `PlayersHouse_1F_Text_IsntItNiceInHere`；
+  2. 玩家确认后妈妈 `FacePlayer` 转向玩家（男→朝西、女→朝东），玩家转向妈妈（男→朝东、女→朝西），弹出 `PlayersHouse_1F_Text_MoversPokemonGoSetClock`；
+  3. 玩家确认后置 `VAR_LITTLEROOT_INTRO_STATE = 4`，玩家 `walk_up` 16 帧走 1 格到 (8,7)/(2,7) 并朝北，妈妈 `walk_in_place_faster_up` 朝北，结束清空过场状态。
+  新增 `_dir_from_to/_open_movein_dialog/_start_movein_cutscene/_advance_movein_dialog/_tick_movein_cutscene/get_movein_cutscene_state`；`_tick` 在 `_intro_cut` 之后接管、`advance_dialog` 接手两段对话的翻页与阶段推进、`start_map/system_new_game` 清理状态。
+- **验证**：`tests/test_export.gd` 新增 4 项断言（候场朝南、jump 16 帧 49→64 且相机 y 仅 1 种、1F 两段对话位置/朝向/`INTRO_STATE=4`、过场结束 (8,7) 朝北并清空），**2099 PASS / 0 FAIL**；回归 `test_extras` 47 / `test_save` 45 / `test_save_sav` 119 / `test_vm` 457 / `test_gyms` 64 全 PASS，`full_playthrough2` 与 `full_playthrough` 0 FAIL（开场 → `INTRO_STATE=4` 正常）。xvfb 抓取男女双线 18 帧（卡车刹停 pan、候场朝南、跳跃中段朝东腾空、开门/妈妈走出完整显示在门之上、1F 两段对话妈妈与玩家面对面、最终玩家走上 (8,7)/(2,7) 朝北）逐帧目视核对通过。
+
 ## 2026-12-19（补9）：修复新游戏卡车开场（坐车动画 / 下车跳跃与妈妈对话进屋 / 隐藏旗标导致的“两个自己”与堵路）
 
 用户实机反馈：卡车剧情没有坐车动画、下卡车没有跳跃动画、没有和妈妈对话就被拉进屋；进屋后出现两个自己、二楼房门口又有一个自己且无法出门。对照原版 `src/field_special_scene.c`、`data/maps/LittlerootTown/scripts.inc`、`data/scripts/new_game.inc`、`src/field_camera.c`、`src/field_screen_effect.c` 全部复刻：

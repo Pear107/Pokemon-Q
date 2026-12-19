@@ -126,6 +126,7 @@ var _truck_seq: Dictionary = {}              # 卡车坐车动画状态机 {phas
 var _cam_pan: Vector2 = Vector2.ZERO         # 原版 SetCameraPanning 像素偏移（叠加到相机）
 var _truck_box_off: Dictionary = {}          # 卡车箱子 local_id -> 像素偏移（SetObjectEventSpritePos）
 var _intro_cut: Dictionary = {}              # 未白镇下车 → 妈妈出门对话 → 一起进屋 过场状态机
+var _movein_cut: Dictionary = {}             # 进屋 1F 门口（原版 EnterHouseMovingIn）逐帧过场状态机
 
 # ---- 数据 ----
 var _maps_by_id: Dictionary = {}
@@ -882,6 +883,7 @@ func start_map(map_name: String, opts: Dictionary = {}) -> bool:
     _cam_pan = Vector2.ZERO
     _truck_box_off.clear()
     _intro_cut.clear()
+    _movein_cut.clear()
     _build_world()
     _clear_temp_event_data()
     _rng.seed = int(opts.get("seed", 12345))
@@ -3413,6 +3415,13 @@ func _begin_script(label: String, kind: String, target: Dictionary = {}) -> bool
         _script_kind = "cutscene"
         _start_intro_cutscene(label.ends_with("Female"))
         return true
+    if label == "LittlerootTown_BrendansHouse_1F_EventScript_EnterHouseMovingIn" or label == "LittlerootTown_MaysHouse_1F_EventScript_EnterHouseMovingIn":
+        # 进屋后 1F 门口对话（原版 EnterHouseMovingIn）：先 msgbox → 妈妈/玩家转向 → 再 msgbox →
+        # 置 INTRO_STATE=4 → 玩家 walk_up 进屋。脚本 VM 同步执行会提前把玩家挪走/朝向错乱，
+        # 这里改用逐帧过场状态机保证人物位置、朝向与触发时机与原版一致。
+        _script_kind = "cutscene"
+        _start_movein_cutscene(label.begins_with("LittlerootTown_MaysHouse_1F"))
+        return true
     var st := _vm_state_for(_cur_name)
     var st_vars: Dictionary = st.get("vars", {}) as Dictionary
     st_vars["VAR_FACING"] = _pdir
@@ -3773,6 +3782,13 @@ func advance_dialog() -> void:
         _dialog_page_idx = 0
         _intro_cut["phase"] = "after_talk"
         _intro_cut["t"] = 0
+        return
+    if not _movein_cut.is_empty():
+        # 1F 门口进屋对话：关闭当前 msgbox 后按原版脚本继续（转向 / 第二段对话 / 走上前）
+        _dialog_open = false
+        _dialog_pages.clear()
+        _dialog_page_idx = 0
+        _advance_movein_dialog()
         return
     _finish_script()
 
@@ -4263,6 +4279,9 @@ func _tick() -> void:
     if not _intro_cut.is_empty():
         _tick_intro_cutscene()
         return
+    if not _movein_cut.is_empty():
+        _tick_movein_cutscene()
+        return
     if _script_active:
         return
     _check_on_frame_scripts()
@@ -4516,24 +4535,38 @@ func _draw_border(rect: Rect2) -> void:
 # 绘制
 # ---------------------------------------------------------------------------
 
-func _player_pixel() -> Vector2:
+func _player_ground_pixel() -> Vector2:
+    # 脚底（地面）像素坐标：跳跃只算水平位移，不含离地高度。
+    # 原版跳跃高度是精灵 y2 偏移，相机聚焦玩家地图坐标，不跟着上下颠。
     var p := Vector2(_ptile) * TILE
     if _pmoving:
         p += Vector2(DIR_VEC[_move_dir]) * _pprog
     if not _jump.is_empty() and bool(_jump.get("active", false)):
         var a := Vector2(_jump["from"]) * TILE
         var b := Vector2(_jump["to"]) * TILE
+        var jp := int(_jump.get("prog", 0))
+        if str(_jump.get("arc", "")) == "hop":
+            # 原版 DoJumpSpriteMovement 先 Step1(+1px) 再置 y2：第 0 帧即已右移 1 像素
+            jp += 1
+        var t := clampf(float(jp) / float(maxi(1, int(_jump.get("dur", 16)))), 0.0, 1.0)
+        p = a.lerp(b, t)
+    return p
+
+func _player_pixel() -> Vector2:
+    var p := _player_ground_pixel()
+    if not _jump.is_empty() and bool(_jump.get("active", false)):
         var t := clampf(float(int(_jump.get("prog", 0))) / float(maxi(1, int(_jump.get("dur", 16)))), 0.0, 1.0)
         if str(_jump.get("arc", "")) == "hop":
             # 原版 jump_right（JUMP_TYPE_NORMAL）：按 sJumpY_Normal 逐帧上抛，16 帧 1 格
             var ji := clampi(int(_jump.get("prog", 0)), 0, JUMP_HOP_Y.size() - 1)
-            p = a.lerp(b, t) + Vector2(0, float(JUMP_HOP_Y[ji]))
+            p += Vector2(0, float(JUMP_HOP_Y[ji]))
         else:
-            p = a.lerp(b, t) - Vector2(0, sin(t * PI) * 20.0)  # 抛物线弧顶
+            p -= Vector2(0, sin(t * PI) * 20.0)  # 抛物线弧顶
     return p
 
 func _camera() -> Vector2:
-    return (_player_pixel() - Vector2(CAM_X, CAM_Y)).floor() + _cam_pan
+    # 原版镜头聚焦玩家地图坐标（跳跃时只跟随水平位移，不跟随离地高度）
+    return (_player_ground_pixel() - Vector2(CAM_X, CAM_Y)).floor() + _cam_pan
 
 func _sprite_frame(gfx_id: String, facing: int, moving: bool, prog: int) -> Dictionary:
     var gi: Dictionary = _sprite_index.get(gfx_id, {})
@@ -4694,6 +4727,39 @@ func _draw_door_anim(cam: Vector2) -> void:
     draw_texture_rect_region(tex, dst_top, src_top)
     draw_texture_rect_region(tex, dst_bot, src_bot)
 
+## 门开合动画会覆盖 BG 门图块（画得比普通精灵晚）；把落在门格范围内的 NPC 重新绘制在门之上
+## （原版角色为 OAM 精灵，始终绘制在 BG 之上；避免妈妈走出门时被门板盖住）。
+func _draw_npcs_over_door(cam: Vector2) -> void:
+    if _door_anim.is_empty():
+        return
+    var tile: Vector2i = _door_anim.get("tile", Vector2i(-99, -99))
+    var door_rect := Rect2(Vector2(tile.x * TILE, (tile.y - 1) * TILE), Vector2(TILE, TILE * 2))
+    var list: Array = []
+    for npc_v in _npcs:
+        var npc := npc_v as Dictionary
+        if not bool(npc.get("visible", true)):
+            continue
+        if str(npc.get("movement_type", "")) == "MOVEMENT_TYPE_BURIED":
+            continue
+        var nx := int(npc.get("x", 0))
+        var ny := int(npc.get("y", 0))
+        var world_p := Vector2(nx * TILE, ny * TILE)
+        var prog := 0
+        if bool(npc.get("moving", false)):
+            prog = int(npc.get("move_prog", 0))
+            world_p += Vector2(DIR_VEC[int(npc.get("move_dir", DIR_S))]) * float(prog)
+        # 角色帧 16×32，绘制区域为 world_p + (0,-16) 起 16×32；判定范围略放宽
+        var actor_rect := Rect2(world_p + Vector2(-8, -24), Vector2(32, 48))
+        if not actor_rect.intersects(door_rect):
+            continue
+        list.append({"npc": npc, "world_px": world_p, "prog": prog, "y": world_p.y})
+    list.sort_custom(func(a, b): return float(a["y"]) < float(b["y"]))
+    for it in list:
+        var npc2: Dictionary = it["npc"] as Dictionary
+        var moving2 := bool(npc2.get("moving", false))
+        var in_place2 := str(npc2.get("movement_type", "")).contains("IN_PLACE") and not moving2
+        _draw_actor(str(npc2.get("gfx", "")), it["world_px"], cam, int(npc2.get("facing", DIR_S)), moving2 or in_place2, int(it["prog"]) if moving2 else (int(npc2.get("anim_t", 0)) % 16))
+
 func _draw() -> void:
     if _starter_select_active:
         _draw_starter_select()
@@ -4726,9 +4792,10 @@ func _draw() -> void:
         return
     draw_rect(Rect2(0, 0, VIEW_W, VIEW_H), Color(0, 0, 0, 1))
     var cam := _camera()
-    # 原版 SetCameraPanning：BG 层随 pan 偏移（-pan），对象精灵反向补偿（+pan）。
-    # 因此精灵绘制用 cam_spr = base - pan（cam 已是 base + pan，减 2*pan 即可）。
-    var cam_spr := cam - _cam_pan * 2.0
+    # 原版 SetCameraPanning：sHorizontalCameraPan/sVerticalCameraPan 同时作用于
+    # BG 滚动寄存器与 gSpriteCoordOffset（两者屏幕位移均为 -pan），因此 BG 与人物精灵
+    # 共用同一相机；只有卡车箱子另通过 sprite->x2 = 基准偏移 - pan 额外反向偏移。
+    var cam_spr := cam
     var wx0 := int(floor(cam.x / float(TILE))) - 1
     var wy0 := int(floor(cam.y / float(TILE))) - 1
     var wx1 := wx0 + int(VIEW_W / TILE) + 3
@@ -4830,9 +4897,10 @@ func _draw() -> void:
     _draw_rotating_gates(cam)
     # ---- 门开合动画：覆盖门上下两格 metatile（BG 层）----
     _draw_door_anim(cam)
-    # 门动画覆盖静态门板后重绘玩家：原版角色是 OAM 精灵，恒定绘制在 BG 门之上。
-    # 若不重绘，面朝北紧贴门站立时门板下沿会盖住角色头顶。
+    # 门动画覆盖静态门板后重绘门格上的 NPC 与玩家：原版角色是 OAM 精灵，恒定绘制在 BG 门之上。
+    # 若不重绘，妈妈站在门口/走出门时会被门图块盖住，面朝北紧贴门站立时门板也会盖住头顶。
     if not _door_anim.is_empty() and bool(_door_anim.get("active", false)):
+        _draw_npcs_over_door(cam)
         _draw_player(cam_spr)
     # ---- 高优先级精灵（elevation 4/5/7/9/11/13/14，如桥上）----
     sprites_high.sort_custom(func(a, b): return int(a["y"]) < int(b["y"]))
@@ -9300,7 +9368,10 @@ func _start_intro_cutscene(female: bool) -> void:
         mom["move_prog"] = 0
         mom["anim_t"] = 0
     _ptile = start_tile
-    _pdir = DIR_E
+    # 原版动态传送落点 (3,10)/(12,10) 为普通地面 → GetAdjustedInitialDirection 朝南；
+    # 15 帧后 jump_right 才转向东并起跳。
+    _pdir = DIR_S
+    _move_dir = DIR_S
     _pmoving = false
     _pprog = 0
     _jump.clear()
@@ -9332,6 +9403,149 @@ func get_intro_cutscene_state() -> Dictionary:
         "mom_facing": int(mom.get("facing", 0)) if not mom.is_empty() else 0,
         "mom_moving": bool(mom.get("moving", false)) if not mom.is_empty() else false,
         "door_anim": _door_anim.duplicate(true),
+    }
+
+# ---------------------------------------------------------------------------
+# 进屋后 1F 门口过场：原版 LittlerootTown_*House_1F_OnFrame → EnterHouseMovingIn
+#   msgbox IsntItNiceInHere（妈妈/玩家均保持初始位置朝向）→ 妈妈 FacePlayer 转向玩家、
+#   玩家转向妈妈 → msgbox MoversPokemonGoSetClock → INTRO_STATE=4 → 玩家 walk_up 走进屋 → 妈妈朝上
+# ---------------------------------------------------------------------------
+
+func _dir_from_to(fx: int, fy: int, tx: int, ty: int) -> int:
+    var dx := tx - fx
+    var dy := ty - fy
+    if absi(dx) >= absi(dy):
+        if dx > 0:
+            return DIR_E
+        if dx < 0:
+            return DIR_W
+    else:
+        if dy > 0:
+            return DIR_S
+        if dy < 0:
+            return DIR_N
+    return DIR_S
+
+func _open_movein_dialog(text_label: String) -> bool:
+    var pages: Array = []
+    if _vm != null:
+        var raw := _vm._raw_text(text_label)
+        var text := _vm._format_text(raw)
+        _append_text_pages(pages, text)
+    if pages.is_empty():
+        return false
+    _dialog_pages = pages
+    _dialog_page_idx = 0
+    _dialog_open = true
+    _choice_active = false
+    _vm_waiting_choice = false
+    queue_redraw()
+    return true
+
+func _start_movein_cutscene(female: bool) -> void:
+    var mom := _find_npc_by_local_id("LOCALID_PLAYERS_HOUSE_1F_MOM")
+    var mom_tile := Vector2i(1, 8) if female else Vector2i(9, 8)
+    if not mom.is_empty():
+        # 原版 1F OnTransition MoveMomToDoor：setobjectxyperm 9,8 / 1,8 + MOVEMENT_TYPE_FACE_UP
+        mom["x"] = mom_tile.x
+        mom["y"] = mom_tile.y
+        mom["home"] = mom_tile
+        mom["facing"] = DIR_N
+        mom["moving"] = false
+        mom["move_prog"] = 0
+        mom["visible"] = true
+    _movein_cut = {
+        "active": true, "female": female, "phase": "dialog1", "t": 0,
+        "mom": mom, "mom_tile": mom_tile, "start_tile": _ptile,
+    }
+    _pmoving = false
+    _pprog = 0
+    _pdir = DIR_N
+    _move_dir = DIR_N
+    if not _open_movein_dialog("PlayersHouse_1F_Text_IsntItNiceInHere"):
+        _advance_movein_dialog()
+    queue_redraw()
+
+func _advance_movein_dialog() -> void:
+    if _movein_cut.is_empty():
+        return
+    var ph := str(_movein_cut.get("phase", ""))
+    var mom: Dictionary = _movein_cut.get("mom", {}) as Dictionary
+    if ph == "dialog1":
+        # msgbox 关闭 → applywaitmovement MOM, Common_Movement_FacePlayer
+        # → MomFacePlayerMovingInMale/Female: applywaitmovement PLAYER, WalkInPlaceFasterRight/Left
+        if not mom.is_empty():
+            mom["facing"] = _dir_from_to(int(mom.get("x", 0)), int(mom.get("y", 0)), _ptile.x, _ptile.y)
+            mom["moving"] = false
+            mom["move_prog"] = 0
+            _pdir = _dir_from_to(_ptile.x, _ptile.y, int(mom.get("x", 0)), int(mom.get("y", 0)))
+            _move_dir = _pdir
+        _movein_cut["phase"] = "dialog2"
+        if not _open_movein_dialog("PlayersHouse_1F_Text_MoversPokemonGoSetClock"):
+            _advance_movein_dialog()
+    elif ph == "dialog2":
+        # closemessage → setvar VAR_LITTLEROOT_INTRO_STATE, 4
+        # → applymovement PLAYER, walk_up + MOM, walk_in_place_faster_up → waitmovement 0
+        if _vm != null:
+            _vm.set_var("VAR_LITTLEROOT_INTRO_STATE", 4)
+            _vars = _vm.vars.duplicate(true)
+        else:
+            _vars["VAR_LITTLEROOT_INTRO_STATE"] = 4
+        if not mom.is_empty():
+            mom["facing"] = DIR_N
+            mom["moving"] = false
+            mom["move_prog"] = 0
+        _movein_cut["phase"] = "walk"
+        _movein_cut["t"] = 0
+        _pdir = DIR_N
+        _move_dir = DIR_N
+        _pmoving = true
+        _pprog = 0
+
+func _tick_movein_cutscene() -> void:
+    if _movein_cut.is_empty():
+        return
+    if str(_movein_cut.get("phase", "")) != "walk":
+        return
+    var t := int(_movein_cut.get("t", 0)) + 1
+    _movein_cut["t"] = t
+    _pdir = DIR_N
+    _move_dir = DIR_N
+    if t < INTRO_CUT_WALK_FRAMES:
+        _pmoving = true
+        _pprog = t
+    else:
+        # 原版 PlayersHouse_1F_Movement_PlayerWalkIn: walk_up 1 格（(8,8)→(8,7) / (2,8)→(2,7)）
+        _ptile += Vector2i(0, -1)
+        _pdir = DIR_N
+        _pmoving = false
+        _pprog = 0
+        var mom: Dictionary = _movein_cut.get("mom", {}) as Dictionary
+        if not mom.is_empty():
+            mom["facing"] = DIR_N
+            mom["moving"] = false
+            mom["move_prog"] = 0
+        _movein_cut.clear()
+        _script_active = false
+        _script_label = ""
+        _dialog_open = false
+        _dialog_pages.clear()
+        _dialog_page_idx = 0
+        queue_redraw()
+
+func get_movein_cutscene_state() -> Dictionary:
+    if _movein_cut.is_empty():
+        return {"active": false}
+    var mom: Dictionary = _movein_cut.get("mom", {}) as Dictionary
+    return {
+        "active": true, "phase": str(_movein_cut.get("phase", "")), "t": int(_movein_cut.get("t", 0)),
+        "female": bool(_movein_cut.get("female", false)),
+        "player": _ptile, "player_facing": _pdir, "player_moving": _pmoving, "player_prog": _pprog,
+        "mom_visible": bool(mom.get("visible", false)) if not mom.is_empty() else false,
+        "mom_x": int(mom.get("x", -1)) if not mom.is_empty() else -1,
+        "mom_y": int(mom.get("y", -1)) if not mom.is_empty() else -1,
+        "mom_facing": int(mom.get("facing", 0)) if not mom.is_empty() else 0,
+        "dialog_open": _dialog_open,
     }
 
 func _cut_door_begin_open(door: Vector2i) -> void:
@@ -9442,7 +9656,7 @@ func _tick_intro_cutscene() -> void:
             # delay 15
             if t >= 14:
                 _intro_cut["phase"] = "jump"
-                _intro_cut["t"] = 0
+                _intro_cut["t"] = 1
                 _begin_intro_hop()
             else:
                 _intro_cut["t"] = t + 1
@@ -10961,6 +11175,7 @@ func system_new_game(opts: Dictionary = {}) -> Dictionary:
     _starter_pending_npc = {}
     _fade_mode = "none"
     _fade_alpha = 0.0
+    _movein_cut.clear()
     _champion_savewarp = false
     _sav_object_events = null
     _sav_object_event_templates = null
@@ -10993,7 +11208,8 @@ func system_new_game(opts: Dictionary = {}) -> Dictionary:
         _vm.money = 3000
     _sync_party_to_vm()
     var map_name := str(opts.get("map", "InsideOfTruck"))
-    var mo := {"run_scripts": true, "dir": int(opts.get("dir", DIR_E))}
+    # 原版 ResetInitialPlayerAvatarState：新游戏初始朝向为南（DIR_SOUTH）
+    var mo := {"run_scripts": true, "dir": int(opts.get("dir", DIR_S))}
     if opts.has("x") and opts.has("y"):
         mo["x"] = int(opts["x"])
         mo["y"] = int(opts["y"])

@@ -8720,8 +8720,14 @@ func _test_round51() -> void:
 	var ics_b: Dictionary = ow.call("get_intro_cutscene_state")
 	_check(bool(ics_b.get("active", false)) and str(ics_b.get("phase", "")) == "delay15",
 		"下卡车过场: LittlerootTown_OnFrame 触发 StepOffTruck 状态机（delay 15 起）")
+	_check(int(ics_b.get("player_facing", 0)) == 1,
+		"下车初始朝向: ResetInitialPlayerAvatarState / 普通地面落点 → 候场时玩家朝南（实际 %d，旧实现误为朝东）" % int(ics_b.get("player_facing", 0)))
 	var saw_jump := false
 	var jump_max_height := 0.0
+	var jump_frames := 0
+	var jump_x_first := 999.0
+	var jump_x_last := -999.0
+	var jump_cam_ys: Dictionary = {}
 	var saw_door_open := false
 	var saw_mom := false
 	var saw_talk := false
@@ -8740,6 +8746,11 @@ func _test_round51() -> void:
 			var pp: Vector2 = ow.call("_player_pixel")
 			var base_y := float(int((ics.get("player", Vector2i.ZERO) as Vector2i).y) * 16)
 			jump_max_height = maxf(jump_max_height, base_y - pp.y)
+			jump_frames += 1
+			jump_x_first = minf(jump_x_first, pp.x)
+			jump_x_last = maxf(jump_x_last, pp.x)
+			var cj: Vector2 = ow.call("_camera")
+			jump_cam_ys[cj.y] = true
 			if bool(ow.call("is_dialog_open")):
 				ow.call("advance_dialog")
 			else:
@@ -8767,6 +8778,8 @@ func _test_round51() -> void:
 			ow.call("step_frames", 1)
 	_check(saw_jump and jump_max_height >= 8.0,
 		"下卡车过场: applywaitmovement jump_right 用原版 sJumpY_Normal 16 帧上抛（最大离地 %.0f px）" % jump_max_height)
+	_check(jump_frames == 16 and is_equal_approx(jump_x_first, 49.0) and is_equal_approx(jump_x_last, 64.0) and jump_cam_ys.size() == 1,
+		"下卡车跳跃: 16 帧、首帧已右移 1px (49→64)、相机只跟随地面坐标不随跳跃上下晃（frames=%d x=%.0f..%.0f camY种数=%d）" % [jump_frames, jump_x_first, jump_x_last, jump_cam_ys.size()])
 	_check(saw_door_open and saw_mom, "下卡车过场: 妈妈开门走出（opendoor/waitdooranim/addobject MOM）")
 	_check(saw_talk and talk_pages_n >= 6 and talk_dialog_ok and talk_player_pos == Vector2i(4, 10),
 		"下卡车过场: 妈妈走到门口对话 OurNewHomeLetsGoInside（%d 页 / 玩家停在 (4,10) 等待确认；实际 saw=%s pages=%d textok=%s pos=%s）" % [talk_pages_n, str(saw_talk), talk_pages_n, str(talk_dialog_ok), str(talk_player_pos)])
@@ -8784,15 +8797,35 @@ func _test_round51() -> void:
 		and not bool(fl_in.get("FLAG_HIDE_LITTLEROOT_TOWN_FAT_MAN", false))
 		and not bool(fl_in.get("FLAG_HIDE_MAP_NAME_POPUP", false)),
 		"进屋标志: INTRO_STATE=3 / 隐藏门外妈妈与卡车 / 清除 FAT_MAN 与 MAP_NAME_POPUP")
-	for _i in range(120):
+	var mi_d1_ok := false
+	var mi_d2_ok := false
+	var mi_walk_seen := false
+	var mi_state4 := false
+	for _i in range(160):
+		var mi: Dictionary = ow.call("get_movein_cutscene_state")
+		if bool(mi.get("active", false)):
+			var mph := str(mi.get("phase", ""))
+			if mph == "dialog1" and bool(ow.call("is_dialog_open")):
+				if (mi.get("player") as Vector2i) == Vector2i(8, 8) and int(mi.get("player_facing", 0)) == 2 \
+					and int(mi.get("mom_x", -1)) == 9 and int(mi.get("mom_y", -1)) == 8 and int(mi.get("mom_facing", 0)) == 2:
+					mi_d1_ok = true
+			if mph == "dialog2":
+				if (mi.get("player") as Vector2i) == Vector2i(8, 8) and int(mi.get("player_facing", 0)) == 4 and int(mi.get("mom_facing", 0)) == 3:
+					mi_d2_ok = true
+			if mph == "walk":
+				mi_walk_seen = true
+			if int((ow.call("get_vars") as Dictionary).get("VAR_LITTLEROOT_INTRO_STATE", 0)) == 4:
+				mi_state4 = true
 		if bool(ow.call("is_dialog_open")):
 			ow.call("advance_dialog")
-		elif bool(ow.call("is_script_active")):
-			ow.call("step_frames", 1)
 		else:
 			ow.call("step_frames", 1)
-		if int((ow.call("get_vars") as Dictionary).get("VAR_LITTLEROOT_INTRO_STATE", 0)) == 4 and not bool(ow.call("is_dialog_open")) and not bool(ow.call("is_script_active")):
+		if int((ow.call("get_vars") as Dictionary).get("VAR_LITTLEROOT_INTRO_STATE", 0)) == 4 and not bool(mi.get("active", false)) and not bool(ow.call("is_script_active")):
 			break
+	_check(mi_d1_ok and mi_d2_ok and mi_walk_seen and mi_state4,
+		"1F 门口过场: 对话1 时玩家/妈妈均停在 (8,8)/(9,8) 朝北 → 妈妈面向玩家(西)/玩家面向妈妈(东) → 对话2 后 INTRO_STATE=4 → 玩家 walk_up 走到 (8,7)（d1=%s d2=%s walk=%s st4=%s）" % [str(mi_d1_ok), str(mi_d2_ok), str(mi_walk_seen), str(mi_state4)])
+	_check(ow.call("get_player_tile") == Vector2i(8, 7) and int(ow.get("_pdir")) == 2 and (ow.call("get_movein_cutscene_state") as Dictionary).get("active", true) == false,
+		"1F 门口过场结束: 玩家 (8,7) 朝北、过场状态清空（实际 %s dir=%d）" % [str(ow.call("get_player_tile")), int(ow.get("_pdir"))])
 	var npcs_home: Array = ow.call("get_active_npcs") as Array
 	var home_bad := 0
 	var home_mom := 0
