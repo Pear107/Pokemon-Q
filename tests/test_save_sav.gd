@@ -460,19 +460,124 @@ func _test_unmodeled_fields() -> void:
 	sb1_saved["trainer_hill"] = {"timer": 321, "best_time": 654, "unk": 7}
 	sb1_saved["gift_ribbons"] = [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1]
 	(doc["SaveBlock2"] as Dictionary)["gcn_link_flags"] = 0x0C0C0001
-	# 对象事件 / 对象事件模板原字节 + 原版正常存档的 specialSaveWarpFlags=0（不强制 continue warp）
-	var oe_bytes := PackedByteArray()
-	oe_bytes.resize(0x240)
-	for oei in range(0x240):
-		oe_bytes[oei] = (oei * 7 + 3) & 0xFF
-	var oet_bytes := PackedByteArray()
-	oet_bytes.resize(0x600)
-	for oeti in range(0x600):
-		oet_bytes[oeti] = (oeti * 11 + 5) & 0xFF
-	var oe_b64 := Marshalls.raw_to_base64(oe_bytes)
-	var oet_b64 := Marshalls.raw_to_base64(oet_bytes)
-	sb1_saved["object_events"] = oe_b64
-	sb1_saved["object_event_templates"] = oet_b64
+	# 对象事件（16 槽）与对象事件模板（64 槽）逐字段构造 + 原版正常存档 specialSaveWarpFlags=0
+	var oe_src: Array = []
+	for oei in range(16):
+		oe_src.append({})
+	oe_src[0] = {
+		"active": true, "held_movement_finished": true, "is_player": true, "has_shadow": true,
+		"tracked_by_camera": true, "flags_padding": 5,
+		"sprite_id": 0, "graphics_id": 0, "movement_type": 11, "trainer_type": 0,
+		"local_id": 255, "map_num": 9, "map_group": 0,
+		"current_elevation": 3, "previous_elevation": 3,
+		"initial_x": 17, "initial_y": 15, "current_x": 17, "current_y": 15,
+		"previous_x": 16, "previous_y": 14, "facing_direction": 4, "movement_direction": 3,
+		"range_x": 2, "range_y": 1,
+		"field_effect_sprite_id": 33, "warp_arrow_sprite_id": 34, "movement_action_id": 35,
+		"trainer_range_berry_tree_id": 36, "current_metatile_behavior": 37,
+		"previous_metatile_behavior": 38, "previous_movement_direction": 39,
+		"direction_sequence_index": 40, "player_copyable_movement": 41, "padding": 7,
+	}
+	oe_src[1] = {
+		"active": true, "graphics_id": 6, "movement_type": 2, "local_id": 1,
+		"map_num": 9, "map_group": 0, "current_elevation": 3, "previous_elevation": 3,
+		"initial_x": -2, "initial_y": 17, "current_x": 23, "current_y": 16,
+		"previous_x": 23, "previous_y": 16, "facing_direction": 2, "movement_direction": 4,
+		"range_x": 1, "range_y": 1, "field_effect_sprite_id": 255, "padding": 0,
+	}
+	var oet_src: Array = []
+	for oeti in range(64):
+		oet_src.append({})
+	oet_src[0] = {
+		"local_id": 1, "graphics_id": 6, "kind": 0, "x": 16, "y": 10, "elevation": 3,
+		"movement_type": 2, "movement_range_x": 1, "movement_range_y": 2,
+		"trainer_type": 0, "trainer_range_berry_tree_id": 0,
+		"script": 0x0820564C, "flag_id": 0, "padding1": 0, "padding2": 0, "padding3": 0,
+	}
+	oet_src[8] = {"script": 0x00100007}
+	oet_src[63] = {
+		"local_id": 7, "graphics_id": 64, "kind": 0, "x": -1, "y": 20, "elevation": 5,
+		"movement_type": 10, "movement_range_x": 15, "movement_range_y": 3,
+		"padding2": 0xAB, "trainer_type": 0x1234, "trainer_range_berry_tree_id": 0x5678,
+		"script": 0x08208871, "flag_id": 0x0666, "padding1": 0x5A, "padding3": 0xBEEF,
+	}
+	sb1_saved["object_events"] = oe_src
+	sb1_saved["object_event_templates"] = oet_src
+	# 扇区 30 Trainer Hill Challenge：2 层挑战（第 1 层含 2 名训练家，第 1 名带 1 只 BattleTowerPokemon 与平台地图）
+	var meta_pattern: Array = []
+	for mi in range(256):
+		meta_pattern.append((mi * 3 + 1) & 0xFF)
+	doc["TrainerHillChallenge"] = {
+		"num_trainers": 3, "unused1": 5, "num_floors": 2, "padding": 0x5A,
+		"floors": [
+			{
+				"trainer_num1": 11, "trainer_num2": 12, "padding": 0x1234,
+				"trainers": [
+					{
+						"name": "ARIEL", "facility_class": 34, "unused": 0,
+						"speech_before": [1, 2, 3, 4, 5, 6],
+						"speech_win": [7, 0, 0, 0, 0, 0],
+						"speech_lose": [8, 0, 0, 0, 0, 0],
+						"speech_after": [9, 0, 0, 0, 0, 0],
+						"mons": [{
+							"species": "PIKACHU", "held_item": "ITEM_LIGHT_BALL",
+							"moves": ["MOVE_THUNDERBOLT", "MOVE_QUICK_ATTACK", "", ""],
+							"level": 50, "pp_bonuses": 3,
+							"evs": {"hp": 4, "attack": 252, "defense": 0, "speed": 252, "sp_attack": 0, "sp_defense": 0},
+							"ot_id": 0x10000000,
+							"ivs": {"hp": 31, "attack": 30, "defense": 29, "speed": 28, "sp_attack": 27, "sp_defense": 26},
+							"iv_gap": 0, "ability_num": 1, "personality": 0x12345678,
+							"nickname": "SPARKY", "friendship": 70,
+						}],
+					},
+					{"name": "BRIAN", "facility_class": 35, "unused": 1, "speech_before": [10, 0, 0, 0, 0, 0],
+						"mons": [{"species": "GEODUDE", "held_item": "ITEM_NONE", "level": 50,
+							"evs": {"attack": 252}, "ivs": {"hp": 20}, "personality": 2, "nickname": "ROCK", "friendship": 70}]},
+				],
+				"map": {
+					"metatile_data": meta_pattern,
+					"collision_data": [0x0102, 0x0304, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18],
+					"trainer_coords": [0x21, 0x32],
+					"trainer_directions": 0x12, "trainer_ranges": 0x34,
+				},
+			},
+			{"trainer_num1": 13, "trainer_num2": 0, "trainers": [{"name": "CARA", "facility_class": 36}],
+				"map": {"metatile_data": meta_pattern.slice(0, 16), "collision_data": [1, 2],
+					"trainer_coords": [0x44, 0], "trainer_directions": 0x56, "trainer_ranges": 0x78}},
+		],
+	}
+	# 扇区 31 Recorded Battle：队伍 1 只 + 4 玩家信息 + 录制对战动作流（4×664B）
+	var br_bytes := PackedByteArray()
+	br_bytes.resize(664)
+	for bri in range(664):
+		br_bytes[bri] = (bri * 13 + 7) & 0xFF
+	var br_b64 := Marshalls.raw_to_base64(br_bytes)
+	doc["RecordedBattle"] = {
+		"player_party": [{
+			"species": "PIKACHU", "level": 25, "personality": 0x12345678, "ot_id": 0x10000000,
+			"ot_name": "BRENDAN", "nickname": "SPARKY", "item": "ITEM_LIGHT_BALL",
+			"moves": ["MOVE_THUNDERBOLT", "MOVE_QUICK_ATTACK"], "friendship": 70,
+			"evs": {"speed": 252, "sp_attack": 252}, "ivs": {"hp": 31, "speed": 31},
+			"status": 0x0000000F, "mail": 2, "hp": 40, "max_hp": 50, "attack": 12,
+			"defense": 13, "speed": 14, "sp_attack": 15, "sp_defense": 16,
+		}],
+		"opponent_party": [],
+		"players_name": ["BRENDAN", "MAY", "", ""],
+		"players_gender": [0, 1, 0, 0],
+		"players_trainer_id": [0x11111111, 0x22222222, 0, 0],
+		"players_language": [2, 2, 0, 0],
+		"rng_seed": 0xDEADBEEF, "battle_flags": 0x00000014,
+		"players_battler": [0, 1, 2, 3],
+		"opponent_a": 0x1234, "opponent_b": 0x5678,
+		"partner_id": 0x9ABC, "multiplayer_id": 0xDEF0,
+		"lvl_mode": 1, "frontier_facility": 2, "frontier_brain_symbol": 3,
+		"battle_scene": 1, "text_speed": 5, "options_padding": 0xA,
+		"ai_scripts": 0xCAFEBABE,
+		"record_mix_friend_name": "WALLY", "record_mix_friend_class": 7, "apprentice_id": 8,
+		"easy_chat_speech": [11, 22, 33, 44, 55, 66],
+		"record_mix_friend_language": 2, "apprentice_language": 3,
+		"battle_record": [br_b64],
+	}
 	(doc["SaveBlock2"] as Dictionary)["special_save_warp_flags"] = {
 		"continue_game_warp": false, "champion_savewarp": false,
 	}
@@ -579,24 +684,170 @@ func _test_unmodeled_fields() -> void:
 		and _u32(sav, _phys(slot, 1, 0x3B98)) == 0x5555
 		and _u32(sav, _phys(slot, 1, 0x3718)) == 123,
 		"TrainerNameRecord WALLY（GBA 文本）+ TrainerHillTimes[0]=123")
-	# 对象事件 / 模板原字节 + specialSaveWarpFlags=0
+	# 对象事件 / 对象事件模板逐字段落盘 + specialSaveWarpFlags=0
+	var oe0_flags := _u32(sav, _phys(slot, 1, 0xA30))
+	var oe0_off := _phys(slot, 1, 0xA30)
+	var oe1_off := _phys(slot, 1, 0xA30 + 0x24)
+	var oet0_off := _phys(slot, 1, 0xC70)
+	var oet8_off := _phys(slot, 1, 0xC70 + 8 * 24)
+	var oet63_off := _phys(slot, 1, 0xC70 + 63 * 24)
 	_check(int(sav[_phys(slot, 0, 0x09)]) == 0
-		and int(sav[_phys(slot, 1, 0xA30)]) == 3 and int(sav[_phys(slot, 1, 0xA31)]) == 10
-		and int(sav[_phys(slot, 1, 0xC70)]) == 5 and int(sav[_phys(slot, 1, 0xC71)]) == 16
-		and int(sav[_phys(slot, 1, 0xC70 + 0x5FF)]) == ((0x5FF * 11 + 5) & 0xFF),
-		"objectEvents@0xA30 / objectEventTemplates@0xC70 原字节落盘 + sf=0x00")
+		and oe0_flags == 0x50418081
+		and int(sav[oe0_off + 6]) == 11 and int(sav[oe0_off + 8]) == 255
+		and int(sav[oe0_off + 0x0B]) == 0x33
+		and _u16(sav, oe0_off + 0x0C) == 17 and _u16(sav, oe0_off + 0x18) == 0x1234
+		and int(sav[oe0_off + 0x1A]) == 33 and int(sav[oe0_off + 0x22]) == 41
+		and int(sav[oe0_off + 0x23]) == 7
+		and int(sav[oe1_off + 5]) == 6 and int(sav[oe1_off + 8]) == 1
+		and _u16(sav, oe1_off + 0x0C) == 0xFFFE and _u16(sav, oe1_off + 0x0E) == 17,
+		"objectEvents@0xA30 逐字段落盘：slot0 flags=0x50418081/坐标/elev/range/padding，slot1 anim_x=-2")
+	_check(int(sav[oet0_off]) == 1 and int(sav[oet0_off + 1]) == 6
+		and _u16(sav, oet0_off + 4) == 16 and _u16(sav, oet0_off + 6) == 10
+		and int(sav[oet0_off + 0x0A]) == 0x21
+		and _u32(sav, oet0_off + 0x10) == 0x0820564C
+		and _u32(sav, oet8_off + 0x10) == 0x00100007
+		and int(sav[oet63_off]) == 7 and int(sav[oet63_off + 1]) == 64
+		and _u16(sav, oet63_off + 4) == 0xFFFF and _u16(sav, oet63_off + 6) == 20
+		and int(sav[oet63_off + 0x0B]) == 0xAB and _u16(sav, oet63_off + 0x0C) == 0x1234
+		and _u16(sav, oet63_off + 0x0E) == 0x5678 and _u32(sav, oet63_off + 0x10) == 0x08208871
+		and _u16(sav, oet63_off + 0x14) == 0x0666 and _u16(sav, oet63_off + 0x16) == 0xBEEF,
+		"objectEventTemplates@0xC70 逐字段落盘：slot0 平台/范围/脚本，slot8 脚本指针，slot63 padding/负坐标")
+	# 扇区 30 / 31 原始落盘（哨兵 0xB39D + 4 字节头 + 逐字段 + 字节和校验）
+	_check(bool(ex.get("trainer_hill_challenge_written", false))
+		and bool(ex.get("recorded_battle_written", false)), "导出标记写入扇区 30/31")
+	var thc_base := 30 * 4096
+	var rb_base := 31 * 4096
+	var thc_src: Array = []
+	for ti in range(4092):
+		thc_src.append(int(sav[thc_base + 4 + ti]))
+	var rb_src: Array = []
+	for ri in range(4092):
+		rb_src.append(int(sav[rb_base + 4 + ri]))
+	var pika_id := int(SB._data()["species_ids"]["PIKACHU"])
+	var tbolt_id := int(SB._data()["moves"]["THUNDERBOLT"])
+	var lightball_id := SB.resolve_item_id("ITEM_LIGHT_BALL")
+	_check(_u32(sav, thc_base) == 0xB39D and int(sav[thc_base + 4]) == 3
+		and int(sav[thc_base + 5]) == 5 and int(sav[thc_base + 6]) == 2
+		and int(sav[thc_base + 7]) == 0x5A and _u16(sav, thc_base + 14) == 0x1234
+		and _u32(sav, thc_base + 8) == SB._byte_sum(thc_src, 8, 4 * 952),
+		"扇区 30 TrainerHillChallenge：哨兵 0xB39D / numTrainers3 unused1=5 numFloors2 / padding / floors 字节和校验")
+	_check(int(sav[thc_base + 4 + 8]) == 11 and int(sav[thc_base + 4 + 9]) == 12
+		and int(sav[thc_base + 4 + 12]) == int(SB.encode_gba_name("ARIEL", 11, true)[0])
+		and int(sav[thc_base + 4 + 23]) == 34
+		and _u16(sav, thc_base + 4 + 28) == 1 and _u16(sav, thc_base + 4 + 40) == 7
+		and _u16(sav, thc_base + 4 + 64) == 9
+		and _u16(sav, thc_base + 4 + 76) == pika_id
+		and _u16(sav, thc_base + 4 + 78) == lightball_id
+		and _u16(sav, thc_base + 4 + 80) == tbolt_id
+		and int(sav[thc_base + 4 + 88]) == 50 and int(sav[thc_base + 4 + 89]) == 3
+		and int(sav[thc_base + 4 + 90]) == 4 and int(sav[thc_base + 4 + 91]) == 252
+		and _u32(sav, thc_base + 4 + 96) == 0x10000000
+		and _u32(sav, thc_base + 4 + 104) == 0x12345678,
+		"扇区 30 Floor0/Trainer0：ARIEL/class34/发言/BattleTowerPokemon PIKACHU Lv50 个体与努力值")
+	_check(int(sav[thc_base + 4 + 668]) == 1 and int(sav[thc_base + 4 + 669]) == 4
+		and _u16(sav, thc_base + 4 + 924) == 0x0102
+		and int(sav[thc_base + 4 + 956]) == 0x21 and int(sav[thc_base + 4 + 957]) == 0x32
+		and int(sav[thc_base + 4 + 958]) == 0x12 and int(sav[thc_base + 4 + 959]) == 0x34,
+		"扇区 30 Floor0.map：metatile/collision/trainerCoords/directions/ranges")
+	_check(_u32(sav, rb_base) == 0xB39D
+		and int(sav[rb_base + 1204]) == int(SB.encode_gba_name("BRENDAN", 8, true)[0])
+		and _u32(sav, rb_base + 4 + 1256) == 0xDEADBEEF
+		and _u32(sav, rb_base + 4 + 1260) == 0x00000014
+		and int(sav[rb_base + 4 + 1279]) == 0xAB
+		and _u32(sav, rb_base + 4 + 3964) == SB._byte_sum(rb_src, 0, 3964),
+		"扇区 31 RecordedBattle：哨兵/玩家名/rngSeed/battleFlags/scene+textSpeed/checksum")
 	# 解码往返
 	var imp: Dictionary = SB.import_sav(sav)
 	_check(bool(imp.get("ok", false)) and int(imp.get("frontier_bp", -1)) == 456
 		and int(imp.get("pc_items", -1)) == 2 and int(imp.get("decorations", -1)) == 3
 		and int(imp.get("berries", -1)) == 2 and int(imp.get("pokeblocks", -1)) == 2
-		and int(imp.get("daycare_mons", -1)) == 2 and bool(imp.get("daycare_egg", false)),
-		"import_sav 摘要：BP456 / PC2 / 装饰3 / 树果2 / 方块2 / 培育屋2+蛋")
+		and int(imp.get("daycare_mons", -1)) == 2 and bool(imp.get("daycare_egg", false))
+		and bool(imp.get("trainer_hill_challenge", false)) and bool(imp.get("recorded_battle", false)),
+		"import_sav 摘要：BP456 / PC2 / 装饰3 / 树果2 / 方块2 / 培育屋2+蛋 / 扇区30+31")
 	var idoc: Dictionary = imp["data"] as Dictionary
 	var isb2: Dictionary = idoc["SaveBlock2"] as Dictionary
 	var isb1: Dictionary = idoc["SaveBlock1"] as Dictionary
 	var isys: Dictionary = isb1["systems"] as Dictionary
 	var iopts: Dictionary = isb2["options"] as Dictionary
+	# 扇区 30 / 31 解码往返
+	var thc_dec: Dictionary = idoc.get("TrainerHillChallenge", {}) as Dictionary
+	var thc_floors: Array = thc_dec.get("floors", []) as Array
+	var thc_fl0: Dictionary = thc_floors[0] as Dictionary if thc_floors.size() > 0 else {}
+	var thc_t0: Dictionary = (thc_fl0.get("trainers", []) as Array)[0] as Dictionary if (thc_fl0.get("trainers", []) as Array).size() > 0 else {}
+	var thc_mons: Array = thc_t0.get("mons", []) as Array
+	var thc_m0: Dictionary = thc_mons[0] as Dictionary if thc_mons.size() > 0 else {}
+	var thc_map0: Dictionary = thc_fl0.get("map", {}) as Dictionary
+	_check(int(thc_dec.get("num_trainers", 0)) == 3 and int(thc_dec.get("unused1", 0)) == 5
+		and int(thc_dec.get("num_floors", 0)) == 2 and int(thc_dec.get("padding", 0)) == 0x5A
+		and bool(thc_dec.get("checksum_valid", false))
+		and thc_floors.size() == 4
+		and int(thc_fl0.get("trainer_num1", 0)) == 11 and int(thc_fl0.get("trainer_num2", 0)) == 12
+		and int(thc_fl0.get("padding", 0)) == 0x1234
+		and str(thc_t0.get("name", "")) == "ARIEL" and int(thc_t0.get("facility_class", 0)) == 34
+		and (thc_t0.get("speech_before", []) as Array) == [1, 2, 3, 4, 5, 6]
+		and (thc_t0.get("speech_win", []) as Array)[0] == 7
+		and (thc_t0.get("speech_after", []) as Array)[0] == 9
+		and thc_mons.size() == 6
+		and str(thc_m0.get("species", "")) == "PIKACHU"
+		and str(thc_m0.get("held_item", "")) == "ITEM_LIGHT_BALL"
+		and (thc_m0.get("moves", []) as Array) == ["THUNDERBOLT", "QUICK_ATTACK", "", ""]
+		and int(thc_m0.get("level", 0)) == 50 and int(thc_m0.get("pp_bonuses", 0)) == 3
+		and int((thc_m0.get("evs", {}) as Dictionary).get("attack", 0)) == 252
+		and int((thc_m0.get("ivs", {}) as Dictionary).get("sp_defense", 0)) == 26
+		and int(thc_m0.get("ability_num", 0)) == 1
+		and int(thc_m0.get("personality", 0)) == 0x12345678
+		and str(thc_m0.get("nickname", "")) == "SPARKY" and int(thc_m0.get("friendship", 0)) == 70
+		and (thc_map0.get("metatile_data", []) as Array).size() == 256
+		and int((thc_map0.get("metatile_data", []) as Array)[1]) == 4
+		and (thc_map0.get("collision_data", []) as Array)[0] == 0x0102
+		and (thc_map0.get("trainer_coords", []) as Array) == [0x21, 0x32]
+		and int(thc_map0.get("trainer_directions", 0)) == 0x12
+		and int(thc_map0.get("trainer_ranges", 0)) == 0x34,
+		"导入还原扇区 30 TrainerHillChallenge：头/2 层/2 训练家/ARIEL/发言/6 槽 BattleTowerPokemon/平台地图")
+	var rb_dec: Dictionary = idoc.get("RecordedBattle", {}) as Dictionary
+	var rb_pp: Array = rb_dec.get("player_party", []) as Array
+	var rb_mon: Dictionary = rb_pp[0] as Dictionary if rb_pp.size() > 0 else {}
+	var rb_recs: Array = rb_dec.get("battle_record", []) as Array
+	_check(rb_pp.size() == 1 and str(rb_mon.get("species", "")) == "PIKACHU"
+		and int(rb_mon.get("level", 0)) == 25 and int(rb_mon.get("status", 0)) == 0x0F
+		and int(rb_mon.get("mail", 0)) == 2 and int(rb_mon.get("hp", 0)) == 40
+		and int(rb_mon.get("max_hp", 0)) == 50 and int(rb_mon.get("attack", 0)) == 12
+		and int(rb_mon.get("defense", 0)) == 13 and int(rb_mon.get("speed", 0)) == 14
+		and int(rb_mon.get("sp_attack", 0)) == 15 and int(rb_mon.get("sp_defense", 0)) == 16,
+		"导入还原扇区 31 RecordedBattle.player_party：PIKACHU Lv25/status/mail/hp..sp_defense")
+	_check((rb_dec.get("players_name", []) as Array) == ["BRENDAN", "MAY", "", ""]
+		and (rb_dec.get("players_gender", []) as Array) == [0, 1, 0, 0]
+		and int((rb_dec.get("players_trainer_id", []) as Array)[0]) == 0x11111111
+		and int((rb_dec.get("players_trainer_id", []) as Array)[1]) == 0x22222222
+		and (rb_dec.get("players_language", []) as Array) == [2, 2, 0, 0]
+		and int(rb_dec.get("rng_seed", 0)) == 0xDEADBEEF
+		and int(rb_dec.get("battle_flags", 0)) == 0x00000014
+		and (rb_dec.get("players_battler", []) as Array) == [0, 1, 2, 3]
+		and int(rb_dec.get("opponent_a", 0)) == 0x1234 and int(rb_dec.get("opponent_b", 0)) == 0x5678
+		and int(rb_dec.get("partner_id", 0)) == 0x9ABC and int(rb_dec.get("multiplayer_id", 0)) == 0xDEF0
+		and int(rb_dec.get("lvl_mode", 0)) == 1 and int(rb_dec.get("frontier_facility", 0)) == 2
+		and int(rb_dec.get("frontier_brain_symbol", 0)) == 3
+		and int(rb_dec.get("battle_scene", 0)) == 1 and int(rb_dec.get("text_speed", 0)) == 5
+		and int(rb_dec.get("options_padding", 0)) == 0xA
+		and int(rb_dec.get("ai_scripts", 0)) == 0xCAFEBABE
+		and str(rb_dec.get("record_mix_friend_name", "")) == "WALLY"
+		and int(rb_dec.get("record_mix_friend_class", 0)) == 7
+		and int(rb_dec.get("apprentice_id", 0)) == 8
+		and (rb_dec.get("easy_chat_speech", []) as Array) == [11, 22, 33, 44, 55, 66]
+		and int(rb_dec.get("record_mix_friend_language", 0)) == 2
+		and int(rb_dec.get("apprentice_language", 0)) == 3
+		and rb_recs.size() == 4 and str(rb_recs[0]) == br_b64
+		and bool(rb_dec.get("checksum_valid", false)),
+		"导入还原扇区 31 RecordedBattle：4 玩家/ID/rngSeed/battleFlags/scene+textSpeed/AI/混合名/语音/4×664B 录制流/校验")
+	# 用导入文档直接重导出，扇区 30/31 字节必须完全一致（逐字段无损往返）
+	var reex: Dictionary = SB.export_sav(idoc, {"counter": 1})
+	var resav: PackedByteArray = reex["bytes"] as PackedByteArray
+	var special_same := true
+	for psi in range(30 * 4096, 32 * 4096):
+		if int(resav[psi]) != int(sav[psi]):
+			special_same = false
+			break
+	_check(special_same, "导入文档重导出：扇区 30/31（哨兵+全部字段+校验）逐字节一致")
 	_check(int(iopts.get("raw", 0)) == 0x0F22 and int(iopts.get("text_speed", -1)) == 2
 		and int(iopts.get("window_frame", -1)) == 4 and int(iopts.get("sound", -1)) == 1
 		and int(iopts.get("battle_style", -1)) == 1 and int(iopts.get("battle_scene_off", -1)) == 1
@@ -671,10 +922,17 @@ func _test_unmodeled_fields() -> void:
 		and str((((isb1.get("trainer_name_records", []) as Array)[0]) as Dictionary).get("name", "")) == "WALLY"
 		and int((isb1.get("trainer_hill_times", []) as Array)[0]) == 123
 		and int((isb1.get("trainer_hill", {}) as Dictionary).get("best_time", -1)) == 654
-		and str(isb1.get("object_events", "")) == oe_b64
-		and str(isb1.get("object_event_templates", "")) == oet_b64
+		and (isb1.get("object_events", []) as Array).size() == 16
+		and bool((((isb1.get("object_events", []) as Array)[0]) as Dictionary).get("active", false))
+		and bool((((isb1.get("object_events", []) as Array)[0]) as Dictionary).get("is_player", false))
+		and int((((isb1.get("object_events", []) as Array)[0]) as Dictionary).get("range_y", -1)) == 1
+		and int((((isb1.get("object_events", []) as Array)[1]) as Dictionary).get("initial_x", 0)) == -2
+		and (isb1.get("object_event_templates", []) as Array).size() == 64
+		and int((((isb1.get("object_event_templates", []) as Array)[0]) as Dictionary).get("script", 0)) == 0x0820564C
+		and int((((isb1.get("object_event_templates", []) as Array)[8]) as Dictionary).get("script", 0)) == 0x00100007
+		and int((((isb1.get("object_event_templates", []) as Array)[63]) as Dictionary).get("padding3", 0)) == 0xBEEF
 		and not bool(((isb2.get("special_save_warp_flags", {}) as Dictionary).get("continue_game_warp", true))),
-		"导入还原注册道具/联机记录/缎带/巡回者/训练家名册/山丘 + 对象事件/模板字节 + sf continue=false")
+		"导入还原注册道具/联机记录/缎带/巡回者/训练家名册/山丘 + 对象事件/模板逐字段 + sf continue=false")
 	# 回填 overworld VM 状态
 	ow.call("_apply_save_document", idoc, 1, JSON_PATH, false)
 	_check((vm.get("pc_items") as Dictionary).size() == 2
@@ -682,18 +940,30 @@ func _test_unmodeled_fields() -> void:
 		and (vm.get("decorations") as Dictionary).size() == 3
 		and str((vm.get("decorations") as Dictionary).get("DECOR:95", "")) == "DECOR_AZURILL_DOLL",
 		"_apply_save_document 回填 VM：pc_items 2 种 / decorations 3 件")
-	_check(str(ow.get("_sav_object_events")) == oe_b64
-		and str(ow.get("_sav_object_event_templates")) == oet_b64
+	_check(ow.get("_sav_object_events") is Array
+		and (ow.get("_sav_object_events") as Array).size() == 16
+		and int(((ow.get("_sav_object_events") as Array)[0] as Dictionary).get("map_num", -1)) == 9
+		and ow.get("_sav_object_event_templates") is Array
+		and (ow.get("_sav_object_event_templates") as Array).size() == 64
+		and int(((ow.get("_sav_object_event_templates") as Array)[63] as Dictionary).get("flag_id", 0)) == 0x0666
 		and str(ow.get("_sav_object_map")) == "LittlerootTown"
 		and bool(ow.get("_continue_game_warp")) == false,
-		"_apply_save_document 记录原版对象事件/模板、来源地图与 continue_game_warp=false")
+		"_apply_save_document 记录逐字段对象事件/模板、来源地图与 continue_game_warp=false")
 	var pl: Dictionary = ow.call("_save_build_payload", 1) as Dictionary
 	var pl_sb1: Dictionary = pl["SaveBlock1"] as Dictionary
 	var pl_sb2: Dictionary = pl["SaveBlock2"] as Dictionary
-	_check(str(pl_sb1.get("object_events", "")) == oe_b64
-		and str(pl_sb1.get("object_event_templates", "")) == oet_b64
+	_check(pl_sb1.get("object_events") is Array
+		and (pl_sb1.get("object_events") as Array).size() == 16
+		and int(((pl_sb1.get("object_events") as Array)[1] as Dictionary).get("initial_x", 0)) == -2
+		and pl_sb1.get("object_event_templates") is Array
+		and (pl_sb1.get("object_event_templates") as Array).size() == 64
+		and int(((pl_sb1.get("object_event_templates") as Array)[0] as Dictionary).get("script", 0)) == 0x0820564C
 		and ((pl_sb2.get("special_save_warp_flags", {}) as Dictionary).get("continue_game_warp", true) == false),
-		"_save_build_payload 同图保存保留原对象事件/模板与 continue_game_warp=false")
+		"_save_build_payload 同图保存保留逐字段对象事件/模板与 continue_game_warp=false")
+	_check(pl.get("TrainerHillChallenge") is Dictionary and pl.get("RecordedBattle") is Dictionary
+		and int((pl.get("TrainerHillChallenge") as Dictionary).get("num_trainers", 0)) == 3
+		and (pl.get("RecordedBattle") as Dictionary).get("rng_seed", 0) == 0xDEADBEEF,
+		"_apply_save_document / _save_build_payload 保留扇区 30/31 字段")
 	# 换图后不再沿用旧对象事件，并强制 continue_game_warp=true（让 ROM 用新地图头模板）
 	ow.set("_cur_name", "OldaleTown")
 	var pl2: Dictionary = ow.call("_save_build_payload", 1) as Dictionary

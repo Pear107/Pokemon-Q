@@ -46,6 +46,22 @@ const VARS_START := 0x4000
 const VARS_COUNT := 256
 const TRAINER_FLAGS_START := 0x500
 const GAME_STATS_COUNT := 64
+# ---- 特殊扇区 30/31（TryWriteSpecialSaveSector: u32 哨兵 0xB39D + 4092 字节源数据）----
+const SPECIAL_SECTOR_SENTINEL := 0xB39D
+const SPECIAL_SECTOR_DATA_SIZE := 4092
+const TRAINER_HILL_FLOORS := 4
+const TRAINER_HILL_TRAINERS_PER_FLOOR := 2
+const TRAINER_HILL_TRAINER_SIZE := 0x148
+const TRAINER_HILL_FLOOR_MAP_SIZE := 0x124
+const TRAINER_HILL_FLOOR_SIZE := 0x3B8
+const BATTLE_TOWER_MON_SIZE := 0x2C
+const RECORDED_BATTLE_SIZE := 0xF80
+const RECORDED_BATTLE_RECORD_SIZE := 664
+# ---- 对象事件（SaveBlock1 @0xA30）与对象事件模板（@0xC70）----
+const OBJECT_EVENTS_COUNT := 16
+const OBJECT_EVENT_SIZE := 0x24
+const OBJECT_EVENT_TEMPLATES_COUNT := 64
+const OBJECT_EVENT_TEMPLATE_SIZE := 0x18
 
 const BAG_LAYOUT := [
 	{"pocket": "items", "off": 0x560, "cap": 30},
@@ -138,6 +154,663 @@ static func _write_raw_bytes(buf: Array, off: int, src, cap: int) -> void:
 		var arr := src as Array
 		for i in range(mini(arr.size(), cap)):
 			buf[off + i] = int(arr[i]) & 0xFF
+
+static func _byte_sum(buf: Array, off: int, size: int) -> int:
+	var total := 0
+	for i in range(size):
+		total = (total + (int(buf[off + i]) & 0xFF)) & 0xFFFFFFFF
+	return total
+
+static func _write_name_if(buf: Array, off: int, max_len: int, text: String) -> void:
+	if text == "":
+		return
+	var nb := encode_gba_name(text, max_len, true)
+	_copy_to(buf, off, nb, 0, max_len)
+
+static func _resolve_species_id(raw) -> int:
+	if raw is int or raw is float:
+		return int(raw) & 0xFFFF
+	var d := _data()
+	var s := str(raw).strip_edges().to_upper()
+	if s == "" or s == "NONE" or s == "SPECIES_NONE":
+		return 0
+	if s.begins_with("SPECIES_"):
+		s = s.substr(8)
+	if s.is_valid_int():
+		return int(s) & 0xFFFF
+	return int((d["species_ids"] as Dictionary).get(s, 0)) & 0xFFFF
+
+static func _resolve_move_id(raw) -> int:
+	if raw is int or raw is float:
+		return int(raw) & 0xFFFF
+	var d := _data()
+	var s := str(raw).strip_edges().to_upper()
+	if s == "" or s == "NONE" or s == "MOVE_NONE":
+		return 0
+	if s.begins_with("MOVE_"):
+		s = s.substr(5)
+	if s.is_valid_int():
+		return int(s) & 0xFFFF
+	return int((d["moves"] as Dictionary).get(s, 0)) & 0xFFFF
+
+static func _resolve_item_field(raw) -> int:
+	if raw is int or raw is float:
+		return int(raw) & 0xFFFF
+	var s := str(raw).strip_edges().to_upper()
+	if s == "" or s == "NONE" or s == "ITEM_NONE":
+		return 0
+	var r := resolve_item_id(s)
+	if r > 0:
+		return r
+	if s.begins_with("ITEM_"):
+		s = s.substr(5)
+	if s.is_valid_int():
+		return int(s) & 0xFFFF
+	return 0
+
+static func _move_field_from_id(mid: int) -> String:
+	if mid == 0:
+		return ""
+	var mn := str((_data()["moves_by_id"] as Dictionary).get(mid, ""))
+	return mn if mn != "" else str(mid)
+
+static func _item_field_from_id(iid: int) -> String:
+	if iid == 0:
+		return "ITEM_NONE"
+	var k := item_key_from_id(iid)
+	if k == "ITEM_NONE":
+		return "ITEM_%d" % iid
+	return k
+
+# ---------------------------------------------------------------------------
+# 对象事件（16 × 0x24）与对象事件模板（64 × 0x18）逐字段编解码
+# ---------------------------------------------------------------------------
+static func _decode_object_event(buf: Array, off: int) -> Dictionary:
+	var f := _r32(buf, off)
+	var dirs := _r16(buf, off + 0x18)
+	var rr := (dirs >> 8) & 0xFF
+	var elev := _r8(buf, off + 0x0B)
+	return {
+		"active": (f & 1) != 0,
+		"single_movement_active": (f & 2) != 0,
+		"trigger_ground_effects_on_move": (f & 4) != 0,
+		"trigger_ground_effects_on_stop": (f & 8) != 0,
+		"disable_covering_ground_effects": (f & 16) != 0,
+		"landing_jump": (f & 32) != 0,
+		"held_movement_active": (f & 64) != 0,
+		"held_movement_finished": (f & 128) != 0,
+		"frozen": (f & 256) != 0,
+		"facing_direction_locked": (f & 512) != 0,
+		"disable_anim": (f & 1024) != 0,
+		"enable_anim": (f & 2048) != 0,
+		"inanimate": (f & 4096) != 0,
+		"invisible": (f & 8192) != 0,
+		"off_screen": (f & 16384) != 0,
+		"tracked_by_camera": (f & 32768) != 0,
+		"is_player": (f & 65536) != 0,
+		"has_reflection": (f & 131072) != 0,
+		"in_short_grass": (f & 262144) != 0,
+		"in_shallow_flowing_water": (f & 524288) != 0,
+		"in_sand_pile": (f & 1048576) != 0,
+		"in_hot_springs": (f & 2097152) != 0,
+		"has_shadow": (f & 4194304) != 0,
+		"sprite_anim_paused_backup": (f & 8388608) != 0,
+		"sprite_affine_anim_paused_backup": (f & 16777216) != 0,
+		"disable_jump_landing_ground_effect": (f & 33554432) != 0,
+		"fixed_priority": (f & 67108864) != 0,
+		"hide_reflection": (f & 134217728) != 0,
+		"flags_padding": (f >> 28) & 0xF,
+		"sprite_id": _r8(buf, off + 0x04),
+		"graphics_id": _r8(buf, off + 0x05),
+		"movement_type": _r8(buf, off + 0x06),
+		"trainer_type": _r8(buf, off + 0x07),
+		"local_id": _r8(buf, off + 0x08),
+		"map_num": _r8(buf, off + 0x09),
+		"map_group": _r8(buf, off + 0x0A),
+		"current_elevation": elev & 0xF,
+		"previous_elevation": (elev >> 4) & 0xF,
+		"initial_x": _r16s(buf, off + 0x0C),
+		"initial_y": _r16s(buf, off + 0x0E),
+		"current_x": _r16s(buf, off + 0x10),
+		"current_y": _r16s(buf, off + 0x12),
+		"previous_x": _r16s(buf, off + 0x14),
+		"previous_y": _r16s(buf, off + 0x16),
+		"facing_direction": dirs & 0xF,
+		"movement_direction": (dirs >> 4) & 0xF,
+		"range_x": rr & 0xF,
+		"range_y": (rr >> 4) & 0xF,
+		"field_effect_sprite_id": _r8(buf, off + 0x1A),
+		"warp_arrow_sprite_id": _r8(buf, off + 0x1B),
+		"movement_action_id": _r8(buf, off + 0x1C),
+		"trainer_range_berry_tree_id": _r8(buf, off + 0x1D),
+		"current_metatile_behavior": _r8(buf, off + 0x1E),
+		"previous_metatile_behavior": _r8(buf, off + 0x1F),
+		"previous_movement_direction": _r8(buf, off + 0x20),
+		"direction_sequence_index": _r8(buf, off + 0x21),
+		"player_copyable_movement": _r8(buf, off + 0x22),
+		"padding": _r8(buf, off + 0x23),
+	}
+
+static func _encode_object_event(buf: Array, off: int, e: Dictionary) -> void:
+	var f := 0
+	var bit_keys := [
+		"active", "single_movement_active", "trigger_ground_effects_on_move",
+		"trigger_ground_effects_on_stop", "disable_covering_ground_effects",
+		"landing_jump", "held_movement_active", "held_movement_finished",
+		"frozen", "facing_direction_locked", "disable_anim", "enable_anim",
+		"inanimate", "invisible", "off_screen", "tracked_by_camera",
+		"is_player", "has_reflection", "in_short_grass", "in_shallow_flowing_water",
+		"in_sand_pile", "in_hot_springs", "has_shadow", "sprite_anim_paused_backup",
+		"sprite_affine_anim_paused_backup", "disable_jump_landing_ground_effect",
+		"fixed_priority", "hide_reflection",
+	]
+	for bi in range(bit_keys.size()):
+		if bool(e.get(str(bit_keys[bi]), false)):
+			f |= (1 << bi)
+	f |= (int(e.get("flags_padding", 0)) & 0xF) << 28
+	_w32(buf, off, f)
+	_w8(buf, off + 0x04, int(e.get("sprite_id", 0)))
+	_w8(buf, off + 0x05, int(e.get("graphics_id", 0)))
+	_w8(buf, off + 0x06, int(e.get("movement_type", 0)))
+	_w8(buf, off + 0x07, int(e.get("trainer_type", 0)))
+	_w8(buf, off + 0x08, int(e.get("local_id", 0)))
+	_w8(buf, off + 0x09, int(e.get("map_num", 0)))
+	_w8(buf, off + 0x0A, int(e.get("map_group", 0)))
+	_w8(buf, off + 0x0B, (int(e.get("current_elevation", 0)) & 0xF) | ((int(e.get("previous_elevation", 0)) & 0xF) << 4))
+	_w16(buf, off + 0x0C, int(e.get("initial_x", 0)))
+	_w16(buf, off + 0x0E, int(e.get("initial_y", 0)))
+	_w16(buf, off + 0x10, int(e.get("current_x", 0)))
+	_w16(buf, off + 0x12, int(e.get("current_y", 0)))
+	_w16(buf, off + 0x14, int(e.get("previous_x", 0)))
+	_w16(buf, off + 0x16, int(e.get("previous_y", 0)))
+	var dirs := (int(e.get("facing_direction", 0)) & 0xF) \
+		| ((int(e.get("movement_direction", 0)) & 0xF) << 4) \
+		| ((int(e.get("range_x", 0)) & 0xF) << 8) \
+		| ((int(e.get("range_y", 0)) & 0xF) << 12)
+	_w16(buf, off + 0x18, dirs)
+	_w8(buf, off + 0x1A, int(e.get("field_effect_sprite_id", 0)))
+	_w8(buf, off + 0x1B, int(e.get("warp_arrow_sprite_id", 0)))
+	_w8(buf, off + 0x1C, int(e.get("movement_action_id", 0)))
+	_w8(buf, off + 0x1D, int(e.get("trainer_range_berry_tree_id", 0)))
+	_w8(buf, off + 0x1E, int(e.get("current_metatile_behavior", 0)))
+	_w8(buf, off + 0x1F, int(e.get("previous_metatile_behavior", 0)))
+	_w8(buf, off + 0x20, int(e.get("previous_movement_direction", 0)))
+	_w8(buf, off + 0x21, int(e.get("direction_sequence_index", 0)))
+	_w8(buf, off + 0x22, int(e.get("player_copyable_movement", 0)))
+	_w8(buf, off + 0x23, int(e.get("padding", 0)))
+
+static func _encode_object_events(src) -> Array:
+	var buf := _new_buf(OBJECT_EVENTS_COUNT * OBJECT_EVENT_SIZE)
+	if src is Array:
+		var arr := src as Array
+		if arr.is_empty():
+			return buf
+		if arr[0] is int or arr[0] is float:
+			_write_raw_bytes(buf, 0, arr, buf.size())
+			return buf
+		for i in range(mini(arr.size(), OBJECT_EVENTS_COUNT)):
+			if arr[i] is Dictionary:
+				_encode_object_event(buf, i * OBJECT_EVENT_SIZE, arr[i] as Dictionary)
+	elif src is String:
+		_write_raw_bytes(buf, 0, src, buf.size())
+	return buf
+
+static func _decode_object_event_template(buf: Array, off: int) -> Dictionary:
+	var rng := _r16(buf, off + 0x0A)
+	return {
+		"local_id": _r8(buf, off + 0x00),
+		"graphics_id": _r8(buf, off + 0x01),
+		"kind": _r8(buf, off + 0x02),
+		"padding1": _r8(buf, off + 0x03),
+		"x": _r16s(buf, off + 0x04),
+		"y": _r16s(buf, off + 0x06),
+		"elevation": _r8(buf, off + 0x08),
+		"movement_type": _r8(buf, off + 0x09),
+		"movement_range_x": rng & 0xF,
+		"movement_range_y": (rng >> 4) & 0xF,
+		"padding2": (rng >> 8) & 0xFF,
+		"trainer_type": _r16(buf, off + 0x0C),
+		"trainer_range_berry_tree_id": _r16(buf, off + 0x0E),
+		"script": _r32(buf, off + 0x10),
+		"flag_id": _r16(buf, off + 0x14),
+		"padding3": _r16(buf, off + 0x16),
+	}
+
+static func _encode_object_event_template(buf: Array, off: int, t: Dictionary) -> void:
+	_w8(buf, off + 0x00, int(t.get("local_id", 0)))
+	_w8(buf, off + 0x01, int(t.get("graphics_id", 0)))
+	_w8(buf, off + 0x02, int(t.get("kind", 0)))
+	_w8(buf, off + 0x03, int(t.get("padding1", 0)))
+	_w16(buf, off + 0x04, int(t.get("x", 0)))
+	_w16(buf, off + 0x06, int(t.get("y", 0)))
+	_w8(buf, off + 0x08, int(t.get("elevation", 0)))
+	_w8(buf, off + 0x09, int(t.get("movement_type", 0)))
+	var rng := (int(t.get("movement_range_x", 0)) & 0xF) \
+		| ((int(t.get("movement_range_y", 0)) & 0xF) << 4) \
+		| ((int(t.get("padding2", 0)) & 0xFF) << 8)
+	_w16(buf, off + 0x0A, rng)
+	_w16(buf, off + 0x0C, int(t.get("trainer_type", 0)))
+	_w16(buf, off + 0x0E, int(t.get("trainer_range_berry_tree_id", 0)))
+	_w32(buf, off + 0x10, int(t.get("script", 0)))
+	_w16(buf, off + 0x14, int(t.get("flag_id", 0)))
+	_w16(buf, off + 0x16, int(t.get("padding3", 0)))
+
+static func _encode_object_event_templates(src) -> Array:
+	var buf := _new_buf(OBJECT_EVENT_TEMPLATES_COUNT * OBJECT_EVENT_TEMPLATE_SIZE)
+	if src is Array:
+		var arr := src as Array
+		if arr.is_empty():
+			return buf
+		if arr[0] is int or arr[0] is float:
+			_write_raw_bytes(buf, 0, arr, buf.size())
+			return buf
+		for i in range(mini(arr.size(), OBJECT_EVENT_TEMPLATES_COUNT)):
+			if arr[i] is Dictionary:
+				_encode_object_event_template(buf, i * OBJECT_EVENT_TEMPLATE_SIZE, arr[i] as Dictionary)
+	elif src is String:
+		_write_raw_bytes(buf, 0, src, buf.size())
+	return buf
+
+# ---------------------------------------------------------------------------
+# 扇区 30（Trainer Hill Challenge）与扇区 31（Recorded Battle）逐字段编解码
+# ---------------------------------------------------------------------------
+static func _decode_battle_tower_mon(buf: Array, off: int) -> Dictionary:
+	var d := _data()
+	var sid := _r16(buf, off + 0)
+	var sp := ""
+	if sid != 0:
+		sp = str((d["species_by_id"] as Dictionary).get(sid, str(sid)))
+	var moves: Array = []
+	for mi in range(4):
+		moves.append(_move_field_from_id(_r16(buf, off + 4 + mi * 2)))
+	var ivw := _r32(buf, off + 24)
+	return {
+		"species": sp,
+		"held_item": _item_field_from_id(_r16(buf, off + 2)),
+		"moves": moves,
+		"level": _r8(buf, off + 12),
+		"pp_bonuses": _r8(buf, off + 13),
+		"evs": {
+			"hp": _r8(buf, off + 14), "attack": _r8(buf, off + 15),
+			"defense": _r8(buf, off + 16), "speed": _r8(buf, off + 17),
+			"sp_attack": _r8(buf, off + 18), "sp_defense": _r8(buf, off + 19),
+		},
+		"ot_id": _r32(buf, off + 20),
+		"ivs": {
+			"hp": (ivw >> 0) & 0x1F, "attack": (ivw >> 5) & 0x1F,
+			"defense": (ivw >> 10) & 0x1F, "speed": (ivw >> 15) & 0x1F,
+			"sp_attack": (ivw >> 20) & 0x1F, "sp_defense": (ivw >> 25) & 0x1F,
+		},
+		"iv_gap": (ivw >> 30) & 1,
+		"ability_num": (ivw >> 31) & 1,
+		"personality": _r32(buf, off + 28),
+		"nickname": decode_gba_name(buf, off + 32, 11),
+		"friendship": _r8(buf, off + 43),
+	}
+
+static func _encode_battle_tower_mon(buf: Array, off: int, m: Dictionary) -> void:
+	_w16(buf, off + 0, _resolve_species_id(m.get("species", "")))
+	_w16(buf, off + 2, _resolve_item_field(m.get("held_item", "ITEM_NONE")))
+	var moves_v = m.get("moves", [])
+	if moves_v is Array:
+		var moves := moves_v as Array
+		for mi in range(mini(moves.size(), 4)):
+			_w16(buf, off + 4 + mi * 2, _resolve_move_id(moves[mi]))
+	_w8(buf, off + 12, int(m.get("level", 0)))
+	_w8(buf, off + 13, int(m.get("pp_bonuses", 0)))
+	var evs: Dictionary = m.get("evs", {}) as Dictionary if m.get("evs") is Dictionary else {}
+	_w8(buf, off + 14, int(evs.get("hp", 0)))
+	_w8(buf, off + 15, int(evs.get("attack", 0)))
+	_w8(buf, off + 16, int(evs.get("defense", 0)))
+	_w8(buf, off + 17, int(evs.get("speed", 0)))
+	_w8(buf, off + 18, int(evs.get("sp_attack", 0)))
+	_w8(buf, off + 19, int(evs.get("sp_defense", 0)))
+	_w32(buf, off + 20, int(m.get("ot_id", 0)))
+	var ivs: Dictionary = m.get("ivs", {}) as Dictionary if m.get("ivs") is Dictionary else {}
+	var ivw := (int(ivs.get("hp", 0)) & 0x1F) \
+		| ((int(ivs.get("attack", 0)) & 0x1F) << 5) \
+		| ((int(ivs.get("defense", 0)) & 0x1F) << 10) \
+		| ((int(ivs.get("speed", 0)) & 0x1F) << 15) \
+		| ((int(ivs.get("sp_attack", 0)) & 0x1F) << 20) \
+		| ((int(ivs.get("sp_defense", 0)) & 0x1F) << 25) \
+		| ((int(m.get("iv_gap", 0)) & 1) << 30) \
+		| ((int(m.get("ability_num", 0)) & 1) << 31)
+	_w32(buf, off + 24, ivw)
+	_w32(buf, off + 28, int(m.get("personality", 0)))
+	_write_name_if(buf, off + 32, 11, str(m.get("nickname", "")))
+	_w8(buf, off + 43, int(m.get("friendship", 0)))
+
+static func _decode_trainer_hill_trainer(buf: Array, off: int) -> Dictionary:
+	var speeches: Array = []
+	for si in range(4):
+		var arr: Array = []
+		for wi in range(6):
+			arr.append(_r16(buf, off + 16 + si * 12 + wi * 2))
+		speeches.append(arr)
+	var mons: Array = []
+	for mi in range(6):
+		mons.append(_decode_battle_tower_mon(buf, off + 64 + mi * BATTLE_TOWER_MON_SIZE))
+	return {
+		"name": decode_gba_name(buf, off, 11),
+		"facility_class": _r8(buf, off + 11),
+		"unused": _r32(buf, off + 12),
+		"speech_before": speeches[0], "speech_win": speeches[1],
+		"speech_lose": speeches[2], "speech_after": speeches[3],
+		"mons": mons,
+	}
+
+static func _encode_trainer_hill_trainer(buf: Array, off: int, t: Dictionary) -> void:
+	_write_name_if(buf, off, 11, str(t.get("name", "")))
+	_w8(buf, off + 11, int(t.get("facility_class", 0)))
+	_w32(buf, off + 12, int(t.get("unused", 0)))
+	var speech_keys := ["speech_before", "speech_win", "speech_lose", "speech_after"]
+	for si in range(4):
+		var sv = t.get(str(speech_keys[si]), [])
+		if sv is Array:
+			var sa := sv as Array
+			for wi in range(mini(sa.size(), 6)):
+				_w16(buf, off + 16 + si * 12 + wi * 2, int(sa[wi]))
+	var mons_v = t.get("mons", [])
+	if mons_v is Array:
+		var mons := mons_v as Array
+		for mi in range(mini(mons.size(), 6)):
+			if mons[mi] is Dictionary:
+				_encode_battle_tower_mon(buf, off + 64 + mi * BATTLE_TOWER_MON_SIZE, mons[mi] as Dictionary)
+
+static func _decode_trainer_hill_floor_map(buf: Array, off: int) -> Dictionary:
+	var meta: Array = []
+	for i in range(256):
+		meta.append(_r8(buf, off + i))
+	var coll: Array = []
+	for ci in range(16):
+		coll.append(_r16(buf, off + 0x100 + ci * 2))
+	return {
+		"metatile_data": meta,
+		"collision_data": coll,
+		"trainer_coords": [_r8(buf, off + 0x120), _r8(buf, off + 0x121)],
+		"trainer_directions": _r8(buf, off + 0x122),
+		"trainer_ranges": _r8(buf, off + 0x123),
+	}
+
+static func _encode_trainer_hill_floor_map(buf: Array, off: int, m: Dictionary) -> void:
+	var meta_v = m.get("metatile_data", [])
+	if meta_v is String:
+		var pb := Marshalls.base64_to_raw(str(meta_v))
+		for i in range(mini(pb.size(), 256)):
+			buf[off + i] = int(pb[i]) & 0xFF
+	elif meta_v is Array:
+		var ma := meta_v as Array
+		for i in range(mini(ma.size(), 256)):
+			buf[off + i] = int(ma[i]) & 0xFF
+	var coll_v = m.get("collision_data", [])
+	if coll_v is Array:
+		var ca := coll_v as Array
+		for ci in range(mini(ca.size(), 16)):
+			_w16(buf, off + 0x100 + ci * 2, int(ca[ci]))
+	var tc_v = m.get("trainer_coords", [])
+	if tc_v is Array:
+		var tc := tc_v as Array
+		for ti in range(mini(tc.size(), 2)):
+			_w8(buf, off + 0x120 + ti, int(tc[ti]))
+	_w8(buf, off + 0x122, int(m.get("trainer_directions", 0)))
+	_w8(buf, off + 0x123, int(m.get("trainer_ranges", 0)))
+
+static func _decode_trainer_hill_floor(buf: Array, off: int) -> Dictionary:
+	return {
+		"trainer_num1": _r8(buf, off + 0),
+		"trainer_num2": _r8(buf, off + 1),
+		"padding": _r16(buf, off + 2),
+		"trainers": [
+			_decode_trainer_hill_trainer(buf, off + 4),
+			_decode_trainer_hill_trainer(buf, off + 4 + TRAINER_HILL_TRAINER_SIZE),
+		],
+		"map": _decode_trainer_hill_floor_map(buf, off + 0x294),
+	}
+
+static func _encode_trainer_hill_floor(buf: Array, off: int, f: Dictionary) -> void:
+	_w8(buf, off + 0, int(f.get("trainer_num1", 0)))
+	_w8(buf, off + 1, int(f.get("trainer_num2", 0)))
+	_w16(buf, off + 2, int(f.get("padding", 0)))
+	var tr_v = f.get("trainers", [])
+	if tr_v is Array:
+		var tr := tr_v as Array
+		for ti in range(mini(tr.size(), 2)):
+			if tr[ti] is Dictionary:
+				_encode_trainer_hill_trainer(buf, off + 4 + ti * TRAINER_HILL_TRAINER_SIZE, tr[ti] as Dictionary)
+	var map_v = f.get("map", {})
+	if map_v is Dictionary:
+		_encode_trainer_hill_floor_map(buf, off + 0x294, map_v as Dictionary)
+
+static func _decode_trainer_hill_challenge(src: Array) -> Dictionary:
+	var csum := _r32(src, 4)
+	var calc := _byte_sum(src, 8, TRAINER_HILL_FLOORS * TRAINER_HILL_FLOOR_SIZE)
+	var floors: Array = []
+	for fi in range(TRAINER_HILL_FLOORS):
+		floors.append(_decode_trainer_hill_floor(src, 8 + fi * TRAINER_HILL_FLOOR_SIZE))
+	return {
+		"num_trainers": _r8(src, 0), "unused1": _r8(src, 1), "num_floors": _r8(src, 2),
+		"padding": _r8(src, 3),
+		"checksum": csum, "checksum_valid": csum == calc,
+		"floors": floors,
+	}
+
+static func _encode_trainer_hill_challenge(d: Dictionary) -> Array:
+	var src := _new_buf(SPECIAL_SECTOR_DATA_SIZE)
+	_w8(src, 0, int(d.get("num_trainers", 0)))
+	_w8(src, 1, int(d.get("unused1", 0)))
+	_w8(src, 2, int(d.get("num_floors", 0)))
+	_w8(src, 3, int(d.get("padding", 0)))
+	var floors_v = d.get("floors", [])
+	if floors_v is Array:
+		var floors := floors_v as Array
+		for fi in range(mini(floors.size(), TRAINER_HILL_FLOORS)):
+			if floors[fi] is Dictionary:
+				_encode_trainer_hill_floor(src, 8 + fi * TRAINER_HILL_FLOOR_SIZE, floors[fi] as Dictionary)
+	var recalc := bool(d.get("recalc_checksum", false)) or not d.has("checksum")
+	if recalc:
+		_w32(src, 4, _byte_sum(src, 8, TRAINER_HILL_FLOORS * TRAINER_HILL_FLOOR_SIZE))
+	else:
+		_w32(src, 4, int(d.get("checksum", 0)))
+	return src
+
+static func _decode_recorded_mon(buf: Array, off: int) -> Dictionary:
+	if _all_zero(buf, off, PARTY_MON_SIZE):
+		return {}
+	var mon := decode_party_mon(buf, off)
+	if mon.is_empty():
+		return {"raw": _slice_b64(buf, off, PARTY_MON_SIZE)}
+	mon["status"] = _r32(buf, off + 80)
+	mon["level"] = _r8(buf, off + 84)
+	mon["mail"] = _r8(buf, off + 85)
+	mon["hp"] = _r16(buf, off + 86)
+	mon["max_hp"] = _r16(buf, off + 88)
+	mon["attack"] = _r16(buf, off + 90)
+	mon["defense"] = _r16(buf, off + 92)
+	mon["speed"] = _r16(buf, off + 94)
+	mon["sp_attack"] = _r16(buf, off + 96)
+	mon["sp_defense"] = _r16(buf, off + 98)
+	return mon
+
+static func _encode_recorded_mon(buf: Array, off: int, mon: Dictionary) -> void:
+	if mon.has("raw"):
+		var txt := str(mon.get("raw", ""))
+		if txt != "":
+			var pb := Marshalls.base64_to_raw(txt)
+			for i in range(mini(pb.size(), PARTY_MON_SIZE)):
+				buf[off + i] = int(pb[i]) & 0xFF
+		return
+	var ctx := {"player_name": str(mon.get("ot_name", "")), "player_trainer_id": int(mon.get("ot_id", 0))}
+	var pm := encode_party_mon(mon, ctx)
+	_copy_to(buf, off, pm, 0, PARTY_MON_SIZE)
+	_w32(buf, off + 80, int(mon.get("status", 0)))
+	if mon.has("level"):
+		_w8(buf, off + 84, int(mon.get("level", 0)))
+	_w8(buf, off + 85, int(mon.get("mail", 0)))
+	var stat_defs := [
+		["hp", 86], ["max_hp", 88], ["attack", 90], ["defense", 92],
+		["speed", 94], ["sp_attack", 96], ["sp_defense", 98],
+	]
+	for sd in stat_defs:
+		var key := str((sd as Array)[0])
+		if mon.has(key):
+			_w16(buf, off + int((sd as Array)[1]), int(mon[key]))
+
+static func _decode_recorded_battle(src: Array) -> Dictionary:
+	var pp: Array = []
+	for i in range(6):
+		var m := _decode_recorded_mon(src, 0 + i * PARTY_MON_SIZE)
+		if not m.is_empty():
+			pp.append(m)
+	var op: Array = []
+	for i2 in range(6):
+		var m2 := _decode_recorded_mon(src, 600 + i2 * PARTY_MON_SIZE)
+		if not m2.is_empty():
+			op.append(m2)
+	var names: Array = []
+	for i3 in range(4):
+		names.append(decode_gba_name(src, 1200 + i3 * 8, 8))
+	var genders: Array = []
+	var tids: Array = []
+	var langs: Array = []
+	var battlers: Array = []
+	for i4 in range(4):
+		genders.append(_r8(src, 1232 + i4))
+		tids.append(_r32(src, 1236 + i4 * 4))
+		langs.append(_r8(src, 1252 + i4))
+		battlers.append(_r8(src, 1264 + i4))
+	var opt_byte := _r8(src, 1279)
+	var speech: Array = []
+	for wi in range(6):
+		speech.append(_r16(src, 1294 + wi * 2))
+	var records: Array = []
+	for bi in range(4):
+		records.append(_slice_b64(src, 1308 + bi * RECORDED_BATTLE_RECORD_SIZE, RECORDED_BATTLE_RECORD_SIZE))
+	var csum := _r32(src, 3964)
+	var calc := _byte_sum(src, 0, 3964)
+	return {
+		"player_party": pp, "opponent_party": op,
+		"players_name": names, "players_gender": genders,
+		"players_trainer_id": tids, "players_language": langs,
+		"rng_seed": _r32(src, 1256), "battle_flags": _r32(src, 1260),
+		"players_battler": battlers,
+		"opponent_a": _r16(src, 1268), "opponent_b": _r16(src, 1270),
+		"partner_id": _r16(src, 1272), "multiplayer_id": _r16(src, 1274),
+		"lvl_mode": _r8(src, 1276), "frontier_facility": _r8(src, 1277),
+		"frontier_brain_symbol": _r8(src, 1278),
+		"battle_scene": opt_byte & 1, "text_speed": (opt_byte >> 1) & 0x7,
+		"options_padding": (opt_byte >> 4) & 0xF,
+		"ai_scripts": _r32(src, 1280),
+		"record_mix_friend_name": decode_gba_name(src, 1284, 8),
+		"record_mix_friend_class": _r8(src, 1292),
+		"apprentice_id": _r8(src, 1293),
+		"easy_chat_speech": speech,
+		"record_mix_friend_language": _r8(src, 1306),
+		"apprentice_language": _r8(src, 1307),
+		"battle_record": records,
+		"checksum": csum, "checksum_valid": csum == calc,
+	}
+
+static func _encode_recorded_battle(d: Dictionary) -> Array:
+	var src := _new_buf(SPECIAL_SECTOR_DATA_SIZE)
+	var pp_v = d.get("player_party", [])
+	if pp_v is Array:
+		var pp := pp_v as Array
+		for i in range(mini(pp.size(), 6)):
+			if pp[i] is Dictionary:
+				_encode_recorded_mon(src, 0 + i * PARTY_MON_SIZE, pp[i] as Dictionary)
+	var op_v = d.get("opponent_party", [])
+	if op_v is Array:
+		var op := op_v as Array
+		for i2 in range(mini(op.size(), 6)):
+			if op[i2] is Dictionary:
+				_encode_recorded_mon(src, 600 + i2 * PARTY_MON_SIZE, op[i2] as Dictionary)
+	var names_v = d.get("players_name", [])
+	if names_v is Array:
+		var names := names_v as Array
+		for i3 in range(mini(names.size(), 4)):
+			_write_name_if(src, 1200 + i3 * 8, 8, str(names[i3]))
+	var genders_v = d.get("players_gender", [])
+	if genders_v is Array:
+		var ga := genders_v as Array
+		for i4 in range(mini(ga.size(), 4)):
+			_w8(src, 1232 + i4, int(ga[i4]))
+	var tids_v = d.get("players_trainer_id", [])
+	if tids_v is Array:
+		var ta := tids_v as Array
+		for i5 in range(mini(ta.size(), 4)):
+			_w32(src, 1236 + i5 * 4, int(ta[i5]))
+	var langs_v = d.get("players_language", [])
+	if langs_v is Array:
+		var la := langs_v as Array
+		for i6 in range(mini(la.size(), 4)):
+			_w8(src, 1252 + i6, int(la[i6]))
+	_w32(src, 1256, int(d.get("rng_seed", 0)))
+	_w32(src, 1260, int(d.get("battle_flags", 0)))
+	var bat_v = d.get("players_battler", [])
+	if bat_v is Array:
+		var ba := bat_v as Array
+		for i7 in range(mini(ba.size(), 4)):
+			_w8(src, 1264 + i7, int(ba[i7]))
+	_w16(src, 1268, int(d.get("opponent_a", 0)))
+	_w16(src, 1270, int(d.get("opponent_b", 0)))
+	_w16(src, 1272, int(d.get("partner_id", 0)))
+	_w16(src, 1274, int(d.get("multiplayer_id", 0)))
+	_w8(src, 1276, int(d.get("lvl_mode", 0)))
+	_w8(src, 1277, int(d.get("frontier_facility", 0)))
+	_w8(src, 1278, int(d.get("frontier_brain_symbol", 0)))
+	var opt_byte := (int(d.get("battle_scene", 0)) & 1) \
+		| ((int(d.get("text_speed", 0)) & 0x7) << 1) \
+		| ((int(d.get("options_padding", 0)) & 0xF) << 4)
+	_w8(src, 1279, opt_byte)
+	_w32(src, 1280, int(d.get("ai_scripts", 0)))
+	_write_name_if(src, 1284, 8, str(d.get("record_mix_friend_name", "")))
+	_w8(src, 1292, int(d.get("record_mix_friend_class", 0)))
+	_w8(src, 1293, int(d.get("apprentice_id", 0)))
+	var sp_v = d.get("easy_chat_speech", [])
+	if sp_v is Array:
+		var spa := sp_v as Array
+		for wi in range(mini(spa.size(), 6)):
+			_w16(src, 1294 + wi * 2, int(spa[wi]))
+	_w8(src, 1306, int(d.get("record_mix_friend_language", 0)))
+	_w8(src, 1307, int(d.get("apprentice_language", 0)))
+	var br_v = d.get("battle_record", [])
+	if br_v is Array:
+		var bra := br_v as Array
+		for bi in range(mini(bra.size(), 4)):
+			var boff := 1308 + bi * RECORDED_BATTLE_RECORD_SIZE
+			if bra[bi] is String:
+				var txt := str(bra[bi])
+				if txt != "":
+					var pb := Marshalls.base64_to_raw(txt)
+					for j in range(mini(pb.size(), RECORDED_BATTLE_RECORD_SIZE)):
+						src[boff + j] = int(pb[j]) & 0xFF
+			elif bra[bi] is Array:
+				var ba2 := bra[bi] as Array
+				for j2 in range(mini(ba2.size(), RECORDED_BATTLE_RECORD_SIZE)):
+					src[boff + j2] = int(ba2[j2]) & 0xFF
+	var recalc := bool(d.get("recalc_checksum", false)) or not d.has("checksum")
+	if recalc:
+		_w32(src, 3964, _byte_sum(src, 0, 3964))
+	else:
+		_w32(src, 3964, int(d.get("checksum", 0)))
+	return src
+
+static func _write_special_sector(out: Array, phys_sector: int, src: Array) -> void:
+	var base := phys_sector * SECTOR_SIZE
+	_w32(out, base, SPECIAL_SECTOR_SENTINEL)
+	for i in range(SPECIAL_SECTOR_DATA_SIZE):
+		out[base + 4 + i] = int(src[i]) & 0xFF
+
+static func _read_special_sector_src(arr: Array, phys_sector: int) -> Array:
+	var base := phys_sector * SECTOR_SIZE
+	if base + SECTOR_SIZE > arr.size():
+		return []
+	if _r32(arr, base) != SPECIAL_SECTOR_SENTINEL:
+		return []
+	var src := _new_buf(SPECIAL_SECTOR_DATA_SIZE)
+	for i in range(SPECIAL_SECTOR_DATA_SIZE):
+		src[i] = int(arr[base + 4 + i]) & 0xFF
+	return src
 
 # ---------------------------------------------------------------------------
 # 数据表
@@ -986,11 +1659,13 @@ static func _build_blocks(doc: Dictionary, key: int) -> Dictionary:
 	_w8(sb1, 0x2F, int(sb1_src.get("weather_cycle_stage", 0)) & 0xFF)
 	_w8(sb1, 0x30, int(sb1_src.get("flash_level", 0)) & 0xFF)
 	_w16(sb1, 0x32, int(sb1_src.get("map_layout_id", 0)) & 0xFFFF)
-	# 对象事件（0xA30，OBJECT_EVENTS_COUNT=16 × 36B）与对象事件模板（0xC70，64 × 24B）
-	# 真实卡带存档用它继续游戏（specialSaveWarpFlags 无 continue_game_warp 时由存档对象生成玩家/NPC）；
-	# 以 base64 原字节保留，缺省为 0（此时 continue_game_warp=true 由 ROM 从地图头重载模板）。
-	_write_raw_bytes(sb1, 0xA30, sb1_src.get("object_events", doc.get("object_events", "")), 0x240)
-	_write_raw_bytes(sb1, 0xC70, sb1_src.get("object_event_templates", doc.get("object_event_templates", "")), 0x600)
+	# 对象事件（0xA30，OBJECT_EVENTS_COUNT=16 × 0x24）与对象事件模板（0xC70，64 × 0x18）逐字段编码；
+	# 真实卡带存档用它继续游戏（specialSaveWarpFlags 无 continue_game_warp 时由存档对象生成玩家/NPC）。
+	# 兼容旧文档：Array 字典逐字段 / base64 字符串或字节数组原样写入；缺省为 0。
+	var oe_buf := _encode_object_events(sb1_src.get("object_events", doc.get("object_events", null)))
+	_copy_to(sb1, 0xA30, oe_buf, 0, OBJECT_EVENTS_COUNT * OBJECT_EVENT_SIZE)
+	var oet_buf := _encode_object_event_templates(sb1_src.get("object_event_templates", doc.get("object_event_templates", null)))
+	_copy_to(sb1, 0xC70, oet_buf, 0, OBJECT_EVENT_TEMPLATES_COUNT * OBJECT_EVENT_TEMPLATE_SIZE)
 	var party_v = sb1_src.get("party", doc.get("party", []))
 	var party: Array = party_v as Array if party_v is Array else []
 	_w8(sb1, 0x234, mini(party.size(), 6))
@@ -1386,7 +2061,12 @@ static func _build_blocks(doc: Dictionary, key: int) -> Dictionary:
 			_w16(hof, hoff2 + 8, hsid2 | (hlv2 << 9))
 			var hnb2 := encode_gba_name(str(pm.get("nickname", pm.get("species", ""))), 10, false)
 			_copy_to(hof, hoff2 + 10, hnb2, 0, 10)
-	return {"sb2": sb2, "sb1": sb1, "st": st, "hof": hof, "hof_has": hof_has, "dex": dex}
+	var blocks := {"sb2": sb2, "sb1": sb1, "st": st, "hof": hof, "hof_has": hof_has, "dex": dex}
+	if doc.get("TrainerHillChallenge") is Dictionary:
+		blocks["trainer_hill_challenge"] = _encode_trainer_hill_challenge(doc["TrainerHillChallenge"] as Dictionary)
+	if doc.get("RecordedBattle") is Dictionary:
+		blocks["recorded_battle"] = _encode_recorded_battle(doc["RecordedBattle"] as Dictionary)
+	return blocks
 
 # ---------------------------------------------------------------------------
 # 导出 128 KiB .sav
@@ -1475,6 +2155,10 @@ static func export_sav(doc: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	if bool(blocks.get("hof_has", false)):
 		_write_hof_sector(out, 28, blocks["hof"] as Array, 0)
 		_write_hof_sector(out, 29, blocks["hof"] as Array, SECTOR_DATA_SIZE)
+	if blocks.has("trainer_hill_challenge"):
+		_write_special_sector(out, 30, blocks["trainer_hill_challenge"] as Array)
+	if blocks.has("recorded_battle"):
+		_write_special_sector(out, 31, blocks["recorded_battle"] as Array)
 	var packed := PackedByteArray()
 	packed.resize(SAVE_FILE_SIZE)
 	for i in range(SAVE_FILE_SIZE):
@@ -1483,6 +2167,8 @@ static func export_sav(doc: Dictionary, opts: Dictionary = {}) -> Dictionary:
 		"ok": true, "bytes": packed, "size": SAVE_FILE_SIZE, "counter": counter,
 		"slot": slot_written + 1, "backup_slot": backup_written + 1 if backup_written >= 0 else 0,
 		"encryption_key": key, "hof_written": bool(blocks.get("hof_has", false)),
+		"trainer_hill_challenge_written": blocks.has("trainer_hill_challenge"),
+		"recorded_battle_written": blocks.has("recorded_battle"),
 	}
 
 # ---------------------------------------------------------------------------
@@ -2074,11 +2760,17 @@ static func _decode_sb1(sb2: Array, sb1: Array, st: Array, hof_teams: Array) -> 
 		sb1_out["trainer_hill_times"] = tht_dec
 	if not th_dec.is_empty():
 		sb1_out["trainer_hill"] = th_dec
-	# 对象事件 / 对象事件模板：非全 0 时以 base64 原字节保留（继续游戏时玩家/NPC 生成依赖它们）
-	if not _all_zero(sb1, 0xA30, 0x240):
-		sb1_out["object_events"] = _slice_b64(sb1, 0xA30, 0x240)
-	if not _all_zero(sb1, 0xC70, 0x600):
-		sb1_out["object_event_templates"] = _slice_b64(sb1, 0xC70, 0x600)
+	# 对象事件 / 对象事件模板：非全 0 时逐字段解码（继续游戏时玩家/NPC 生成依赖它们）
+	if not _all_zero(sb1, 0xA30, OBJECT_EVENTS_COUNT * OBJECT_EVENT_SIZE):
+		var oe_list: Array = []
+		for oei in range(OBJECT_EVENTS_COUNT):
+			oe_list.append(_decode_object_event(sb1, 0xA30 + oei * OBJECT_EVENT_SIZE))
+		sb1_out["object_events"] = oe_list
+	if not _all_zero(sb1, 0xC70, OBJECT_EVENT_TEMPLATES_COUNT * OBJECT_EVENT_TEMPLATE_SIZE):
+		var oet_list: Array = []
+		for oeti in range(OBJECT_EVENT_TEMPLATES_COUNT):
+			oet_list.append(_decode_object_event_template(sb1, 0xC70 + oeti * OBJECT_EVENT_TEMPLATE_SIZE))
+		sb1_out["object_event_templates"] = oet_list
 	if _r32(sb2, 0xA8) != 0:
 		sb2_out["gcn_link_flags"] = _r32(sb2, 0xA8)
 	var doc := {
@@ -2095,9 +2787,9 @@ static func _decode_sb1(sb2: Array, sb1: Array, st: Array, hof_teams: Array) -> 
 	if powder_dec != 0:
 		doc["berry_powder"] = powder_dec
 	if sb1_out.has("object_events"):
-		doc["object_events"] = sb1_out["object_events"]
+		doc["object_events"] = (sb1_out["object_events"] as Array).duplicate(true)
 	if sb1_out.has("object_event_templates"):
-		doc["object_event_templates"] = sb1_out["object_event_templates"]
+		doc["object_event_templates"] = (sb1_out["object_event_templates"] as Array).duplicate(true)
 	return {
 		"doc": doc, "player_name": name, "player_gender": gender, "player_trainer_id": tid,
 		"map": map_name, "x": px, "y": py, "money": money, "coins": coins,
@@ -2148,6 +2840,14 @@ static func import_sav(bytes: PackedByteArray) -> Dictionary:
 	var core := _decode_sb1(best["sb2"] as Array, best["sb1"] as Array, best["st"] as Array, hof_teams)
 	var doc: Dictionary = core["doc"] as Dictionary
 	doc["slot"] = 1
+	var thc_src := _read_special_sector_src(arr, 30)
+	var thc_present := not thc_src.is_empty()
+	if thc_present:
+		doc["TrainerHillChallenge"] = _decode_trainer_hill_challenge(thc_src)
+	var rb_src := _read_special_sector_src(arr, 31)
+	var rb_present := not rb_src.is_empty()
+	if rb_present:
+		doc["RecordedBattle"] = _decode_recorded_battle(rb_src)
 	return {
 		"ok": true, "data": doc, "slot": int(best.get("slot_index", 0)) + 1,
 		"counter": int(best.get("counter", 0)), "slots": slot_results,
@@ -2162,4 +2862,5 @@ static func import_sav(bytes: PackedByteArray) -> Dictionary:
 		"berries": core.get("berries", 0), "pokeblocks": core.get("pokeblocks", 0),
 		"daycare_mons": core.get("daycare_mons", 0), "daycare_egg": core.get("daycare_egg", false),
 		"frontier_bp": core.get("frontier_bp", 0),
+		"trainer_hill_challenge": thc_present, "recorded_battle": rb_present,
 	}

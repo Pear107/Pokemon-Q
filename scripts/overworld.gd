@@ -257,10 +257,13 @@ var _pending_wild_battle_req: Dictionary = {}
 var _battle_resume: Dictionary = {}         # 战前脚本断点（DoSpecialTrainerBattle 等），战后继续执行
 var _battle_resume_pending: Dictionary = {}
 var _champion_savewarp: bool = false         # 冠军存档点（HallOfFame 的 SetChampionSaveWarp）
-# 导入 .sav 时原样保留的对象事件/模板（真实卡带继续游戏依赖它们生成玩家与 NPC；切图后失效）
-var _sav_object_events: String = ""
-var _sav_object_event_templates: String = ""
+# 导入 .sav 时保留的对象事件/模板（逐字段字典数组；兼容旧 base64 字符串）
+var _sav_object_events = null
+var _sav_object_event_templates = null
 var _sav_object_map: String = ""
+# 导入 .sav 时保留的特殊扇区 30/31（逐字段字典；重新存档时原样写回伴随 .sav）
+var _sav_trainer_hill_challenge = null
+var _sav_recorded_battle = null
 var _continue_game_warp: bool = true          # specialSaveWarpFlags.continue_game_warp（原版正常存档为 false）
 var _trainers_defeated_count: int = 0        # 训练家击败计数（本次运行内累计）
 # 初始宝可梦选择层（Route101 的 BirchsBag → special ChooseStarter）
@@ -9020,7 +9023,12 @@ func _save_build_payload(slot: int) -> Dictionary:
     var vm_decorations: Dictionary = (_vm.decorations.duplicate(true) if _vm != null else {})
     # 仅当仍停留在导入该 .sav 时的同一张地图，才沿用原版对象事件/模板 + continue_game_warp=false；
     # 否则（新游戏/换图/无原字节）置 continue_game_warp=true，让真实 ROM 用地图头模板重新生成。
-    var keep_sav_objects := _sav_object_event_templates != "" and _cur_name == _sav_object_map
+    var has_sav_templates := false
+    if _sav_object_event_templates is Array:
+        has_sav_templates = (_sav_object_event_templates as Array).size() > 0
+    elif _sav_object_event_templates is String:
+        has_sav_templates = str(_sav_object_event_templates) != ""
+    var keep_sav_objects := has_sav_templates and _cur_name == _sav_object_map
     var special_flags := {
         "continue_game_warp": true if not keep_sav_objects else _continue_game_warp,
         "champion_savewarp": _champion_savewarp,
@@ -9048,9 +9056,18 @@ func _save_build_payload(slot: int) -> Dictionary:
         "systems": sb1_systems,
     }
     if keep_sav_objects:
-        if _sav_object_events != "":
+        if _sav_object_events is Array:
+            save_block1["object_events"] = (_sav_object_events as Array).duplicate(true)
+        elif _sav_object_events is Dictionary:
+            save_block1["object_events"] = (_sav_object_events as Dictionary).duplicate(true)
+        elif _sav_object_events is String and str(_sav_object_events) != "":
             save_block1["object_events"] = _sav_object_events
-        save_block1["object_event_templates"] = _sav_object_event_templates
+        if _sav_object_event_templates is Array:
+            save_block1["object_event_templates"] = (_sav_object_event_templates as Array).duplicate(true)
+        elif _sav_object_event_templates is Dictionary:
+            save_block1["object_event_templates"] = (_sav_object_event_templates as Dictionary).duplicate(true)
+        elif _sav_object_event_templates is String:
+            save_block1["object_event_templates"] = _sav_object_event_templates
     var storage_block := {
         "current_box": int(pc.get("current_box", 0)),
         "boxes": boxes_copy,
@@ -9062,7 +9079,7 @@ func _save_build_payload(slot: int) -> Dictionary:
     }
     if not hof_teams.is_empty():
         hof_block["teams"] = hof_teams
-    return {
+    var payload := {
         "slot": slot, "player_name": player_name, "player_gender": player_gender,
         "map": _cur_name, "x": _ptile.x, "y": _ptile.y, "dir": _pdir,
         "vars": vars_copy, "flags": flags_copy, "party": party_copy,
@@ -9076,6 +9093,11 @@ func _save_build_payload(slot: int) -> Dictionary:
         "PokemonStorage": storage_block,
         "HallOfFame": hof_block,
     }
+    if _sav_trainer_hill_challenge is Dictionary:
+        payload["TrainerHillChallenge"] = (_sav_trainer_hill_challenge as Dictionary).duplicate(true)
+    if _sav_recorded_battle is Dictionary:
+        payload["RecordedBattle"] = (_sav_recorded_battle as Dictionary).duplicate(true)
+    return payload
 
 
 func system_save_game(slot: int = 1, path: String = "") -> Dictionary:
@@ -9260,9 +9282,29 @@ func _apply_save_document(data: Dictionary, slot: int, path: String, from_backup
         var recs_for_warp: Dictionary = (_gs.get("records", {}) as Dictionary)
         _champion_savewarp = bool(recs_for_warp.get("champion_savewarp", false))
     _continue_game_warp = bool(special.get("continue_game_warp", true))
-    _sav_object_events = str(sb1.get("object_events", data.get("object_events", "")))
-    _sav_object_event_templates = str(sb1.get("object_event_templates", data.get("object_event_templates", "")))
+    var oe_val = sb1.get("object_events", data.get("object_events", null))
+    if oe_val is Array:
+        _sav_object_events = (oe_val as Array).duplicate(true)
+    elif oe_val is Dictionary:
+        _sav_object_events = (oe_val as Dictionary).duplicate(true)
+    elif oe_val is String and str(oe_val) != "":
+        _sav_object_events = str(oe_val)
+    else:
+        _sav_object_events = null
+    var oet_val = sb1.get("object_event_templates", data.get("object_event_templates", null))
+    if oet_val is Array:
+        _sav_object_event_templates = (oet_val as Array).duplicate(true)
+    elif oet_val is Dictionary:
+        _sav_object_event_templates = (oet_val as Dictionary).duplicate(true)
+    elif oet_val is String and str(oet_val) != "":
+        _sav_object_event_templates = str(oet_val)
+    else:
+        _sav_object_event_templates = null
     _sav_object_map = str(sb1.get("map", data.get("map", "")))
+    var thc_val = data.get("TrainerHillChallenge", null)
+    _sav_trainer_hill_challenge = (thc_val as Dictionary).duplicate(true) if thc_val is Dictionary else null
+    var rb_val = data.get("RecordedBattle", null)
+    _sav_recorded_battle = (rb_val as Dictionary).duplicate(true) if rb_val is Dictionary else null
     if _vm != null:
         _vm.player_name = player_name
         _vm.player_gender = player_gender
@@ -10111,9 +10153,11 @@ func system_new_game(opts: Dictionary = {}) -> Dictionary:
     _fade_mode = "none"
     _fade_alpha = 0.0
     _champion_savewarp = false
-    _sav_object_events = ""
-    _sav_object_event_templates = ""
+    _sav_object_events = null
+    _sav_object_event_templates = null
     _sav_object_map = ""
+    _sav_trainer_hill_challenge = null
+    _sav_recorded_battle = null
     _continue_game_warp = true
     _encryption_key = 0
     _save_menu_active = false
