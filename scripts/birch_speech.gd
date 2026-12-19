@@ -21,6 +21,8 @@ extends Control
 signal finished
 signal player_configured(gender: int, player_name: String)
 
+const GameSystemsScript = preload("res://scripts/game_systems.gd")
+
 const GBA_WIDTH := 240
 const GBA_HEIGHT := 160
 const WINDOW_SCALE := 3
@@ -32,6 +34,7 @@ const MAIN_SCENE := "res://scenes/main.tscn"
 const OVERWORLD_SCENE := "res://scenes/overworld.tscn"
 
 # 阶段
+const ST_MENU := "menu"                # 标题后主菜单：CONTINUE / NEW GAME
 const ST_INTRO := "intro"              # 黑幕淡入 + 平台/博士淡入
 const ST_WELCOME := "welcome"
 const ST_POKEMON := "pokemon"          # 精灵球释放莲叶童子
@@ -125,6 +128,11 @@ const KB_ROW_COUNT := 7
 ## 测试可将此项设为 false：done 后只进入完成态，不真正切换场景。
 var change_scene_on_start: bool = true
 
+## 主菜单（标题 PRESS START 后）：CONTINUE（存在有效存档时）/ NEW GAME。
+var _menu_has_save: bool = false
+var _menu_cursor: int = 0
+var save_path_override: String = ""   # 测试用：指定检测 / 读取的存档路径
+
 var _stage: String = ST_INTRO
 var _frame: int = 0          # 全局帧
 var _stage_frame: int = 0    # 阶段内帧
@@ -203,7 +211,15 @@ func _ready() -> void:
     _apply_gba_display()
     _load_assets()
     _load_meta()
-    _enter_intro()
+    # 标题 PRESS START 后先进入原版主菜单（CONTINUE / NEW GAME）；直接实例化时默认新游戏开场
+    var show_menu := false
+    if Engine.has_meta("show_main_menu"):
+        show_menu = bool(Engine.get_meta("show_main_menu"))
+        Engine.remove_meta("show_main_menu")
+    if show_menu:
+        _enter_main_menu()
+    else:
+        _enter_intro()
 
 func set_change_scene_on_start(v: bool) -> void:
     change_scene_on_start = v
@@ -305,6 +321,8 @@ func _tick() -> void:
     _stage_frame += 1
     _tick_fade()
     match _stage:
+        ST_MENU:
+            _tick_main_menu()
         ST_INTRO:
             _tick_intro()
         ST_WELCOME:
@@ -359,6 +377,109 @@ func _tick_fade() -> void:
         _fade_alpha = minf(1.0, _fade_alpha + 1.0 / FADE_OUT_FRAMES)
         if _fade_alpha >= 1.0:
             _fade_dir = 0
+
+# ---- 阶段：主菜单（原版 main_menu.c：CONTINUE / NEW GAME）--------------------
+func _has_continue_save() -> bool:
+    if save_path_override != "":
+        return bool(GameSystemsScript.read_save(save_path_override).get("ok", false))
+    return GameSystemsScript.list_saves().size() > 0
+
+func refresh_main_menu_save() -> bool:
+    _menu_has_save = _has_continue_save()
+    return _menu_has_save
+
+func _enter_main_menu() -> void:
+    _stage = ST_MENU
+    _stage_frame = 0
+    _scene_switch_scheduled = false
+    _dialog_visible = false
+    _gender_menu_visible = false
+    _yesno_visible = false
+    _sky_alpha = 0.0
+    _platform_alpha = 0.0
+    _birch_alpha = 0.0
+    _lotad_alpha = 0.0
+    _player_alpha = 0.0
+    _fade_alpha = 1.0
+    _fade_dir = -1
+    _palette_fade = 0.0
+    _menu_has_save = _has_continue_save()
+    _menu_cursor = 0
+
+func main_menu_items() -> Array:
+    var out: Array = []
+    if _menu_has_save:
+        out.append("CONTINUE")
+    out.append("NEW GAME")
+    return out
+
+func get_main_menu_items() -> Array:
+    return main_menu_items()
+
+func get_main_menu_state() -> Dictionary:
+    return {
+        "stage": _stage, "has_save": _menu_has_save, "cursor": _menu_cursor,
+        "items": main_menu_items(), "fade_alpha": _fade_alpha,
+        "scene_switch_scheduled": _scene_switch_scheduled,
+    }
+
+func _tick_main_menu() -> void:
+    # 仅等待淡入完成与按键；光标闪烁由绘制时读取帧号
+    pass
+
+func move_main_menu(d: int) -> void:
+    if _stage != ST_MENU:
+        return
+    var n := main_menu_items().size()
+    if n > 0:
+        _menu_cursor = wrapi(_menu_cursor + d, 0, n)
+
+func confirm_main_menu() -> void:
+    if _stage != ST_MENU:
+        return
+    if _fade_alpha > 0.05:
+        return
+    var items := main_menu_items()
+    var sel := str(items[clampi(_menu_cursor, 0, maxi(0, items.size() - 1))])
+    if sel == "CONTINUE":
+        _continue_game()
+    else:
+        _menu_cursor = 0
+        _enter_intro()
+
+func _continue_game() -> void:
+    _stage = "loading"
+    _stage_frame = 0
+    var meta := {"slot": 1}
+    if save_path_override != "":
+        meta["path"] = save_path_override
+    Engine.set_meta("overworld_load_save", meta)
+    if change_scene_on_start:
+        _scene_switch_scheduled = true
+        get_tree().change_scene_to_file(OVERWORLD_SCENE)
+    else:
+        _stage = ST_DONE
+        _scene_switch_scheduled = true
+
+func _draw_main_menu() -> void:
+    draw_rect(Rect2(0, 0, GBA_WIDTH, GBA_HEIGHT), Color(0.05, 0.11, 0.22, 1.0))
+    var title := "POKéMON EMERALD"
+    _gba_draw_text(Vector2(int((GBA_WIDTH - _text_px_width(title)) / 2), 26), title, C_WHITE)
+    var items := main_menu_items()
+    var box_h := 20 + items.size() * 18
+    var box := Rect2(76, 58, 88, box_h)
+    _draw_border(box)
+    for i in range(items.size()):
+        var ty := int(box.position.y) + 10 + i * 18
+        var label := str(items[i])
+        if i == _menu_cursor:
+            _draw_triangle(Vector2(box.position.x + 8, ty + 3), C_CURSOR)
+            _gba_draw_text(Vector2(box.position.x + 18, ty), label, C_TEXT)
+        else:
+            _gba_draw_text(Vector2(box.position.x + 18, ty), label, C_TEXT)
+    _gba_draw_text(Vector2(8, 148), "A: OK", C_WHITE)
+    if _fade_alpha > 0.001:
+        draw_rect(Rect2(0, 0, GBA_WIDTH, GBA_HEIGHT), Color(0, 0, 0, _fade_alpha))
 
 # ---- 阶段：黑幕淡入 --------------------------------------------------------
 func _enter_intro() -> void:
@@ -719,6 +840,9 @@ func _tick_fade_out() -> void:
 # 绘制
 # ---------------------------------------------------------------------------
 func _draw() -> void:
+    if _stage == ST_MENU:
+        _draw_main_menu()
+        return
     draw_rect(Rect2(0, 0, GBA_WIDTH, GBA_HEIGHT), C_BLACK)
     var dim := _palette_fade
     _draw_tex("bs_sky", Vector2(0, 0), _sky_alpha * dim)
@@ -1018,6 +1142,9 @@ func _naming_activate() -> void:
         kb_type_char()
 
 func _primary_action() -> void:
+    if _stage == ST_MENU:
+        confirm_main_menu()
+        return
     if _stage == ST_NAMING:
         _naming_activate()
     elif _stage == ST_SOITS and _yesno_visible:
@@ -1039,6 +1166,13 @@ func _unhandled_input(event: InputEvent) -> void:
                 if advance_dialogue_input():
                     return
         match _stage:
+            ST_MENU:
+                if k.keycode in [KEY_UP, KEY_W]:
+                    move_main_menu(-1)
+                elif k.keycode in [KEY_DOWN, KEY_S]:
+                    move_main_menu(1)
+                elif k.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_Z]:
+                    confirm_main_menu()
             ST_GENDER:
                 if k.keycode in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]:
                     _next_gender()

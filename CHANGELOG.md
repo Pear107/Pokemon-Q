@@ -1,5 +1,30 @@
 # 变更说明
 
+## 2026-12-19（五十六）：存档结构（v2 分区 / 校验和 / 备份）与启动流程、跨进程读档、通关存档验证
+
+- **需求**：存档结构是否与原版完全一致；存档创建流程和启动流程是否正常；游戏是否能在每次重启后正确读取存档；通关流程对存档的操作是否正常。
+- **与原版结构对比结论**：
+  - 原版（`/tmp/pokeemerald` `include/save.h` / `src/save.c`）：128 KiB Flash，扇区 `0x1000`（3968 字节数据 + 128 字节页脚 `id/checksum/signature=0x08012025/counter`）；Slot1 0–13（`SaveBlock2` 扇区 0、`SaveBlock1` 1–4、`PokemonStorage` 5–13）、Slot2 14–27、28–29 `HallOfFame`、30 `Trainer Hill`、31 `Recorded Battle`；`SaveBlock2` 0xF2C、`SaveBlock1` 0x3D88、`PokemonStorage` 14 箱×30；`GetSaveValidStatus` 校验签名 / 校验和并按 `saveCounter` 选新槽，`CalculateChecksum` 按小端 u32 累加折半 u16。
+  - 本项目：仍为 `user://saves/save_N.json` 的 **JSON 语义快照**，不是原版 Flash 扇区二进制镜像（无 128 字节扇区页脚逐字节布局、无 `encryptionKey` / 扇区轮转，校验和作用于 JSON 字节而非 C 结构体内存）。本轮把负载按原版分区 `SaveBlock2 / SaveBlock1 / PokemonStorage / HallOfFame` 命名组织，并补齐原版口径校验和、单调 counter、`.bak` 双份回退、`.tmp` 原子替换，顶层保留兼容镜像键。
+- **存档读写（`scripts/game_systems.gd`）**：
+  - 常量 `SAVE_MAGIC = "HOENN_SAVE"`、`SAVE_VERSION = 2`、`SAVE_BACKUP_SUFFIX = ".bak"`；`save_checksum(doc)` 删除 `checksum`、递归按键排序后序列化 UTF-8 字节，按 4 字节小端 u32 累加（末尾不足补 0），`((total >> 16) + total) & 0xFFFF`。
+  - `_read_save_file`：校验 `magic`、`version`（>2 返回 `bad_version`）、v2 必须含 `checksum` 且等于重算值（否则 `bad_checksum`）；v1（无校验和）仍可读。
+  - `write_save`：扫描主档与 `.bak` 取最大 `counter + 1`、写 `saved_at` 与 `checksum`，先写 `.tmp` → 主档有效时把旧主档复制到 `.bak`（主档已损坏时不覆盖旧 `.bak`）→ 删除旧主档并原子重命名；返回 `{ok,path,bytes,counter,checksum}`（失败 `open_failed` / `rename_failed`）。
+  - `read_save`：主档无效且 `.bak` 有效时回退备份并标记 `from_backup=true / fallback_error`；`delete_save` 同时清理 `.json / .bak / .tmp`；`list_saves` 仅列有效主档并附 `counter / version / has_backup`。
+- **存档创建与读档（`scripts/overworld.gd`）**：
+  - `_save_build_payload`：`SaveBlock2`（`player_name / player_gender / player_trainer_id / play_time / pokedex / frontier / special_save_warp_flags{continue_game_warp:true, champion_savewarp} / rng_state`，RNG state 以字符串保存避免 JSON double 丢失 64 位精度）；`SaveBlock1`（`map / x / y / dir / vars / flags / party / bag / money / starter_choice / systems`，`systems` 去掉 `pokedex` 与 `pc`）；`PokemonStorage`（`current_box / boxes` 14 箱）；`HallOfFame`（`records / flag_game_clear`）；顶层保留旧字段镜像。
+  - `system_save_game` 写入成功后同步 `Engine.meta overworld_gs`；`_apply_save_document` 优先读 v2 分区、缺键回退顶层，恢复 `_gs`（pokedex/frontier/pc）、RNG state、完整训练家 ID 与卡面低 16 位、姓名/性别、变量/旗标、队伍、`starter_choice`、冠军存档点（`special_save_warp_flags` 优先，否则 `records.champion_savewarp`）及 VM 的 `player_name/gender/player_trainer_id/money/party/bag/vars/flags`；`system_load_game` 读档后按存档 `x/y/dir` 调 `start_map(..., run_scripts:true)`。
+  - 主世界 `_ready` 在 `overworld_new_game` 之后、`start_map_name` 之前新增 `overworld_load_save {slot, path}` 分支，消费 meta 后读档进图。
+  - **F5 存档菜单**：主世界按 `F5` 打开原版 `Would you like to save the game?`（YES/NO；`↑↓`/`W S` 移动、`Z/Enter/Space` 确认、`X/Esc/Backspace` 取消）；YES 调 `system_save_game` 并显示 `<名> saved the game.` 或 `Save failed: <err>` 约 120 帧（任意确认键提前清除）；未就绪、起始选择、训练家卡、图鉴、领航员、对话、脚本、选择、淡出、碎岩、跳跃期间禁止打开。
+  - **通关自动存档**：`_vm_special_game_clear`（`GameClear`）在真实运行链路（`change_scene_on_close`）且 `auto_save_on_hof` 为真时调用 `system_save_game(1, save_auto_path_override)`，日志记录 `殿堂通关存档成功（counter=N）`。
+- **启动流程（`scripts/title_screen.gd` / `scripts/birch_speech.gd`）**：
+  - 标题 `PHASE_OUT` 不再直接切开场，改为置 `show_main_menu` meta 后切 `birch_speech.tscn`；`birch_speech.gd` 新增 `ST_MENU` 主菜单状态：`main_menu_items()` 有有效存档时 `["CONTINUE","NEW GAME"]`、无存档仅 `["NEW GAME"]`；`move_main_menu / confirm_main_menu / refresh_main_menu_save / get_main_menu_state`；CONTINUE 写入 `overworld_load_save {slot:1, path}` 并切 `overworld.tscn`（`change_scene_on_start=false` 时停在完成态），NEW GAME 走原 `_enter_intro()` 开场；主菜单按原版绘制标题、白框、红色三角光标、`A: OK` 与黑幕淡入；未设置 meta 时直接实例化仍走旧开场（兼容既有测试）。
+- **测试**：
+  - 新增 `tests/test_save.gd`：**43 PASS / 0 FAIL**——v2 校验和确定性/键排序稳定、counter 递增、`.bak` 生成、主档 checksum 损坏回退 `.bak`、`delete_save` 清理、v1 兼容；主世界存读档全字段往返与同进程重启；F5 菜单（NO 取消 / YES 写入并提示 / 120 帧后消失 / 对话中禁止）；主菜单启动（有/无存档、CONTINUE 写 meta → 主世界消费读档、直接实例化仍开场）；Hall of Fame 自动存档内容与重启后旗标/缎带/冠军存档点保留。
+  - 新增 `tests/test_save_restart.gd`（跨进程两阶段）：`-- write` 正常新游戏链路写 `/tmp/hoenn_restart_save.json`（**2 PASS / 0 FAIL**）；`-- read` 全新进程 `show_main_menu` → CONTINUE → 新 overworld 读档（**7 PASS / 0 FAIL**）：落点 LittlerootTown (10,8) dir=2、完整 ID `0xFBC14E2D` / 卡面 IDNo.20013 / MAY FEMALE、`VAR_RESTART_TEST=4242` / 图鉴旗标 / ¥6789 / `ITEM_SUPER_POTION=3` / 队伍 MUDKIP+RALTS、图鉴 seen=3 own=2、PC 1 只、冠军存档点。
+  - 回归：`tests/test_export.gd` **2002 PASS / 0 FAIL**；`tests/test_vm.gd` **450 PASS / 0 FAIL**；`tests/test_gyms.gd` **64 PASS / 0 FAIL**；`tests/full_playthrough2.gd` **38 SNAPS / 0 FAIL**（见下）。
+- **已知边界**：JSON 语义快照与原版 128 KiB Flash 二进制不是逐字节兼容格式（不能用 GBA 模拟器 / 原版卡带读取）；未实现 `encryptionKey` 扇区加密、扇区磨损轮转、Trainer Hill / Recorded Battle 独立区与混合存档二进制；v1 旧档无校验和仅结构检查；RNG state 字符串化保存；跨进程测试需依次以独立进程运行 `-- write` 与 `-- read`。
+
 ## 2026-12-19（五十五）：研究所对手外观（May 素材）修复 / 八道馆机关与道馆训练家全量验证
 
 - **需求**：研究所领图鉴截图（284）右侧女主角/对手外观不对；测试各道馆内部的机关与普通训练家。

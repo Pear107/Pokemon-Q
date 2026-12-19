@@ -1831,7 +1831,18 @@ static func link_battle(gs_a: Dictionary, party_a: Array, gs_b: Dictionary, part
 
 # ---------------------------------------------------------------------------
 # 存档读写辅助（JSON 文件，user:// 或绝对路径）
+#   - v2：顶层分区按原版 SaveBlock2 / SaveBlock1 / PokemonStorage / HallOfFame 组织
+#     （overworld.system_save_game 生成），并保留顶层兼容镜像键。
+#   - 校验：按原版 save.c::CalculateChecksum 口径（4 字节小端 u32 累加 + 高 16 位回卷）
+#     计算 canonical JSON 的 u16 校验和，读档校验失败回退 .bak。
+#   - 写入：先写 .tmp 再原子替换；覆盖前把上一份有效主存档复制为 .bak（原版双槽思想的简化）。
+#   - 注意：仍为 JSON 语义快照，不是 GBA 128KiB 二进制 .sav 的 C 结构体逐字节镜像。
 # ---------------------------------------------------------------------------
+
+const SAVE_MAGIC := "HOENN_SAVE"
+const SAVE_VERSION := 2
+const SAVE_BACKUP_SUFFIX := ".bak"
+
 
 static func save_dir() -> String:
     return "user://saves"
@@ -1841,23 +1852,44 @@ static func save_path(slot: int) -> String:
     return "%s/save_%d.json" % [save_dir(), slot]
 
 
-static func write_save(path: String, payload: Dictionary) -> Dictionary:
-    var dir_path := path.get_base_dir()
-    if dir_path != "":
-        DirAccess.make_dir_recursive_absolute(dir_path)
-    var doc := payload.duplicate(true)
-    doc["magic"] = "HOENN_SAVE"
-    doc["version"] = 1
-    doc["saved_at"] = Time.get_datetime_string_from_system()
-    var f := FileAccess.open(path, FileAccess.WRITE)
-    if f == null:
-        return {"ok": false, "error": "open_failed"}
-    f.store_string(JSON.stringify(doc))
-    f.close()
-    return {"ok": true, "path": path, "bytes": doc.size()}
+static func _sort_json_value(v):
+    if v is Dictionary:
+        var d := v as Dictionary
+        var keys: Array = d.keys()
+        keys.sort()
+        var out := {}
+        for k in keys:
+            out[str(k)] = _sort_json_value(d[k])
+        return out
+    if v is Array:
+        var arr: Array = []
+        for e in (v as Array):
+            arr.append(_sort_json_value(e))
+        return arr
+    return v
 
 
-static func read_save(path: String) -> Dictionary:
+## 按原版 src/save.c::CalculateChecksum 的 u16 校验口径计算文档校验和（末尾不足 4 字节补 0）。
+static func save_checksum(doc: Dictionary) -> int:
+    var body := doc.duplicate(true)
+    body.erase("checksum")
+    var bytes := JSON.stringify(_sort_json_value(body)).to_utf8_buffer()
+    var total: int = 0
+    var i := 0
+    var n := bytes.size()
+    while i < n:
+        var b0 := int(bytes[i])
+        var b1 := int(bytes[i + 1]) if i + 1 < n else 0
+        var b2 := int(bytes[i + 2]) if i + 2 < n else 0
+        var b3 := int(bytes[i + 3]) if i + 3 < n else 0
+        var w := (b0 | (b1 << 8) | (b2 << 16) | (b3 << 24)) & 0xFFFFFFFF
+        total = (total + w) & 0xFFFFFFFF
+        i += 4
+    total = ((total >> 16) + total) & 0xFFFF
+    return total
+
+
+static func _read_save_file(path: String) -> Dictionary:
     if not FileAccess.file_exists(path):
         return {"ok": false, "error": "not_found"}
     var f := FileAccess.open(path, FileAccess.READ)
@@ -1869,17 +1901,86 @@ static func read_save(path: String) -> Dictionary:
     if not (parsed is Dictionary):
         return {"ok": false, "error": "corrupt"}
     var doc := parsed as Dictionary
-    if str(doc.get("magic", "")) != "HOENN_SAVE":
+    if str(doc.get("magic", "")) != SAVE_MAGIC:
         return {"ok": false, "error": "bad_magic"}
-    if int(doc.get("version", 0)) > 1:
+    var ver := int(doc.get("version", 0))
+    if ver > SAVE_VERSION:
         return {"ok": false, "error": "bad_version"}
-    return {"ok": true, "data": doc}
+    if ver >= 2:
+        if not doc.has("checksum"):
+            return {"ok": false, "error": "bad_checksum"}
+        if int(doc.get("checksum", -1)) != save_checksum(doc):
+            return {"ok": false, "error": "bad_checksum"}
+    return {"ok": true, "data": doc, "bytes": txt.to_utf8_buffer().size()}
+
+
+static func write_save(path: String, payload: Dictionary) -> Dictionary:
+    var dir_path := path.get_base_dir()
+    if dir_path != "":
+        DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir_path))
+    var bak := path + SAVE_BACKUP_SUFFIX
+    var tmp := path + ".tmp"
+    var prev_counter := 0
+    var main_valid := false
+    for pth in [path, bak]:
+        var rp := _read_save_file(str(pth))
+        if bool(rp.get("ok", false)):
+            prev_counter = maxi(prev_counter, int((rp["data"] as Dictionary).get("counter", 0)))
+            if str(pth) == path:
+                main_valid = true
+    var doc := payload.duplicate(true)
+    doc["magic"] = SAVE_MAGIC
+    doc["version"] = SAVE_VERSION
+    doc["saved_at"] = Time.get_datetime_string_from_system()
+    doc["counter"] = prev_counter + 1
+    doc.erase("checksum")
+    doc["checksum"] = save_checksum(doc)
+    var txt := JSON.stringify(doc)
+    var tf := FileAccess.open(tmp, FileAccess.WRITE)
+    if tf == null:
+        return {"ok": false, "error": "open_failed"}
+    tf.store_string(txt)
+    tf.close()
+    # 覆盖前保留上一份有效主存档（若主存档损坏则不覆盖旧 .bak）
+    if main_valid:
+        var raw := FileAccess.get_file_as_string(path)
+        var bf := FileAccess.open(bak, FileAccess.WRITE)
+        if bf != null:
+            bf.store_string(raw)
+            bf.close()
+    var gp := ProjectSettings.globalize_path(path)
+    var gtmp := ProjectSettings.globalize_path(tmp)
+    if FileAccess.file_exists(path):
+        DirAccess.remove_absolute(gp)
+    var err := DirAccess.rename_absolute(gtmp, gp)
+    if err != OK:
+        return {"ok": false, "error": "rename_failed"}
+    return {"ok": true, "path": path, "bytes": txt.to_utf8_buffer().size(),
+        "counter": int(doc["counter"]), "checksum": int(doc["checksum"])}
+
+
+static func read_save(path: String) -> Dictionary:
+    var r := _read_save_file(path)
+    if bool(r.get("ok", false)):
+        return r
+    var bak := path + SAVE_BACKUP_SUFFIX
+    if FileAccess.file_exists(bak):
+        var b := _read_save_file(bak)
+        if bool(b.get("ok", false)):
+            b["from_backup"] = true
+            b["fallback_error"] = str(r.get("error", ""))
+            b["path"] = bak
+            return b
+    return r
 
 
 static func delete_save(path: String) -> bool:
-    if FileAccess.file_exists(path):
-        return DirAccess.remove_absolute(ProjectSettings.globalize_path(path)) == OK or DirAccess.remove_absolute(path) == OK
-    return false
+    var removed := false
+    for pth in [path, path + SAVE_BACKUP_SUFFIX, path + ".tmp"]:
+        if FileAccess.file_exists(str(pth)):
+            if DirAccess.remove_absolute(ProjectSettings.globalize_path(str(pth))) == OK:
+                removed = true
+    return removed
 
 
 static func list_saves(dir_path: String = "") -> Array:
@@ -1891,13 +1992,16 @@ static func list_saves(dir_path: String = "") -> Array:
     for fn in da.get_files():
         if not fn.begins_with("save_") or not fn.ends_with(".json"):
             continue
-        var r := read_save(d.path_join(fn))
+        var fp := d.path_join(fn)
+        var r := _read_save_file(fp)
         if bool(r.get("ok", false)):
             var data: Dictionary = r["data"] as Dictionary
             out.append({
-                "file": fn, "path": d.path_join(fn), "slot": int(str(fn).replace("save_", "").replace(".json", "")),
+                "file": fn, "path": fp, "slot": int(str(fn).replace("save_", "").replace(".json", "")),
                 "saved_at": str(data.get("saved_at", "")), "player_name": str(data.get("player_name", "")),
                 "map": str(data.get("map", "")), "play_time": str(data.get("play_time", "")),
+                "counter": int(data.get("counter", 0)), "version": int(data.get("version", 1)),
+                "has_backup": FileAccess.file_exists(fp + SAVE_BACKUP_SUFFIX),
             })
     out.sort_custom(func(a, b): return int(a["slot"]) < int(b["slot"]))
     return out

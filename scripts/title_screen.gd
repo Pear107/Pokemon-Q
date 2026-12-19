@@ -495,8 +495,8 @@ func _tick() -> void:
 			if _music_player != null:
 				_music_player.stop()
 			if change_scene_on_start:
-				# PRESS START 后进入新游戏开场（小田卷介绍 + 主角设置），
-				# 完成后由 birch_speech 场景进入主界面 main.tscn。
+				# PRESS START 后进入原版主菜单（CONTINUE / NEW GAME），随后新游戏开场或读取存档。
+				Engine.set_meta("show_main_menu", true)
 				get_tree().change_scene_to_file(BIRCH_SCENE)
 
 func _process(delta: float) -> void:

@@ -181,6 +181,15 @@ var _wild_rng := RandomNumberGenerator.new()
 var _wild_rolls: Array = []            # 测试用固定随机序列（为空时用 _wild_rng）
 var _mode_toast_text: String = ""
 var _mode_toast_t: int = 0
+# ---- 存档菜单（F5：Would you like to save the game? YES/NO）----
+var _save_menu_active: bool = false
+var _save_menu_cursor: int = 0
+var _save_result_text: String = ""
+var _save_result_frames: int = 0
+var _save_target_slot: int = 1
+var save_menu_path_override: String = ""   # 测试用：F5 存档菜单写入路径（空=user://saves/save_1.json）
+var save_auto_path_override: String = ""   # 测试用：殿堂自动存档写入路径（空=user://saves/save_1.json）
+var auto_save_on_hof: bool = true          # 真实运行（change_scene_on_close）时通关自动存档
 var _species_abilities: Dictionary = {} # SPECIES_* -> [特性名...]
 var _species_types: Dictionary = {}     # SPECIES_* -> [属性名...]
 var _species_data_loaded: bool = false
@@ -366,6 +375,19 @@ func _ready() -> void:
         start_map_name = ""
         _ready_done = true
         system_new_game(ngopts)
+        return
+    # 主菜单 CONTINUE：从存档读取并落到存档地图 / 坐标（标题→主菜单→overworld）
+    if Engine.has_meta("overworld_load_save"):
+        var lsv = Engine.get_meta("overworld_load_save")
+        Engine.remove_meta("overworld_load_save")
+        var lslot := 1
+        var lpath := ""
+        if lsv is Dictionary:
+            lslot = int((lsv as Dictionary).get("slot", 1))
+            lpath = str((lsv as Dictionary).get("path", ""))
+        start_map_name = ""
+        _ready_done = true
+        system_load_game(lslot, lpath, true)
         return
     if start_map_name != "":
         var ropts := {}
@@ -4120,6 +4142,11 @@ func _tick() -> void:
     _gs_tick_clock()
     if _mode_toast_t > 0:
         _mode_toast_t -= 1
+    if _save_menu_active:
+        return
+    if _save_result_frames > 0:
+        _save_result_frames -= 1
+        return
     if _starter_select_active:
         return
     if _tc_open:
@@ -4181,6 +4208,27 @@ func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventKey:
         var k := event as InputEventKey
         if not k.pressed or k.echo:
+            return
+        if _save_menu_active:
+            match k.keycode:
+                KEY_UP, KEY_W:
+                    save_menu_move(-1)
+                KEY_DOWN, KEY_S:
+                    save_menu_move(1)
+                KEY_Z, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+                    save_menu_confirm()
+                KEY_X, KEY_ESCAPE, KEY_BACKSPACE:
+                    save_menu_cancel()
+            accept_event()
+            return
+        if _save_result_frames > 0:
+            if k.keycode in [KEY_Z, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_X, KEY_ESCAPE]:
+                _save_result_frames = 0
+            accept_event()
+            return
+        if k.keycode == KEY_F5:
+            open_save_menu()
+            accept_event()
             return
         if _starter_select_active:
             match k.keycode:
@@ -4714,6 +4762,22 @@ func _draw() -> void:
             if i == _choice_idx:
                 draw_colored_polygon(PackedVector2Array([Vector2(box.position.x + 13, y + 3), Vector2(box.position.x + 13, y + 11), Vector2(box.position.x + 18, y + 7)]), Color(0.86, 0.2, 0.2))
             _gba_draw_text(Vector2(box.position.x + 21, y), txt, C_TEXT)
+    # ---- 存档确认框 / 存档结果提示 ----
+    if _save_menu_active:
+        var sbox := Rect2(56, 48, 128, 64)
+        _draw_border(sbox)
+        _gba_draw_text(Vector2(sbox.position.x + 12, sbox.position.y + 10), "Would you like to save", C_TEXT)
+        _gba_draw_text(Vector2(sbox.position.x + 12, sbox.position.y + 24), "the game?", C_TEXT)
+        var oy := sbox.position.y + 42
+        var labels := ["YES", "NO"]
+        for i in range(2):
+            var ty := oy + i * 15
+            if i == _save_menu_cursor:
+                draw_colored_polygon(PackedVector2Array([Vector2(sbox.position.x + 34, ty + 3), Vector2(sbox.position.x + 34, ty + 11), Vector2(sbox.position.x + 39, ty + 7)]), Color(0.86, 0.2, 0.2))
+            _gba_draw_text(Vector2(sbox.position.x + 44, ty), labels[i], C_TEXT)
+    elif _save_result_frames > 0 and _save_result_text != "":
+        _draw_border(DLG_RECT)
+        _gba_draw_text(Vector2(DLG_TEXT_X, DLG_TEXT_Y + 8), _save_result_text, C_TEXT)
     # ---- 黑幕淡入淡出 ----
     if _fade_alpha > 0.001:
         draw_rect(Rect2(0, 0, VIEW_W, VIEW_H), Color(0, 0, 0, _fade_alpha))
@@ -8837,27 +8901,248 @@ func system_trick_house_claim() -> Dictionary:
     return GameSystemsScript.trick_house_claim_reward(_gs)
 
 
+func is_save_menu_open() -> bool:
+    return _save_menu_active
+
+func get_save_menu_state() -> Dictionary:
+    return {
+        "open": _save_menu_active, "cursor": _save_menu_cursor,
+        "result_text": _save_result_text, "result_frames": _save_result_frames,
+        "slot": _save_target_slot,
+    }
+
+func _can_open_save_menu() -> bool:
+    if not _ready_done or _cur_data.is_empty():
+        return false
+    if _starter_select_active or _tc_open or _pdx_open:
+        return false
+    if _pv_ui != null and _pv_ui.is_open():
+        return false
+    if _dialog_open or _script_active or _choice_active or _fade_mode != "none":
+        return false
+    if not _rock_smash.is_empty() and bool(_rock_smash.get("active", false)):
+        return false
+    if not _jump.is_empty() and bool(_jump.get("active", false)):
+        return false
+    return true
+
+## 打开存档确认框（原版 START 菜单 SAVE → “Would you like to save the game?” YES/NO）。
+func open_save_menu() -> bool:
+    if _save_menu_active or _save_result_frames > 0:
+        return false
+    if not _can_open_save_menu():
+        return false
+    _save_menu_active = true
+    _save_menu_cursor = 0
+    _held_dir = 0
+    _pmoving = false
+    queue_redraw()
+    return true
+
+func save_menu_move(d: int) -> void:
+    if not _save_menu_active:
+        return
+    _save_menu_cursor = wrapi(_save_menu_cursor + d, 0, 2)
+    queue_redraw()
+
+## YES（光标 0）→ system_save_game(slot)；NO → 取消。返回存档结果。
+func save_menu_confirm() -> Dictionary:
+    if not _save_menu_active:
+        return {"ok": false, "error": "not_open"}
+    if _save_menu_cursor != 0:
+        _save_menu_active = false
+        queue_redraw()
+        return {"ok": false, "error": "cancelled"}
+    var res := system_save_game(_save_target_slot, save_menu_path_override)
+    _save_menu_active = false
+    if bool(res.get("ok", false)):
+        _save_result_text = "%s saved the game." % (player_name if player_name != "" else "BRENDAN")
+    else:
+        _save_result_text = "Save failed: " + str(res.get("error", "error"))
+    _save_result_frames = 120
+    queue_redraw()
+    return res
+
+func save_menu_cancel() -> bool:
+    if not _save_menu_active:
+        return false
+    _save_menu_active = false
+    queue_redraw()
+    return true
+
 func system_save_time() -> String:
     return GameSystemsScript.play_time_text(_gs)
 
 
-func system_save_game(slot: int = 1, path: String = "") -> Dictionary:
-    var p := path if path != "" else GameSystemsScript.save_path(slot)
-    var payload := {
+## 生成存档负载：顶层保留兼容镜像键，同时按原版分区写入 SaveBlock2 / SaveBlock1 /
+## PokemonStorage / HallOfFame（字段语义映射；本项目为 JSON 快照，不是 C 结构体字节镜像）。
+func _save_build_payload(slot: int) -> Dictionary:
+    var systems_copy: Dictionary = _gs.duplicate(true)
+    var pdx: Dictionary = (systems_copy.get("pokedex", {}) as Dictionary)
+    var pc: Dictionary = (systems_copy.get("pc", {}) as Dictionary)
+    var pt: Dictionary = GameSystemsScript.play_time_values(_gs)
+    var pt_raw: Dictionary = (_gs.get("play_time", {}) as Dictionary) if (_gs.get("play_time") is Dictionary) else {}
+    var party_copy: Array = player_party.duplicate(true)
+    var bag_copy: Dictionary = (_vm.bag.duplicate(true) if _vm != null else {})
+    var money_now := int(_vm.money) if _vm != null else 3000
+    var vars_copy: Dictionary = _vars.duplicate(true)
+    var flags_copy: Dictionary = _flags.duplicate(true)
+    var boxes_copy: Array = (pc.get("boxes", []) as Array).duplicate(true)
+    var sb1_systems: Dictionary = systems_copy.duplicate(true)
+    sb1_systems.erase("pokedex")
+    sb1_systems.erase("pc")
+    var records_copy: Dictionary = (systems_copy.get("records", {}) as Dictionary).duplicate(true)
+    var special_flags := {
+        "continue_game_warp": true,
+        "champion_savewarp": _champion_savewarp,
+    }
+    var save_block2 := {
+        "player_name": player_name,
+        "player_gender": player_gender,
+        "player_trainer_id": player_trainer_id,
+        "play_time": {
+            "hours": int(pt.get("hours", 0)), "minutes": int(pt.get("minutes", 0)),
+            "seconds": int(pt.get("seconds", 0)), "vblanks": int(pt_raw.get("vblanks", 0)),
+            "maxed": bool(pt_raw.get("maxed", false)),
+        },
+        "pokedex": pdx.duplicate(true),
+        "frontier": (systems_copy.get("frontier", {}) as Dictionary).duplicate(true),
+        "special_save_warp_flags": special_flags,
+        "rng_state": str(_gs_rng.state),
+    }
+    var save_block1 := {
+        "map": _cur_name, "x": _ptile.x, "y": _ptile.y, "dir": _pdir,
+        "vars": vars_copy, "flags": flags_copy, "party": party_copy,
+        "bag": bag_copy, "money": money_now, "starter_choice": starter_choice,
+        "systems": sb1_systems,
+    }
+    var storage_block := {
+        "current_box": int(pc.get("current_box", 0)),
+        "boxes": boxes_copy,
+    }
+    var hof_block := {
+        "records": records_copy,
+        "flag_game_clear": bool(_flags.get("FLAG_SYS_GAME_CLEAR", false)),
+    }
+    return {
         "slot": slot, "player_name": player_name, "player_gender": player_gender,
         "map": _cur_name, "x": _ptile.x, "y": _ptile.y, "dir": _pdir,
-        "vars": _vars.duplicate(true), "flags": _flags.duplicate(true),
-        "party": player_party.duplicate(true),
-        "bag": (_vm.bag.duplicate(true) if _vm != null else {}),
-        "money": (int(_vm.money) if _vm != null else 3000),
+        "vars": vars_copy, "flags": flags_copy, "party": party_copy,
+        "bag": bag_copy, "money": money_now,
         "player_trainer_id": player_trainer_id,
         "play_time": system_save_time(),
-        "systems": _gs.duplicate(true),
+        "starter_choice": starter_choice,
+        "systems": systems_copy,
+        "SaveBlock2": save_block2,
+        "SaveBlock1": save_block1,
+        "PokemonStorage": storage_block,
+        "HallOfFame": hof_block,
     }
+
+
+func system_save_game(slot: int = 1, path: String = "") -> Dictionary:
+    var p := path if path != "" else GameSystemsScript.save_path(slot)
+    var payload := _save_build_payload(slot)
     var res := GameSystemsScript.write_save(p, payload)
     if bool(res.get("ok", false)):
         Engine.set_meta("overworld_gs", _gs.duplicate(true))
     return res
+
+
+## 从存档文档恢复全部运行态（兼容 v1 顶层字段与 v2 分区；v2 分区优先）。
+func _apply_save_document(data: Dictionary, slot: int, path: String, from_backup: bool = false) -> Dictionary:
+    var sb2: Dictionary = {}
+    var sb1: Dictionary = {}
+    var pst: Dictionary = {}
+    if data.get("SaveBlock2") is Dictionary:
+        sb2 = data["SaveBlock2"] as Dictionary
+    if data.get("SaveBlock1") is Dictionary:
+        sb1 = data["SaveBlock1"] as Dictionary
+    if data.get("PokemonStorage") is Dictionary:
+        pst = data["PokemonStorage"] as Dictionary
+    var raw_systems: Dictionary = (data.get("systems", {}) as Dictionary) if (data.get("systems") is Dictionary) else {}
+    var sys_src: Dictionary = raw_systems.duplicate(true)
+    if sb1.get("systems") is Dictionary:
+        sys_src = (sb1["systems"] as Dictionary).duplicate(true)
+        if not sys_src.has("pokedex") and raw_systems.get("pokedex") is Dictionary:
+            sys_src["pokedex"] = (raw_systems["pokedex"] as Dictionary).duplicate(true)
+        if not sys_src.has("pc") and raw_systems.get("pc") is Dictionary:
+            sys_src["pc"] = (raw_systems["pc"] as Dictionary).duplicate(true)
+    if sb2.get("pokedex") is Dictionary:
+        sys_src["pokedex"] = (sb2["pokedex"] as Dictionary).duplicate(true)
+    if sb2.get("frontier") is Dictionary:
+        sys_src["frontier"] = (sb2["frontier"] as Dictionary).duplicate(true)
+    if not pst.is_empty():
+        sys_src["pc"] = {
+            "current_box": int(pst.get("current_box", 0)),
+            "boxes": ((pst.get("boxes", []) as Array) as Array).duplicate(true),
+        }
+    _gs = GameSystemsScript.normalize_state(sys_src)
+    _pdx_bind_gs_maps()
+    _pdx_seeded = false
+    if sb2.has("rng_state"):
+        var rs := int(str(sb2.get("rng_state", "0")))
+        if rs != 0:
+            _gs_rng.state = rs
+    if sb2.has("player_trainer_id"):
+        player_trainer_id = int(sb2.get("player_trainer_id", player_trainer_id))
+    elif data.has("player_trainer_id"):
+        player_trainer_id = int(data["player_trainer_id"])
+    tc_trainer_id = player_trainer_id & 0xFFFF
+    tc_time_override = false
+    tc_caught_override = false
+    player_name = str(sb2.get("player_name", data.get("player_name", player_name)))
+    player_gender = str(sb2.get("player_gender", data.get("player_gender", player_gender)))
+    if sb1.get("vars") is Dictionary:
+        _vars = (sb1["vars"] as Dictionary).duplicate(true)
+    elif data.get("vars") is Dictionary:
+        _vars = (data["vars"] as Dictionary).duplicate(true)
+    if sb1.get("flags") is Dictionary:
+        _flags = (sb1["flags"] as Dictionary).duplicate(true)
+    elif data.get("flags") is Dictionary:
+        _flags = (data["flags"] as Dictionary).duplicate(true)
+    var party_src: Array = []
+    if sb1.get("party") is Array:
+        party_src = (sb1["party"] as Array).duplicate(true)
+    elif data.get("party") is Array:
+        party_src = (data["party"] as Array).duplicate(true)
+    if data.get("party") is Array or sb1.get("party") is Array:
+        set_player_party(party_src)
+    var bag_src: Dictionary = {}
+    if sb1.get("bag") is Dictionary:
+        bag_src = sb1["bag"] as Dictionary
+    elif data.get("bag") is Dictionary:
+        bag_src = data["bag"] as Dictionary
+    var money_val := int(sb1.get("money", data.get("money", 3000 if _vm == null else _vm.money)))
+    if data.get("starter_choice") != null or sb1.get("starter_choice") != null:
+        starter_choice = int(sb1.get("starter_choice", data.get("starter_choice", -1)))
+    var special: Dictionary = {}
+    if sb2.get("special_save_warp_flags") is Dictionary:
+        special = sb2["special_save_warp_flags"] as Dictionary
+    if special.has("champion_savewarp"):
+        _champion_savewarp = bool(special.get("champion_savewarp", false))
+    else:
+        var recs_for_warp: Dictionary = (_gs.get("records", {}) as Dictionary)
+        _champion_savewarp = bool(recs_for_warp.get("champion_savewarp", false))
+    if _vm != null:
+        _vm.player_name = player_name
+        _vm.player_gender = player_gender
+        _vm.player_trainer_id = player_trainer_id
+        _vm.money = money_val
+        _vm.party = player_party.duplicate(true)
+        _vm.bag.clear()
+        for k in bag_src.keys():
+            _vm.bag[str(k)] = int(bag_src[k])
+        _vm.vars = _vars.duplicate(true)
+        _vm.flags = _flags.duplicate(true)
+    Engine.set_meta("overworld_gs", _gs.duplicate(true))
+    var target_map := str(sb1.get("map", data.get("map", "")))
+    var sx := int(sb1.get("x", data.get("x", -1)))
+    var sy := int(sb1.get("y", data.get("y", -1)))
+    var sdir := int(sb1.get("dir", data.get("dir", DIR_S)))
+    return {"ok": true, "slot": int(data.get("slot", slot)), "map": target_map,
+        "systems": true, "counter": int(data.get("counter", 0)), "from_backup": from_backup,
+        "x": sx, "y": sy, "dir": sdir, "money": money_val}
 
 
 func system_load_game(slot: int = 1, path: String = "", enter_map: bool = true) -> Dictionary:
@@ -8866,42 +9151,13 @@ func system_load_game(slot: int = 1, path: String = "", enter_map: bool = true) 
     if not bool(r.get("ok", false)):
         return r
     var data: Dictionary = r["data"] as Dictionary
-    if data.has("systems"):
-        _gs = GameSystemsScript.normalize_state(data["systems"])
-    _pdx_bind_gs_maps()
-    _pdx_seeded = false
-    if data.has("player_trainer_id"):
-        player_trainer_id = int(data["player_trainer_id"])
-    tc_trainer_id = player_trainer_id & 0xFFFF
-    tc_time_override = false
-    tc_caught_override = false
-    player_name = str(data.get("player_name", player_name))
-    player_gender = str(data.get("player_gender", player_gender))
-    if data.get("vars") is Dictionary:
-        _vars = (data["vars"] as Dictionary).duplicate(true)
-    if data.get("flags") is Dictionary:
-        _flags = (data["flags"] as Dictionary).duplicate(true)
-    if data.get("party") is Array:
-        set_player_party((data["party"] as Array).duplicate(true))
-    if _vm != null:
-        _vm.player_name = player_name
-        _vm.player_gender = player_gender
-        _vm.player_trainer_id = player_trainer_id
-        _vm.money = int(data.get("money", _vm.money))
-        _vm.party = player_party.duplicate(true)
-        _vm.bag.clear()
-        if data.get("bag") is Dictionary:
-            for k in (data["bag"] as Dictionary).keys():
-                _vm.bag[str(k)] = int((data["bag"] as Dictionary)[k])
-        _vm.vars = _vars.duplicate(true)
-        _vm.flags = _flags.duplicate(true)
-    Engine.set_meta("overworld_gs", _gs.duplicate(true))
-    var out := {"ok": true, "slot": int(data.get("slot", slot)), "map": str(data.get("map", "")), "systems": true}
-    var target_map := str(data.get("map", ""))
+    var from_bak := bool(r.get("from_backup", false))
+    var out := _apply_save_document(data, slot, p, from_bak)
+    var target_map := str(out.get("map", ""))
     if enter_map and target_map != "":
-        var opts := {"run_scripts": true, "dir": int(data.get("dir", DIR_S))}
-        var sx := int(data.get("x", -1))
-        var sy := int(data.get("y", -1))
+        var opts := {"run_scripts": true, "dir": int(out.get("dir", DIR_S))}
+        var sx := int(out.get("x", -1))
+        var sy := int(out.get("y", -1))
         if sx >= 0 and sy >= 0:
             opts["x"] = sx
             opts["y"] = sy
@@ -9497,6 +9753,10 @@ func _vm_special_game_clear(vm) -> int:
         recs["champion_ribbons"] = int(recs.get("champion_ribbons", 0)) + 1
     _gs["records"] = recs
     _vm._emit_log({"kind": "info", "text": "GAME CLEAR：冠军殿堂记录完成（FLAG_SYS_GAME_CLEAR=1%s）" % ("，队伍获得 CHAMPION_RIBBON" if ribbon_got else "")})
+    # 原版 HallOfFame 在展示后保存（TrySavingData(SAVE_HALL_OF_FAME)）；真实运行链路同步写通关存档。
+    if change_scene_on_close and auto_save_on_hof:
+        var hres := system_save_game(1, save_auto_path_override)
+        _vm._emit_log({"kind": "info", "text": "殿堂通关存档%s（counter=%d）" % ["成功" if bool(hres.get("ok", false)) else "失败", int(hres.get("counter", 0))]})
     return 0
 
 
@@ -9660,6 +9920,11 @@ func system_new_game(opts: Dictionary = {}) -> Dictionary:
     _starter_pending_npc = {}
     _fade_mode = "none"
     _fade_alpha = 0.0
+    _champion_savewarp = false
+    _save_menu_active = false
+    _save_menu_cursor = 0
+    _save_result_text = ""
+    _save_result_frames = 0
     for m in ["overworld_gs", "overworld_vars", "overworld_flags", "overworld_bag", "overworld_money",
             "overworld_trainer_id", "overworld_post_battle_warp", "overworld_battle_resume",
             "battle_result", "battle_result_gs", "overworld_dynamic_warp"]:
