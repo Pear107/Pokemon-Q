@@ -261,6 +261,9 @@ var _champion_savewarp: bool = false         # 冠军存档点（HallOfFame 的 
 var _sav_object_events = null
 var _sav_object_event_templates = null
 var _sav_object_map: String = ""
+# 导入 .sav 时保留的 SaveBlock1 其余区段（mapView/TV/新闻/邮件/趋势/竞赛/外部事件/谜之果/神秘礼物/RAM 脚本等）与背包槽位
+var _sav_sb1_extras: Dictionary = {}
+var _sav_bag_snapshot: Dictionary = {}
 # 导入 .sav 时保留的特殊扇区 30/31（逐字段字典；重新存档时原样写回伴随 .sav）
 var _sav_trainer_hill_challenge = null
 var _sav_recorded_battle = null
@@ -9055,6 +9058,17 @@ func _save_build_payload(slot: int) -> Dictionary:
         "pc_items": vm_pc_items, "decorations": vm_decorations,
         "systems": sb1_systems,
     }
+    # 导入卡带 .sav 的其余 SaveBlock1 区段原样透传（运行期改过背包则丢弃 bag_slots 以按新背包重排）
+    for exk in _sav_sb1_extras.keys():
+        var eks := str(exk)
+        if eks == "bag_slots":
+            if bag_copy == _sav_bag_snapshot:
+                save_block1[eks] = (_sav_sb1_extras[exk] as Dictionary).duplicate(true)
+            continue
+        var exv = _sav_sb1_extras[exk]
+        if exv is Dictionary or exv is Array:
+            exv = exv.duplicate(true)
+        save_block1[eks] = exv
     if keep_sav_objects:
         if _sav_object_events is Array:
             save_block1["object_events"] = (_sav_object_events as Array).duplicate(true)
@@ -9301,6 +9315,27 @@ func _apply_save_document(data: Dictionary, slot: int, path: String, from_backup
     else:
         _sav_object_event_templates = null
     _sav_object_map = str(sb1.get("map", data.get("map", "")))
+    _sav_bag_snapshot = bag_src.duplicate(true)
+    _sav_sb1_extras = {}
+    for exk2 in [
+        "map_view", "berry_blender_records", "unused_9c2", "trainer_rematch_step_counter",
+        "trainer_rematches", "padding_a2e", "tv_shows", "poke_news", "outbreak",
+        "gabby_and_ty", "easy_chat_profile", "easy_chat_battle_start",
+        "easy_chat_battle_won", "easy_chat_battle_lost", "mail",
+        "unlocked_trendy_sayings", "padding_2e25", "old_man", "dewford_trends",
+        "contest_winners", "external_event_data", "external_event_flags",
+        "enigma_berry", "mystery_gift", "unused_3598", "ram_script",
+        "record_mixing_gift", "lilycove_lady", "registered_texts", "unused_3d5a",
+        "walda_phrase", "bag_slots", "game_stats_all", "trainer_hill_times",
+        "trainer_hill", "trainer_name_records", "link_battle_records",
+        "gift_ribbons", "roamer", "registered_item", "saved_music", "weather",
+        "weather_cycle_stage", "flash_level", "map_layout_id",
+    ]:
+        if sb1.has(exk2):
+            var exv2 = sb1[exk2]
+            if exv2 is Dictionary or exv2 is Array:
+                exv2 = exv2.duplicate(true)
+            _sav_sb1_extras[str(exk2)] = exv2
     var thc_val = data.get("TrainerHillChallenge", null)
     _sav_trainer_hill_challenge = (thc_val as Dictionary).duplicate(true) if thc_val is Dictionary else null
     var rb_val = data.get("RecordedBattle", null)
@@ -10156,6 +10191,8 @@ func system_new_game(opts: Dictionary = {}) -> Dictionary:
     _sav_object_events = null
     _sav_object_event_templates = null
     _sav_object_map = ""
+    _sav_sb1_extras = {}
+    _sav_bag_snapshot = {}
     _sav_trainer_hill_challenge = null
     _sav_recorded_battle = null
     _continue_game_warp = true

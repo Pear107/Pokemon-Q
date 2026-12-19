@@ -1,5 +1,25 @@
 # 变更说明
 
+## 2026-12-19（六十）：SaveBlock1 剩余 718 字节按扇区逐段补齐（导入→重导出逐字节一致）
+
+- **需求**：“剩下那 718 字节按扇区逐段补上”——将真实 BPEE 存档 `/tmp/real_rom.sav` 与项目重导出档对比中 `SaveBlock1` 尚余的 718 个差异字节，按对应区段/字段逐段建模，使 `import_sav → export_sav` 往返逐字节一致，并继续兼容既有存档文档。
+- **差异定位（718B 全部位于 SaveBlock1）**：`mapView[256]`（`@0x34`，420B）；队伍空昵称被回退物种名（`0x02A4..0x02AB`，8B）；背包五口袋未使用槽位 `quantity` 残留密文 `0xA117`（key 低 16 位 `0x85B3` 解密 `0x24A4`，270B）；`gameStats[0]`（`0x159C`，1B，原档 `GAME_STAT_SAVED_GAME=2`）；`tvShows[5]`（`@0x2880`，17B，`kind=0x1A`、`active=0`、union data 含 `BRENDAN` 与 `0x5A3C` 等）。
+- **补齐的字段/区段（ARM `-mabi=apcs-gnu` 布局探针核对偏移）**：
+  - `mapView[256]@0x34`、`berryBlenderRecords[3]@0x9BC`、`unused_9C2[6]`、`trainerRematchStepCounter@0x9C8`、`trainerRematches[100]@0x9CA`、`padding@0xA2E`。
+  - 背包完整槽位 `bag_slots`（五口袋 30/30/16/64/46 全槽位 `{item_id, quantity}`，含未使用槽位 `quantity` 解密值；重写按当前 key 重新加密，空槽残留密文可逐字节还原）；`gameStats[64]` 全量明文 `game_stats_all`（XOR key，未知/未映射统计项保留原值，`systems.records` 映射项覆盖其上）。
+  - `tvShows[25]`（每项 `0x24`：`kind@0 / active@1 / data[34]` 原样保留 union 各变体）、`pokeNews[16]@0x2B50`（`kind/state/dayCountdown`）、`outbreak@0x2B90`（物种/地图/等级/4 招式/概率/剩余天数等）、`gabbyAndTyData@0x2BA4`（含两个 bitfield 字节 `valA_5:3` / `valB_4:4`）、四组 `easyChat*[6]@0x2BB0..0x2BDF`。
+  - `mail[16]@0x2BE0`（每项 `0x22`：`words[9] / playerName[8] / trainerId u32 / species u16 / itemId u16`）、`unlockedTrendySayings[5]@0x2E20`、`padding@0x2E25`、`OldMan@0x2E28`（`id + raw[63]`）、`dewfordTrends[5]@0x2E68`（含 7/7/1/1 位域）、`contestWinners[13]@0x2E90`（每项 `0x20` 全字段 + `monName/trainerName` 固定文本）。
+  - `externalEventData@0x31B3`（20B packed：`unknown1[7]`、coupons 位域 word1/word2、`unknown4[5]`）、`externalEventFlags@0x31C7`（21B packed：`usedBoxRS:1 / boxRSEggsUnlocked:2 / padding:5`，修正 padding 掩码 `0xFC→0xF8`）、`EnigmaBerry@0x31F8`（Berry2 0x1C + `itemEffect[18]` + `holdEffect/holdEffectParam/checksum`）。
+  - `mysteryGift@0x322C`（`0x36C`：`newsCrc / WonderNews(0x1BC) / cardCrc / WonderCard(0x14C 全字段含 8 段文本) / cardMetadataCrc / WonderCardMetadata(0x24, 2×7 stampData) / questionnaireWords[4] / WonderNewsMetadata(位域+berry+padding) / trainerIds[2][5]`）。
+  - `unused_3598[0x180]`、`ramScript@0x3728`（0x3EC：checksum/地图/`script[995]`/padding）、`recordMixingGift@0x3B14`（0x10）、`lilycoveLady@0x3B58`（`id + raw[63]`）、`registeredTexts[10][21]@0x3C88`、`unused_3D5A[10]`、`TrainerHillTimes[4]@0x3718`（由 3 扩为 4 模式）、`TrainerHillSave@0x3D64`（补 `unused@0x3D6D` / `flags u16@0x3D6E`）、`WaldaPhrase@0x3D70`（colors/text/iconId/patternId/patternUnlocked/padding）。
+- **固定文本与 GBA 字符修正**：新增 `_put_decoded_text / _write_decoded_text / _put_decoded_text_lines / _write_decoded_text_lines`，解码固定长度 GBA 文本时同时比较规范重编码，原始字节不同则追加 `<key>_raw`（base64）保留并优先写回；`decode_gba_name` 将 `0x00` 视为空格（而非终止符）并去除尾部空格，修复真实存档 14 个箱子名 `BOX 1..13` 被截成 `BOX` 的 47 字节 Storage 区差异；`decode_box_mon` 空昵称不再回退物种名。
+- **主世界透传**：`overworld.gd` 新增 `_sav_sb1_extras / _sav_bag_snapshot`；`_apply_save_document` 记录上述全部 SaveBlock1 其余区段、完整槽位与全量统计（以及 `trainer_hill* / trainer_name_records / link_battle_records / gift_ribbons / roamer / registered_item / saved_music / weather* / flash_level / map_layout_id`），`_save_build_payload` 原样透传；运行期背包与导入快照一致时保留 `bag_slots`（含空槽残值），改动后回退按当前背包重排；新游戏重置。
+- **验证**：
+  - 真实 `/tmp/real_rom.sav`：`import_sav → export_sav` 后按页脚 id/counter 选槽拼出 14 个逻辑扇区 payload 与原档逐字节比对 **0 差异**（SaveBlock1 原 718B→0，PokemonStorage 箱子名 47B→0；扇区 30/31 尾部两物理扇区保持一致）；仅页脚 `counter` 9→10 变化。
+  - `tests/test_save_sav.gd` 扩充到 **114 PASS / 0 FAIL**：新增 mapView/rematch、TVShows[5]/PokeNews/Outbreak、GabbyAndTy/EasyChat/Mail、Trend/OldMan/ContestWinner、ExternalEventData/Flags、EnigmaBerry/MysteryGift 嵌套、unused_3598/RamScript/RecordMixingGift/LilycoveLady/RegisteredTexts/Walda、gameStats 全 64 项 XOR、bag_slots 空槽残留密文 `0xA117`、TrainerHillTimes[3]/TrainerHill flags、空昵称保留、导入→重导出 SaveBlock1 `0x3D88` 全字节一致、overworld 透传断言。
+  - 回归全绿：`test_save.gd` 43、`test_save_restart.gd -- write/-- read` 2+7、`test_vm.gd` 450、`test_export.gd` 2002、`xvfb test_gyms.gd` 64、`xvfb full_playthrough2.gd` 38 SNAPS / 0 FAIL。
+  - mGBA + 真实 pokeemerald BPEE ROM 加载 `/tmp/real_roundtrip.sav`（新建重导出档）实机确认主菜单 CONTINUE 与 LittlerootTown 玩家 BRENDAN / NPC 正常显示。
+
 ## 2026-12-19（五十九）：对象事件逐字段建模与扇区 30/31（Trainer Hill / Recorded Battle）补齐
 
 - **需求**：“把没建模的扇区和对象事件逐字段补上”——将 `SaveBlock1.objectEvents[16]`（`@0xA30`，16×0x24）与 `objectEventTemplates[64]`（`@0xC70`，64×0x18）从 base64 原字节保留改为逐字段字典编解码；同时补齐此前未建模的特殊扇区 30（Trainer Hill Challenge）与扇区 31（Recorded Battle），并保持对旧文档 base64 字符串/字节数组的兼容。

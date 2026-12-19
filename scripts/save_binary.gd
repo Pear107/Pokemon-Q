@@ -62,6 +62,21 @@ const OBJECT_EVENTS_COUNT := 16
 const OBJECT_EVENT_SIZE := 0x24
 const OBJECT_EVENT_TEMPLATES_COUNT := 64
 const OBJECT_EVENT_TEMPLATE_SIZE := 0x18
+# ---- SaveBlock1 其余字段（偏移按 /tmp/pokeemerald 源码 + ARM -mabi=apcs-gnu 编译核对）----
+const TV_SHOWS_COUNT := 25
+const TV_SHOW_SIZE := 0x24
+const POKE_NEWS_COUNT := 16
+const MAIL_COUNT := 16
+const MAIL_SIZE := 0x22
+const CONTEST_WINNERS_COUNT := 13
+const CONTEST_WINNER_SIZE := 0x20
+const DEWFORD_TRENDS_COUNT := 5
+const WONDER_NEWS_SIZE := 0x1BC
+const WONDER_CARD_SIZE := 0x14C
+const MYSTERY_GIFT_SIZE := 0x36C
+const ENIGMA_BERRY_SIZE := 0x34
+const RAM_SCRIPT_SIZE := 0x3EC
+const TRAINER_HILL_MODES := 4
 
 const BAG_LAYOUT := [
 	{"pocket": "items", "off": 0x560, "cap": 30},
@@ -154,6 +169,82 @@ static func _write_raw_bytes(buf: Array, off: int, src, cap: int) -> void:
 		var arr := src as Array
 		for i in range(mini(arr.size(), cap)):
 			buf[off + i] = int(arr[i]) & 0xFF
+
+## 固定长度 GBA 文本：空串按全 0 padding 写入，非空串写字符 + 0xFF 终止符 + 0 padding。
+static func _encode_text_block(text: String, size: int) -> Array:
+	var out := _new_buf(size)
+	if text == "":
+		return out
+	var nb := encode_gba_name(text, size, true)
+	_copy_to(out, 0, nb, 0, size)
+	return out
+
+## 解码固定长度文本并写入字典；若原字节不是该文本的规范编码（如非零 padding / 非规范终止），
+## 追加 `<key>_raw`（base64）保证往返逐字节一致。
+static func _put_decoded_text(dst: Dictionary, key: String, buf: Array, off: int, size: int) -> void:
+	var txt := decode_gba_name(buf, off, size)
+	dst[key] = txt
+	var canon := _encode_text_block(txt, size)
+	for i in range(size):
+		if int(canon[i]) != (int(buf[off + i]) & 0xFF):
+			dst[key + "_raw"] = _slice_b64(buf, off, size)
+			break
+
+static func _write_decoded_text(buf: Array, off: int, size: int, d: Dictionary, key: String) -> void:
+	var rawv = d.get(key + "_raw", null)
+	if (rawv is String and str(rawv) != "") or rawv is Array:
+		_write_raw_bytes(buf, off, rawv, size)
+	else:
+		var canon := _encode_text_block(str(d.get(key, "")), size)
+		_copy_to(buf, off, canon, 0, size)
+
+static func _put_decoded_text_lines(dst: Dictionary, key: String, buf: Array, off: int, count: int, line_size: int) -> void:
+	var texts: Array = []
+	var raws: Array = []
+	var any_raw := false
+	for i in range(count):
+		var line_off := off + i * line_size
+		var txt := decode_gba_name(buf, line_off, line_size)
+		texts.append(txt)
+		var canon := _encode_text_block(txt, line_size)
+		var diff := false
+		for j in range(line_size):
+			if int(canon[j]) != (int(buf[line_off + j]) & 0xFF):
+				diff = true
+				break
+		raws.append(_slice_b64(buf, line_off, line_size) if diff else "")
+		if diff:
+			any_raw = true
+	dst[key] = texts
+	if any_raw:
+		dst[key + "_raw"] = raws
+
+static func _write_decoded_text_lines(buf: Array, off: int, count: int, line_size: int, d: Dictionary, key: String) -> void:
+	var texts_v = d.get(key, [])
+	var raws_v = d.get(key + "_raw", [])
+	for i in range(count):
+		var line_off := off + i * line_size
+		var raw_s := ""
+		if raws_v is Array and i < (raws_v as Array).size():
+			raw_s = str((raws_v as Array)[i])
+		if raw_s != "":
+			_write_raw_bytes(buf, line_off, raw_s, line_size)
+		else:
+			var txt := ""
+			if texts_v is Array and i < (texts_v as Array).size():
+				txt = str((texts_v as Array)[i])
+			var canon := _encode_text_block(txt, line_size)
+			_copy_to(buf, line_off, canon, 0, line_size)
+
+static func _arr_int(src, idx: int, default_val: int = 0) -> int:
+	if src is Array and idx >= 0 and idx < (src as Array).size():
+		return int((src as Array)[idx])
+	return default_val
+
+static func _dget_int(d: Dictionary, key: String, default_val: int = 0) -> int:
+	if d.has(key):
+		return int(d[key])
+	return default_val
 
 static func _byte_sum(buf: Array, off: int, size: int) -> int:
 	var total := 0
@@ -1017,10 +1108,13 @@ static func decode_gba_name(buf: Array, off: int, max_len: int) -> String:
 	var s := ""
 	for i in range(max_len):
 		var b := _r8(buf, off + i)
-		if b == 0xFF or b == 0:
+		if b == 0xFF:
 			break
-		if dec.has(b):
+		if b == 0:
+			s += " "
+		elif dec.has(b):
 			s += str(dec[b])
+	s = s.rstrip(" ")
 	return s
 
 # ---------------------------------------------------------------------------
@@ -1387,7 +1481,7 @@ static func decode_box_mon(buf: Array, off: int) -> Dictionary:
 	}
 	var met_u16 := _r16(misc, 2)
 	var mon := {
-		"species": sp, "level": lv, "nickname": nich if nich != "" else sp,
+		"species": sp, "level": lv, "nickname": nich,
 		"item": item_key_from_id(item_id) if item_id != 0 else "ITEM_NONE",
 		"friendship": _r8(growth, 9), "moves": moves,
 		"personality": pid, "ot_id": otid,
@@ -1543,6 +1637,672 @@ static func _put_flag_bit(flags: Array, flag_id: int, flag_count: int) -> void:
 		return
 	flags[bi] = int(flags[bi]) | (1 << (flag_id % 8))
 
+static func _decode_sb1_extras(sb1: Array) -> Dictionary:
+	var out := {}
+	# mapView[0x100] @0x34
+	var mv: Array = []
+	for i in range(256):
+		mv.append(_r16(sb1, 0x34 + i * 2))
+	out["map_view"] = mv
+	# berryBlenderRecords[3] @0x9BC / unused_9C2[6] / rematch @0x9C8..0xA2D / padding @0xA2E
+	out["berry_blender_records"] = [_r16(sb1, 0x9BC), _r16(sb1, 0x9BE), _r16(sb1, 0x9C0)]
+	if not _all_zero(sb1, 0x9C2, 6):
+		out["unused_9c2"] = _slice_b64(sb1, 0x9C2, 6)
+	out["trainer_rematch_step_counter"] = _r16(sb1, 0x9C8)
+	var rem: Array = []
+	for i in range(100):
+		rem.append(_r8(sb1, 0x9CA + i))
+	out["trainer_rematches"] = rem
+	if not _all_zero(sb1, 0xA2E, 2):
+		out["padding_a2e"] = _slice_b64(sb1, 0xA2E, 2)
+	# TVShow tvShows[25] @0x27CC (0x24 each；kind/active + 34B 原样 data 以覆盖并集各变体)
+	var tvs: Array = []
+	for i in range(TV_SHOWS_COUNT):
+		var o := 0x27CC + i * TV_SHOW_SIZE
+		if _all_zero(sb1, o, TV_SHOW_SIZE):
+			tvs.append({})
+		else:
+			tvs.append({"kind": _r8(sb1, o), "active": _r8(sb1, o + 1), "data": _slice_b64(sb1, o + 2, 34)})
+	out["tv_shows"] = tvs
+	# PokeNews pokeNews[16] @0x2B50 (4B：kind/state/dayCountdown)
+	var pns: Array = []
+	for i in range(POKE_NEWS_COUNT):
+		var o := 0x2B50 + i * 4
+		if _all_zero(sb1, o, 4):
+			pns.append({})
+		else:
+			pns.append({"kind": _r8(sb1, o), "state": _r8(sb1, o + 1), "day_countdown": _r16(sb1, o + 2)})
+	out["poke_news"] = pns
+	# 131 号道路大爆发 @0x2B90
+	var obo := 0x2B90
+	var ob := {
+		"pokemon_species": _r16(sb1, obo), "location_map_num": _r8(sb1, obo + 2),
+		"location_map_group": _r8(sb1, obo + 3), "pokemon_level": _r8(sb1, obo + 4),
+		"unused1": _r8(sb1, obo + 5), "unused2": _r16(sb1, obo + 6),
+		"pokemon_moves": [_r16(sb1, obo + 8), _r16(sb1, obo + 10), _r16(sb1, obo + 12), _r16(sb1, obo + 14)],
+		"unused3": _r8(sb1, obo + 16), "pokemon_probability": _r8(sb1, obo + 17),
+		"days_left": _r16(sb1, obo + 18),
+	}
+	out["outbreak"] = ob
+	# GabbyAndTyData @0x2BA4 (12B)
+	var gbo := 0x2BA4
+	var gba := _r8(sb1, gbo + 10)
+	var gbb := _r8(sb1, gbo + 11)
+	out["gabby_and_ty"] = {
+		"mon1": _r16(sb1, gbo), "mon2": _r16(sb1, gbo + 2), "last_move": _r16(sb1, gbo + 4),
+		"quote": _r16(sb1, gbo + 6), "map_num": _r8(sb1, gbo + 8), "battle_num": _r8(sb1, gbo + 9),
+		"battle_took_more_than_one_turn": gba & 1, "player_lost_a_mon": (gba >> 1) & 1,
+		"player_used_healing_item": (gba >> 2) & 1, "player_threw_a_ball": (gba >> 3) & 1,
+		"on_air": (gba >> 4) & 1, "val_a_5": (gba >> 5) & 7,
+		"battle_took_more_than_one_turn2": gbb & 1, "player_lost_a_mon2": (gbb >> 1) & 1,
+		"player_used_healing_item2": (gbb >> 2) & 1, "player_threw_a_ball2": (gbb >> 3) & 1,
+		"val_b_4": (gbb >> 4) & 0xF,
+	}
+	# Easy Chat 四组 6×u16 @0x2BB0..0x2BDF
+	for ecd in [
+		["easy_chat_profile", 0x2BB0], ["easy_chat_battle_start", 0x2BBC],
+		["easy_chat_battle_won", 0x2BC8], ["easy_chat_battle_lost", 0x2BD4],
+	]:
+		var eca: Array = []
+		var eco := int((ecd as Array)[1])
+		for eci in range(6):
+			eca.append(_r16(sb1, eco + eci * 2))
+		out[str((ecd as Array)[0])] = eca
+	# Mail mail[16] @0x2BE0 (0x22 each)
+	var mails: Array = []
+	for i in range(MAIL_COUNT):
+		var o := 0x2BE0 + i * MAIL_SIZE
+		if _all_zero(sb1, o, MAIL_SIZE):
+			mails.append({})
+			continue
+		var md := {}
+		var words: Array = []
+		for wi in range(9):
+			words.append(_r16(sb1, o + wi * 2))
+		md["words"] = words
+		_put_decoded_text(md, "player_name", sb1, o + 0x12, 8)
+		md["trainer_id"] = _r32(sb1, o + 0x1A)
+		md["species"] = _r16(sb1, o + 0x1E)
+		md["item_id"] = _r16(sb1, o + 0x20)
+		mails.append(md)
+	out["mail"] = mails
+	# unlockedTrendySayings[5] @0x2E20 + padding5[3] @0x2E25
+	var tsa: Array = []
+	for i in range(5):
+		tsa.append(_r8(sb1, 0x2E20 + i))
+	out["unlocked_trendy_sayings"] = tsa
+	if not _all_zero(sb1, 0x2E25, 3):
+		out["padding_2e25"] = _slice_b64(sb1, 0x2E25, 3)
+	# OldMan @0x2E28 (0x40 union；id + 63B raw)
+	if not _all_zero(sb1, 0x2E28, 0x40):
+		out["old_man"] = {"id": _r8(sb1, 0x2E28), "raw": _slice_b64(sb1, 0x2E29, 0x3F)}
+	# DewfordTrend dewfordTrends[5] @0x2E68 (8B each)
+	var dts: Array = []
+	for i in range(DEWFORD_TRENDS_COUNT):
+		var o := 0x2E68 + i * 8
+		if _all_zero(sb1, o, 8):
+			dts.append({})
+			continue
+		var w0 := _r16(sb1, o)
+		dts.append({
+			"trendiness": w0 & 0x7F, "max_trendiness": (w0 >> 7) & 0x7F,
+			"gaining_trendiness": (w0 >> 14) & 1, "unused_bit": (w0 >> 15) & 1,
+			"rand": _r16(sb1, o + 2), "words": [_r16(sb1, o + 4), _r16(sb1, o + 6)],
+		})
+	out["dewford_trends"] = dts
+	# ContestWinner contestWinners[13] @0x2E90 (0x20 each)
+	var cws: Array = []
+	for i in range(CONTEST_WINNERS_COUNT):
+		var o := 0x2E90 + i * CONTEST_WINNER_SIZE
+		if _all_zero(sb1, o, CONTEST_WINNER_SIZE):
+			cws.append({})
+			continue
+		var cw := {
+			"personality": _r32(sb1, o), "trainer_id": _r32(sb1, o + 4),
+			"species": _r16(sb1, o + 8), "contest_category": _r8(sb1, o + 10),
+			"contest_rank": _r8(sb1, o + 30), "padding": _r8(sb1, o + 31),
+		}
+		_put_decoded_text(cw, "mon_name", sb1, o + 11, 11)
+		_put_decoded_text(cw, "trainer_name", sb1, o + 22, 8)
+		cws.append(cw)
+	out["contest_winners"] = cws
+	# externalEventData @0x31B3 (20B packed) / externalEventFlags @0x31C7 (21B)
+	if not _all_zero(sb1, 0x31B3, 20):
+		var e := {}
+		var u1: Array = []
+		for i in range(7):
+			u1.append(_r8(sb1, 0x31B3 + i))
+		var w1 := _r32(sb1, 0x31B3 + 7)
+		var w2 := _r32(sb1, 0x31B3 + 11)
+		var u4: Array = []
+		for i in range(5):
+			u4.append(_r8(sb1, 0x31B3 + 15 + i))
+		e["unknown1"] = u1
+		e["unknown2"] = w1 & 0xFF
+		e["current_poke_coupons"] = (w1 >> 8) & 0xFFFFFF
+		e["got_gold_poke_coupon_title_reward"] = w2 & 1
+		e["got_silver_poke_coupon_title_reward"] = (w2 >> 1) & 1
+		e["got_bronze_poke_coupon_title_reward"] = (w2 >> 2) & 1
+		e["received_aget_to_celebi"] = (w2 >> 3) & 1
+		e["unknown3"] = (w2 >> 4) & 0xF
+		e["total_earned_poke_coupons"] = (w2 >> 8) & 0xFFFFFF
+		e["unknown4"] = u4
+		out["external_event_data"] = e
+	if not _all_zero(sb1, 0x31C7, 21):
+		var b0 := _r8(sb1, 0x31C7)
+		var uf: Array = []
+		for i in range(20):
+			uf.append(_r8(sb1, 0x31C7 + 1 + i))
+		out["external_event_flags"] = {
+			"used_box_rs": b0 & 1, "box_rs_eggs_unlocked": (b0 >> 1) & 3,
+			"byte0_padding": b0 & 0xF8, "unknown_flags": uf,
+		}
+	# EnigmaBerry @0x31F8 (0x34)
+	if not _all_zero(sb1, 0x31F8, ENIGMA_BERRY_SIZE):
+		var eb := {}
+		var ebo := 0x31F8
+		_put_decoded_text(eb, "berry_name", sb1, ebo, 7)
+		eb["firmness"] = _r8(sb1, ebo + 7)
+		eb["size"] = _r16(sb1, ebo + 8)
+		eb["max_yield"] = _r8(sb1, ebo + 10)
+		eb["min_yield"] = _r8(sb1, ebo + 11)
+		eb["description1"] = _r32(sb1, ebo + 12)
+		eb["description2"] = _r32(sb1, ebo + 16)
+		eb["stage_duration"] = _r8(sb1, ebo + 20)
+		eb["spicy"] = _r8(sb1, ebo + 21)
+		eb["dry"] = _r8(sb1, ebo + 22)
+		eb["sweet"] = _r8(sb1, ebo + 23)
+		eb["bitter"] = _r8(sb1, ebo + 24)
+		eb["sour"] = _r8(sb1, ebo + 25)
+		eb["smoothness"] = _r8(sb1, ebo + 26)
+		eb["padding"] = _r8(sb1, ebo + 27)
+		var ief: Array = []
+		for i in range(18):
+			ief.append(_r8(sb1, ebo + 28 + i))
+		eb["item_effect"] = ief
+		eb["hold_effect"] = _r8(sb1, ebo + 46)
+		eb["hold_effect_param"] = _r8(sb1, ebo + 47)
+		eb["checksum"] = _r32(sb1, ebo + 48)
+		out["enigma_berry"] = eb
+	# MysteryGiftSave @0x322C (0x36C)
+	if not _all_zero(sb1, 0x322C, MYSTERY_GIFT_SIZE):
+		var mg := {}
+		var mgb := 0x322C
+		mg["news_crc"] = _r32(sb1, mgb)
+		var news := {}
+		var nb := mgb + 4
+		news["id"] = _r16(sb1, nb)
+		news["send_type"] = _r8(sb1, nb + 2)
+		news["bg_type"] = _r8(sb1, nb + 3)
+		_put_decoded_text(news, "title_text", sb1, nb + 4, 40)
+		_put_decoded_text_lines(news, "body_text", sb1, nb + 0x2C, 10, 40)
+		mg["news"] = news
+		mg["card_crc"] = _r32(sb1, mgb + 0x1C0)
+		var card := {}
+		var cb := mgb + 0x1C4
+		card["flag_id"] = _r16(sb1, cb)
+		card["icon_species"] = _r16(sb1, cb + 2)
+		card["id_number"] = _r32(sb1, cb + 4)
+		var ctf := _r8(sb1, cb + 8)
+		card["type"] = ctf & 3
+		card["bg_type"] = (ctf >> 2) & 0xF
+		card["send_type"] = (ctf >> 6) & 3
+		card["max_stamps"] = _r8(sb1, cb + 9)
+		_put_decoded_text(card, "title_text", sb1, cb + 0x0A, 40)
+		_put_decoded_text(card, "subtitle_text", sb1, cb + 0x32, 40)
+		_put_decoded_text_lines(card, "body_text", sb1, cb + 0x5A, 4, 40)
+		_put_decoded_text(card, "footer_line1_text", sb1, cb + 0xFA, 40)
+		_put_decoded_text(card, "footer_line2_text", sb1, cb + 0x122, 40)
+		card["padding"] = _r16(sb1, cb + 0x14A)
+		mg["card"] = card
+		mg["card_metadata_crc"] = _r32(sb1, mgb + 0x310)
+		var cm := {}
+		var cmb := mgb + 0x314
+		cm["battles_won"] = _r16(sb1, cmb)
+		cm["battles_lost"] = _r16(sb1, cmb + 2)
+		cm["num_trades"] = _r16(sb1, cmb + 4)
+		cm["icon_species"] = _r16(sb1, cmb + 6)
+		var stamps: Array = []
+		for si in range(2):
+			var row: Array = []
+			for sj in range(7):
+				row.append(_r16(sb1, cmb + 8 + (si * 7 + sj) * 2))
+			stamps.append(row)
+		cm["stamp_data"] = stamps
+		mg["card_metadata"] = cm
+		var qw: Array = []
+		for i in range(4):
+			qw.append(_r16(sb1, mgb + 0x338 + i * 2))
+		mg["questionnaire_words"] = qw
+		var nmb := mgb + 0x340
+		var nmf := _r8(sb1, nmb)
+		var nm := {
+			"news_type": nmf & 3, "sent_reward_counter": (nmf >> 2) & 7,
+			"reward_counter": (nmf >> 5) & 7, "berry": _r8(sb1, nmb + 1),
+			"padding": _r16(sb1, nmb + 2),
+		}
+		mg["news_metadata"] = nm
+		var tids: Array = []
+		for ti in range(2):
+			var row: Array = []
+			for tj in range(5):
+				row.append(_r32(sb1, mgb + 0x344 + (ti * 5 + tj) * 4))
+			tids.append(row)
+		mg["trainer_ids"] = tids
+		out["mystery_gift"] = mg
+	# unused_3598[0x180] @0x3598 / ramScript @0x3728 / recordMixingGift @0x3B14 / unused_3D5A
+	if not _all_zero(sb1, 0x3598, 0x180):
+		out["unused_3598"] = _slice_b64(sb1, 0x3598, 0x180)
+	if not _all_zero(sb1, 0x3728, RAM_SCRIPT_SIZE):
+		var rsb := 0x3728
+		out["ram_script"] = {
+			"checksum": _r32(sb1, rsb), "magic": _r8(sb1, rsb + 4),
+			"map_group": _r8(sb1, rsb + 5), "map_num": _r8(sb1, rsb + 6),
+			"local_id": _r8(sb1, rsb + 7), "script": _slice_b64(sb1, rsb + 8, 995),
+			"padding": _r8(sb1, rsb + 1003),
+		}
+	if not _all_zero(sb1, 0x3B14, 16):
+		out["record_mixing_gift"] = {
+			"checksum": _r32(sb1, 0x3B14), "unk0": _r8(sb1, 0x3B18),
+			"quantity": _r8(sb1, 0x3B19), "item_id": _r16(sb1, 0x3B1A),
+			"filler4": _slice_b64(sb1, 0x3B1C, 8),
+		}
+	if not _all_zero(sb1, 0x3B58, 0x40):
+		out["lilycove_lady"] = {"id": _r8(sb1, 0x3B58), "raw": _slice_b64(sb1, 0x3B59, 0x3F)}
+	# registeredTexts[10][21] @0x3C88
+	var rts: Array = []
+	for i in range(10):
+		var ro := 0x3C88 + i * 21
+		if _all_zero(sb1, ro, 21):
+			rts.append({})
+		else:
+			var rd := {}
+			_put_decoded_text(rd, "text", sb1, ro, 21)
+			rts.append(rd)
+	out["registered_texts"] = rts
+	if not _all_zero(sb1, 0x3D5A, 10):
+		out["unused_3d5a"] = _slice_b64(sb1, 0x3D5A, 10)
+	# WaldaPhrase @0x3D70 (0x18)
+	if not _all_zero(sb1, 0x3D70, 0x18):
+		var wp := {"colors": [_r16(sb1, 0x3D70), _r16(sb1, 0x3D72)]}
+		_put_decoded_text(wp, "text", sb1, 0x3D74, 16)
+		wp["icon_id"] = _r8(sb1, 0x3D84)
+		wp["pattern_id"] = _r8(sb1, 0x3D85)
+		wp["pattern_unlocked"] = _r8(sb1, 0x3D86)
+		wp["padding"] = _r8(sb1, 0x3D87)
+		out["walda_phrase"] = wp
+	return out
+
+static func _encode_sb1_extras(sb1: Array, src: Dictionary, doc: Dictionary) -> void:
+	# mapView[0x100]
+	var mv_src = src.get("map_view", doc.get("map_view", null))
+	if mv_src is Array:
+		for i in range(mini((mv_src as Array).size(), 256)):
+			_w16(sb1, 0x34 + i * 2, int((mv_src as Array)[i]) & 0xFFFF)
+	# berryBlenderRecords / unused_9C2 / trainerRematches / padding
+	var bbr = src.get("berry_blender_records", doc.get("berry_blender_records", null))
+	if bbr is Array:
+		for i in range(mini((bbr as Array).size(), 3)):
+			_w16(sb1, 0x9BC + i * 2, int((bbr as Array)[i]) & 0xFFFF)
+	var u9c2 = src.get("unused_9c2", doc.get("unused_9c2", null))
+	if u9c2 != null:
+		_write_raw_bytes(sb1, 0x9C2, u9c2, 6)
+	var trsc = src.get("trainer_rematch_step_counter", doc.get("trainer_rematch_step_counter", null))
+	if trsc != null:
+		_w16(sb1, 0x9C8, int(trsc) & 0xFFFF)
+	var rem_src = src.get("trainer_rematches", doc.get("trainer_rematches", null))
+	if rem_src is Array:
+		for i in range(mini((rem_src as Array).size(), 100)):
+			_w8(sb1, 0x9CA + i, int((rem_src as Array)[i]) & 0xFF)
+	var pa2e = src.get("padding_a2e", doc.get("padding_a2e", null))
+	if pa2e != null:
+		_write_raw_bytes(sb1, 0xA2E, pa2e, 2)
+	# TVShows
+	var tvs_src = src.get("tv_shows", doc.get("tv_shows", null))
+	if tvs_src is Array:
+		for i in range(mini((tvs_src as Array).size(), TV_SHOWS_COUNT)):
+			var ev = (tvs_src as Array)[i]
+			if not (ev is Dictionary):
+				continue
+			var ed: Dictionary = ev as Dictionary
+			if ed.is_empty():
+				continue
+			var o := 0x27CC + i * TV_SHOW_SIZE
+			_w8(sb1, o, int(ed.get("kind", 0)) & 0xFF)
+			_w8(sb1, o + 1, int(ed.get("active", 0)) & 0xFF)
+			_write_raw_bytes(sb1, o + 2, ed.get("data", null), 34)
+	elif tvs_src is String and str(tvs_src) != "":
+		_write_raw_bytes(sb1, 0x27CC, tvs_src, TV_SHOWS_COUNT * TV_SHOW_SIZE)
+	# PokeNews
+	var pns_src = src.get("poke_news", doc.get("poke_news", null))
+	if pns_src is Array:
+		for i in range(mini((pns_src as Array).size(), POKE_NEWS_COUNT)):
+			var pv = (pns_src as Array)[i]
+			if not (pv is Dictionary):
+				continue
+			var pd: Dictionary = pv as Dictionary
+			if pd.is_empty():
+				continue
+			var o := 0x2B50 + i * 4
+			_w8(sb1, o, int(pd.get("kind", 0)) & 0xFF)
+			_w8(sb1, o + 1, int(pd.get("state", 0)) & 0xFF)
+			_w16(sb1, o + 2, int(pd.get("day_countdown", 0)) & 0xFFFF)
+	# 大爆发
+	var ob_v = src.get("outbreak", doc.get("outbreak", null))
+	if ob_v is Dictionary:
+		var ob := ob_v as Dictionary
+		var obo := 0x2B90
+		_w16(sb1, obo, int(ob.get("pokemon_species", 0)) & 0xFFFF)
+		_w8(sb1, obo + 2, int(ob.get("location_map_num", 0)) & 0xFF)
+		_w8(sb1, obo + 3, int(ob.get("location_map_group", 0)) & 0xFF)
+		_w8(sb1, obo + 4, int(ob.get("pokemon_level", 0)) & 0xFF)
+		_w8(sb1, obo + 5, int(ob.get("unused1", 0)) & 0xFF)
+		_w16(sb1, obo + 6, int(ob.get("unused2", 0)) & 0xFFFF)
+		var obm = ob.get("pokemon_moves", [])
+		if obm is Array:
+			for i in range(mini((obm as Array).size(), 4)):
+				_w16(sb1, obo + 8 + i * 2, int((obm as Array)[i]) & 0xFFFF)
+		_w8(sb1, obo + 16, int(ob.get("unused3", 0)) & 0xFF)
+		_w8(sb1, obo + 17, int(ob.get("pokemon_probability", 0)) & 0xFF)
+		_w16(sb1, obo + 18, int(ob.get("days_left", 0)) & 0xFFFF)
+	# GabbyAndTy
+	var gb_v = src.get("gabby_and_ty", doc.get("gabby_and_ty", null))
+	if gb_v is Dictionary:
+		var gb := gb_v as Dictionary
+		var gbo := 0x2BA4
+		_w16(sb1, gbo, int(gb.get("mon1", 0)) & 0xFFFF)
+		_w16(sb1, gbo + 2, int(gb.get("mon2", 0)) & 0xFFFF)
+		_w16(sb1, gbo + 4, int(gb.get("last_move", 0)) & 0xFFFF)
+		_w16(sb1, gbo + 6, int(gb.get("quote", 0)) & 0xFFFF)
+		_w8(sb1, gbo + 8, int(gb.get("map_num", 0)) & 0xFF)
+		_w8(sb1, gbo + 9, int(gb.get("battle_num", 0)) & 0xFF)
+		var gba := (int(gb.get("battle_took_more_than_one_turn", 0)) & 1) \
+			| ((int(gb.get("player_lost_a_mon", 0)) & 1) << 1) \
+			| ((int(gb.get("player_used_healing_item", 0)) & 1) << 2) \
+			| ((int(gb.get("player_threw_a_ball", 0)) & 1) << 3) \
+			| ((int(gb.get("on_air", 0)) & 1) << 4) \
+			| ((int(gb.get("val_a_5", 0)) & 7) << 5)
+		var gbb := (int(gb.get("battle_took_more_than_one_turn2", 0)) & 1) \
+			| ((int(gb.get("player_lost_a_mon2", 0)) & 1) << 1) \
+			| ((int(gb.get("player_used_healing_item2", 0)) & 1) << 2) \
+			| ((int(gb.get("player_threw_a_ball2", 0)) & 1) << 3) \
+			| ((int(gb.get("val_b_4", 0)) & 0xF) << 4)
+		_w8(sb1, gbo + 10, gba & 0xFF)
+		_w8(sb1, gbo + 11, gbb & 0xFF)
+	# Easy Chat
+	for ecd in [
+		["easy_chat_profile", 0x2BB0], ["easy_chat_battle_start", 0x2BBC],
+		["easy_chat_battle_won", 0x2BC8], ["easy_chat_battle_lost", 0x2BD4],
+	]:
+		var ek := str((ecd as Array)[0])
+		var eco := int((ecd as Array)[1])
+		var eca = src.get(ek, doc.get(ek, null))
+		if eca is Array:
+			for eci in range(mini((eca as Array).size(), 6)):
+				_w16(sb1, eco + eci * 2, int((eca as Array)[eci]) & 0xFFFF)
+	# Mail
+	var mails_src = src.get("mail", doc.get("mail", null))
+	if mails_src is Array:
+		for i in range(mini((mails_src as Array).size(), MAIL_COUNT)):
+			var mv = (mails_src as Array)[i]
+			if not (mv is Dictionary):
+				continue
+			var md: Dictionary = mv as Dictionary
+			if md.is_empty():
+				continue
+			var o := 0x2BE0 + i * MAIL_SIZE
+			var words_v = md.get("words", [])
+			if words_v is Array:
+				for wi in range(mini((words_v as Array).size(), 9)):
+					_w16(sb1, o + wi * 2, int((words_v as Array)[wi]) & 0xFFFF)
+			_write_decoded_text(sb1, o + 0x12, 8, md, "player_name")
+			_w32(sb1, o + 0x1A, int(md.get("trainer_id", 0)) & 0xFFFFFFFF)
+			_w16(sb1, o + 0x1E, int(md.get("species", 0)) & 0xFFFF)
+			_w16(sb1, o + 0x20, int(md.get("item_id", 0)) & 0xFFFF)
+	# Trendy sayings + padding
+	var tsa_src = src.get("unlocked_trendy_sayings", doc.get("unlocked_trendy_sayings", null))
+	if tsa_src is Array:
+		for i in range(mini((tsa_src as Array).size(), 5)):
+			_w8(sb1, 0x2E20 + i, int((tsa_src as Array)[i]) & 0xFF)
+	var p2e = src.get("padding_2e25", doc.get("padding_2e25", null))
+	if p2e != null:
+		_write_raw_bytes(sb1, 0x2E25, p2e, 3)
+	# OldMan
+	var om_v = src.get("old_man", doc.get("old_man", null))
+	if om_v is Dictionary:
+		var om := om_v as Dictionary
+		_w8(sb1, 0x2E28, int(om.get("id", 0)) & 0xFF)
+		_write_raw_bytes(sb1, 0x2E29, om.get("raw", null), 0x3F)
+	# DewfordTrend
+	var dts_src = src.get("dewford_trends", doc.get("dewford_trends", null))
+	if dts_src is Array:
+		for i in range(mini((dts_src as Array).size(), DEWFORD_TRENDS_COUNT)):
+			var dv = (dts_src as Array)[i]
+			if not (dv is Dictionary):
+				continue
+			var dd: Dictionary = dv as Dictionary
+			if dd.is_empty():
+				continue
+			var o := 0x2E68 + i * 8
+			var w0 := (int(dd.get("trendiness", 0)) & 0x7F) \
+				| ((int(dd.get("max_trendiness", 0)) & 0x7F) << 7) \
+				| ((int(dd.get("gaining_trendiness", 0)) & 1) << 14) \
+				| ((int(dd.get("unused_bit", 0)) & 1) << 15)
+			_w16(sb1, o, w0 & 0xFFFF)
+			_w16(sb1, o + 2, int(dd.get("rand", 0)) & 0xFFFF)
+			var dw = dd.get("words", [])
+			if dw is Array:
+				for wi in range(mini((dw as Array).size(), 2)):
+					_w16(sb1, o + 4 + wi * 2, int((dw as Array)[wi]) & 0xFFFF)
+	# ContestWinner
+	var cws_src = src.get("contest_winners", doc.get("contest_winners", null))
+	if cws_src is Array:
+		for i in range(mini((cws_src as Array).size(), CONTEST_WINNERS_COUNT)):
+			var cv = (cws_src as Array)[i]
+			if not (cv is Dictionary):
+				continue
+			var cd: Dictionary = cv as Dictionary
+			if cd.is_empty():
+				continue
+			var o := 0x2E90 + i * CONTEST_WINNER_SIZE
+			_w32(sb1, o, int(cd.get("personality", 0)) & 0xFFFFFFFF)
+			_w32(sb1, o + 4, int(cd.get("trainer_id", 0)) & 0xFFFFFFFF)
+			_w16(sb1, o + 8, int(cd.get("species", 0)) & 0xFFFF)
+			_w8(sb1, o + 10, int(cd.get("contest_category", 0)) & 0xFF)
+			_write_decoded_text(sb1, o + 11, 11, cd, "mon_name")
+			_write_decoded_text(sb1, o + 22, 8, cd, "trainer_name")
+			_w8(sb1, o + 30, int(cd.get("contest_rank", 0)) & 0xFF)
+			_w8(sb1, o + 31, int(cd.get("padding", 0)) & 0xFF)
+	# ExternalEventData
+	var eed_v = src.get("external_event_data", doc.get("external_event_data", null))
+	if eed_v is Dictionary:
+		var eed := eed_v as Dictionary
+		var u1 = eed.get("unknown1", [])
+		if u1 is Array:
+			for i in range(mini((u1 as Array).size(), 7)):
+				_w8(sb1, 0x31B3 + i, int((u1 as Array)[i]) & 0xFF)
+		var w1 := (int(eed.get("unknown2", 0)) & 0xFF) \
+			| ((int(eed.get("current_poke_coupons", 0)) & 0xFFFFFF) << 8)
+		_w32(sb1, 0x31B3 + 7, w1 & 0xFFFFFFFF)
+		var w2 := (int(eed.get("got_gold_poke_coupon_title_reward", 0)) & 1) \
+			| ((int(eed.get("got_silver_poke_coupon_title_reward", 0)) & 1) << 1) \
+			| ((int(eed.get("got_bronze_poke_coupon_title_reward", 0)) & 1) << 2) \
+			| ((int(eed.get("received_aget_to_celebi", 0)) & 1) << 3) \
+			| ((int(eed.get("unknown3", 0)) & 0xF) << 4) \
+			| ((int(eed.get("total_earned_poke_coupons", 0)) & 0xFFFFFF) << 8)
+		_w32(sb1, 0x31B3 + 11, w2 & 0xFFFFFFFF)
+		var u4 = eed.get("unknown4", [])
+		if u4 is Array:
+			for i in range(mini((u4 as Array).size(), 5)):
+				_w8(sb1, 0x31B3 + 15 + i, int((u4 as Array)[i]) & 0xFF)
+	# ExternalEventFlags
+	var eef_v = src.get("external_event_flags", doc.get("external_event_flags", null))
+	if eef_v is Dictionary:
+		var eef := eef_v as Dictionary
+		var b0 := (int(eef.get("used_box_rs", 0)) & 1) \
+			| ((int(eef.get("box_rs_eggs_unlocked", 0)) & 3) << 1) \
+			| (int(eef.get("byte0_padding", 0)) & 0xF8)
+		_w8(sb1, 0x31C7, b0 & 0xFF)
+		var uf = eef.get("unknown_flags", [])
+		if uf is Array:
+			for i in range(mini((uf as Array).size(), 20)):
+				_w8(sb1, 0x31C8 + i, int((uf as Array)[i]) & 0xFF)
+	# EnigmaBerry
+	var eb_v = src.get("enigma_berry", doc.get("enigma_berry", null))
+	if eb_v is Dictionary:
+		var eb := eb_v as Dictionary
+		if not eb.is_empty():
+			var ebo := 0x31F8
+			_write_decoded_text(sb1, ebo, 7, eb, "berry_name")
+			_w8(sb1, ebo + 7, _dget_int(eb, "firmness"))
+			_w16(sb1, ebo + 8, _dget_int(eb, "size"))
+			_w8(sb1, ebo + 10, _dget_int(eb, "max_yield"))
+			_w8(sb1, ebo + 11, _dget_int(eb, "min_yield"))
+			_w32(sb1, ebo + 12, _dget_int(eb, "description1"))
+			_w32(sb1, ebo + 16, _dget_int(eb, "description2"))
+			_w8(sb1, ebo + 20, _dget_int(eb, "stage_duration"))
+			_w8(sb1, ebo + 21, _dget_int(eb, "spicy"))
+			_w8(sb1, ebo + 22, _dget_int(eb, "dry"))
+			_w8(sb1, ebo + 23, _dget_int(eb, "sweet"))
+			_w8(sb1, ebo + 24, _dget_int(eb, "bitter"))
+			_w8(sb1, ebo + 25, _dget_int(eb, "sour"))
+			_w8(sb1, ebo + 26, _dget_int(eb, "smoothness"))
+			_w8(sb1, ebo + 27, _dget_int(eb, "padding"))
+			var ief_v = eb.get("item_effect", [])
+			if ief_v is Array:
+				for i in range(mini((ief_v as Array).size(), 18)):
+					_w8(sb1, ebo + 28 + i, int((ief_v as Array)[i]) & 0xFF)
+			_w8(sb1, ebo + 46, _dget_int(eb, "hold_effect"))
+			_w8(sb1, ebo + 47, _dget_int(eb, "hold_effect_param"))
+			_w32(sb1, ebo + 48, _dget_int(eb, "checksum"))
+	# MysteryGiftSave
+	var mg_v = src.get("mystery_gift", doc.get("mystery_gift", null))
+	if mg_v is Dictionary:
+		var mg := mg_v as Dictionary
+		if not mg.is_empty():
+			var mgb := 0x322C
+			_w32(sb1, mgb, _dget_int(mg, "news_crc"))
+			var news_v = mg.get("news", {})
+			if news_v is Dictionary:
+				var news: Dictionary = news_v as Dictionary
+				var nb := mgb + 4
+				_w16(sb1, nb, _dget_int(news, "id"))
+				_w8(sb1, nb + 2, _dget_int(news, "send_type"))
+				_w8(sb1, nb + 3, _dget_int(news, "bg_type"))
+				_write_decoded_text(sb1, nb + 4, 40, news, "title_text")
+				_write_decoded_text_lines(sb1, nb + 0x2C, 10, 40, news, "body_text")
+			_w32(sb1, mgb + 0x1C0, _dget_int(mg, "card_crc"))
+			var card_v = mg.get("card", {})
+			if card_v is Dictionary:
+				var card: Dictionary = card_v as Dictionary
+				var cb := mgb + 0x1C4
+				_w16(sb1, cb, _dget_int(card, "flag_id"))
+				_w16(sb1, cb + 2, _dget_int(card, "icon_species"))
+				_w32(sb1, cb + 4, _dget_int(card, "id_number"))
+				var ctf := (_dget_int(card, "type") & 3) \
+					| ((_dget_int(card, "bg_type") & 0xF) << 2) \
+					| ((_dget_int(card, "send_type") & 3) << 6)
+				_w8(sb1, cb + 8, ctf & 0xFF)
+				_w8(sb1, cb + 9, _dget_int(card, "max_stamps"))
+				_write_decoded_text(sb1, cb + 0x0A, 40, card, "title_text")
+				_write_decoded_text(sb1, cb + 0x32, 40, card, "subtitle_text")
+				_write_decoded_text_lines(sb1, cb + 0x5A, 4, 40, card, "body_text")
+				_write_decoded_text(sb1, cb + 0xFA, 40, card, "footer_line1_text")
+				_write_decoded_text(sb1, cb + 0x122, 40, card, "footer_line2_text")
+				_w16(sb1, cb + 0x14A, _dget_int(card, "padding"))
+			_w32(sb1, mgb + 0x310, _dget_int(mg, "card_metadata_crc"))
+			var cm_v = mg.get("card_metadata", {})
+			if cm_v is Dictionary:
+				var cm: Dictionary = cm_v as Dictionary
+				var cmb := mgb + 0x314
+				_w16(sb1, cmb, _dget_int(cm, "battles_won"))
+				_w16(sb1, cmb + 2, _dget_int(cm, "battles_lost"))
+				_w16(sb1, cmb + 4, _dget_int(cm, "num_trades"))
+				_w16(sb1, cmb + 6, _dget_int(cm, "icon_species"))
+				var st_v = cm.get("stamp_data", [])
+				if st_v is Array:
+					for si in range(mini((st_v as Array).size(), 2)):
+						var row_v = (st_v as Array)[si]
+						if row_v is Array:
+							for sj in range(mini((row_v as Array).size(), 7)):
+								_w16(sb1, cmb + 8 + (si * 7 + sj) * 2, int((row_v as Array)[sj]) & 0xFFFF)
+			var qw_v = mg.get("questionnaire_words", [])
+			if qw_v is Array:
+				for i in range(mini((qw_v as Array).size(), 4)):
+					_w16(sb1, mgb + 0x338 + i * 2, int((qw_v as Array)[i]) & 0xFFFF)
+			var nm_v = mg.get("news_metadata", {})
+			if nm_v is Dictionary:
+				var nm: Dictionary = nm_v as Dictionary
+				var nmf := (_dget_int(nm, "news_type") & 3) \
+					| ((_dget_int(nm, "sent_reward_counter") & 7) << 2) \
+					| ((_dget_int(nm, "reward_counter") & 7) << 5)
+				_w8(sb1, mgb + 0x340, nmf & 0xFF)
+				_w8(sb1, mgb + 0x341, _dget_int(nm, "berry"))
+				_w16(sb1, mgb + 0x342, _dget_int(nm, "padding"))
+			var tids_v = mg.get("trainer_ids", [])
+			if tids_v is Array:
+				for ti in range(mini((tids_v as Array).size(), 2)):
+					var row_v2 = (tids_v as Array)[ti]
+					if row_v2 is Array:
+						for tj in range(mini((row_v2 as Array).size(), 5)):
+							_w32(sb1, mgb + 0x344 + (ti * 5 + tj) * 4, int((row_v2 as Array)[tj]) & 0xFFFFFFFF)
+	# unused_3598 / ramScript / recordMixingGift / lilycoveLady / registeredTexts / unused_3D5A / waldaPhrase
+	var u3598 = src.get("unused_3598", doc.get("unused_3598", null))
+	if u3598 != null:
+		_write_raw_bytes(sb1, 0x3598, u3598, 0x180)
+	var ram_v = src.get("ram_script", doc.get("ram_script", null))
+	if ram_v is Dictionary:
+		var ram := ram_v as Dictionary
+		if not ram.is_empty():
+			var rsb := 0x3728
+			_w32(sb1, rsb, _dget_int(ram, "checksum"))
+			_w8(sb1, rsb + 4, _dget_int(ram, "magic"))
+			_w8(sb1, rsb + 5, _dget_int(ram, "map_group"))
+			_w8(sb1, rsb + 6, _dget_int(ram, "map_num"))
+			_w8(sb1, rsb + 7, _dget_int(ram, "local_id"))
+			_write_raw_bytes(sb1, rsb + 8, ram.get("script", null), 995)
+			_w8(sb1, rsb + 1003, _dget_int(ram, "padding"))
+	var rmg_v = src.get("record_mixing_gift", doc.get("record_mixing_gift", null))
+	if rmg_v is Dictionary:
+		var rmg := rmg_v as Dictionary
+		if not rmg.is_empty():
+			_w32(sb1, 0x3B14, _dget_int(rmg, "checksum"))
+			_w8(sb1, 0x3B18, _dget_int(rmg, "unk0"))
+			_w8(sb1, 0x3B19, _dget_int(rmg, "quantity"))
+			_w16(sb1, 0x3B1A, _dget_int(rmg, "item_id"))
+			_write_raw_bytes(sb1, 0x3B1C, rmg.get("filler4", null), 8)
+	var ll_v = src.get("lilycove_lady", doc.get("lilycove_lady", null))
+	if ll_v is Dictionary:
+		var ll := ll_v as Dictionary
+		_w8(sb1, 0x3B58, _dget_int(ll, "id"))
+		_write_raw_bytes(sb1, 0x3B59, ll.get("raw", null), 0x3F)
+	var rts_src = src.get("registered_texts", doc.get("registered_texts", null))
+	if rts_src is Array:
+		for i in range(mini((rts_src as Array).size(), 10)):
+			var rv = (rts_src as Array)[i]
+			if not (rv is Dictionary):
+				continue
+			var rd: Dictionary = rv as Dictionary
+			if rd.is_empty():
+				continue
+			_write_decoded_text(sb1, 0x3C88 + i * 21, 21, rd, "text")
+	var u3d = src.get("unused_3d5a", doc.get("unused_3d5a", null))
+	if u3d != null:
+		_write_raw_bytes(sb1, 0x3D5A, u3d, 10)
+	var wp_v = src.get("walda_phrase", doc.get("walda_phrase", null))
+	if wp_v is Dictionary:
+		var wp := wp_v as Dictionary
+		if not wp.is_empty():
+			var wpc = wp.get("colors", [])
+			if wpc is Array:
+				for i in range(mini((wpc as Array).size(), 2)):
+					_w16(sb1, 0x3D70 + i * 2, int((wpc as Array)[i]) & 0xFFFF)
+			_write_decoded_text(sb1, 0x3D74, 16, wp, "text")
+			_w8(sb1, 0x3D84, _dget_int(wp, "icon_id"))
+			_w8(sb1, 0x3D85, _dget_int(wp, "pattern_id"))
+			_w8(sb1, 0x3D86, _dget_int(wp, "pattern_unlocked"))
+			_w8(sb1, 0x3D87, _dget_int(wp, "padding"))
+
 static func _build_blocks(doc: Dictionary, key: int) -> Dictionary:
 	var d := _data()
 	var sb2_src: Dictionary = (doc.get("SaveBlock2", {}) as Dictionary) if (doc.get("SaveBlock2") is Dictionary) else {}
@@ -1689,30 +2449,56 @@ static func _build_blocks(doc: Dictionary, key: int) -> Dictionary:
 		var poff2 := 0x498 + pii * 4
 		_w16(sb1, poff2, piid & 0xFFFF)
 		_w16(sb1, poff2 + 2, clampi(int(pc_item_map[piid]), 1, 65535))
-	# 背包五口袋
-	var bag_v = sb1_src.get("bag", doc.get("bag", {}))
-	var bag: Dictionary = bag_v as Dictionary if bag_v is Dictionary else {}
-	var by_pocket := {"items": [], "key": [], "balls": [], "tmhm": [], "berries": []}
-	for ik in bag.keys():
-		var qty := int(bag[ik])
-		if qty <= 0:
-			continue
-		var iid := resolve_item_id(str(ik))
-		if iid <= 0:
-			continue
-		var pk := str((d["item_pocket"] as Dictionary).get(iid, "items"))
-		if not by_pocket.has(pk):
-			pk = "items"
-		(by_pocket[pk] as Array).append({"id": iid, "qty": clampi(qty, 1, 999)})
-	for peg in BAG_LAYOUT:
-		var parr: Array = by_pocket[str(peg["pocket"])] as Array
-		parr.sort_custom(func(a, b): return int(a["id"]) < int(b["id"]))
-		var cap := int(peg["cap"])
-		var off := int(peg["off"])
-		for si in range(mini(parr.size(), cap)):
-			var it: Dictionary = parr[si] as Dictionary
-			_w16(sb1, off + si * 4, int(it["id"]))
-			_w16(sb1, off + si * 4 + 2, int(it["qty"]) ^ (key & 0xFFFF))
+	# 背包五口袋：优先使用完整槽位（保留原版槽序与空槽残留密文），否则按 bag 字典打包并把空槽写成加密 0
+	var bag_slots_src = sb1_src.get("bag_slots", doc.get("bag_slots", null))
+	var bag_from_slots := false
+	if bag_slots_src is Dictionary and not (bag_slots_src as Dictionary).is_empty():
+		bag_from_slots = true
+		for peg in BAG_LAYOUT:
+			var pkey := str(peg["pocket"])
+			var cap := int(peg["cap"])
+			var off := int(peg["off"])
+			var slots_v = (bag_slots_src as Dictionary).get(pkey, [])
+			for si in range(cap):
+				var iid := 0
+				var qty := 0
+				if slots_v is Array and si < (slots_v as Array).size():
+					var sv = (slots_v as Array)[si]
+					if sv is Dictionary:
+						var sd: Dictionary = sv as Dictionary
+						iid = int(sd.get("item_id", sd.get("id", 0))) & 0xFFFF
+						qty = int(sd.get("quantity", sd.get("qty", 0))) & 0xFFFF
+					else:
+						iid = int(sv) & 0xFFFF
+				_w16(sb1, off + si * 4, iid)
+				_w16(sb1, off + si * 4 + 2, (qty ^ (key & 0xFFFF)) & 0xFFFF)
+	if not bag_from_slots:
+		var bag_v = sb1_src.get("bag", doc.get("bag", {}))
+		var bag: Dictionary = bag_v as Dictionary if bag_v is Dictionary else {}
+		var by_pocket := {"items": [], "key": [], "balls": [], "tmhm": [], "berries": []}
+		for ik in bag.keys():
+			var qty2 := int(bag[ik])
+			if qty2 <= 0:
+				continue
+			var iid2 := resolve_item_id(str(ik))
+			if iid2 <= 0:
+				continue
+			var pk := str((d["item_pocket"] as Dictionary).get(iid2, "items"))
+			if not by_pocket.has(pk):
+				pk = "items"
+			(by_pocket[pk] as Array).append({"id": iid2, "qty": clampi(qty2, 1, 999)})
+		for peg in BAG_LAYOUT:
+			var parr: Array = by_pocket[str(peg["pocket"])] as Array
+			parr.sort_custom(func(a, b): return int(a["id"]) < int(b["id"]))
+			var cap := int(peg["cap"])
+			var off := int(peg["off"])
+			for si in range(mini(parr.size(), cap)):
+				var it: Dictionary = parr[si] as Dictionary
+				_w16(sb1, off + si * 4, int(it["id"]))
+				_w16(sb1, off + si * 4 + 2, (int(it["qty"]) ^ (key & 0xFFFF)) & 0xFFFF)
+			for si2 in range(mini(parr.size(), cap), cap):
+				_w16(sb1, off + si2 * 4, 0)
+				_w16(sb1, off + si2 * 4 + 2, key & 0xFFFF)
 	# 宝方块（0x848，40 × 8B：color/spicy/dry/sweet/bitter/sour/feel + pad）
 	var pbs_src_v = systems.get("pokeblocks", [])
 	if pbs_src_v is Array:
@@ -1765,6 +2551,10 @@ static func _build_blocks(doc: Dictionary, key: int) -> Dictionary:
 	var stat_vals := {}
 	for si in range(GAME_STATS_COUNT):
 		stat_vals[si] = 0
+	var gs_all_src = sb1_src.get("game_stats_all", doc.get("game_stats_all", null))
+	if gs_all_src is Array:
+		for si in range(mini((gs_all_src as Array).size(), GAME_STATS_COUNT)):
+			stat_vals[si] = int((gs_all_src as Array)[si]) & 0xFFFFFFFF
 	var gsmap: Dictionary = d["game_stats"] as Dictionary
 	var map_recs := {
 		"GAME_STAT_STEPS": "steps", "GAME_STAT_TRAINER_BATTLES": "trainers_defeated",
@@ -1980,7 +2770,7 @@ static func _build_blocks(doc: Dictionary, key: int) -> Dictionary:
 			_copy_to(sb1, tnoff + 4, tnnb, 0, 8)
 	var tht_v = sb1_src.get("trainer_hill_times", [])
 	if tht_v is Array:
-		for thi in range(mini((tht_v as Array).size(), 3)):
+		for thi in range(mini((tht_v as Array).size(), TRAINER_HILL_MODES)):
 			_w32(sb1, 0x3718 + thi * 4, int((tht_v as Array)[thi]) & 0xFFFFFFFF)
 	var th_v = sb1_src.get("trainer_hill", {})
 	if th_v is Dictionary and not (th_v as Dictionary).is_empty():
@@ -1988,6 +2778,11 @@ static func _build_blocks(doc: Dictionary, key: int) -> Dictionary:
 		_w32(sb1, 0x3D64, int(thd.get("timer", 0)) & 0xFFFFFFFF)
 		_w32(sb1, 0x3D68, int(thd.get("best_time", 0)) & 0xFFFFFFFF)
 		_w8(sb1, 0x3D6C, int(thd.get("unk", 0)) & 0xFF)
+		_w8(sb1, 0x3D6D, int(thd.get("unused", 0)) & 0xFF)
+		_w16(sb1, 0x3D6E, int(thd.get("flags", 0)) & 0xFFFF)
+	# SaveBlock1 其余字段（mapView / TV / 新闻 / 大爆发 / GabbyAndTy / EasyChat / 邮件 / 趋势 / 竞赛 /
+	# 外部事件 / 谜之果 / 神秘礼物 / RAM 脚本 / 混合礼物 / 百货与注册文本 / Walda 等）
+	_encode_sb1_extras(sb1, sb1_src, doc)
 
 	# ---- PokemonStorage (0x83D0 = 14×30×80 + 命名/壁纸) ----
 	var st := _new_buf(STORAGE_SIZE)
@@ -2410,6 +3205,18 @@ static func _decode_sb1(sb2: Array, sb1: Array, st: Array, hof_teams: Array) -> 
 			var ik := item_key_from_id(iid)
 			if ik != "ITEM_NONE":
 				bag[ik] = int(bag.get(ik, 0)) + qty
+	# 背包完整槽位（含未使用槽位的 quantity 残留密文解码值，重写时按当前 key 重新加密可逐字节还原）
+	var bag_slots := {}
+	for peg2 in BAG_LAYOUT:
+		var pkey2 := str(peg2["pocket"])
+		var cap2 := int(peg2["cap"])
+		var off2 := int(peg2["off"])
+		var slot_arr: Array = []
+		for si4 in range(cap2):
+			var iid4 := _r16(sb1, off2 + si4 * 4)
+			var qty4 := (_r16(sb1, off2 + si4 * 4 + 2) ^ (key & 0xFFFF)) & 0xFFFF
+			slot_arr.append({"item_id": iid4, "quantity": qty4})
+		bag_slots[pkey2] = slot_arr
 	# 游戏统计（XOR key 解密）
 	var recs := {}
 	var gsmap: Dictionary = d["game_stats"] as Dictionary
@@ -2417,8 +3224,11 @@ static func _decode_sb1(sb2: Array, sb1: Array, st: Array, hof_teams: Array) -> 
 	for gn2 in gsmap.keys():
 		inv_stats[int(gsmap[gn2])] = str(gn2)
 	var stat_dec := {}
+	var game_stats_all: Array = []
 	for si2 in range(GAME_STATS_COUNT):
-		stat_dec[si2] = (_r32(sb1, 0x159C + si2 * 4) ^ key) & 0xFFFFFFFF
+		var stat_v2 := (_r32(sb1, 0x159C + si2 * 4) ^ key) & 0xFFFFFFFF
+		stat_dec[si2] = stat_v2
+		game_stats_all.append(stat_v2)
 	var stat_recs := {
 		"GAME_STAT_STEPS": "steps", "GAME_STAT_TRAINER_BATTLES": "trainers_defeated",
 		"GAME_STAT_POKEMON_CAPTURES": "caught_total", "GAME_STAT_WON_CONTEST": "contests_won",
@@ -2672,7 +3482,7 @@ static func _decode_sb1(sb2: Array, sb1: Array, st: Array, hof_teams: Array) -> 
 			tnr_dec.append({"trainer_id": tn_id, "name": tn_name})
 	var tht_dec: Array = []
 	var tht_any := false
-	for thi2 in range(3):
+	for thi2 in range(TRAINER_HILL_MODES):
 		var thv := _r32(sb1, 0x3718 + thi2 * 4)
 		tht_dec.append(thv)
 		if thv != 0:
@@ -2681,8 +3491,11 @@ static func _decode_sb1(sb2: Array, sb1: Array, st: Array, hof_teams: Array) -> 
 	var th_timer := _r32(sb1, 0x3D64)
 	var th_best := _r32(sb1, 0x3D68)
 	var th_unk := _r8(sb1, 0x3D6C)
-	if th_timer != 0 or th_best != 0 or th_unk != 0:
-		th_dec = {"timer": th_timer, "best_time": th_best, "unk": th_unk}
+	var th_unused := _r8(sb1, 0x3D6D)
+	var th_flags := _r16(sb1, 0x3D6E)
+	if th_timer != 0 or th_best != 0 or th_unk != 0 or th_unused != 0 or th_flags != 0:
+		th_dec = {"timer": th_timer, "best_time": th_best, "unk": th_unk,
+			"unused": th_unused, "flags": th_flags}
 
 	# 开拓区（SB2 BattleFrontier @0x64C）：BP / 卡片BP / 对战数 / 各设施当前连胜（取各模式最大值）
 	var frontier := {"bp": _r16(sb2, 0xEB8), "symbols": {}, "streaks": {}}
@@ -2745,6 +3558,7 @@ static func _decode_sb1(sb2: Array, sb1: Array, st: Array, hof_teams: Array) -> 
 		"weather_cycle_stage": _r8(sb1, 0x2F), "flash_level": _r8(sb1, 0x30),
 		"map_layout_id": _r16(sb1, 0x32),
 		"vars": vars, "flags": flags, "party": party, "bag": bag,
+		"bag_slots": bag_slots, "game_stats_all": game_stats_all,
 		"money": money, "coins": coins, "starter_choice": -1,
 		"systems": systems,
 	}
@@ -2771,6 +3585,10 @@ static func _decode_sb1(sb2: Array, sb1: Array, st: Array, hof_teams: Array) -> 
 		for oeti in range(OBJECT_EVENT_TEMPLATES_COUNT):
 			oet_list.append(_decode_object_event_template(sb1, 0xC70 + oeti * OBJECT_EVENT_TEMPLATE_SIZE))
 		sb1_out["object_event_templates"] = oet_list
+	# 其余未建模区段（mapView/TV/新闻/邮件/趋势/竞赛/外部事件/谜之果/神秘礼物/RAM 脚本/注册文本/Walda 等）逐字段解码
+	var sb1_extras := _decode_sb1_extras(sb1)
+	for eks in sb1_extras.keys():
+		sb1_out[eks] = sb1_extras[eks]
 	if _r32(sb2, 0xA8) != 0:
 		sb2_out["gcn_link_flags"] = _r32(sb2, 0xA8)
 	var doc := {

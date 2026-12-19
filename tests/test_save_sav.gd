@@ -71,6 +71,16 @@ func _calc_csum(a: PackedByteArray, off: int, size: int) -> int:
 		i += 4
 	return ((total >> 16) + total) & 0xFFFF
 
+func _pattern_bytes(n: int, seed: int) -> PackedByteArray:
+	var b := PackedByteArray()
+	b.resize(n)
+	for i in range(n):
+		b[i] = (i * 13 + seed) & 0xFF
+	return b
+
+func _pattern_b64(n: int, seed: int) -> String:
+	return Marshalls.raw_to_base64(_pattern_bytes(n, seed))
+
 func _logical_size(sid: int) -> int:
 	if sid == 0:
 		return 0xF2C
@@ -456,9 +466,163 @@ func _test_unmodeled_fields() -> void:
 		"tough": 50, "active": true,
 	}
 	sb1_saved["trainer_name_records"] = [{"trainer_id": 0x5555, "name": "WALLY"}]
-	sb1_saved["trainer_hill_times"] = [123, 456, 789]
-	sb1_saved["trainer_hill"] = {"timer": 321, "best_time": 654, "unk": 7}
+	sb1_saved["trainer_hill_times"] = [123, 456, 789, 1011]
+	sb1_saved["trainer_hill"] = {"timer": 321, "best_time": 654, "unk": 7, "unused": 9, "flags": 0x1234}
 	sb1_saved["gift_ribbons"] = [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1]
+	# 其余 SaveBlock1 区段：mapView / 背包完整槽位 / 全量 gameStats / TV / 新闻 / 大爆发 / GabbyAndTy /
+	# EasyChat / 邮件 / 趋势 / 竞赛冠军 / 外部事件 / 谜之果 / 神秘礼物 / RAM 脚本 / 混合礼物 / 注册文本 / Walda
+	var mv_fix: Array = []
+	for mvi in range(256):
+		mv_fix.append((mvi * 7 + 3) & 0xFFFF)
+	sb1_saved["map_view"] = mv_fix
+	sb1_saved["berry_blender_records"] = [100, 200, 300]
+	sb1_saved["unused_9c2"] = _pattern_b64(6, 5)
+	var trm_fix: Array = []
+	for tri in range(100):
+		trm_fix.append((tri * 3 + 1) & 0xFF)
+	sb1_saved["trainer_rematch_step_counter"] = 4321
+	sb1_saved["trainer_rematches"] = trm_fix
+	sb1_saved["padding_a2e"] = _pattern_b64(2, 9)
+	var tvs_fix: Array = []
+	for tvi in range(25):
+		tvs_fix.append({})
+	tvs_fix[5] = {"kind": 0x1A, "active": 0, "data": _pattern_b64(34, 33)}
+	sb1_saved["tv_shows"] = tvs_fix
+	var pns_fix: Array = []
+	for pni in range(16):
+		pns_fix.append({})
+	pns_fix[2] = {"kind": 3, "state": 4, "day_countdown": 567}
+	sb1_saved["poke_news"] = pns_fix
+	sb1_saved["outbreak"] = {
+		"pokemon_species": 25, "location_map_num": 18, "location_map_group": 1,
+		"pokemon_level": 35, "unused1": 0x11, "unused2": 0x2233,
+		"pokemon_moves": [84, 85, 98, 231], "unused3": 0x44,
+		"pokemon_probability": 60, "days_left": 7,
+	}
+	sb1_saved["gabby_and_ty"] = {
+		"mon1": 101, "mon2": 102, "last_move": 103, "quote": 104,
+		"map_num": 5, "battle_num": 6,
+		"battle_took_more_than_one_turn": 1, "player_lost_a_mon": 0,
+		"player_used_healing_item": 1, "player_threw_a_ball": 0, "on_air": 1, "val_a_5": 5,
+		"battle_took_more_than_one_turn2": 0, "player_lost_a_mon2": 1,
+		"player_used_healing_item2": 0, "player_threw_a_ball2": 1, "val_b_4": 0xA,
+	}
+	sb1_saved["easy_chat_profile"] = [1, 2, 3, 4, 5, 6]
+	sb1_saved["easy_chat_battle_start"] = [11, 12, 13, 14, 15, 16]
+	sb1_saved["easy_chat_battle_won"] = [21, 22, 23, 24, 25, 26]
+	sb1_saved["easy_chat_battle_lost"] = [31, 32, 33, 34, 35, 36]
+	var mail_fix: Array = []
+	for mli in range(16):
+		mail_fix.append({})
+	mail_fix[1] = {
+		"words": [10, 20, 30, 40, 50, 60, 70, 80, 90], "player_name": "MAY",
+		"trainer_id": 0x12345678, "species": int(SB._data()["species_ids"]["PIKACHU"]),
+		"item_id": SB.resolve_item_id("ITEM_POTION"),
+	}
+	sb1_saved["mail"] = mail_fix
+	sb1_saved["unlocked_trendy_sayings"] = [1, 0, 1, 0, 1]
+	sb1_saved["padding_2e25"] = _pattern_b64(3, 21)
+	sb1_saved["old_man"] = {"id": 7, "raw": _pattern_b64(0x3F, 23)}
+	var dft_fix: Array = []
+	for dfi in range(5):
+		dft_fix.append({})
+	dft_fix[1] = {"trendiness": 55, "max_trendiness": 77, "gaining_trendiness": 1,
+		"unused_bit": 0, "rand": 1234, "words": [11, 22]}
+	sb1_saved["dewford_trends"] = dft_fix
+	var cws_fix: Array = []
+	for cwi in range(13):
+		cws_fix.append({})
+	cws_fix[0] = {"personality": 0x0A0B0C0D, "trainer_id": 0x11121314,
+		"species": int(SB._data()["species_ids"]["PIKACHU"]), "contest_category": 2,
+		"mon_name": "SPARKY", "trainer_name": "MAY", "contest_rank": 3, "padding": 5}
+	sb1_saved["contest_winners"] = cws_fix
+	sb1_saved["external_event_data"] = {
+		"unknown1": [1, 2, 3, 4, 5, 6, 7], "unknown2": 0xAB,
+		"current_poke_coupons": 0x123456, "got_gold_poke_coupon_title_reward": 1,
+		"got_silver_poke_coupon_title_reward": 0, "got_bronze_poke_coupon_title_reward": 1,
+		"received_aget_to_celebi": 1, "unknown3": 0x9,
+		"total_earned_poke_coupons": 0x654321, "unknown4": [9, 8, 7, 6, 5],
+	}
+	sb1_saved["external_event_flags"] = {
+		"used_box_rs": 1, "box_rs_eggs_unlocked": 2, "byte0_padding": 0xA8,
+		"unknown_flags": [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19],
+	}
+	sb1_saved["enigma_berry"] = {
+		"berry_name": "ENIGMA", "firmness": 4, "size": 123, "max_yield": 6, "min_yield": 2,
+		"description1": 0x11223344, "description2": 0x55667788, "stage_duration": 24,
+		"spicy": 10, "dry": 20, "sweet": 30, "bitter": 40, "sour": 50, "smoothness": 60,
+		"padding": 0x77, "item_effect": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18],
+		"hold_effect": 5, "hold_effect_param": 6, "checksum": 0xDEADBEEF,
+	}
+	var mg_body: Array = []
+	for mgbi in range(10):
+		mg_body.append(("LINE%d" % mgbi) if mgbi < 2 else "")
+	var card_body: Array = []
+	for mcbi in range(4):
+		card_body.append(("CARD LINE %d" % mcbi) if mcbi < 2 else "")
+	var stamps_fix: Array = []
+	for msi in range(2):
+		var srow: Array = []
+		for msj in range(7):
+			srow.append(msi * 10 + msj + 1)
+		stamps_fix.append(srow)
+	var tids_fix: Array = []
+	for mti in range(2):
+		var trow: Array = []
+		for mtj in range(5):
+			trow.append(0x10000000 + mti * 100 + mtj)
+		tids_fix.append(trow)
+	sb1_saved["mystery_gift"] = {
+		"news_crc": 0x01020304,
+		"news": {"id": 77, "send_type": 1, "bg_type": 2, "title_text": "MYSTERY NEWS",
+			"body_text": mg_body},
+		"card_crc": 0x05060708,
+		"card": {"flag_id": 99, "icon_species": 25, "id_number": 0x090A0B0C,
+			"type": 2, "bg_type": 5, "send_type": 1, "max_stamps": 4,
+			"title_text": "CARD TITLE", "subtitle_text": "SUBTITLE",
+			"body_text": card_body, "footer_line1_text": "FOOT1",
+			"footer_line2_text": "FOOT2", "padding": 0x33},
+		"card_metadata_crc": 0x0D0E0F10,
+		"card_metadata": {"battles_won": 12, "battles_lost": 3, "num_trades": 4,
+			"icon_species": 25, "stamp_data": stamps_fix},
+		"questionnaire_words": [501, 502, 503, 504],
+		"news_metadata": {"news_type": 2, "sent_reward_counter": 5,
+			"reward_counter": 3, "berry": 17, "padding": 0x1234},
+		"trainer_ids": tids_fix,
+	}
+	sb1_saved["unused_3598"] = _pattern_b64(0x180, 41)
+	sb1_saved["ram_script"] = {"checksum": 0xCAFEBABE, "magic": 1, "map_group": 2,
+		"map_num": 3, "local_id": 4, "script": _pattern_b64(995, 43), "padding": 0x55}
+	sb1_saved["record_mixing_gift"] = {"checksum": 0x13572468, "unk0": 1, "quantity": 2,
+		"item_id": SB.resolve_item_id("ITEM_POTION"), "filler4": _pattern_b64(8, 47)}
+	sb1_saved["lilycove_lady"] = {"id": 3, "raw": _pattern_b64(0x3F, 51)}
+	var rts_fix: Array = []
+	for rti in range(10):
+		rts_fix.append({})
+	rts_fix[0] = {"text": "HELLO"}
+	rts_fix[3] = {"text": "WORLD"}
+	sb1_saved["registered_texts"] = rts_fix
+	sb1_saved["unused_3d5a"] = _pattern_b64(10, 55)
+	sb1_saved["walda_phrase"] = {"colors": [1, 2], "text": "WALDA", "icon_id": 9,
+		"pattern_id": 8, "pattern_unlocked": 1, "padding": 0x5A}
+	var bag_slots_fix: Dictionary = {}
+	var pocket_caps := {"items": 30, "key": 30, "balls": 16, "tmhm": 64, "berries": 46}
+	for pkey in pocket_caps.keys():
+		var arrp: Array = []
+		for bsi in range(int(pocket_caps[pkey])):
+			arrp.append({"item_id": 0, "quantity": 0})
+		bag_slots_fix[pkey] = arrp
+	(bag_slots_fix["items"] as Array)[0] = {"item_id": SB.resolve_item_id("ITEM_POTION"), "quantity": 7}
+	(bag_slots_fix["items"] as Array)[1] = {"item_id": 0, "quantity": 0x24A4}
+	(bag_slots_fix["key"] as Array)[2] = {"item_id": SB.resolve_item_id("ITEM_MACH_BIKE"), "quantity": 1}
+	sb1_saved["bag_slots"] = bag_slots_fix
+	var gsa_fix: Array = []
+	for gsi in range(64):
+		gsa_fix.append(0)
+	gsa_fix[0] = 2
+	gsa_fix[1] = 987
+	gsa_fix[50] = 0x10203040
+	sb1_saved["game_stats_all"] = gsa_fix
 	(doc["SaveBlock2"] as Dictionary)["gcn_link_flags"] = 0x0C0C0001
 	# 对象事件（16 槽）与对象事件模板（64 槽）逐字段构造 + 原版正常存档 specialSaveWarpFlags=0
 	var oe_src: Array = []
@@ -616,6 +780,66 @@ func _test_unmodeled_fields() -> void:
 		"PC 道具 50 槽：MASTER_BALL=1 / RARE_CANDY=4 明文数量（GetPCItemQuantity 不 XOR）")
 	_check(_u16(sav, _phys(slot, 1, 0x496)) == SB.resolve_item_id("ITEM_MACH_BIKE"),
 		"SaveBlock1.registeredItem=ITEM_MACH_BIKE")
+	# 新增其余区段原始落盘（mapView / 槽位数量密文 / gameStats / TV / 外部事件 / 邮件 / 山丘等）
+	var key_lo := key & 0xFFFF
+	_check(_u16(sav, _phys(slot, 1, 0x34 + 10 * 2)) == 73
+		and _u16(sav, _phys(slot, 1, 0x34 + 255 * 2)) == ((255 * 7 + 3) & 0xFFFF)
+		and _u16(sav, _phys(slot, 1, 0x9BC)) == 100 and _u16(sav, _phys(slot, 1, 0x9C8)) == 4321
+		and int(sav[_phys(slot, 1, 0x9CA)]) == 1 and int(sav[_phys(slot, 1, 0xA2D)]) == ((99 * 3 + 1) & 0xFF),
+		"mapView[256]@0x34 与 berryBlenderRecords/unused_9C2/rematch@0x9BC..0xA2D 落盘")
+	_check(int(sav[_phys(slot, 1, 0x27CC + 5 * 0x24)]) == 0x1A
+		and int(sav[_phys(slot, 1, 0x27CC + 5 * 0x24 + 1)]) == 0
+		and int(sav[_phys(slot, 1, 0x27CC + 5 * 0x24 + 2)]) == 33
+		and int(sav[_phys(slot, 1, 0x27CC + 5 * 0x24 + 35)]) == ((33 * 13 + 33) & 0xFF)
+		and int(sav[_phys(slot, 1, 0x2B50 + 2 * 4)]) == 3
+		and _u16(sav, _phys(slot, 1, 0x2B50 + 2 * 4 + 2)) == 567
+		and _u16(sav, _phys(slot, 1, 0x2B90)) == 25
+		and _u16(sav, _phys(slot, 1, 0x2B90 + 14)) == 231
+		and _u16(sav, _phys(slot, 1, 0x2B90 + 18)) == 7,
+		"TVShows[5]@0x2880 kind/active/data 与 PokeNews[2]/Outbreak 落盘")
+	_check(_u16(sav, _phys(slot, 1, 0x2BA4)) == 101
+		and int(sav[_phys(slot, 1, 0x2BA4 + 10)]) == 0xB5
+		and int(sav[_phys(slot, 1, 0x2BA4 + 11)]) == 0xAA
+		and _u16(sav, _phys(slot, 1, 0x2BB0)) == 1 and _u16(sav, _phys(slot, 1, 0x2BD4 + 10)) == 36
+		and _u16(sav, _phys(slot, 1, 0x2BE0 + 0x22)) == 10
+		and _u16(sav, _phys(slot, 1, 0x2BE0 + 0x22 + 0x1A)) == 0x5678
+		and _u16(sav, _phys(slot, 1, 0x2BE0 + 0x22 + 0x1E)) == int(SB._data()["species_ids"]["PIKACHU"]),
+		"GabbyAndTy 两个 bitfield 字节 / EasyChat 四组 / Mail[1] 逐字段落盘")
+	_check(int(sav[_phys(slot, 1, 0x2E25)]) == ((0 * 13 + 21) & 0xFF)
+		and int(sav[_phys(slot, 1, 0x2E28)]) == 7
+		and int(sav[_phys(slot, 1, 0x2E29)]) == 23
+		and _u16(sav, _phys(slot, 1, 0x2E68 + 8)) == (55 | (77 << 7) | (1 << 14))
+		and _u32(sav, _phys(slot, 1, 0x2E90)) == 0x0A0B0C0D
+		and _u32(sav, _phys(slot, 1, 0x2E90 + 4)) == 0x11121314,
+		"trendySayings/padding_2E25/OldMan/DewfordTrend[1]/ContestWinner[0] 落盘")
+	_check(int(sav[_phys(slot, 1, 0x31C7)]) == (1 | (2 << 1) | 0xA8)
+		and int(sav[_phys(slot, 1, 0x31C8)]) == 2
+		and _u32(sav, _phys(slot, 1, 0x31B3 + 7)) == (0xAB | (0x123456 << 8))
+		and _u32(sav, _phys(slot, 1, 0x31F8 + 48)) == 0xDEADBEEF
+		and _u32(sav, _phys(slot, 1, 0x322C)) == 0x01020304
+		and _u16(sav, _phys(slot, 1, 0x322C + 0x1C4)) == 99
+		and _u32(sav, _phys(slot, 1, 0x322C + 0x310)) == 0x0D0E0F10
+		and _u32(sav, _phys(slot, 1, 0x322C + 0x344)) == 0x10000000,
+		"ExternalEventData/Flags（byte0=0xAB 掩码）/EnigmaBerry/MysteryGift 头与卡落盘")
+	_check(int(sav[_phys(slot, 1, 0x3598)]) == 41
+		and _u32(sav, _phys(slot, 1, 0x3728)) == 0xCAFEBABE
+		and _u32(sav, _phys(slot, 1, 0x3B14)) == 0x13572468
+		and int(sav[_phys(slot, 1, 0x3B58)]) == 3
+		and int(sav[_phys(slot, 1, 0x3D5A)]) == 55
+		and _u16(sav, _phys(slot, 1, 0x3D70)) == 1 and _u16(sav, _phys(slot, 1, 0x3D72)) == 2
+		and int(sav[_phys(slot, 1, 0x3D84)]) == 9,
+		"unused_3598/RamScript/RecordMixingGift/LilycoveLady/unused_3D5A/WaldaPhrase 落盘")
+	_check(_u32(sav, _phys(slot, 1, 0x159C)) == (2 ^ key)
+		and _u32(sav, _phys(slot, 1, 0x159C + 4)) == (987 ^ key)
+		and _u32(sav, _phys(slot, 1, 0x159C + 50 * 4)) == (0x10203040 ^ key)
+		and _u16(sav, _phys(slot, 1, 0x560 + 2)) == (7 ^ key_lo)
+		and _u16(sav, _phys(slot, 1, 0x560 + 6)) == (0x24A4 ^ key_lo)
+		and _u16(sav, _phys(slot, 1, 0x5D8 + 2 * 4)) == SB.resolve_item_id("ITEM_MACH_BIKE")
+		and _u16(sav, _phys(slot, 1, 0x5D8 + 2 * 4 + 2)) == (1 ^ key_lo),
+		"gameStats 全 64 项 XOR 加密（idx0=2/idx1=987/idx50）与 bag_slots 含空槽残留密文 0xA117")
+	_check(int(sav[_phys(slot, 1, 0x3724)]) == (1011 & 0xFF)
+		and int(sav[_phys(slot, 1, 0x3D6D)]) == 9 and _u16(sav, _phys(slot, 1, 0x3D6E)) == 0x1234,
+		"TrainerHillTimes[3]=1011 与 TrainerHill.unused/flags 落盘")
 	# 树果地（站点编号：ROUTE_102_ORAN=2、ROUTE_102_PECHA=1）
 	var oran_idx := int((SB._data()["berry_trees"] as Dictionary)["BERRY_TREE_ROUTE_102_ORAN"])
 	var pecha_idx := int((SB._data()["berry_trees"] as Dictionary)["BERRY_TREE_ROUTE_102_PECHA"])
@@ -848,6 +1072,16 @@ func _test_unmodeled_fields() -> void:
 			special_same = false
 			break
 	_check(special_same, "导入文档重导出：扇区 30/31（哨兵+全部字段+校验）逐字节一致")
+	var sb1_same := true
+	var sb1_diff_at := -1
+	for sbi in range(0x3D88):
+		if int(sav[_phys(slot, 1, sbi)]) != int(resav[_phys(slot, 1, sbi)]):
+			sb1_same = false
+			sb1_diff_at = sbi
+			break
+	if not sb1_same:
+		print("  SaveBlock1 首个差异偏移=0x%X 原=%d 新=%d" % [sb1_diff_at, int(sav[_phys(slot, 1, sb1_diff_at)]), int(resav[_phys(slot, 1, sb1_diff_at)])])
+	_check(sb1_same, "导入文档重导出：SaveBlock1 0x3D88 全字节一致（逐字段解码再由文档重编码）")
 	_check(int(iopts.get("raw", 0)) == 0x0F22 and int(iopts.get("text_speed", -1)) == 2
 		and int(iopts.get("window_frame", -1)) == 4 and int(iopts.get("sound", -1)) == 1
 		and int(iopts.get("battle_style", -1)) == 1 and int(iopts.get("battle_scene_off", -1)) == 1
@@ -933,6 +1167,78 @@ func _test_unmodeled_fields() -> void:
 		and int((((isb1.get("object_event_templates", []) as Array)[63]) as Dictionary).get("padding3", 0)) == 0xBEEF
 		and not bool(((isb2.get("special_save_warp_flags", {}) as Dictionary).get("continue_game_warp", true))),
 		"导入还原注册道具/联机记录/缎带/巡回者/训练家名册/山丘 + 对象事件/模板逐字段 + sf continue=false")
+	# 新增区段解码还原
+	var i_tvs: Array = isb1.get("tv_shows", []) as Array
+	var i_tv5: Dictionary = i_tvs[5] as Dictionary if i_tvs.size() == 25 else {}
+	_check((isb1.get("map_view", []) as Array).size() == 256
+		and int((isb1.get("map_view", []) as Array)[10]) == 73
+		and int((isb1.get("trainer_rematch_step_counter", -1))) == 4321
+		and int((isb1.get("trainer_rematches", []) as Array)[99]) == ((99 * 3 + 1) & 0xFF)
+		and i_tvs.size() == 25 and int(i_tv5.get("kind", -1)) == 0x1A
+		and str(i_tv5.get("data", "")) == _pattern_b64(34, 33)
+		and int(((isb1.get("poke_news", []) as Array)[2] as Dictionary).get("day_countdown", -1)) == 567
+		and int((isb1.get("outbreak", {}) as Dictionary).get("pokemon_probability", -1)) == 60
+		and ((isb1.get("outbreak", {}) as Dictionary).get("pokemon_moves", []) as Array) == [84, 85, 98, 231],
+		"导入还原 mapView[256]/rematch/TVShows[5] raw data/PokeNews[2]/Outbreak")
+	var i_gb: Dictionary = isb1.get("gabby_and_ty", {}) as Dictionary
+	var i_mail: Dictionary = (isb1.get("mail", []) as Array)[1] as Dictionary
+	var i_dt: Dictionary = (isb1.get("dewford_trends", []) as Array)[1] as Dictionary
+	var i_cw: Dictionary = (isb1.get("contest_winners", []) as Array)[0] as Dictionary
+	_check(int(i_gb.get("val_a_5", -1)) == 5 and int(i_gb.get("val_b_4", -1)) == 0xA
+		and (isb1.get("easy_chat_battle_lost", []) as Array) == [31, 32, 33, 34, 35, 36]
+		and str(i_mail.get("player_name", "")) == "MAY"
+		and int(i_mail.get("trainer_id", -1)) == 0x12345678
+		and int(i_mail.get("item_id", -1)) == SB.resolve_item_id("ITEM_POTION")
+		and int(i_dt.get("trendiness", -1)) == 55 and int(i_dt.get("max_trendiness", -1)) == 77
+		and str(i_cw.get("mon_name", "")) == "SPARKY" and str(i_cw.get("trainer_name", "")) == "MAY"
+		and int(i_cw.get("contest_rank", -1)) == 3,
+		"导入还原 GabbyAndTy/EasyChat/Mail[1]/DewfordTrend[1]/ContestWinner[0]")
+	var i_eed: Dictionary = isb1.get("external_event_data", {}) as Dictionary
+	var i_eef: Dictionary = isb1.get("external_event_flags", {}) as Dictionary
+	var i_eb: Dictionary = isb1.get("enigma_berry", {}) as Dictionary
+	var i_mg: Dictionary = isb1.get("mystery_gift", {}) as Dictionary
+	_check(int(i_eed.get("current_poke_coupons", -1)) == 0x123456
+		and int(i_eed.get("total_earned_poke_coupons", -1)) == 0x654321
+		and int(i_eef.get("used_box_rs", -1)) == 1 and int(i_eef.get("box_rs_eggs_unlocked", -1)) == 2
+		and int(i_eef.get("byte0_padding", -1)) == 0xA8
+		and str(i_eb.get("berry_name", "")) == "ENIGMA" and int(i_eb.get("checksum", -1)) == 0xDEADBEEF
+		and (i_eb.get("item_effect", []) as Array).size() == 18
+		and int(i_mg.get("news_crc", -1)) == 0x01020304
+		and str(((i_mg.get("news", {}) as Dictionary).get("title_text", ""))) == "MYSTERY NEWS"
+		and str(((i_mg.get("card", {}) as Dictionary).get("footer_line2_text", ""))) == "FOOT2"
+		and (i_mg.get("questionnaire_words", []) as Array) == [501, 502, 503, 504]
+		and int(((i_mg.get("news_metadata", {}) as Dictionary).get("reward_counter", -1))) == 3
+		and int(((i_mg.get("trainer_ids", []) as Array)[1] as Array)[4]) == 0x10000068,
+		"导入还原 ExternalEventData/Flags/EnigmaBerry/MysteryGift 嵌套字段")
+	_check(str(isb1.get("unused_3598", "")) == _pattern_b64(0x180, 41)
+		and int((isb1.get("ram_script", {}) as Dictionary).get("checksum", -1)) == 0xCAFEBABE
+		and str((isb1.get("ram_script", {}) as Dictionary).get("script", "")) == _pattern_b64(995, 43)
+		and int((isb1.get("record_mixing_gift", {}) as Dictionary).get("checksum", -1)) == 0x13572468
+		and str((isb1.get("lilycove_lady", {}) as Dictionary).get("raw", "")) == _pattern_b64(0x3F, 51)
+		and str(((isb1.get("registered_texts", []) as Array)[0] as Dictionary).get("text", "")) == "HELLO"
+		and str(((isb1.get("registered_texts", []) as Array)[3] as Dictionary).get("text", "")) == "WORLD"
+		and str(isb1.get("unused_3d5a", "")) == _pattern_b64(10, 55)
+		and str((isb1.get("walda_phrase", {}) as Dictionary).get("text", "")) == "WALDA"
+		and int((isb1.get("walda_phrase", {}) as Dictionary).get("pattern_id", -1)) == 8,
+		"导入还原 unused_3598/RamScript/RecordMixingGift/LilycoveLady/RegisteredTexts/Walda")
+	var i_gsa: Array = isb1.get("game_stats_all", []) as Array
+	var i_bags: Dictionary = isb1.get("bag_slots", {}) as Dictionary
+	var i_bag_items: Array = i_bags.get("items", []) as Array
+	_check(i_gsa.size() == 64 and int(i_gsa[0]) == 2 and int(i_gsa[1]) == 987
+		and int(i_gsa[50]) == 0x10203040
+		and i_bags.size() == 5 and i_bag_items.size() == 30
+		and int((i_bag_items[0] as Dictionary).get("item_id", 0)) == SB.resolve_item_id("ITEM_POTION")
+		and int((i_bag_items[0] as Dictionary).get("quantity", -1)) == 7
+		and int((i_bag_items[1] as Dictionary).get("item_id", -1)) == 0
+		and int((i_bag_items[1] as Dictionary).get("quantity", -1)) == 0x24A4
+		and int((isb1.get("trainer_hill", {}) as Dictionary).get("unused", -1)) == 9
+		and int((isb1.get("trainer_hill", {}) as Dictionary).get("flags", -1)) == 0x1234
+		and int((isb1.get("trainer_hill_times", []) as Array)[3]) == 1011,
+		"导入还原 game_stats_all[64]/bag_slots（含空槽残留 0x24A4）/TrainerHill 4 模式与 flags")
+	var empty_nick_buf: Array = SB.encode_box_mon({"species": "TORCHIC", "nickname": ""})
+	var empty_nick_dec: Dictionary = SB.decode_box_mon(empty_nick_buf, 0)
+	_check(str(empty_nick_dec.get("nickname", "x")) == "",
+		"空昵称宝可梦保留空昵称（不再回退物种名）")
 	# 回填 overworld VM 状态
 	ow.call("_apply_save_document", idoc, 1, JSON_PATH, false)
 	_check((vm.get("pc_items") as Dictionary).size() == 2
@@ -960,6 +1266,20 @@ func _test_unmodeled_fields() -> void:
 		and int(((pl_sb1.get("object_event_templates") as Array)[0] as Dictionary).get("script", 0)) == 0x0820564C
 		and ((pl_sb2.get("special_save_warp_flags", {}) as Dictionary).get("continue_game_warp", true) == false),
 		"_save_build_payload 同图保存保留逐字段对象事件/模板与 continue_game_warp=false")
+	_check((ow.get("_sav_sb1_extras") as Dictionary).has("bag_slots")
+		and ((ow.get("_sav_sb1_extras") as Dictionary).get("map_view", []) as Array).size() == 256
+		and ((ow.get("_sav_sb1_extras") as Dictionary).get("tv_shows", []) as Array).size() == 25
+		and ((ow.get("_sav_sb1_extras") as Dictionary).get("game_stats_all", []) as Array).size() == 64,
+		"_apply_save_document 记录其余 SaveBlock1 区段（bag_slots/map_view/tv_shows/game_stats_all）")
+	_check(pl_sb1.get("bag_slots") is Dictionary
+		and ((pl_sb1.get("bag_slots") as Dictionary).get("items", []) as Array).size() == 30
+		and int((((pl_sb1.get("bag_slots") as Dictionary).get("items", []) as Array)[1] as Dictionary).get("quantity", -1)) == 0x24A4
+		and int((pl_sb1.get("map_view", []) as Array)[10]) == 73
+		and ((pl_sb1.get("tv_shows", []) as Array)[5] as Dictionary).get("kind", -1) == 0x1A
+		and int((pl_sb1.get("game_stats_all", []) as Array)[0]) == 2
+		and str(((pl_sb1.get("registered_texts", []) as Array)[0] as Dictionary).get("text", "")) == "HELLO"
+		and int((pl_sb1.get("walda_phrase", {}) as Dictionary).get("pattern_id", -1)) == 8,
+		"_save_build_payload 保留其余 SaveBlock1 区段并透传")
 	_check(pl.get("TrainerHillChallenge") is Dictionary and pl.get("RecordedBattle") is Dictionary
 		and int((pl.get("TrainerHillChallenge") as Dictionary).get("num_trainers", 0)) == 3
 		and (pl.get("RecordedBattle") as Dictionary).get("rng_seed", 0) == 0xDEADBEEF,
