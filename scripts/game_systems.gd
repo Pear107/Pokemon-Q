@@ -1025,12 +1025,54 @@ static func contest_ribbon_key(category: String, rank: int) -> String:
 
 ## 运行一场华丽大赛。mon 为参赛宝可梦（就地写入缎带/记录）。
 ## contest_moves: data/contest.json 的 moves 字典；player_moves: 5 回合玩家所选招式 key（可空=自动最优）。
-static func contest_run(gs: Dictionary, mon: Dictionary, category: String, rank: int, rng: RandomNumberGenerator, contest_moves: Dictionary, player_moves: Array = []) -> Dictionary:
+## 预生成 5 回合 × npc_count 名对手的原始表演分（与 contest_run 内部公式一致），
+## 供华丽大赛交互界面逐回合显示，再把同一份数据交回 contest_run 结算，保证显示=结算。
+static func contest_prepare_npc_rounds(rank: int, rng: RandomNumberGenerator, npc_count: int = 3) -> Array:
+    rank = clampi(rank, 0, 3)
+    var base := 1 + rank * 3
+    var out: Array = []
+    for _round_i in range(5):
+        var row: Array = []
+        for i in range(npc_count):
+            var sc_i := rng.randi_range(1, base + 2)
+            if (i + 1) <= rank + 1:
+                sc_i += 1
+            row.append(sc_i)
+        out.append(row)
+    return out
+
+
+## 单回合计分：玩家招式 appeal（同类别 +1）+ 条件加成；jam 降低当前最高分对手。
+static func contest_round_scores(move_key: String, npc_scores: Array, condition_bonus: int, cat_upper: String, contest_moves: Dictionary) -> Array:
+    var pm: Dictionary = contest_moves.get(str(move_key), {}) as Dictionary
+    var appeal := int(pm.get("appeal", 3))
+    if str(pm.get("category", "")) == cat_upper:
+        appeal += 1
+    var round_scores: Array = [maxi(0, appeal) + condition_bonus]
+    for v in npc_scores:
+        round_scores.append(int(v))
+    var jam_v := int(pm.get("jam", 0))
+    if jam_v > 0 and round_scores.size() > 1:
+        var hi := 1
+        for i in range(2, round_scores.size()):
+            if int(round_scores[i]) > int(round_scores[hi]):
+                hi = i
+        round_scores[hi] = maxi(0, int(round_scores[hi]) - mini(jam_v, 3))
+    return round_scores
+
+
+## 华丽大赛结算（原版 contest.c：玩家 + 3 名对手共 4 位参赛者，5 回合表演）。
+## 新增可选参数：npc_rounds（contest_prepare_npc_rounds 的结果）、player_gender、
+## contestants（参赛者列表，0 号为玩家，记录性别/形象）。结果按原版
+## CreateContestMonFromParty：playerGender == MALE → LINK_BRENDAN，否则 LINK_MAY。
+static func contest_run(gs: Dictionary, mon: Dictionary, category: String, rank: int, rng: RandomNumberGenerator, contest_moves: Dictionary, player_moves: Array = [], npc_rounds: Array = [], player_gender: String = "", contestants: Array = []) -> Dictionary:
     var cat := category.to_lower()
     if not CONTEST_CATS.has(cat):
         cat = "cool"
     rank = clampi(rank, 0, 3)
     var cat_upper := cat.to_upper()
+    var pg := "FEMALE" if str(player_gender).to_upper() == "FEMALE" else "MALE"
+    var trainer_gfx := "LINK_MAY" if pg == "FEMALE" else "LINK_BRENDAN"
     var mon_moves: Array = []
     if mon.get("moves", []) is Array:
         for mv in (mon.get("moves", []) as Array):
@@ -1063,38 +1105,23 @@ static func contest_run(gs: Dictionary, mon: Dictionary, category: String, rank:
             mk2 = best
         picks.append(mk2)
     var condition_bonus := int(int(mon.get("contest_" + cat, 0)) / 20)
-    # 选手：0 = 玩家，1..4 = NPC
-    var scores: Array = [0, 0, 0, 0, 0]
+    # 4 位参赛者：0 = 玩家，1..3 = 对手（原版 CONTESTANT_COUNT = 4）
+    var use_prepared := npc_rounds is Array and (npc_rounds as Array).size() >= 5
+    var generated := [] if use_prepared else contest_prepare_npc_rounds(rank, rng, 3)
+    var scores: Array = [0, 0, 0, 0]
     var rounds: Array = []
     for round_i in range(5):
-        var round_scores: Array = [0, 0, 0, 0, 0]
-        # 玩家表演
-        var pm: Dictionary = contest_moves.get(str(picks[round_i]), {}) as Dictionary
-        var appeal := int(pm.get("appeal", 3))
-        if str(pm.get("category", "")) == cat_upper:
-            appeal += 1
-        var p_score := maxi(0, appeal) + condition_bonus
-        round_scores[0] = p_score
-        # NPC 表演：实力随 rank 增强（每回合 1..(4+rank*3)）
-        for i in range(1, 5):
-            var base := 1 + rank * 3
-            var sc_i := rng.randi_range(1, base + 2)
-            if i <= rank + 1:
-                sc_i += 1
-            round_scores[i] = sc_i
-        # jam：玩家招式的 jam 值降低当前最高分 NPC 的分数
-        var jam_v := int(pm.get("jam", 0))
-        if jam_v > 0:
-            var hi := 1
-            for i in range(2, 5):
-                if int(round_scores[i]) > int(round_scores[hi]):
-                    hi = i
-            round_scores[hi] = maxi(0, int(round_scores[hi]) - mini(jam_v, 3))
-        for i in range(5):
+        var npc_raw: Array = []
+        if use_prepared and (npc_rounds[round_i] as Array).size() >= 3:
+            npc_raw = npc_rounds[round_i] as Array
+        else:
+            npc_raw = generated[round_i] as Array
+        var round_scores := contest_round_scores(str(picks[round_i]), npc_raw, condition_bonus, cat_upper, contest_moves)
+        for i in range(4):
             scores[i] = int(scores[i]) + int(round_scores[i])
         rounds.append({"move": str(picks[round_i]), "scores": round_scores.duplicate()})
     var best_i := 0
-    for i in range(1, 5):
+    for i in range(1, 4):
         if int(scores[i]) > int(scores[best_i]):
             best_i = i
     var won := best_i == 0
@@ -1131,7 +1158,10 @@ static func contest_run(gs: Dictionary, mon: Dictionary, category: String, rank:
         "scores": scores.duplicate(), "rounds": rounds, "ribbon": ribbon,
         "ribbon_key": ribbon if ribbon != "" else contest_ribbon_key(cat, rank),
         "condition_bonus": condition_bonus, "artist_ribbon": artist_ribbon,
+        "player_gender": pg, "trainer_gfx": trainer_gfx,
     }
+    if contestants is Array and not (contestants as Array).is_empty():
+        result["contestants"] = (contestants as Array).duplicate(true)
     gs["last_contest"] = result.duplicate(true)
     return result
 

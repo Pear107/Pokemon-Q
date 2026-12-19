@@ -13,6 +13,9 @@ signal closed
 
 const ScriptVM = preload("res://scripts/script_vm.gd")
 const PokenavUIScript = preload("res://scripts/pokenav_ui.gd")
+const ContestUIScript = preload("res://scripts/contest_ui.gd")
+const EasyChatUIScript = preload("res://scripts/easy_chat_ui.gd")
+const UnionRoomUIScript = preload("res://scripts/union_room_ui.gd")
 const GameSystemsScript = preload("res://scripts/game_systems.gd")
 const BattleCalcScript = preload("res://scripts/battle_calc.gd")
 const SaveBinaryScript = preload("res://scripts/save_binary.gd")
@@ -208,6 +211,9 @@ var _auto_step_dir: int = 0
 
 # ---- 训练家卡（TRAINER CARD / 玩家信息界面）----
 var _pv_ui = null
+var _contest_ui = null
+var _echat_ui = null
+var _uroom_ui = null
 var _tc_open: bool = false
 var _tc_on_back: bool = false
 var _tc_flip_phase: int = 0            # 0 静止 / 1 下翻压缩(0→77) / 2 中点换面 / 3 上翻展开(77→0)
@@ -325,6 +331,12 @@ func _ready() -> void:
     _load_font()
     _pv_ui = PokenavUIScript.new()
     _pv_ui.setup(self)
+    _contest_ui = ContestUIScript.new()
+    _contest_ui.setup(self)
+    _echat_ui = EasyChatUIScript.new()
+    _echat_ui.setup(self)
+    _uroom_ui = UnionRoomUIScript.new()
+    _uroom_ui.setup(self)
     _vm = ScriptVM.new()
     _vm.player_gender = player_gender
     _vm.sync_rival_name()
@@ -4184,6 +4196,15 @@ func _tick() -> void:
     if _pv_ui != null and _pv_ui.is_open():
         _pv_ui.tick()
         return
+    if _contest_ui != null and _contest_ui.is_open():
+        _contest_ui.tick()
+        return
+    if _echat_ui != null and _echat_ui.is_open():
+        _echat_ui.tick()
+        return
+    if _uroom_ui != null and _uroom_ui.is_open():
+        _uroom_ui.tick()
+        return
     if _fade_mode != "none":
         _process_warp()
         _update_input()
@@ -4292,6 +4313,18 @@ func _unhandled_input(event: InputEvent) -> void:
             _pv_ui.handle_key(k.keycode)
             accept_event()
             return
+        if _contest_ui != null and _contest_ui.is_open():
+            _contest_ui.handle_key(k.keycode)
+            accept_event()
+            return
+        if _echat_ui != null and _echat_ui.is_open():
+            _echat_ui.handle_key(k.keycode)
+            accept_event()
+            return
+        if _uroom_ui != null and _uroom_ui.is_open():
+            _uroom_ui.handle_key(k.keycode)
+            accept_event()
+            return
         match k.keycode:
             KEY_Z, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
                 press_action()
@@ -4304,6 +4337,15 @@ func _unhandled_input(event: InputEvent) -> void:
                 accept_event()
             KEY_N:
                 _open_pokenav()
+                accept_event()
+            KEY_K:
+                open_contest_ui()
+                accept_event()
+            KEY_E:
+                open_easy_chat()
+                accept_event()
+            KEY_U:
+                open_union_room()
                 accept_event()
             KEY_UP:
                 if _choice_active:
@@ -4611,6 +4653,18 @@ func _draw() -> void:
     if _pv_ui != null and _pv_ui.is_open():
         draw_rect(Rect2(0, 0, VIEW_W, VIEW_H), Color(0, 0, 0, 1))
         _pv_ui.draw()
+        return
+    if _contest_ui != null and _contest_ui.is_open():
+        draw_rect(Rect2(0, 0, VIEW_W, VIEW_H), Color(0, 0, 0, 1))
+        _contest_ui.draw()
+        return
+    if _echat_ui != null and _echat_ui.is_open():
+        draw_rect(Rect2(0, 0, VIEW_W, VIEW_H), Color(0, 0, 0, 1))
+        _echat_ui.draw()
+        return
+    if _uroom_ui != null and _uroom_ui.is_open():
+        draw_rect(Rect2(0, 0, VIEW_W, VIEW_H), Color(0, 0, 0, 1))
+        _uroom_ui.draw()
         return
     if _cur_data.is_empty():
         return
@@ -7680,6 +7734,147 @@ func pokenav_handle_key(keycode: int) -> void:
         queue_redraw()
 
 
+# ---------------------------------------------------------------------------
+# 美化界面（华丽大赛 / Easy Chat / Union Room）：统一互斥检查与打开/关闭/状态接口
+# 按键：K = 华丽大赛、E = Easy Chat、U = Union Room
+# ---------------------------------------------------------------------------
+func _overlay_ui_available() -> bool:
+    if _tc_open or _pdx_open:
+        return false
+    if _pv_ui != null and _pv_ui.is_open():
+        return false
+    if _contest_ui != null and _contest_ui.is_open():
+        return false
+    if _echat_ui != null and _echat_ui.is_open():
+        return false
+    if _uroom_ui != null and _uroom_ui.is_open():
+        return false
+    if _dialog_open or _script_active or _fade_mode == "out":
+        return false
+    if not _rock_smash.is_empty() and bool(_rock_smash.get("active", false)):
+        return false
+    if not _jump.is_empty() and bool(_jump.get("active", false)):
+        return false
+    return true
+
+func open_contest_ui() -> bool:
+    if _contest_ui == null or _contest_ui.is_open():
+        return false
+    if not _overlay_ui_available():
+        return false
+    _held_dir = 0
+    var ok: bool = _contest_ui.open()
+    queue_redraw()
+    return ok
+
+func _open_contest_ui() -> bool:
+    return open_contest_ui()
+
+func close_contest_ui() -> bool:
+    if _contest_ui == null or not _contest_ui.is_open():
+        return false
+    _contest_ui.close()
+    queue_redraw()
+    return true
+
+func is_contest_ui_open() -> bool:
+    return _contest_ui != null and _contest_ui.is_open()
+
+func set_contest_ui_state(d: Dictionary) -> void:
+    if _contest_ui == null:
+        return
+    _contest_ui.set_state(d)
+    queue_redraw()
+
+func get_contest_ui_state() -> Dictionary:
+    if _contest_ui == null:
+        return {}
+    return _contest_ui.get_state()
+
+func contest_ui_handle_key(keycode: int) -> void:
+    if _contest_ui != null and _contest_ui.is_open():
+        _contest_ui.handle_key(keycode)
+        queue_redraw()
+
+func open_easy_chat() -> bool:
+    if _echat_ui == null or _echat_ui.is_open():
+        return false
+    if not _overlay_ui_available():
+        return false
+    _held_dir = 0
+    var ok: bool = _echat_ui.open()
+    queue_redraw()
+    return ok
+
+func _open_easy_chat() -> bool:
+    return open_easy_chat()
+
+func close_easy_chat() -> bool:
+    if _echat_ui == null or not _echat_ui.is_open():
+        return false
+    _echat_ui.close()
+    queue_redraw()
+    return true
+
+func is_easy_chat_open() -> bool:
+    return _echat_ui != null and _echat_ui.is_open()
+
+func set_easy_chat_state(d: Dictionary) -> void:
+    if _echat_ui == null:
+        return
+    _echat_ui.set_state(d)
+    queue_redraw()
+
+func get_easy_chat_state() -> Dictionary:
+    if _echat_ui == null:
+        return {}
+    return _echat_ui.get_state()
+
+func easy_chat_handle_key(keycode: int) -> void:
+    if _echat_ui != null and _echat_ui.is_open():
+        _echat_ui.handle_key(keycode)
+        queue_redraw()
+
+func open_union_room() -> bool:
+    if _uroom_ui == null or _uroom_ui.is_open():
+        return false
+    if not _overlay_ui_available():
+        return false
+    _held_dir = 0
+    var ok: bool = _uroom_ui.open()
+    queue_redraw()
+    return ok
+
+func _open_union_room() -> bool:
+    return open_union_room()
+
+func close_union_room() -> bool:
+    if _uroom_ui == null or not _uroom_ui.is_open():
+        return false
+    _uroom_ui.close()
+    queue_redraw()
+    return true
+
+func is_union_room_open() -> bool:
+    return _uroom_ui != null and _uroom_ui.is_open()
+
+func set_union_room_state(d: Dictionary) -> void:
+    if _uroom_ui == null:
+        return
+    _uroom_ui.set_state(d)
+    queue_redraw()
+
+func get_union_room_state() -> Dictionary:
+    if _uroom_ui == null:
+        return {}
+    return _uroom_ui.get_state()
+
+func union_room_handle_key(keycode: int) -> void:
+    if _uroom_ui != null and _uroom_ui.is_open():
+        _uroom_ui.handle_key(keycode)
+        queue_redraw()
+
+
 # ===========================================================================
 # 绿宝石系统层接入（PC / 箱子 / 时钟 / 树果 / 孵蛋 / 方块 / 选美 / 闪光 /
 # 交换 / 混合存档 / Safari Zone / 船班与小岛 / 密语 / 开拓区 / 帐篷 / 解密小屋 / 存档）
@@ -8423,10 +8618,10 @@ func system_feed_pokeblock(party_slot: int, pb_index: int = 0) -> Dictionary:
     return res
 
 
-func system_contest(party_slot: int, category: String, rank: int, moves: Array = []) -> Dictionary:
+func system_contest(party_slot: int, category: String, rank: int, moves: Array = [], npc_rounds: Array = [], contestants: Array = []) -> Dictionary:
     if party_slot < 0 or party_slot >= player_party.size():
         return {"ok": false, "error": "party"}
-    var res := GameSystemsScript.contest_run(_gs, player_party[party_slot] as Dictionary, category, rank, _gs_rng, _gs_contest, moves)
+    var res := GameSystemsScript.contest_run(_gs, player_party[party_slot] as Dictionary, category, rank, _gs_rng, _gs_contest, moves, npc_rounds, player_gender, contestants)
     if bool(res.get("ok", false)):
         res["slot"] = party_slot
         var lc: Dictionary = _gs.get("last_contest", {}) as Dictionary

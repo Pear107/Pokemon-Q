@@ -1,0 +1,11084 @@
+{
+ "source": "pret/pokeemerald src/data/easy_chat/*.h + src/easy_chat.c + src/strings.c",
+ "mask_bits": 9,
+ "phrase_length": 6,
+ "profile_length": 4,
+ "groups": [
+  {
+   "id": 0,
+   "symbol": "POKEMON",
+   "name": "POKEMON",
+   "words": [
+    {
+     "id": 63,
+     "index": 63,
+     "text": "ABRA",
+     "enabled": true
+    },
+    {
+     "id": 376,
+     "index": 376,
+     "text": "ABSOL",
+     "enabled": true
+    },
+    {
+     "id": 384,
+     "index": 384,
+     "text": "AGGRON",
+     "enabled": true
+    },
+    {
+     "id": 65,
+     "index": 65,
+     "text": "ALAKAZAM",
+     "enabled": true
+    },
+    {
+     "id": 359,
+     "index": 359,
+     "text": "ALTARIA",
+     "enabled": true
+    },
+    {
+     "id": 390,
+     "index": 390,
+     "text": "ANORITH",
+     "enabled": true
+    },
+    {
+     "id": 391,
+     "index": 391,
+     "text": "ARMALDO",
+     "enabled": true
+    },
+    {
+     "id": 382,
+     "index": 382,
+     "text": "ARON",
+     "enabled": true
+    },
+    {
+     "id": 184,
+     "index": 184,
+     "text": "AZUMARILL",
+     "enabled": true
+    },
+    {
+     "id": 350,
+     "index": 350,
+     "text": "AZURILL",
+     "enabled": true
+    },
+    {
+     "id": 395,
+     "index": 395,
+     "text": "BAGON",
+     "enabled": true
+    },
+    {
+     "id": 318,
+     "index": 318,
+     "text": "BALTOY",
+     "enabled": true
+    },
+    {
+     "id": 378,
+     "index": 378,
+     "text": "BANETTE",
+     "enabled": true
+    },
+    {
+     "id": 323,
+     "index": 323,
+     "text": "BARBOACH",
+     "enabled": true
+    },
+    {
+     "id": 292,
+     "index": 292,
+     "text": "BEAUTIFLY",
+     "enabled": true
+    },
+    {
+     "id": 398,
+     "index": 398,
+     "text": "BELDUM",
+     "enabled": true
+    },
+    {
+     "id": 182,
+     "index": 182,
+     "text": "BELLOSSOM",
+     "enabled": true
+    },
+    {
+     "id": 282,
+     "index": 282,
+     "text": "BLAZIKEN",
+     "enabled": true
+    },
+    {
+     "id": 307,
+     "index": 307,
+     "text": "BRELOOM",
+     "enabled": true
+    },
+    {
+     "id": 344,
+     "index": 344,
+     "text": "CACNEA",
+     "enabled": true
+    },
+    {
+     "id": 345,
+     "index": 345,
+     "text": "CACTURNE",
+     "enabled": true
+    },
+    {
+     "id": 340,
+     "index": 340,
+     "text": "CAMERUPT",
+     "enabled": true
+    },
+    {
+     "id": 330,
+     "index": 330,
+     "text": "CARVANHA",
+     "enabled": true
+    },
+    {
+     "id": 293,
+     "index": 293,
+     "text": "CASCOON",
+     "enabled": true
+    },
+    {
+     "id": 385,
+     "index": 385,
+     "text": "CASTFORM",
+     "enabled": true
+    },
+    {
+     "id": 411,
+     "index": 411,
+     "text": "CHIMECHO",
+     "enabled": true
+    },
+    {
+     "id": 170,
+     "index": 170,
+     "text": "CHINCHOU",
+     "enabled": true
+    },
+    {
+     "id": 373,
+     "index": 373,
+     "text": "CLAMPERL",
+     "enabled": true
+    },
+    {
+     "id": 319,
+     "index": 319,
+     "text": "CLAYDOL",
+     "enabled": true
+    },
+    {
+     "id": 281,
+     "index": 281,
+     "text": "COMBUSKEN",
+     "enabled": true
+    },
+    {
+     "id": 326,
+     "index": 326,
+     "text": "CORPHISH",
+     "enabled": true
+    },
+    {
+     "id": 222,
+     "index": 222,
+     "text": "CORSOLA",
+     "enabled": true
+    },
+    {
+     "id": 389,
+     "index": 389,
+     "text": "CRADILY",
+     "enabled": true
+    },
+    {
+     "id": 327,
+     "index": 327,
+     "text": "CRAWDAUNT",
+     "enabled": true
+    },
+    {
+     "id": 169,
+     "index": 169,
+     "text": "CROBAT",
+     "enabled": true
+    },
+    {
+     "id": 316,
+     "index": 316,
+     "text": "DELCATTY",
+     "enabled": true
+    },
+    {
+     "id": 410,
+     "index": 410,
+     "text": "DEOXYS",
+     "enabled": true
+    },
+    {
+     "id": 85,
+     "index": 85,
+     "text": "DODRIO",
+     "enabled": true
+    },
+    {
+     "id": 84,
+     "index": 84,
+     "text": "DODUO",
+     "enabled": true
+    },
+    {
+     "id": 232,
+     "index": 232,
+     "text": "DONPHAN",
+     "enabled": true
+    },
+    {
+     "id": 362,
+     "index": 362,
+     "text": "DUSCLOPS",
+     "enabled": true
+    },
+    {
+     "id": 361,
+     "index": 361,
+     "text": "DUSKULL",
+     "enabled": true
+    },
+    {
+     "id": 294,
+     "index": 294,
+     "text": "DUSTOX",
+     "enabled": true
+    },
+    {
+     "id": 337,
+     "index": 337,
+     "text": "ELECTRIKE",
+     "enabled": true
+    },
+    {
+     "id": 101,
+     "index": 101,
+     "text": "ELECTRODE",
+     "enabled": true
+    },
+    {
+     "id": 372,
+     "index": 372,
+     "text": "EXPLOUD",
+     "enabled": true
+    },
+    {
+     "id": 328,
+     "index": 328,
+     "text": "FEEBAS",
+     "enabled": true
+    },
+    {
+     "id": 334,
+     "index": 334,
+     "text": "FLYGON",
+     "enabled": true
+    },
+    {
+     "id": 394,
+     "index": 394,
+     "text": "GARDEVOIR",
+     "enabled": true
+    },
+    {
+     "id": 74,
+     "index": 74,
+     "text": "GEODUDE",
+     "enabled": true
+    },
+    {
+     "id": 203,
+     "index": 203,
+     "text": "GIRAFARIG",
+     "enabled": true
+    },
+    {
+     "id": 347,
+     "index": 347,
+     "text": "GLALIE",
+     "enabled": true
+    },
+    {
+     "id": 44,
+     "index": 44,
+     "text": "GLOOM",
+     "enabled": true
+    },
+    {
+     "id": 42,
+     "index": 42,
+     "text": "GOLBAT",
+     "enabled": true
+    },
+    {
+     "id": 118,
+     "index": 118,
+     "text": "GOLDEEN",
+     "enabled": true
+    },
+    {
+     "id": 55,
+     "index": 55,
+     "text": "GOLDUCK",
+     "enabled": true
+    },
+    {
+     "id": 76,
+     "index": 76,
+     "text": "GOLEM",
+     "enabled": true
+    },
+    {
+     "id": 375,
+     "index": 375,
+     "text": "GOREBYSS",
+     "enabled": true
+    },
+    {
+     "id": 75,
+     "index": 75,
+     "text": "GRAVELER",
+     "enabled": true
+    },
+    {
+     "id": 88,
+     "index": 88,
+     "text": "GRIMER",
+     "enabled": true
+    },
+    {
+     "id": 405,
+     "index": 405,
+     "text": "GROUDON",
+     "enabled": true
+    },
+    {
+     "id": 278,
+     "index": 278,
+     "text": "GROVYLE",
+     "enabled": true
+    },
+    {
+     "id": 352,
+     "index": 352,
+     "text": "GRUMPIG",
+     "enabled": true
+    },
+    {
+     "id": 367,
+     "index": 367,
+     "text": "GULPIN",
+     "enabled": true
+    },
+    {
+     "id": 130,
+     "index": 130,
+     "text": "GYARADOS",
+     "enabled": true
+    },
+    {
+     "id": 336,
+     "index": 336,
+     "text": "HARIYAMA",
+     "enabled": true
+    },
+    {
+     "id": 214,
+     "index": 214,
+     "text": "HERACROSS",
+     "enabled": true
+    },
+    {
+     "id": 116,
+     "index": 116,
+     "text": "HORSEA",
+     "enabled": true
+    },
+    {
+     "id": 374,
+     "index": 374,
+     "text": "HUNTAIL",
+     "enabled": true
+    },
+    {
+     "id": 174,
+     "index": 174,
+     "text": "IGGLYBUFF",
+     "enabled": true
+    },
+    {
+     "id": 387,
+     "index": 387,
+     "text": "ILLUMISE",
+     "enabled": true
+    },
+    {
+     "id": 39,
+     "index": 39,
+     "text": "JIGGLYPUFF",
+     "enabled": true
+    },
+    {
+     "id": 409,
+     "index": 409,
+     "text": "JIRACHI",
+     "enabled": true
+    },
+    {
+     "id": 64,
+     "index": 64,
+     "text": "KADABRA",
+     "enabled": true
+    },
+    {
+     "id": 317,
+     "index": 317,
+     "text": "KECLEON",
+     "enabled": true
+    },
+    {
+     "id": 230,
+     "index": 230,
+     "text": "KINGDRA",
+     "enabled": true
+    },
+    {
+     "id": 393,
+     "index": 393,
+     "text": "KIRLIA",
+     "enabled": true
+    },
+    {
+     "id": 109,
+     "index": 109,
+     "text": "KOFFING",
+     "enabled": true
+    },
+    {
+     "id": 404,
+     "index": 404,
+     "text": "KYOGRE",
+     "enabled": true
+    },
+    {
+     "id": 383,
+     "index": 383,
+     "text": "LAIRON",
+     "enabled": true
+    },
+    {
+     "id": 171,
+     "index": 171,
+     "text": "LANTURN",
+     "enabled": true
+    },
+    {
+     "id": 407,
+     "index": 407,
+     "text": "LATIAS",
+     "enabled": true
+    },
+    {
+     "id": 408,
+     "index": 408,
+     "text": "LATIOS",
+     "enabled": true
+    },
+    {
+     "id": 388,
+     "index": 388,
+     "text": "LILEEP",
+     "enabled": true
+    },
+    {
+     "id": 289,
+     "index": 289,
+     "text": "LINOONE",
+     "enabled": true
+    },
+    {
+     "id": 296,
+     "index": 296,
+     "text": "LOMBRE",
+     "enabled": true
+    },
+    {
+     "id": 295,
+     "index": 295,
+     "text": "LOTAD",
+     "enabled": true
+    },
+    {
+     "id": 371,
+     "index": 371,
+     "text": "LOUDRED",
+     "enabled": true
+    },
+    {
+     "id": 297,
+     "index": 297,
+     "text": "LUDICOLO",
+     "enabled": true
+    },
+    {
+     "id": 348,
+     "index": 348,
+     "text": "LUNATONE",
+     "enabled": true
+    },
+    {
+     "id": 325,
+     "index": 325,
+     "text": "LUVDISC",
+     "enabled": true
+    },
+    {
+     "id": 68,
+     "index": 68,
+     "text": "MACHAMP",
+     "enabled": true
+    },
+    {
+     "id": 67,
+     "index": 67,
+     "text": "MACHOKE",
+     "enabled": true
+    },
+    {
+     "id": 66,
+     "index": 66,
+     "text": "MACHOP",
+     "enabled": true
+    },
+    {
+     "id": 219,
+     "index": 219,
+     "text": "MAGCARGO",
+     "enabled": true
+    },
+    {
+     "id": 129,
+     "index": 129,
+     "text": "MAGIKARP",
+     "enabled": true
+    },
+    {
+     "id": 81,
+     "index": 81,
+     "text": "MAGNEMITE",
+     "enabled": true
+    },
+    {
+     "id": 82,
+     "index": 82,
+     "text": "MAGNETON",
+     "enabled": true
+    },
+    {
+     "id": 335,
+     "index": 335,
+     "text": "MAKUHITA",
+     "enabled": true
+    },
+    {
+     "id": 338,
+     "index": 338,
+     "text": "MANECTRIC",
+     "enabled": true
+    },
+    {
+     "id": 183,
+     "index": 183,
+     "text": "MARILL",
+     "enabled": true
+    },
+    {
+     "id": 284,
+     "index": 284,
+     "text": "MARSHTOMP",
+     "enabled": true
+    },
+    {
+     "id": 312,
+     "index": 312,
+     "text": "MASQUERAIN",
+     "enabled": true
+    },
+    {
+     "id": 355,
+     "index": 355,
+     "text": "MAWILE",
+     "enabled": true
+    },
+    {
+     "id": 357,
+     "index": 357,
+     "text": "MEDICHAM",
+     "enabled": true
+    },
+    {
+     "id": 356,
+     "index": 356,
+     "text": "MEDITITE",
+     "enabled": true
+    },
+    {
+     "id": 400,
+     "index": 400,
+     "text": "METAGROSS",
+     "enabled": true
+    },
+    {
+     "id": 399,
+     "index": 399,
+     "text": "METANG",
+     "enabled": true
+    },
+    {
+     "id": 287,
+     "index": 287,
+     "text": "MIGHTYENA",
+     "enabled": true
+    },
+    {
+     "id": 329,
+     "index": 329,
+     "text": "MILOTIC",
+     "enabled": true
+    },
+    {
+     "id": 354,
+     "index": 354,
+     "text": "MINUN",
+     "enabled": true
+    },
+    {
+     "id": 283,
+     "index": 283,
+     "text": "MUDKIP",
+     "enabled": true
+    },
+    {
+     "id": 89,
+     "index": 89,
+     "text": "MUK",
+     "enabled": true
+    },
+    {
+     "id": 177,
+     "index": 177,
+     "text": "NATU",
+     "enabled": true
+    },
+    {
+     "id": 301,
+     "index": 301,
+     "text": "NINCADA",
+     "enabled": true
+    },
+    {
+     "id": 38,
+     "index": 38,
+     "text": "NINETALES",
+     "enabled": true
+    },
+    {
+     "id": 302,
+     "index": 302,
+     "text": "NINJASK",
+     "enabled": true
+    },
+    {
+     "id": 320,
+     "index": 320,
+     "text": "NOSEPASS",
+     "enabled": true
+    },
+    {
+     "id": 339,
+     "index": 339,
+     "text": "NUMEL",
+     "enabled": true
+    },
+    {
+     "id": 299,
+     "index": 299,
+     "text": "NUZLEAF",
+     "enabled": true
+    },
+    {
+     "id": 43,
+     "index": 43,
+     "text": "ODDISH",
+     "enabled": true
+    },
+    {
+     "id": 310,
+     "index": 310,
+     "text": "PELIPPER",
+     "enabled": true
+    },
+    {
+     "id": 231,
+     "index": 231,
+     "text": "PHANPY",
+     "enabled": true
+    },
+    {
+     "id": 172,
+     "index": 172,
+     "text": "PICHU",
+     "enabled": true
+    },
+    {
+     "id": 25,
+     "index": 25,
+     "text": "PIKACHU",
+     "enabled": true
+    },
+    {
+     "id": 127,
+     "index": 127,
+     "text": "PINSIR",
+     "enabled": true
+    },
+    {
+     "id": 353,
+     "index": 353,
+     "text": "PLUSLE",
+     "enabled": true
+    },
+    {
+     "id": 286,
+     "index": 286,
+     "text": "POOCHYENA",
+     "enabled": true
+    },
+    {
+     "id": 54,
+     "index": 54,
+     "text": "PSYDUCK",
+     "enabled": true
+    },
+    {
+     "id": 26,
+     "index": 26,
+     "text": "RAICHU",
+     "enabled": true
+    },
+    {
+     "id": 392,
+     "index": 392,
+     "text": "RALTS",
+     "enabled": true
+    },
+    {
+     "id": 406,
+     "index": 406,
+     "text": "RAYQUAZA",
+     "enabled": true
+    },
+    {
+     "id": 402,
+     "index": 402,
+     "text": "REGICE",
+     "enabled": true
+    },
+    {
+     "id": 401,
+     "index": 401,
+     "text": "REGIROCK",
+     "enabled": true
+    },
+    {
+     "id": 403,
+     "index": 403,
+     "text": "REGISTEEL",
+     "enabled": true
+    },
+    {
+     "id": 381,
+     "index": 381,
+     "text": "RELICANTH",
+     "enabled": true
+    },
+    {
+     "id": 112,
+     "index": 112,
+     "text": "RHYDON",
+     "enabled": true
+    },
+    {
+     "id": 111,
+     "index": 111,
+     "text": "RHYHORN",
+     "enabled": true
+    },
+    {
+     "id": 363,
+     "index": 363,
+     "text": "ROSELIA",
+     "enabled": true
+    },
+    {
+     "id": 322,
+     "index": 322,
+     "text": "SABLEYE",
+     "enabled": true
+    },
+    {
+     "id": 397,
+     "index": 397,
+     "text": "SALAMENCE",
+     "enabled": true
+    },
+    {
+     "id": 27,
+     "index": 27,
+     "text": "SANDSHREW",
+     "enabled": true
+    },
+    {
+     "id": 28,
+     "index": 28,
+     "text": "SANDSLASH",
+     "enabled": true
+    },
+    {
+     "id": 279,
+     "index": 279,
+     "text": "SCEPTILE",
+     "enabled": true
+    },
+    {
+     "id": 117,
+     "index": 117,
+     "text": "SEADRA",
+     "enabled": true
+    },
+    {
+     "id": 119,
+     "index": 119,
+     "text": "SEAKING",
+     "enabled": true
+    },
+    {
+     "id": 342,
+     "index": 342,
+     "text": "SEALEO",
+     "enabled": true
+    },
+    {
+     "id": 298,
+     "index": 298,
+     "text": "SEEDOT",
+     "enabled": true
+    },
+    {
+     "id": 379,
+     "index": 379,
+     "text": "SEVIPER",
+     "enabled": true
+    },
+    {
+     "id": 331,
+     "index": 331,
+     "text": "SHARPEDO",
+     "enabled": true
+    },
+    {
+     "id": 303,
+     "index": 303,
+     "text": "SHEDINJA",
+     "enabled": true
+    },
+    {
+     "id": 396,
+     "index": 396,
+     "text": "SHELGON",
+     "enabled": true
+    },
+    {
+     "id": 300,
+     "index": 300,
+     "text": "SHIFTRY",
+     "enabled": true
+    },
+    {
+     "id": 306,
+     "index": 306,
+     "text": "SHROOMISH",
+     "enabled": true
+    },
+    {
+     "id": 377,
+     "index": 377,
+     "text": "SHUPPET",
+     "enabled": true
+    },
+    {
+     "id": 291,
+     "index": 291,
+     "text": "SILCOON",
+     "enabled": true
+    },
+    {
+     "id": 227,
+     "index": 227,
+     "text": "SKARMORY",
+     "enabled": true
+    },
+    {
+     "id": 315,
+     "index": 315,
+     "text": "SKITTY",
+     "enabled": true
+    },
+    {
+     "id": 366,
+     "index": 366,
+     "text": "SLAKING",
+     "enabled": true
+    },
+    {
+     "id": 364,
+     "index": 364,
+     "text": "SLAKOTH",
+     "enabled": true
+    },
+    {
+     "id": 218,
+     "index": 218,
+     "text": "SLUGMA",
+     "enabled": true
+    },
+    {
+     "id": 346,
+     "index": 346,
+     "text": "SNORUNT",
+     "enabled": true
+    },
+    {
+     "id": 349,
+     "index": 349,
+     "text": "SOLROCK",
+     "enabled": true
+    },
+    {
+     "id": 341,
+     "index": 341,
+     "text": "SPHEAL",
+     "enabled": true
+    },
+    {
+     "id": 308,
+     "index": 308,
+     "text": "SPINDA",
+     "enabled": true
+    },
+    {
+     "id": 351,
+     "index": 351,
+     "text": "SPOINK",
+     "enabled": true
+    },
+    {
+     "id": 121,
+     "index": 121,
+     "text": "STARMIE",
+     "enabled": true
+    },
+    {
+     "id": 120,
+     "index": 120,
+     "text": "STARYU",
+     "enabled": true
+    },
+    {
+     "id": 311,
+     "index": 311,
+     "text": "SURSKIT",
+     "enabled": true
+    },
+    {
+     "id": 358,
+     "index": 358,
+     "text": "SWABLU",
+     "enabled": true
+    },
+    {
+     "id": 368,
+     "index": 368,
+     "text": "SWALOT",
+     "enabled": true
+    },
+    {
+     "id": 285,
+     "index": 285,
+     "text": "SWAMPERT",
+     "enabled": true
+    },
+    {
+     "id": 305,
+     "index": 305,
+     "text": "SWELLOW",
+     "enabled": true
+    },
+    {
+     "id": 304,
+     "index": 304,
+     "text": "TAILLOW",
+     "enabled": true
+    },
+    {
+     "id": 72,
+     "index": 72,
+     "text": "TENTACOOL",
+     "enabled": true
+    },
+    {
+     "id": 73,
+     "index": 73,
+     "text": "TENTACRUEL",
+     "enabled": true
+    },
+    {
+     "id": 280,
+     "index": 280,
+     "text": "TORCHIC",
+     "enabled": true
+    },
+    {
+     "id": 321,
+     "index": 321,
+     "text": "TORKOAL",
+     "enabled": true
+    },
+    {
+     "id": 332,
+     "index": 332,
+     "text": "TRAPINCH",
+     "enabled": true
+    },
+    {
+     "id": 277,
+     "index": 277,
+     "text": "TREECKO",
+     "enabled": true
+    },
+    {
+     "id": 369,
+     "index": 369,
+     "text": "TROPIUS",
+     "enabled": true
+    },
+    {
+     "id": 333,
+     "index": 333,
+     "text": "VIBRAVA",
+     "enabled": true
+    },
+    {
+     "id": 365,
+     "index": 365,
+     "text": "VIGOROTH",
+     "enabled": true
+    },
+    {
+     "id": 45,
+     "index": 45,
+     "text": "VILEPLUME",
+     "enabled": true
+    },
+    {
+     "id": 386,
+     "index": 386,
+     "text": "VOLBEAT",
+     "enabled": true
+    },
+    {
+     "id": 100,
+     "index": 100,
+     "text": "VOLTORB",
+     "enabled": true
+    },
+    {
+     "id": 37,
+     "index": 37,
+     "text": "VULPIX",
+     "enabled": true
+    },
+    {
+     "id": 313,
+     "index": 313,
+     "text": "WAILMER",
+     "enabled": true
+    },
+    {
+     "id": 314,
+     "index": 314,
+     "text": "WAILORD",
+     "enabled": true
+    },
+    {
+     "id": 343,
+     "index": 343,
+     "text": "WALREIN",
+     "enabled": true
+    },
+    {
+     "id": 110,
+     "index": 110,
+     "text": "WEEZING",
+     "enabled": true
+    },
+    {
+     "id": 324,
+     "index": 324,
+     "text": "WHISCASH",
+     "enabled": true
+    },
+    {
+     "id": 370,
+     "index": 370,
+     "text": "WHISMUR",
+     "enabled": true
+    },
+    {
+     "id": 40,
+     "index": 40,
+     "text": "WIGGLYTUFF",
+     "enabled": true
+    },
+    {
+     "id": 309,
+     "index": 309,
+     "text": "WINGULL",
+     "enabled": true
+    },
+    {
+     "id": 202,
+     "index": 202,
+     "text": "WOBBUFFET",
+     "enabled": true
+    },
+    {
+     "id": 290,
+     "index": 290,
+     "text": "WURMPLE",
+     "enabled": true
+    },
+    {
+     "id": 360,
+     "index": 360,
+     "text": "WYNAUT",
+     "enabled": true
+    },
+    {
+     "id": 178,
+     "index": 178,
+     "text": "XATU",
+     "enabled": true
+    },
+    {
+     "id": 380,
+     "index": 380,
+     "text": "ZANGOOSE",
+     "enabled": true
+    },
+    {
+     "id": 288,
+     "index": 288,
+     "text": "ZIGZAGOON",
+     "enabled": true
+    },
+    {
+     "id": 41,
+     "index": 41,
+     "text": "ZUBAT",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "symbol": "TRAINER",
+   "name": "TRAINER",
+   "words": [
+    {
+     "id": 512,
+     "index": 0,
+     "text": "I CHOOSE YOU",
+     "enabled": true
+    },
+    {
+     "id": 513,
+     "index": 1,
+     "text": "GOTCHA",
+     "enabled": true
+    },
+    {
+     "id": 514,
+     "index": 2,
+     "text": "TRADE",
+     "enabled": true
+    },
+    {
+     "id": 515,
+     "index": 3,
+     "text": "SAPPHIRE",
+     "enabled": true
+    },
+    {
+     "id": 516,
+     "index": 4,
+     "text": "EVOLVE",
+     "enabled": true
+    },
+    {
+     "id": 517,
+     "index": 5,
+     "text": "ENCYCLOPEDIA",
+     "enabled": true
+    },
+    {
+     "id": 518,
+     "index": 6,
+     "text": "NATURE",
+     "enabled": true
+    },
+    {
+     "id": 519,
+     "index": 7,
+     "text": "CENTER",
+     "enabled": true
+    },
+    {
+     "id": 520,
+     "index": 8,
+     "text": "EGG",
+     "enabled": true
+    },
+    {
+     "id": 521,
+     "index": 9,
+     "text": "LINK",
+     "enabled": true
+    },
+    {
+     "id": 522,
+     "index": 10,
+     "text": "SP. ABILITY",
+     "enabled": true
+    },
+    {
+     "id": 523,
+     "index": 11,
+     "text": "TRAINER",
+     "enabled": true
+    },
+    {
+     "id": 524,
+     "index": 12,
+     "text": "VERSION",
+     "enabled": true
+    },
+    {
+     "id": 525,
+     "index": 13,
+     "text": "POKéNAV",
+     "enabled": true
+    },
+    {
+     "id": 526,
+     "index": 14,
+     "text": "POKéMON",
+     "enabled": true
+    },
+    {
+     "id": 527,
+     "index": 15,
+     "text": "GET",
+     "enabled": true
+    },
+    {
+     "id": 528,
+     "index": 16,
+     "text": "POKéDEX",
+     "enabled": true
+    },
+    {
+     "id": 529,
+     "index": 17,
+     "text": "RUBY",
+     "enabled": true
+    },
+    {
+     "id": 530,
+     "index": 18,
+     "text": "LEVEL",
+     "enabled": true
+    },
+    {
+     "id": 531,
+     "index": 19,
+     "text": "RED",
+     "enabled": false
+    },
+    {
+     "id": 532,
+     "index": 20,
+     "text": "GREEN",
+     "enabled": false
+    },
+    {
+     "id": 533,
+     "index": 21,
+     "text": "BAG",
+     "enabled": true
+    },
+    {
+     "id": 534,
+     "index": 22,
+     "text": "FLAME",
+     "enabled": false
+    },
+    {
+     "id": 535,
+     "index": 23,
+     "text": "GOLD",
+     "enabled": false
+    },
+    {
+     "id": 536,
+     "index": 24,
+     "text": "LEAF",
+     "enabled": false
+    },
+    {
+     "id": 537,
+     "index": 25,
+     "text": "SILVER",
+     "enabled": false
+    },
+    {
+     "id": 538,
+     "index": 26,
+     "text": "EMERALD",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "symbol": "STATUS",
+   "name": "STATUS",
+   "words": [
+    {
+     "id": 1024,
+     "index": 0,
+     "text": "DARK",
+     "enabled": true
+    },
+    {
+     "id": 1025,
+     "index": 1,
+     "text": "STENCH",
+     "enabled": true
+    },
+    {
+     "id": 1026,
+     "index": 2,
+     "text": "THICK FAT",
+     "enabled": true
+    },
+    {
+     "id": 1027,
+     "index": 3,
+     "text": "RAIN DISH",
+     "enabled": true
+    },
+    {
+     "id": 1028,
+     "index": 4,
+     "text": "DRIZZLE",
+     "enabled": true
+    },
+    {
+     "id": 1029,
+     "index": 5,
+     "text": "ARENA TRAP",
+     "enabled": true
+    },
+    {
+     "id": 1030,
+     "index": 6,
+     "text": "INTIMIDATE",
+     "enabled": true
+    },
+    {
+     "id": 1031,
+     "index": 7,
+     "text": "ROCK HEAD",
+     "enabled": true
+    },
+    {
+     "id": 1032,
+     "index": 8,
+     "text": "COLOR",
+     "enabled": true
+    },
+    {
+     "id": 1033,
+     "index": 9,
+     "text": "ALT. COLOR",
+     "enabled": true
+    },
+    {
+     "id": 1034,
+     "index": 10,
+     "text": "ROCK",
+     "enabled": true
+    },
+    {
+     "id": 1035,
+     "index": 11,
+     "text": "BEAUTIFUL",
+     "enabled": true
+    },
+    {
+     "id": 1036,
+     "index": 12,
+     "text": "BEAUTY",
+     "enabled": true
+    },
+    {
+     "id": 1037,
+     "index": 13,
+     "text": "AIR LOCK",
+     "enabled": true
+    },
+    {
+     "id": 1038,
+     "index": 14,
+     "text": "PSYCHIC",
+     "enabled": true
+    },
+    {
+     "id": 1039,
+     "index": 15,
+     "text": "HYPER CUTTER",
+     "enabled": true
+    },
+    {
+     "id": 1040,
+     "index": 16,
+     "text": "FIGHTING",
+     "enabled": true
+    },
+    {
+     "id": 1041,
+     "index": 17,
+     "text": "SHADOW TAG",
+     "enabled": true
+    },
+    {
+     "id": 1042,
+     "index": 18,
+     "text": "SMART",
+     "enabled": true
+    },
+    {
+     "id": 1043,
+     "index": 19,
+     "text": "SMARTNESS",
+     "enabled": true
+    },
+    {
+     "id": 1044,
+     "index": 20,
+     "text": "SPEED BOOST",
+     "enabled": true
+    },
+    {
+     "id": 1045,
+     "index": 21,
+     "text": "COOL",
+     "enabled": true
+    },
+    {
+     "id": 1046,
+     "index": 22,
+     "text": "COOLNESS",
+     "enabled": true
+    },
+    {
+     "id": 1047,
+     "index": 23,
+     "text": "BATTLE ARMOR",
+     "enabled": true
+    },
+    {
+     "id": 1048,
+     "index": 24,
+     "text": "CUTE",
+     "enabled": true
+    },
+    {
+     "id": 1049,
+     "index": 25,
+     "text": "CUTENESS",
+     "enabled": true
+    },
+    {
+     "id": 1050,
+     "index": 26,
+     "text": "STURDY",
+     "enabled": true
+    },
+    {
+     "id": 1051,
+     "index": 27,
+     "text": "SUCTION CUPS",
+     "enabled": true
+    },
+    {
+     "id": 1052,
+     "index": 28,
+     "text": "GRASS",
+     "enabled": true
+    },
+    {
+     "id": 1053,
+     "index": 29,
+     "text": "CLEAR BODY",
+     "enabled": true
+    },
+    {
+     "id": 1054,
+     "index": 30,
+     "text": "TORRENT",
+     "enabled": true
+    },
+    {
+     "id": 1055,
+     "index": 31,
+     "text": "GHOST",
+     "enabled": true
+    },
+    {
+     "id": 1056,
+     "index": 32,
+     "text": "ICE",
+     "enabled": true
+    },
+    {
+     "id": 1057,
+     "index": 33,
+     "text": "GUTS",
+     "enabled": true
+    },
+    {
+     "id": 1058,
+     "index": 34,
+     "text": "ROUGH SKIN",
+     "enabled": true
+    },
+    {
+     "id": 1059,
+     "index": 35,
+     "text": "SHELL ARMOR",
+     "enabled": true
+    },
+    {
+     "id": 1060,
+     "index": 36,
+     "text": "NATURAL CURE",
+     "enabled": true
+    },
+    {
+     "id": 1061,
+     "index": 37,
+     "text": "DAMP",
+     "enabled": true
+    },
+    {
+     "id": 1062,
+     "index": 38,
+     "text": "GROUND",
+     "enabled": true
+    },
+    {
+     "id": 1063,
+     "index": 39,
+     "text": "LIMBER",
+     "enabled": true
+    },
+    {
+     "id": 1064,
+     "index": 40,
+     "text": "MAGNET PULL",
+     "enabled": true
+    },
+    {
+     "id": 1065,
+     "index": 41,
+     "text": "WHITE SMOKE",
+     "enabled": true
+    },
+    {
+     "id": 1066,
+     "index": 42,
+     "text": "SYNCHRONIZE",
+     "enabled": true
+    },
+    {
+     "id": 1067,
+     "index": 43,
+     "text": "OVERGROW",
+     "enabled": true
+    },
+    {
+     "id": 1068,
+     "index": 44,
+     "text": "SWIFT SWIM",
+     "enabled": true
+    },
+    {
+     "id": 1069,
+     "index": 45,
+     "text": "SAND STREAM",
+     "enabled": true
+    },
+    {
+     "id": 1070,
+     "index": 46,
+     "text": "SAND VEIL",
+     "enabled": true
+    },
+    {
+     "id": 1071,
+     "index": 47,
+     "text": "KEEN EYE",
+     "enabled": true
+    },
+    {
+     "id": 1072,
+     "index": 48,
+     "text": "INNER FOCUS",
+     "enabled": true
+    },
+    {
+     "id": 1073,
+     "index": 49,
+     "text": "STATIC",
+     "enabled": true
+    },
+    {
+     "id": 1074,
+     "index": 50,
+     "text": "TYPE",
+     "enabled": true
+    },
+    {
+     "id": 1075,
+     "index": 51,
+     "text": "TOUGH",
+     "enabled": true
+    },
+    {
+     "id": 1076,
+     "index": 52,
+     "text": "TOUGHNESS",
+     "enabled": true
+    },
+    {
+     "id": 1077,
+     "index": 53,
+     "text": "SHED SKIN",
+     "enabled": true
+    },
+    {
+     "id": 1078,
+     "index": 54,
+     "text": "HUGE POWER",
+     "enabled": true
+    },
+    {
+     "id": 1079,
+     "index": 55,
+     "text": "VOLT ABSORB",
+     "enabled": true
+    },
+    {
+     "id": 1080,
+     "index": 56,
+     "text": "WATER ABSORB",
+     "enabled": true
+    },
+    {
+     "id": 1081,
+     "index": 57,
+     "text": "ELECTRIC",
+     "enabled": true
+    },
+    {
+     "id": 1082,
+     "index": 58,
+     "text": "FORECAST",
+     "enabled": true
+    },
+    {
+     "id": 1083,
+     "index": 59,
+     "text": "SERENE GRACE",
+     "enabled": true
+    },
+    {
+     "id": 1084,
+     "index": 60,
+     "text": "POISON",
+     "enabled": true
+    },
+    {
+     "id": 1085,
+     "index": 61,
+     "text": "POISON POINT",
+     "enabled": true
+    },
+    {
+     "id": 1086,
+     "index": 62,
+     "text": "DRAGON",
+     "enabled": true
+    },
+    {
+     "id": 1087,
+     "index": 63,
+     "text": "TRACE",
+     "enabled": true
+    },
+    {
+     "id": 1088,
+     "index": 64,
+     "text": "OBLIVIOUS",
+     "enabled": true
+    },
+    {
+     "id": 1089,
+     "index": 65,
+     "text": "TRUANT",
+     "enabled": true
+    },
+    {
+     "id": 1090,
+     "index": 66,
+     "text": "RUN AWAY",
+     "enabled": true
+    },
+    {
+     "id": 1091,
+     "index": 67,
+     "text": "STICKY HOLD",
+     "enabled": true
+    },
+    {
+     "id": 1092,
+     "index": 68,
+     "text": "CLOUD NINE",
+     "enabled": true
+    },
+    {
+     "id": 1093,
+     "index": 69,
+     "text": "NORMAL",
+     "enabled": true
+    },
+    {
+     "id": 1094,
+     "index": 70,
+     "text": "STEEL",
+     "enabled": true
+    },
+    {
+     "id": 1095,
+     "index": 71,
+     "text": "ILLUMINATE",
+     "enabled": true
+    },
+    {
+     "id": 1096,
+     "index": 72,
+     "text": "EARLY BIRD",
+     "enabled": true
+    },
+    {
+     "id": 1097,
+     "index": 73,
+     "text": "HUSTLE",
+     "enabled": true
+    },
+    {
+     "id": 1098,
+     "index": 74,
+     "text": "SHINE",
+     "enabled": true
+    },
+    {
+     "id": 1099,
+     "index": 75,
+     "text": "FLYING",
+     "enabled": true
+    },
+    {
+     "id": 1100,
+     "index": 76,
+     "text": "DROUGHT",
+     "enabled": true
+    },
+    {
+     "id": 1101,
+     "index": 77,
+     "text": "LIGHTNINGROD",
+     "enabled": true
+    },
+    {
+     "id": 1102,
+     "index": 78,
+     "text": "COMPOUNDEYES",
+     "enabled": true
+    },
+    {
+     "id": 1103,
+     "index": 79,
+     "text": "MARVEL SCALE",
+     "enabled": true
+    },
+    {
+     "id": 1104,
+     "index": 80,
+     "text": "WONDER GUARD",
+     "enabled": true
+    },
+    {
+     "id": 1105,
+     "index": 81,
+     "text": "INSOMNIA",
+     "enabled": true
+    },
+    {
+     "id": 1106,
+     "index": 82,
+     "text": "LEVITATE",
+     "enabled": true
+    },
+    {
+     "id": 1107,
+     "index": 83,
+     "text": "PLUS",
+     "enabled": true
+    },
+    {
+     "id": 1108,
+     "index": 84,
+     "text": "PRESSURE",
+     "enabled": true
+    },
+    {
+     "id": 1109,
+     "index": 85,
+     "text": "LIQUID OOZE",
+     "enabled": true
+    },
+    {
+     "id": 1110,
+     "index": 86,
+     "text": "COLOR CHANGE",
+     "enabled": true
+    },
+    {
+     "id": 1111,
+     "index": 87,
+     "text": "SOUNDPROOF",
+     "enabled": true
+    },
+    {
+     "id": 1112,
+     "index": 88,
+     "text": "EFFECT SPORE",
+     "enabled": true
+    },
+    {
+     "id": 1113,
+     "index": 89,
+     "text": "{PK}RS",
+     "enabled": true
+    },
+    {
+     "id": 1114,
+     "index": 90,
+     "text": "FIRE",
+     "enabled": true
+    },
+    {
+     "id": 1115,
+     "index": 91,
+     "text": "FLAME BODY",
+     "enabled": true
+    },
+    {
+     "id": 1116,
+     "index": 92,
+     "text": "MINUS",
+     "enabled": true
+    },
+    {
+     "id": 1117,
+     "index": 93,
+     "text": "OWN TEMPO",
+     "enabled": true
+    },
+    {
+     "id": 1118,
+     "index": 94,
+     "text": "MAGMA ARMOR",
+     "enabled": true
+    },
+    {
+     "id": 1119,
+     "index": 95,
+     "text": "WATER",
+     "enabled": true
+    },
+    {
+     "id": 1120,
+     "index": 96,
+     "text": "WATER VEIL",
+     "enabled": true
+    },
+    {
+     "id": 1121,
+     "index": 97,
+     "text": "BUG",
+     "enabled": true
+    },
+    {
+     "id": 1122,
+     "index": 98,
+     "text": "SWARM",
+     "enabled": true
+    },
+    {
+     "id": 1123,
+     "index": 99,
+     "text": "CUTE CHARM",
+     "enabled": true
+    },
+    {
+     "id": 1124,
+     "index": 100,
+     "text": "IMMUNITY",
+     "enabled": true
+    },
+    {
+     "id": 1125,
+     "index": 101,
+     "text": "BLAZE",
+     "enabled": true
+    },
+    {
+     "id": 1126,
+     "index": 102,
+     "text": "PICKUP",
+     "enabled": true
+    },
+    {
+     "id": 1127,
+     "index": 103,
+     "text": "PATTERN",
+     "enabled": true
+    },
+    {
+     "id": 1128,
+     "index": 104,
+     "text": "FLASH FIRE",
+     "enabled": true
+    },
+    {
+     "id": 1129,
+     "index": 105,
+     "text": "VITAL SPIRIT",
+     "enabled": true
+    },
+    {
+     "id": 1130,
+     "index": 106,
+     "text": "CHLOROPHYLL",
+     "enabled": true
+    },
+    {
+     "id": 1131,
+     "index": 107,
+     "text": "PURE POWER",
+     "enabled": true
+    },
+    {
+     "id": 1132,
+     "index": 108,
+     "text": "SHIELD DUST",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "symbol": "BATTLE",
+   "name": "BATTLE",
+   "words": [
+    {
+     "id": 1536,
+     "index": 0,
+     "text": "MATCH UP",
+     "enabled": true
+    },
+    {
+     "id": 1537,
+     "index": 1,
+     "text": "GO",
+     "enabled": true
+    },
+    {
+     "id": 1538,
+     "index": 2,
+     "text": "NO. 1",
+     "enabled": true
+    },
+    {
+     "id": 1539,
+     "index": 3,
+     "text": "DECIDE",
+     "enabled": true
+    },
+    {
+     "id": 1540,
+     "index": 4,
+     "text": "LET ME WIN",
+     "enabled": true
+    },
+    {
+     "id": 1541,
+     "index": 5,
+     "text": "WINS",
+     "enabled": true
+    },
+    {
+     "id": 1542,
+     "index": 6,
+     "text": "WIN",
+     "enabled": true
+    },
+    {
+     "id": 1543,
+     "index": 7,
+     "text": "WON",
+     "enabled": true
+    },
+    {
+     "id": 1544,
+     "index": 8,
+     "text": "IF I WIN",
+     "enabled": true
+    },
+    {
+     "id": 1545,
+     "index": 9,
+     "text": "WHEN I WIN",
+     "enabled": true
+    },
+    {
+     "id": 1546,
+     "index": 10,
+     "text": "CAN'T WIN",
+     "enabled": true
+    },
+    {
+     "id": 1547,
+     "index": 11,
+     "text": "CAN WIN",
+     "enabled": true
+    },
+    {
+     "id": 1548,
+     "index": 12,
+     "text": "NO MATCH",
+     "enabled": true
+    },
+    {
+     "id": 1549,
+     "index": 13,
+     "text": "SPIRIT",
+     "enabled": true
+    },
+    {
+     "id": 1550,
+     "index": 14,
+     "text": "DECIDED",
+     "enabled": true
+    },
+    {
+     "id": 1551,
+     "index": 15,
+     "text": "TRUMP CARD",
+     "enabled": true
+    },
+    {
+     "id": 1552,
+     "index": 16,
+     "text": "TAKE THAT",
+     "enabled": true
+    },
+    {
+     "id": 1553,
+     "index": 17,
+     "text": "COME ON",
+     "enabled": true
+    },
+    {
+     "id": 1554,
+     "index": 18,
+     "text": "ATTACK",
+     "enabled": true
+    },
+    {
+     "id": 1555,
+     "index": 19,
+     "text": "SURRENDER",
+     "enabled": true
+    },
+    {
+     "id": 1556,
+     "index": 20,
+     "text": "GUTSY",
+     "enabled": true
+    },
+    {
+     "id": 1557,
+     "index": 21,
+     "text": "TALENT",
+     "enabled": true
+    },
+    {
+     "id": 1558,
+     "index": 22,
+     "text": "STRATEGY",
+     "enabled": true
+    },
+    {
+     "id": 1559,
+     "index": 23,
+     "text": "SMITE",
+     "enabled": true
+    },
+    {
+     "id": 1560,
+     "index": 24,
+     "text": "MATCH",
+     "enabled": true
+    },
+    {
+     "id": 1561,
+     "index": 25,
+     "text": "VICTORY",
+     "enabled": true
+    },
+    {
+     "id": 1562,
+     "index": 26,
+     "text": "OFFENSIVE",
+     "enabled": true
+    },
+    {
+     "id": 1563,
+     "index": 27,
+     "text": "SENSE",
+     "enabled": true
+    },
+    {
+     "id": 1564,
+     "index": 28,
+     "text": "VERSUS",
+     "enabled": true
+    },
+    {
+     "id": 1565,
+     "index": 29,
+     "text": "FIGHTS",
+     "enabled": true
+    },
+    {
+     "id": 1566,
+     "index": 30,
+     "text": "POWER",
+     "enabled": true
+    },
+    {
+     "id": 1567,
+     "index": 31,
+     "text": "CHALLENGE",
+     "enabled": true
+    },
+    {
+     "id": 1568,
+     "index": 32,
+     "text": "STRONG",
+     "enabled": true
+    },
+    {
+     "id": 1569,
+     "index": 33,
+     "text": "TOO STRONG",
+     "enabled": true
+    },
+    {
+     "id": 1570,
+     "index": 34,
+     "text": "GO EASY",
+     "enabled": true
+    },
+    {
+     "id": 1571,
+     "index": 35,
+     "text": "FOE",
+     "enabled": true
+    },
+    {
+     "id": 1572,
+     "index": 36,
+     "text": "GENIUS",
+     "enabled": true
+    },
+    {
+     "id": 1573,
+     "index": 37,
+     "text": "LEGEND",
+     "enabled": true
+    },
+    {
+     "id": 1574,
+     "index": 38,
+     "text": "ESCAPE",
+     "enabled": true
+    },
+    {
+     "id": 1575,
+     "index": 39,
+     "text": "AIM",
+     "enabled": true
+    },
+    {
+     "id": 1576,
+     "index": 40,
+     "text": "BATTLE",
+     "enabled": true
+    },
+    {
+     "id": 1577,
+     "index": 41,
+     "text": "FIGHT",
+     "enabled": true
+    },
+    {
+     "id": 1578,
+     "index": 42,
+     "text": "RESUSCITATE",
+     "enabled": true
+    },
+    {
+     "id": 1579,
+     "index": 43,
+     "text": "POINTS",
+     "enabled": true
+    },
+    {
+     "id": 1580,
+     "index": 44,
+     "text": "SERIOUS",
+     "enabled": true
+    },
+    {
+     "id": 1581,
+     "index": 45,
+     "text": "GIVE UP",
+     "enabled": true
+    },
+    {
+     "id": 1582,
+     "index": 46,
+     "text": "LOSS",
+     "enabled": true
+    },
+    {
+     "id": 1583,
+     "index": 47,
+     "text": "IF I LOSE",
+     "enabled": true
+    },
+    {
+     "id": 1584,
+     "index": 48,
+     "text": "LOST",
+     "enabled": true
+    },
+    {
+     "id": 1585,
+     "index": 49,
+     "text": "LOSE",
+     "enabled": true
+    },
+    {
+     "id": 1586,
+     "index": 50,
+     "text": "GUARD",
+     "enabled": true
+    },
+    {
+     "id": 1587,
+     "index": 51,
+     "text": "PARTNER",
+     "enabled": true
+    },
+    {
+     "id": 1588,
+     "index": 52,
+     "text": "REJECT",
+     "enabled": true
+    },
+    {
+     "id": 1589,
+     "index": 53,
+     "text": "ACCEPT",
+     "enabled": true
+    },
+    {
+     "id": 1590,
+     "index": 54,
+     "text": "INVINCIBLE",
+     "enabled": true
+    },
+    {
+     "id": 1591,
+     "index": 55,
+     "text": "RECEIVED",
+     "enabled": true
+    },
+    {
+     "id": 1592,
+     "index": 56,
+     "text": "EASY",
+     "enabled": true
+    },
+    {
+     "id": 1593,
+     "index": 57,
+     "text": "WEAK",
+     "enabled": true
+    },
+    {
+     "id": 1594,
+     "index": 58,
+     "text": "TOO WEAK",
+     "enabled": true
+    },
+    {
+     "id": 1595,
+     "index": 59,
+     "text": "PUSHOVER",
+     "enabled": true
+    },
+    {
+     "id": 1596,
+     "index": 60,
+     "text": "LEADER",
+     "enabled": true
+    },
+    {
+     "id": 1597,
+     "index": 61,
+     "text": "RULE",
+     "enabled": true
+    },
+    {
+     "id": 1598,
+     "index": 62,
+     "text": "MOVE",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "symbol": "GREETINGS",
+   "name": "GREETINGS",
+   "words": [
+    {
+     "id": 2048,
+     "index": 0,
+     "text": "THANKS",
+     "enabled": true
+    },
+    {
+     "id": 2049,
+     "index": 1,
+     "text": "YES",
+     "enabled": true
+    },
+    {
+     "id": 2050,
+     "index": 2,
+     "text": "HERE GOES",
+     "enabled": true
+    },
+    {
+     "id": 2051,
+     "index": 3,
+     "text": "HERE I COME",
+     "enabled": true
+    },
+    {
+     "id": 2052,
+     "index": 4,
+     "text": "HERE IT IS",
+     "enabled": true
+    },
+    {
+     "id": 2053,
+     "index": 5,
+     "text": "YEAH",
+     "enabled": true
+    },
+    {
+     "id": 2054,
+     "index": 6,
+     "text": "WELCOME",
+     "enabled": true
+    },
+    {
+     "id": 2055,
+     "index": 7,
+     "text": "OI",
+     "enabled": true
+    },
+    {
+     "id": 2056,
+     "index": 8,
+     "text": "HOW DO",
+     "enabled": true
+    },
+    {
+     "id": 2057,
+     "index": 9,
+     "text": "CONGRATS",
+     "enabled": true
+    },
+    {
+     "id": 2058,
+     "index": 10,
+     "text": "GIVE ME",
+     "enabled": true
+    },
+    {
+     "id": 2059,
+     "index": 11,
+     "text": "SORRY",
+     "enabled": true
+    },
+    {
+     "id": 2060,
+     "index": 12,
+     "text": "APOLOGIZE",
+     "enabled": true
+    },
+    {
+     "id": 2061,
+     "index": 13,
+     "text": "FORGIVE",
+     "enabled": true
+    },
+    {
+     "id": 2062,
+     "index": 14,
+     "text": "HEY, THERE",
+     "enabled": true
+    },
+    {
+     "id": 2063,
+     "index": 15,
+     "text": "HELLO",
+     "enabled": true
+    },
+    {
+     "id": 2064,
+     "index": 16,
+     "text": "GOOD-BYE",
+     "enabled": true
+    },
+    {
+     "id": 2065,
+     "index": 17,
+     "text": "THANK YOU",
+     "enabled": true
+    },
+    {
+     "id": 2066,
+     "index": 18,
+     "text": "I'VE ARRIVED",
+     "enabled": true
+    },
+    {
+     "id": 2067,
+     "index": 19,
+     "text": "PARDON",
+     "enabled": true
+    },
+    {
+     "id": 2068,
+     "index": 20,
+     "text": "EXCUSE",
+     "enabled": true
+    },
+    {
+     "id": 2069,
+     "index": 21,
+     "text": "SEE YA",
+     "enabled": true
+    },
+    {
+     "id": 2070,
+     "index": 22,
+     "text": "EXCUSE ME",
+     "enabled": true
+    },
+    {
+     "id": 2071,
+     "index": 23,
+     "text": "WELL, THEN",
+     "enabled": true
+    },
+    {
+     "id": 2072,
+     "index": 24,
+     "text": "GO AHEAD",
+     "enabled": true
+    },
+    {
+     "id": 2073,
+     "index": 25,
+     "text": "APPRECIATE",
+     "enabled": true
+    },
+    {
+     "id": 2074,
+     "index": 26,
+     "text": "HEY?",
+     "enabled": true
+    },
+    {
+     "id": 2075,
+     "index": 27,
+     "text": "WHAT'S UP?",
+     "enabled": true
+    },
+    {
+     "id": 2076,
+     "index": 28,
+     "text": "HUH?",
+     "enabled": true
+    },
+    {
+     "id": 2077,
+     "index": 29,
+     "text": "NO",
+     "enabled": true
+    },
+    {
+     "id": 2078,
+     "index": 30,
+     "text": "HI",
+     "enabled": true
+    },
+    {
+     "id": 2079,
+     "index": 31,
+     "text": "YEAH, YEAH",
+     "enabled": true
+    },
+    {
+     "id": 2080,
+     "index": 32,
+     "text": "BYE-BYE",
+     "enabled": true
+    },
+    {
+     "id": 2081,
+     "index": 33,
+     "text": "MEET YOU",
+     "enabled": true
+    },
+    {
+     "id": 2082,
+     "index": 34,
+     "text": "HEY",
+     "enabled": true
+    },
+    {
+     "id": 2083,
+     "index": 35,
+     "text": "SMELL",
+     "enabled": true
+    },
+    {
+     "id": 2084,
+     "index": 36,
+     "text": "LISTENING",
+     "enabled": true
+    },
+    {
+     "id": 2085,
+     "index": 37,
+     "text": "HOO-HAH",
+     "enabled": true
+    },
+    {
+     "id": 2086,
+     "index": 38,
+     "text": "YAHOO",
+     "enabled": true
+    },
+    {
+     "id": 2087,
+     "index": 39,
+     "text": "YO",
+     "enabled": true
+    },
+    {
+     "id": 2088,
+     "index": 40,
+     "text": "COME OVER",
+     "enabled": true
+    },
+    {
+     "id": 2089,
+     "index": 41,
+     "text": "COUNT ON",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "symbol": "PEOPLE",
+   "name": "PEOPLE",
+   "words": [
+    {
+     "id": 2560,
+     "index": 0,
+     "text": "OPPONENT",
+     "enabled": true
+    },
+    {
+     "id": 2561,
+     "index": 1,
+     "text": "I",
+     "enabled": true
+    },
+    {
+     "id": 2562,
+     "index": 2,
+     "text": "YOU",
+     "enabled": true
+    },
+    {
+     "id": 2563,
+     "index": 3,
+     "text": "YOURS",
+     "enabled": true
+    },
+    {
+     "id": 2564,
+     "index": 4,
+     "text": "SON",
+     "enabled": true
+    },
+    {
+     "id": 2565,
+     "index": 5,
+     "text": "YOUR",
+     "enabled": true
+    },
+    {
+     "id": 2566,
+     "index": 6,
+     "text": "YOU'RE",
+     "enabled": true
+    },
+    {
+     "id": 2567,
+     "index": 7,
+     "text": "YOU'VE",
+     "enabled": true
+    },
+    {
+     "id": 2568,
+     "index": 8,
+     "text": "MOTHER",
+     "enabled": true
+    },
+    {
+     "id": 2569,
+     "index": 9,
+     "text": "GRANDFATHER",
+     "enabled": true
+    },
+    {
+     "id": 2570,
+     "index": 10,
+     "text": "UNCLE",
+     "enabled": true
+    },
+    {
+     "id": 2571,
+     "index": 11,
+     "text": "FATHER",
+     "enabled": true
+    },
+    {
+     "id": 2572,
+     "index": 12,
+     "text": "BOY",
+     "enabled": true
+    },
+    {
+     "id": 2573,
+     "index": 13,
+     "text": "ADULT",
+     "enabled": true
+    },
+    {
+     "id": 2574,
+     "index": 14,
+     "text": "BROTHER",
+     "enabled": true
+    },
+    {
+     "id": 2575,
+     "index": 15,
+     "text": "SISTER",
+     "enabled": true
+    },
+    {
+     "id": 2576,
+     "index": 16,
+     "text": "GRANDMOTHER",
+     "enabled": true
+    },
+    {
+     "id": 2577,
+     "index": 17,
+     "text": "AUNT",
+     "enabled": true
+    },
+    {
+     "id": 2578,
+     "index": 18,
+     "text": "PARENT",
+     "enabled": true
+    },
+    {
+     "id": 2579,
+     "index": 19,
+     "text": "MAN",
+     "enabled": true
+    },
+    {
+     "id": 2580,
+     "index": 20,
+     "text": "ME",
+     "enabled": true
+    },
+    {
+     "id": 2581,
+     "index": 21,
+     "text": "GIRL",
+     "enabled": true
+    },
+    {
+     "id": 2582,
+     "index": 22,
+     "text": "BABE",
+     "enabled": true
+    },
+    {
+     "id": 2583,
+     "index": 23,
+     "text": "FAMILY",
+     "enabled": true
+    },
+    {
+     "id": 2584,
+     "index": 24,
+     "text": "HER",
+     "enabled": true
+    },
+    {
+     "id": 2585,
+     "index": 25,
+     "text": "HIM",
+     "enabled": true
+    },
+    {
+     "id": 2586,
+     "index": 26,
+     "text": "HE",
+     "enabled": true
+    },
+    {
+     "id": 2587,
+     "index": 27,
+     "text": "PLACE",
+     "enabled": true
+    },
+    {
+     "id": 2588,
+     "index": 28,
+     "text": "DAUGHTER",
+     "enabled": true
+    },
+    {
+     "id": 2589,
+     "index": 29,
+     "text": "HIS",
+     "enabled": true
+    },
+    {
+     "id": 2590,
+     "index": 30,
+     "text": "HE'S",
+     "enabled": true
+    },
+    {
+     "id": 2591,
+     "index": 31,
+     "text": "AREN'T",
+     "enabled": true
+    },
+    {
+     "id": 2592,
+     "index": 32,
+     "text": "SIBLINGS",
+     "enabled": true
+    },
+    {
+     "id": 2593,
+     "index": 33,
+     "text": "KID",
+     "enabled": true
+    },
+    {
+     "id": 2594,
+     "index": 34,
+     "text": "CHILDREN",
+     "enabled": true
+    },
+    {
+     "id": 2595,
+     "index": 35,
+     "text": "MR.",
+     "enabled": true
+    },
+    {
+     "id": 2596,
+     "index": 36,
+     "text": "MRS.",
+     "enabled": true
+    },
+    {
+     "id": 2597,
+     "index": 37,
+     "text": "MYSELF",
+     "enabled": true
+    },
+    {
+     "id": 2598,
+     "index": 38,
+     "text": "I WAS",
+     "enabled": true
+    },
+    {
+     "id": 2599,
+     "index": 39,
+     "text": "TO ME",
+     "enabled": true
+    },
+    {
+     "id": 2600,
+     "index": 40,
+     "text": "MY",
+     "enabled": true
+    },
+    {
+     "id": 2601,
+     "index": 41,
+     "text": "I AM",
+     "enabled": true
+    },
+    {
+     "id": 2602,
+     "index": 42,
+     "text": "I'VE",
+     "enabled": true
+    },
+    {
+     "id": 2603,
+     "index": 43,
+     "text": "WHO",
+     "enabled": true
+    },
+    {
+     "id": 2604,
+     "index": 44,
+     "text": "SOMEONE",
+     "enabled": true
+    },
+    {
+     "id": 2605,
+     "index": 45,
+     "text": "WHO WAS",
+     "enabled": true
+    },
+    {
+     "id": 2606,
+     "index": 46,
+     "text": "TO WHOM",
+     "enabled": true
+    },
+    {
+     "id": 2607,
+     "index": 47,
+     "text": "WHOSE",
+     "enabled": true
+    },
+    {
+     "id": 2608,
+     "index": 48,
+     "text": "WHO IS",
+     "enabled": true
+    },
+    {
+     "id": 2609,
+     "index": 49,
+     "text": "IT'S",
+     "enabled": true
+    },
+    {
+     "id": 2610,
+     "index": 50,
+     "text": "LADY",
+     "enabled": true
+    },
+    {
+     "id": 2611,
+     "index": 51,
+     "text": "FRIEND",
+     "enabled": true
+    },
+    {
+     "id": 2612,
+     "index": 52,
+     "text": "ALLY",
+     "enabled": true
+    },
+    {
+     "id": 2613,
+     "index": 53,
+     "text": "PERSON",
+     "enabled": true
+    },
+    {
+     "id": 2614,
+     "index": 54,
+     "text": "DUDE",
+     "enabled": true
+    },
+    {
+     "id": 2615,
+     "index": 55,
+     "text": "THEY",
+     "enabled": true
+    },
+    {
+     "id": 2616,
+     "index": 56,
+     "text": "THEY WERE",
+     "enabled": true
+    },
+    {
+     "id": 2617,
+     "index": 57,
+     "text": "TO THEM",
+     "enabled": true
+    },
+    {
+     "id": 2618,
+     "index": 58,
+     "text": "THEIR",
+     "enabled": true
+    },
+    {
+     "id": 2619,
+     "index": 59,
+     "text": "THEY'RE",
+     "enabled": true
+    },
+    {
+     "id": 2620,
+     "index": 60,
+     "text": "THEY'VE",
+     "enabled": true
+    },
+    {
+     "id": 2621,
+     "index": 61,
+     "text": "WE",
+     "enabled": true
+    },
+    {
+     "id": 2622,
+     "index": 62,
+     "text": "BEEN",
+     "enabled": true
+    },
+    {
+     "id": 2623,
+     "index": 63,
+     "text": "TO US",
+     "enabled": true
+    },
+    {
+     "id": 2624,
+     "index": 64,
+     "text": "OUR",
+     "enabled": true
+    },
+    {
+     "id": 2625,
+     "index": 65,
+     "text": "WE'RE",
+     "enabled": true
+    },
+    {
+     "id": 2626,
+     "index": 66,
+     "text": "RIVAL",
+     "enabled": true
+    },
+    {
+     "id": 2627,
+     "index": 67,
+     "text": "WE'VE",
+     "enabled": true
+    },
+    {
+     "id": 2628,
+     "index": 68,
+     "text": "WOMAN",
+     "enabled": true
+    },
+    {
+     "id": 2629,
+     "index": 69,
+     "text": "SHE",
+     "enabled": true
+    },
+    {
+     "id": 2630,
+     "index": 70,
+     "text": "SHE WAS",
+     "enabled": true
+    },
+    {
+     "id": 2631,
+     "index": 71,
+     "text": "TO HER",
+     "enabled": true
+    },
+    {
+     "id": 2632,
+     "index": 72,
+     "text": "HERS",
+     "enabled": true
+    },
+    {
+     "id": 2633,
+     "index": 73,
+     "text": "SHE IS",
+     "enabled": true
+    },
+    {
+     "id": 2634,
+     "index": 74,
+     "text": "SOME",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "symbol": "VOICES",
+   "name": "VOICES",
+   "words": [
+    {
+     "id": 3072,
+     "index": 0,
+     "text": "!",
+     "enabled": true
+    },
+    {
+     "id": 3073,
+     "index": 1,
+     "text": "!!",
+     "enabled": true
+    },
+    {
+     "id": 3074,
+     "index": 2,
+     "text": "?!",
+     "enabled": true
+    },
+    {
+     "id": 3075,
+     "index": 3,
+     "text": "?",
+     "enabled": true
+    },
+    {
+     "id": 3076,
+     "index": 4,
+     "text": "…",
+     "enabled": true
+    },
+    {
+     "id": 3077,
+     "index": 5,
+     "text": "…!",
+     "enabled": true
+    },
+    {
+     "id": 3078,
+     "index": 6,
+     "text": "………",
+     "enabled": true
+    },
+    {
+     "id": 3079,
+     "index": 7,
+     "text": "-",
+     "enabled": true
+    },
+    {
+     "id": 3080,
+     "index": 8,
+     "text": "- - -",
+     "enabled": true
+    },
+    {
+     "id": 3081,
+     "index": 9,
+     "text": "UH-OH",
+     "enabled": true
+    },
+    {
+     "id": 3082,
+     "index": 10,
+     "text": "WAAAH",
+     "enabled": true
+    },
+    {
+     "id": 3083,
+     "index": 11,
+     "text": "AHAHA",
+     "enabled": true
+    },
+    {
+     "id": 3084,
+     "index": 12,
+     "text": "OH?",
+     "enabled": true
+    },
+    {
+     "id": 3085,
+     "index": 13,
+     "text": "NOPE",
+     "enabled": true
+    },
+    {
+     "id": 3086,
+     "index": 14,
+     "text": "URGH",
+     "enabled": true
+    },
+    {
+     "id": 3087,
+     "index": 15,
+     "text": "HMM",
+     "enabled": true
+    },
+    {
+     "id": 3088,
+     "index": 16,
+     "text": "WHOAH",
+     "enabled": true
+    },
+    {
+     "id": 3089,
+     "index": 17,
+     "text": "WROOOAAR!",
+     "enabled": true
+    },
+    {
+     "id": 3090,
+     "index": 18,
+     "text": "WOW",
+     "enabled": true
+    },
+    {
+     "id": 3091,
+     "index": 19,
+     "text": "GIGGLE",
+     "enabled": true
+    },
+    {
+     "id": 3092,
+     "index": 20,
+     "text": "SIGH",
+     "enabled": true
+    },
+    {
+     "id": 3093,
+     "index": 21,
+     "text": "UNBELIEVABLE",
+     "enabled": true
+    },
+    {
+     "id": 3094,
+     "index": 22,
+     "text": "CRIES",
+     "enabled": true
+    },
+    {
+     "id": 3095,
+     "index": 23,
+     "text": "AGREE",
+     "enabled": true
+    },
+    {
+     "id": 3096,
+     "index": 24,
+     "text": "EH?",
+     "enabled": true
+    },
+    {
+     "id": 3097,
+     "index": 25,
+     "text": "CRY",
+     "enabled": true
+    },
+    {
+     "id": 3098,
+     "index": 26,
+     "text": "EHEHE",
+     "enabled": true
+    },
+    {
+     "id": 3099,
+     "index": 27,
+     "text": "OI, OI, OI",
+     "enabled": true
+    },
+    {
+     "id": 3100,
+     "index": 28,
+     "text": "OH, YEAH",
+     "enabled": true
+    },
+    {
+     "id": 3101,
+     "index": 29,
+     "text": "OH",
+     "enabled": true
+    },
+    {
+     "id": 3102,
+     "index": 30,
+     "text": "OOPS",
+     "enabled": true
+    },
+    {
+     "id": 3103,
+     "index": 31,
+     "text": "SHOCKED",
+     "enabled": true
+    },
+    {
+     "id": 3104,
+     "index": 32,
+     "text": "EEK",
+     "enabled": true
+    },
+    {
+     "id": 3105,
+     "index": 33,
+     "text": "GRAAAH",
+     "enabled": true
+    },
+    {
+     "id": 3106,
+     "index": 34,
+     "text": "GWAHAHAHA",
+     "enabled": true
+    },
+    {
+     "id": 3107,
+     "index": 35,
+     "text": "WAY",
+     "enabled": true
+    },
+    {
+     "id": 3108,
+     "index": 36,
+     "text": "TCH",
+     "enabled": true
+    },
+    {
+     "id": 3109,
+     "index": 37,
+     "text": "HEHE",
+     "enabled": true
+    },
+    {
+     "id": 3110,
+     "index": 38,
+     "text": "HAH",
+     "enabled": true
+    },
+    {
+     "id": 3111,
+     "index": 39,
+     "text": "YUP",
+     "enabled": true
+    },
+    {
+     "id": 3112,
+     "index": 40,
+     "text": "HAHAHA",
+     "enabled": true
+    },
+    {
+     "id": 3113,
+     "index": 41,
+     "text": "AIYEEH",
+     "enabled": true
+    },
+    {
+     "id": 3114,
+     "index": 42,
+     "text": "HIYAH",
+     "enabled": true
+    },
+    {
+     "id": 3115,
+     "index": 43,
+     "text": "FUFUFU",
+     "enabled": true
+    },
+    {
+     "id": 3116,
+     "index": 44,
+     "text": "LOL",
+     "enabled": true
+    },
+    {
+     "id": 3117,
+     "index": 45,
+     "text": "SNORT",
+     "enabled": true
+    },
+    {
+     "id": 3118,
+     "index": 46,
+     "text": "HUMPH",
+     "enabled": true
+    },
+    {
+     "id": 3119,
+     "index": 47,
+     "text": "HEHEHE",
+     "enabled": true
+    },
+    {
+     "id": 3120,
+     "index": 48,
+     "text": "HEH",
+     "enabled": true
+    },
+    {
+     "id": 3121,
+     "index": 49,
+     "text": "HOHOHO",
+     "enabled": true
+    },
+    {
+     "id": 3122,
+     "index": 50,
+     "text": "UH-HUH",
+     "enabled": true
+    },
+    {
+     "id": 3123,
+     "index": 51,
+     "text": "OH, DEAR",
+     "enabled": true
+    },
+    {
+     "id": 3124,
+     "index": 52,
+     "text": "ARRGH",
+     "enabled": true
+    },
+    {
+     "id": 3125,
+     "index": 53,
+     "text": "MUFUFU",
+     "enabled": true
+    },
+    {
+     "id": 3126,
+     "index": 54,
+     "text": "MMM",
+     "enabled": true
+    },
+    {
+     "id": 3127,
+     "index": 55,
+     "text": "OH-KAY",
+     "enabled": true
+    },
+    {
+     "id": 3128,
+     "index": 56,
+     "text": "OKAY",
+     "enabled": true
+    },
+    {
+     "id": 3129,
+     "index": 57,
+     "text": "LALALA",
+     "enabled": true
+    },
+    {
+     "id": 3130,
+     "index": 58,
+     "text": "YAY",
+     "enabled": true
+    },
+    {
+     "id": 3131,
+     "index": 59,
+     "text": "AWW",
+     "enabled": true
+    },
+    {
+     "id": 3132,
+     "index": 60,
+     "text": "WOWEE",
+     "enabled": true
+    },
+    {
+     "id": 3133,
+     "index": 61,
+     "text": "GWAH",
+     "enabled": true
+    },
+    {
+     "id": 3134,
+     "index": 62,
+     "text": "WAHAHAHA",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "symbol": "SPEECH",
+   "name": "SPEECH",
+   "words": [
+    {
+     "id": 3584,
+     "index": 0,
+     "text": "LISTEN",
+     "enabled": true
+    },
+    {
+     "id": 3585,
+     "index": 1,
+     "text": "NOT VERY",
+     "enabled": true
+    },
+    {
+     "id": 3586,
+     "index": 2,
+     "text": "MEAN",
+     "enabled": true
+    },
+    {
+     "id": 3587,
+     "index": 3,
+     "text": "LIE",
+     "enabled": true
+    },
+    {
+     "id": 3588,
+     "index": 4,
+     "text": "LAY",
+     "enabled": true
+    },
+    {
+     "id": 3589,
+     "index": 5,
+     "text": "RECOMMEND",
+     "enabled": true
+    },
+    {
+     "id": 3590,
+     "index": 6,
+     "text": "NITWIT",
+     "enabled": true
+    },
+    {
+     "id": 3591,
+     "index": 7,
+     "text": "QUITE",
+     "enabled": true
+    },
+    {
+     "id": 3592,
+     "index": 8,
+     "text": "FROM",
+     "enabled": true
+    },
+    {
+     "id": 3593,
+     "index": 9,
+     "text": "FEELING",
+     "enabled": true
+    },
+    {
+     "id": 3594,
+     "index": 10,
+     "text": "BUT",
+     "enabled": true
+    },
+    {
+     "id": 3595,
+     "index": 11,
+     "text": "HOWEVER",
+     "enabled": true
+    },
+    {
+     "id": 3596,
+     "index": 12,
+     "text": "CASE",
+     "enabled": true
+    },
+    {
+     "id": 3597,
+     "index": 13,
+     "text": "THE",
+     "enabled": true
+    },
+    {
+     "id": 3598,
+     "index": 14,
+     "text": "MISS",
+     "enabled": true
+    },
+    {
+     "id": 3599,
+     "index": 15,
+     "text": "HOW",
+     "enabled": true
+    },
+    {
+     "id": 3600,
+     "index": 16,
+     "text": "HIT",
+     "enabled": true
+    },
+    {
+     "id": 3601,
+     "index": 17,
+     "text": "ENOUGH",
+     "enabled": true
+    },
+    {
+     "id": 3602,
+     "index": 18,
+     "text": "A LOT",
+     "enabled": true
+    },
+    {
+     "id": 3603,
+     "index": 19,
+     "text": "A LITTLE",
+     "enabled": true
+    },
+    {
+     "id": 3604,
+     "index": 20,
+     "text": "ABSOLUTELY",
+     "enabled": true
+    },
+    {
+     "id": 3605,
+     "index": 21,
+     "text": "AND",
+     "enabled": true
+    },
+    {
+     "id": 3606,
+     "index": 22,
+     "text": "ONLY",
+     "enabled": true
+    },
+    {
+     "id": 3607,
+     "index": 23,
+     "text": "AROUND",
+     "enabled": true
+    },
+    {
+     "id": 3608,
+     "index": 24,
+     "text": "PROBABLY",
+     "enabled": true
+    },
+    {
+     "id": 3609,
+     "index": 25,
+     "text": "IF",
+     "enabled": true
+    },
+    {
+     "id": 3610,
+     "index": 26,
+     "text": "VERY",
+     "enabled": true
+    },
+    {
+     "id": 3611,
+     "index": 27,
+     "text": "A TINY BIT",
+     "enabled": true
+    },
+    {
+     "id": 3612,
+     "index": 28,
+     "text": "WILD",
+     "enabled": true
+    },
+    {
+     "id": 3613,
+     "index": 29,
+     "text": "THAT'S",
+     "enabled": true
+    },
+    {
+     "id": 3614,
+     "index": 30,
+     "text": "JUST",
+     "enabled": true
+    },
+    {
+     "id": 3615,
+     "index": 31,
+     "text": "EVEN SO,",
+     "enabled": true
+    },
+    {
+     "id": 3616,
+     "index": 32,
+     "text": "MUST BE",
+     "enabled": true
+    },
+    {
+     "id": 3617,
+     "index": 33,
+     "text": "NATURALLY",
+     "enabled": true
+    },
+    {
+     "id": 3618,
+     "index": 34,
+     "text": "FOR NOW,",
+     "enabled": true
+    },
+    {
+     "id": 3619,
+     "index": 35,
+     "text": "UNDERSTOOD",
+     "enabled": true
+    },
+    {
+     "id": 3620,
+     "index": 36,
+     "text": "JOKING",
+     "enabled": true
+    },
+    {
+     "id": 3621,
+     "index": 37,
+     "text": "READY",
+     "enabled": true
+    },
+    {
+     "id": 3622,
+     "index": 38,
+     "text": "SOMETHING",
+     "enabled": true
+    },
+    {
+     "id": 3623,
+     "index": 39,
+     "text": "SOMEHOW",
+     "enabled": true
+    },
+    {
+     "id": 3624,
+     "index": 40,
+     "text": "ALTHOUGH",
+     "enabled": true
+    },
+    {
+     "id": 3625,
+     "index": 41,
+     "text": "ALSO",
+     "enabled": true
+    },
+    {
+     "id": 3626,
+     "index": 42,
+     "text": "PERFECT",
+     "enabled": true
+    },
+    {
+     "id": 3627,
+     "index": 43,
+     "text": "AS MUCH AS",
+     "enabled": true
+    },
+    {
+     "id": 3628,
+     "index": 44,
+     "text": "REALLY",
+     "enabled": true
+    },
+    {
+     "id": 3629,
+     "index": 45,
+     "text": "TRULY",
+     "enabled": true
+    },
+    {
+     "id": 3630,
+     "index": 46,
+     "text": "SERIOUSLY",
+     "enabled": true
+    },
+    {
+     "id": 3631,
+     "index": 47,
+     "text": "TOTALLY",
+     "enabled": true
+    },
+    {
+     "id": 3632,
+     "index": 48,
+     "text": "UNTIL",
+     "enabled": true
+    },
+    {
+     "id": 3633,
+     "index": 49,
+     "text": "AS IF",
+     "enabled": true
+    },
+    {
+     "id": 3634,
+     "index": 50,
+     "text": "MOOD",
+     "enabled": true
+    },
+    {
+     "id": 3635,
+     "index": 51,
+     "text": "RATHER",
+     "enabled": true
+    },
+    {
+     "id": 3636,
+     "index": 52,
+     "text": "AWFULLY",
+     "enabled": true
+    },
+    {
+     "id": 3637,
+     "index": 53,
+     "text": "MODE",
+     "enabled": true
+    },
+    {
+     "id": 3638,
+     "index": 54,
+     "text": "MORE",
+     "enabled": true
+    },
+    {
+     "id": 3639,
+     "index": 55,
+     "text": "TOO LATE",
+     "enabled": true
+    },
+    {
+     "id": 3640,
+     "index": 56,
+     "text": "FINALLY",
+     "enabled": true
+    },
+    {
+     "id": 3641,
+     "index": 57,
+     "text": "ANY",
+     "enabled": true
+    },
+    {
+     "id": 3642,
+     "index": 58,
+     "text": "INSTEAD",
+     "enabled": true
+    },
+    {
+     "id": 3643,
+     "index": 59,
+     "text": "FANTASTIC",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "symbol": "ENDINGS",
+   "name": "ENDINGS",
+   "words": [
+    {
+     "id": 4096,
+     "index": 0,
+     "text": "WILL",
+     "enabled": true
+    },
+    {
+     "id": 4097,
+     "index": 1,
+     "text": "WILL BE HERE",
+     "enabled": true
+    },
+    {
+     "id": 4098,
+     "index": 2,
+     "text": "OR",
+     "enabled": true
+    },
+    {
+     "id": 4099,
+     "index": 3,
+     "text": "TIMES",
+     "enabled": true
+    },
+    {
+     "id": 4100,
+     "index": 4,
+     "text": "WONDER",
+     "enabled": true
+    },
+    {
+     "id": 4101,
+     "index": 5,
+     "text": "IS IT?",
+     "enabled": true
+    },
+    {
+     "id": 4102,
+     "index": 6,
+     "text": "BE",
+     "enabled": true
+    },
+    {
+     "id": 4103,
+     "index": 7,
+     "text": "GIMME",
+     "enabled": true
+    },
+    {
+     "id": 4104,
+     "index": 8,
+     "text": "COULD",
+     "enabled": true
+    },
+    {
+     "id": 4105,
+     "index": 9,
+     "text": "LIKELY TO",
+     "enabled": true
+    },
+    {
+     "id": 4106,
+     "index": 10,
+     "text": "WOULD",
+     "enabled": true
+    },
+    {
+     "id": 4107,
+     "index": 11,
+     "text": "IS",
+     "enabled": true
+    },
+    {
+     "id": 4108,
+     "index": 12,
+     "text": "ISN'T IT?",
+     "enabled": true
+    },
+    {
+     "id": 4109,
+     "index": 13,
+     "text": "LET'S",
+     "enabled": true
+    },
+    {
+     "id": 4110,
+     "index": 14,
+     "text": "OTHER",
+     "enabled": true
+    },
+    {
+     "id": 4111,
+     "index": 15,
+     "text": "ARE",
+     "enabled": true
+    },
+    {
+     "id": 4112,
+     "index": 16,
+     "text": "WAS",
+     "enabled": true
+    },
+    {
+     "id": 4113,
+     "index": 17,
+     "text": "WERE",
+     "enabled": true
+    },
+    {
+     "id": 4114,
+     "index": 18,
+     "text": "THOSE",
+     "enabled": true
+    },
+    {
+     "id": 4115,
+     "index": 19,
+     "text": "ISN'T",
+     "enabled": true
+    },
+    {
+     "id": 4116,
+     "index": 20,
+     "text": "WON'T",
+     "enabled": true
+    },
+    {
+     "id": 4117,
+     "index": 21,
+     "text": "CAN'T",
+     "enabled": true
+    },
+    {
+     "id": 4118,
+     "index": 22,
+     "text": "CAN",
+     "enabled": true
+    },
+    {
+     "id": 4119,
+     "index": 23,
+     "text": "DON'T",
+     "enabled": true
+    },
+    {
+     "id": 4120,
+     "index": 24,
+     "text": "DO",
+     "enabled": true
+    },
+    {
+     "id": 4121,
+     "index": 25,
+     "text": "DOES",
+     "enabled": true
+    },
+    {
+     "id": 4122,
+     "index": 26,
+     "text": "WHOM",
+     "enabled": true
+    },
+    {
+     "id": 4123,
+     "index": 27,
+     "text": "WHICH",
+     "enabled": true
+    },
+    {
+     "id": 4124,
+     "index": 28,
+     "text": "WASN'T",
+     "enabled": true
+    },
+    {
+     "id": 4125,
+     "index": 29,
+     "text": "WEREN'T",
+     "enabled": true
+    },
+    {
+     "id": 4126,
+     "index": 30,
+     "text": "HAVE",
+     "enabled": true
+    },
+    {
+     "id": 4127,
+     "index": 31,
+     "text": "HAVEN'T",
+     "enabled": true
+    },
+    {
+     "id": 4128,
+     "index": 32,
+     "text": "A",
+     "enabled": true
+    },
+    {
+     "id": 4129,
+     "index": 33,
+     "text": "AN",
+     "enabled": true
+    },
+    {
+     "id": 4130,
+     "index": 34,
+     "text": "NOT",
+     "enabled": true
+    },
+    {
+     "id": 4131,
+     "index": 35,
+     "text": "THERE",
+     "enabled": true
+    },
+    {
+     "id": 4132,
+     "index": 36,
+     "text": "OK?",
+     "enabled": true
+    },
+    {
+     "id": 4133,
+     "index": 37,
+     "text": "SO",
+     "enabled": true
+    },
+    {
+     "id": 4134,
+     "index": 38,
+     "text": "MAYBE",
+     "enabled": true
+    },
+    {
+     "id": 4135,
+     "index": 39,
+     "text": "ABOUT",
+     "enabled": true
+    },
+    {
+     "id": 4136,
+     "index": 40,
+     "text": "OVER",
+     "enabled": true
+    },
+    {
+     "id": 4137,
+     "index": 41,
+     "text": "IT",
+     "enabled": true
+    },
+    {
+     "id": 4138,
+     "index": 42,
+     "text": "ALL",
+     "enabled": true
+    },
+    {
+     "id": 4139,
+     "index": 43,
+     "text": "FOR",
+     "enabled": true
+    },
+    {
+     "id": 4140,
+     "index": 44,
+     "text": "ON",
+     "enabled": true
+    },
+    {
+     "id": 4141,
+     "index": 45,
+     "text": "OFF",
+     "enabled": true
+    },
+    {
+     "id": 4142,
+     "index": 46,
+     "text": "AS",
+     "enabled": true
+    },
+    {
+     "id": 4143,
+     "index": 47,
+     "text": "TO",
+     "enabled": true
+    },
+    {
+     "id": 4144,
+     "index": 48,
+     "text": "WITH",
+     "enabled": true
+    },
+    {
+     "id": 4145,
+     "index": 49,
+     "text": "BETTER",
+     "enabled": true
+    },
+    {
+     "id": 4146,
+     "index": 50,
+     "text": "EVER",
+     "enabled": true
+    },
+    {
+     "id": 4147,
+     "index": 51,
+     "text": "SINCE",
+     "enabled": true
+    },
+    {
+     "id": 4148,
+     "index": 52,
+     "text": "OF",
+     "enabled": true
+    },
+    {
+     "id": 4149,
+     "index": 53,
+     "text": "BELONGS TO",
+     "enabled": true
+    },
+    {
+     "id": 4150,
+     "index": 54,
+     "text": "AT",
+     "enabled": true
+    },
+    {
+     "id": 4151,
+     "index": 55,
+     "text": "IN",
+     "enabled": true
+    },
+    {
+     "id": 4152,
+     "index": 56,
+     "text": "OUT",
+     "enabled": true
+    },
+    {
+     "id": 4153,
+     "index": 57,
+     "text": "TOO",
+     "enabled": true
+    },
+    {
+     "id": 4154,
+     "index": 58,
+     "text": "LIKE",
+     "enabled": true
+    },
+    {
+     "id": 4155,
+     "index": 59,
+     "text": "DID",
+     "enabled": true
+    },
+    {
+     "id": 4156,
+     "index": 60,
+     "text": "DIDN'T",
+     "enabled": true
+    },
+    {
+     "id": 4157,
+     "index": 61,
+     "text": "DOESN'T",
+     "enabled": true
+    },
+    {
+     "id": 4158,
+     "index": 62,
+     "text": "WITHOUT",
+     "enabled": true
+    },
+    {
+     "id": 4159,
+     "index": 63,
+     "text": "AFTER",
+     "enabled": true
+    },
+    {
+     "id": 4160,
+     "index": 64,
+     "text": "BEFORE",
+     "enabled": true
+    },
+    {
+     "id": 4161,
+     "index": 65,
+     "text": "WHILE",
+     "enabled": true
+    },
+    {
+     "id": 4162,
+     "index": 66,
+     "text": "THAN",
+     "enabled": true
+    },
+    {
+     "id": 4163,
+     "index": 67,
+     "text": "ONCE",
+     "enabled": true
+    },
+    {
+     "id": 4164,
+     "index": 68,
+     "text": "ANYWHERE",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "symbol": "FEELINGS",
+   "name": "FEELINGS",
+   "words": [
+    {
+     "id": 4608,
+     "index": 0,
+     "text": "MEET",
+     "enabled": true
+    },
+    {
+     "id": 4609,
+     "index": 1,
+     "text": "PLAY",
+     "enabled": true
+    },
+    {
+     "id": 4610,
+     "index": 2,
+     "text": "HURRIED",
+     "enabled": true
+    },
+    {
+     "id": 4611,
+     "index": 3,
+     "text": "GOES",
+     "enabled": true
+    },
+    {
+     "id": 4612,
+     "index": 4,
+     "text": "GIDDY",
+     "enabled": true
+    },
+    {
+     "id": 4613,
+     "index": 5,
+     "text": "HAPPY",
+     "enabled": true
+    },
+    {
+     "id": 4614,
+     "index": 6,
+     "text": "HAPPINESS",
+     "enabled": true
+    },
+    {
+     "id": 4615,
+     "index": 7,
+     "text": "EXCITE",
+     "enabled": true
+    },
+    {
+     "id": 4616,
+     "index": 8,
+     "text": "IMPORTANT",
+     "enabled": true
+    },
+    {
+     "id": 4617,
+     "index": 9,
+     "text": "FUNNY",
+     "enabled": true
+    },
+    {
+     "id": 4618,
+     "index": 10,
+     "text": "GOT",
+     "enabled": true
+    },
+    {
+     "id": 4619,
+     "index": 11,
+     "text": "GO HOME",
+     "enabled": true
+    },
+    {
+     "id": 4620,
+     "index": 12,
+     "text": "DISAPPOINTED",
+     "enabled": true
+    },
+    {
+     "id": 4621,
+     "index": 13,
+     "text": "DISAPPOINTS",
+     "enabled": true
+    },
+    {
+     "id": 4622,
+     "index": 14,
+     "text": "SAD",
+     "enabled": true
+    },
+    {
+     "id": 4623,
+     "index": 15,
+     "text": "TRY",
+     "enabled": true
+    },
+    {
+     "id": 4624,
+     "index": 16,
+     "text": "TRIES",
+     "enabled": true
+    },
+    {
+     "id": 4625,
+     "index": 17,
+     "text": "HEARS",
+     "enabled": true
+    },
+    {
+     "id": 4626,
+     "index": 18,
+     "text": "THINK",
+     "enabled": true
+    },
+    {
+     "id": 4627,
+     "index": 19,
+     "text": "HEAR",
+     "enabled": true
+    },
+    {
+     "id": 4628,
+     "index": 20,
+     "text": "WANTS",
+     "enabled": true
+    },
+    {
+     "id": 4629,
+     "index": 21,
+     "text": "MISHEARD",
+     "enabled": true
+    },
+    {
+     "id": 4630,
+     "index": 22,
+     "text": "DISLIKE",
+     "enabled": true
+    },
+    {
+     "id": 4631,
+     "index": 23,
+     "text": "ANGRY",
+     "enabled": true
+    },
+    {
+     "id": 4632,
+     "index": 24,
+     "text": "ANGER",
+     "enabled": true
+    },
+    {
+     "id": 4633,
+     "index": 25,
+     "text": "SCARY",
+     "enabled": true
+    },
+    {
+     "id": 4634,
+     "index": 26,
+     "text": "LONESOME",
+     "enabled": true
+    },
+    {
+     "id": 4635,
+     "index": 27,
+     "text": "DISAPPOINT",
+     "enabled": true
+    },
+    {
+     "id": 4636,
+     "index": 28,
+     "text": "JOY",
+     "enabled": true
+    },
+    {
+     "id": 4637,
+     "index": 29,
+     "text": "GETS",
+     "enabled": true
+    },
+    {
+     "id": 4638,
+     "index": 30,
+     "text": "NEVER",
+     "enabled": true
+    },
+    {
+     "id": 4639,
+     "index": 31,
+     "text": "DARN",
+     "enabled": true
+    },
+    {
+     "id": 4640,
+     "index": 32,
+     "text": "DOWNCAST",
+     "enabled": true
+    },
+    {
+     "id": 4641,
+     "index": 33,
+     "text": "INCREDIBLE",
+     "enabled": true
+    },
+    {
+     "id": 4642,
+     "index": 34,
+     "text": "LIKES",
+     "enabled": true
+    },
+    {
+     "id": 4643,
+     "index": 35,
+     "text": "DISLIKES",
+     "enabled": true
+    },
+    {
+     "id": 4644,
+     "index": 36,
+     "text": "BORING",
+     "enabled": true
+    },
+    {
+     "id": 4645,
+     "index": 37,
+     "text": "CARE",
+     "enabled": true
+    },
+    {
+     "id": 4646,
+     "index": 38,
+     "text": "CARES",
+     "enabled": true
+    },
+    {
+     "id": 4647,
+     "index": 39,
+     "text": "ALL RIGHT",
+     "enabled": true
+    },
+    {
+     "id": 4648,
+     "index": 40,
+     "text": "ADORE",
+     "enabled": true
+    },
+    {
+     "id": 4649,
+     "index": 41,
+     "text": "DISASTER",
+     "enabled": true
+    },
+    {
+     "id": 4650,
+     "index": 42,
+     "text": "ENJOY",
+     "enabled": true
+    },
+    {
+     "id": 4651,
+     "index": 43,
+     "text": "ENJOYS",
+     "enabled": true
+    },
+    {
+     "id": 4652,
+     "index": 44,
+     "text": "EAT",
+     "enabled": true
+    },
+    {
+     "id": 4653,
+     "index": 45,
+     "text": "LACKING",
+     "enabled": true
+    },
+    {
+     "id": 4654,
+     "index": 46,
+     "text": "BAD",
+     "enabled": true
+    },
+    {
+     "id": 4655,
+     "index": 47,
+     "text": "HARD",
+     "enabled": true
+    },
+    {
+     "id": 4656,
+     "index": 48,
+     "text": "TERRIBLE",
+     "enabled": true
+    },
+    {
+     "id": 4657,
+     "index": 49,
+     "text": "SHOULD",
+     "enabled": true
+    },
+    {
+     "id": 4658,
+     "index": 50,
+     "text": "NICE",
+     "enabled": true
+    },
+    {
+     "id": 4659,
+     "index": 51,
+     "text": "DRINK",
+     "enabled": true
+    },
+    {
+     "id": 4660,
+     "index": 52,
+     "text": "SURPRISE",
+     "enabled": true
+    },
+    {
+     "id": 4661,
+     "index": 53,
+     "text": "FEAR",
+     "enabled": true
+    },
+    {
+     "id": 4662,
+     "index": 54,
+     "text": "WANT",
+     "enabled": true
+    },
+    {
+     "id": 4663,
+     "index": 55,
+     "text": "WAIT",
+     "enabled": true
+    },
+    {
+     "id": 4664,
+     "index": 56,
+     "text": "SATISFIED",
+     "enabled": true
+    },
+    {
+     "id": 4665,
+     "index": 57,
+     "text": "SEE",
+     "enabled": true
+    },
+    {
+     "id": 4666,
+     "index": 58,
+     "text": "RARE",
+     "enabled": true
+    },
+    {
+     "id": 4667,
+     "index": 59,
+     "text": "NEGATIVE",
+     "enabled": true
+    },
+    {
+     "id": 4668,
+     "index": 60,
+     "text": "DONE",
+     "enabled": true
+    },
+    {
+     "id": 4669,
+     "index": 61,
+     "text": "DANGER",
+     "enabled": true
+    },
+    {
+     "id": 4670,
+     "index": 62,
+     "text": "DEFEATED",
+     "enabled": true
+    },
+    {
+     "id": 4671,
+     "index": 63,
+     "text": "BEAT",
+     "enabled": true
+    },
+    {
+     "id": 4672,
+     "index": 64,
+     "text": "GREAT",
+     "enabled": true
+    },
+    {
+     "id": 4673,
+     "index": 65,
+     "text": "ROMANTIC",
+     "enabled": true
+    },
+    {
+     "id": 4674,
+     "index": 66,
+     "text": "QUESTION",
+     "enabled": true
+    },
+    {
+     "id": 4675,
+     "index": 67,
+     "text": "UNDERSTAND",
+     "enabled": true
+    },
+    {
+     "id": 4676,
+     "index": 68,
+     "text": "UNDERSTANDS",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "symbol": "CONDITIONS",
+   "name": "CONDITIONS",
+   "words": [
+    {
+     "id": 5120,
+     "index": 0,
+     "text": "HOT",
+     "enabled": true
+    },
+    {
+     "id": 5121,
+     "index": 1,
+     "text": "EXISTS",
+     "enabled": true
+    },
+    {
+     "id": 5122,
+     "index": 2,
+     "text": "EXCESS",
+     "enabled": true
+    },
+    {
+     "id": 5123,
+     "index": 3,
+     "text": "APPROVED",
+     "enabled": true
+    },
+    {
+     "id": 5124,
+     "index": 4,
+     "text": "HAS",
+     "enabled": true
+    },
+    {
+     "id": 5125,
+     "index": 5,
+     "text": "GOOD",
+     "enabled": true
+    },
+    {
+     "id": 5126,
+     "index": 6,
+     "text": "LESS",
+     "enabled": true
+    },
+    {
+     "id": 5127,
+     "index": 7,
+     "text": "MOMENTUM",
+     "enabled": true
+    },
+    {
+     "id": 5128,
+     "index": 8,
+     "text": "GOING",
+     "enabled": true
+    },
+    {
+     "id": 5129,
+     "index": 9,
+     "text": "WEIRD",
+     "enabled": true
+    },
+    {
+     "id": 5130,
+     "index": 10,
+     "text": "BUSY",
+     "enabled": true
+    },
+    {
+     "id": 5131,
+     "index": 11,
+     "text": "TOGETHER",
+     "enabled": true
+    },
+    {
+     "id": 5132,
+     "index": 12,
+     "text": "FULL",
+     "enabled": true
+    },
+    {
+     "id": 5133,
+     "index": 13,
+     "text": "ABSENT",
+     "enabled": true
+    },
+    {
+     "id": 5134,
+     "index": 14,
+     "text": "BEING",
+     "enabled": true
+    },
+    {
+     "id": 5135,
+     "index": 15,
+     "text": "NEED",
+     "enabled": true
+    },
+    {
+     "id": 5136,
+     "index": 16,
+     "text": "TASTY",
+     "enabled": true
+    },
+    {
+     "id": 5137,
+     "index": 17,
+     "text": "SKILLED",
+     "enabled": true
+    },
+    {
+     "id": 5138,
+     "index": 18,
+     "text": "NOISY",
+     "enabled": true
+    },
+    {
+     "id": 5139,
+     "index": 19,
+     "text": "BIG",
+     "enabled": true
+    },
+    {
+     "id": 5140,
+     "index": 20,
+     "text": "LATE",
+     "enabled": true
+    },
+    {
+     "id": 5141,
+     "index": 21,
+     "text": "CLOSE",
+     "enabled": true
+    },
+    {
+     "id": 5142,
+     "index": 22,
+     "text": "DOCILE",
+     "enabled": true
+    },
+    {
+     "id": 5143,
+     "index": 23,
+     "text": "AMUSING",
+     "enabled": true
+    },
+    {
+     "id": 5144,
+     "index": 24,
+     "text": "ENTERTAINING",
+     "enabled": true
+    },
+    {
+     "id": 5145,
+     "index": 25,
+     "text": "PERFECTION",
+     "enabled": true
+    },
+    {
+     "id": 5146,
+     "index": 26,
+     "text": "PRETTY",
+     "enabled": true
+    },
+    {
+     "id": 5147,
+     "index": 27,
+     "text": "HEALTHY",
+     "enabled": true
+    },
+    {
+     "id": 5148,
+     "index": 28,
+     "text": "EXCELLENT",
+     "enabled": true
+    },
+    {
+     "id": 5149,
+     "index": 29,
+     "text": "UPSIDE DOWN",
+     "enabled": true
+    },
+    {
+     "id": 5150,
+     "index": 30,
+     "text": "COLD",
+     "enabled": true
+    },
+    {
+     "id": 5151,
+     "index": 31,
+     "text": "REFRESHING",
+     "enabled": true
+    },
+    {
+     "id": 5152,
+     "index": 32,
+     "text": "UNAVOIDABLE",
+     "enabled": true
+    },
+    {
+     "id": 5153,
+     "index": 33,
+     "text": "MUCH",
+     "enabled": true
+    },
+    {
+     "id": 5154,
+     "index": 34,
+     "text": "OVERWHELMING",
+     "enabled": true
+    },
+    {
+     "id": 5155,
+     "index": 35,
+     "text": "FABULOUS",
+     "enabled": true
+    },
+    {
+     "id": 5156,
+     "index": 36,
+     "text": "ELSE",
+     "enabled": true
+    },
+    {
+     "id": 5157,
+     "index": 37,
+     "text": "EXPENSIVE",
+     "enabled": true
+    },
+    {
+     "id": 5158,
+     "index": 38,
+     "text": "CORRECT",
+     "enabled": true
+    },
+    {
+     "id": 5159,
+     "index": 39,
+     "text": "IMPOSSIBLE",
+     "enabled": true
+    },
+    {
+     "id": 5160,
+     "index": 40,
+     "text": "SMALL",
+     "enabled": true
+    },
+    {
+     "id": 5161,
+     "index": 41,
+     "text": "DIFFERENT",
+     "enabled": true
+    },
+    {
+     "id": 5162,
+     "index": 42,
+     "text": "TIRED",
+     "enabled": true
+    },
+    {
+     "id": 5163,
+     "index": 43,
+     "text": "SKILL",
+     "enabled": true
+    },
+    {
+     "id": 5164,
+     "index": 44,
+     "text": "TOP",
+     "enabled": true
+    },
+    {
+     "id": 5165,
+     "index": 45,
+     "text": "NON-STOP",
+     "enabled": true
+    },
+    {
+     "id": 5166,
+     "index": 46,
+     "text": "PREPOSTEROUS",
+     "enabled": true
+    },
+    {
+     "id": 5167,
+     "index": 47,
+     "text": "NONE",
+     "enabled": true
+    },
+    {
+     "id": 5168,
+     "index": 48,
+     "text": "NOTHING",
+     "enabled": true
+    },
+    {
+     "id": 5169,
+     "index": 49,
+     "text": "NATURAL",
+     "enabled": true
+    },
+    {
+     "id": 5170,
+     "index": 50,
+     "text": "BECOMES",
+     "enabled": true
+    },
+    {
+     "id": 5171,
+     "index": 51,
+     "text": "LUKEWARM",
+     "enabled": true
+    },
+    {
+     "id": 5172,
+     "index": 52,
+     "text": "FAST",
+     "enabled": true
+    },
+    {
+     "id": 5173,
+     "index": 53,
+     "text": "LOW",
+     "enabled": true
+    },
+    {
+     "id": 5174,
+     "index": 54,
+     "text": "AWFUL",
+     "enabled": true
+    },
+    {
+     "id": 5175,
+     "index": 55,
+     "text": "ALONE",
+     "enabled": true
+    },
+    {
+     "id": 5176,
+     "index": 56,
+     "text": "BORED",
+     "enabled": true
+    },
+    {
+     "id": 5177,
+     "index": 57,
+     "text": "SECRET",
+     "enabled": true
+    },
+    {
+     "id": 5178,
+     "index": 58,
+     "text": "MYSTERY",
+     "enabled": true
+    },
+    {
+     "id": 5179,
+     "index": 59,
+     "text": "LACKS",
+     "enabled": true
+    },
+    {
+     "id": 5180,
+     "index": 60,
+     "text": "BEST",
+     "enabled": true
+    },
+    {
+     "id": 5181,
+     "index": 61,
+     "text": "LOUSY",
+     "enabled": true
+    },
+    {
+     "id": 5182,
+     "index": 62,
+     "text": "MISTAKE",
+     "enabled": true
+    },
+    {
+     "id": 5183,
+     "index": 63,
+     "text": "KIND",
+     "enabled": true
+    },
+    {
+     "id": 5184,
+     "index": 64,
+     "text": "WELL",
+     "enabled": true
+    },
+    {
+     "id": 5185,
+     "index": 65,
+     "text": "WEAKENED",
+     "enabled": true
+    },
+    {
+     "id": 5186,
+     "index": 66,
+     "text": "SIMPLE",
+     "enabled": true
+    },
+    {
+     "id": 5187,
+     "index": 67,
+     "text": "SEEMS",
+     "enabled": true
+    },
+    {
+     "id": 5188,
+     "index": 68,
+     "text": "BADLY",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "symbol": "ACTIONS",
+   "name": "ACTIONS",
+   "words": [
+    {
+     "id": 5632,
+     "index": 0,
+     "text": "MEETS",
+     "enabled": true
+    },
+    {
+     "id": 5633,
+     "index": 1,
+     "text": "CONCEDE",
+     "enabled": true
+    },
+    {
+     "id": 5634,
+     "index": 2,
+     "text": "GIVE",
+     "enabled": true
+    },
+    {
+     "id": 5635,
+     "index": 3,
+     "text": "GIVES",
+     "enabled": true
+    },
+    {
+     "id": 5636,
+     "index": 4,
+     "text": "PLAYED",
+     "enabled": true
+    },
+    {
+     "id": 5637,
+     "index": 5,
+     "text": "PLAYS",
+     "enabled": true
+    },
+    {
+     "id": 5638,
+     "index": 6,
+     "text": "COLLECT",
+     "enabled": true
+    },
+    {
+     "id": 5639,
+     "index": 7,
+     "text": "WALKING",
+     "enabled": true
+    },
+    {
+     "id": 5640,
+     "index": 8,
+     "text": "WALKS",
+     "enabled": true
+    },
+    {
+     "id": 5641,
+     "index": 9,
+     "text": "SAYS",
+     "enabled": true
+    },
+    {
+     "id": 5642,
+     "index": 10,
+     "text": "WENT",
+     "enabled": true
+    },
+    {
+     "id": 5643,
+     "index": 11,
+     "text": "SAID",
+     "enabled": true
+    },
+    {
+     "id": 5644,
+     "index": 12,
+     "text": "WAKE UP",
+     "enabled": true
+    },
+    {
+     "id": 5645,
+     "index": 13,
+     "text": "WAKES UP",
+     "enabled": true
+    },
+    {
+     "id": 5646,
+     "index": 14,
+     "text": "ANGERS",
+     "enabled": true
+    },
+    {
+     "id": 5647,
+     "index": 15,
+     "text": "TEACH",
+     "enabled": true
+    },
+    {
+     "id": 5648,
+     "index": 16,
+     "text": "TEACHES",
+     "enabled": true
+    },
+    {
+     "id": 5649,
+     "index": 17,
+     "text": "PLEASE",
+     "enabled": true
+    },
+    {
+     "id": 5650,
+     "index": 18,
+     "text": "LEARN",
+     "enabled": true
+    },
+    {
+     "id": 5651,
+     "index": 19,
+     "text": "CHANGE",
+     "enabled": true
+    },
+    {
+     "id": 5652,
+     "index": 20,
+     "text": "STORY",
+     "enabled": true
+    },
+    {
+     "id": 5653,
+     "index": 21,
+     "text": "TRUST",
+     "enabled": true
+    },
+    {
+     "id": 5654,
+     "index": 22,
+     "text": "LAVISH",
+     "enabled": true
+    },
+    {
+     "id": 5655,
+     "index": 23,
+     "text": "LISTENS",
+     "enabled": true
+    },
+    {
+     "id": 5656,
+     "index": 24,
+     "text": "HEARING",
+     "enabled": true
+    },
+    {
+     "id": 5657,
+     "index": 25,
+     "text": "TRAINS",
+     "enabled": true
+    },
+    {
+     "id": 5658,
+     "index": 26,
+     "text": "CHOOSE",
+     "enabled": true
+    },
+    {
+     "id": 5659,
+     "index": 27,
+     "text": "COME",
+     "enabled": true
+    },
+    {
+     "id": 5660,
+     "index": 28,
+     "text": "CAME",
+     "enabled": true
+    },
+    {
+     "id": 5661,
+     "index": 29,
+     "text": "SEARCH",
+     "enabled": true
+    },
+    {
+     "id": 5662,
+     "index": 30,
+     "text": "MAKE",
+     "enabled": true
+    },
+    {
+     "id": 5663,
+     "index": 31,
+     "text": "CAUSE",
+     "enabled": true
+    },
+    {
+     "id": 5664,
+     "index": 32,
+     "text": "KNOW",
+     "enabled": true
+    },
+    {
+     "id": 5665,
+     "index": 33,
+     "text": "KNOWS",
+     "enabled": true
+    },
+    {
+     "id": 5666,
+     "index": 34,
+     "text": "REFUSE",
+     "enabled": true
+    },
+    {
+     "id": 5667,
+     "index": 35,
+     "text": "STORES",
+     "enabled": true
+    },
+    {
+     "id": 5668,
+     "index": 36,
+     "text": "BRAG",
+     "enabled": true
+    },
+    {
+     "id": 5669,
+     "index": 37,
+     "text": "IGNORANT",
+     "enabled": true
+    },
+    {
+     "id": 5670,
+     "index": 38,
+     "text": "THINKS",
+     "enabled": true
+    },
+    {
+     "id": 5671,
+     "index": 39,
+     "text": "BELIEVE",
+     "enabled": true
+    },
+    {
+     "id": 5672,
+     "index": 40,
+     "text": "SLIDE",
+     "enabled": true
+    },
+    {
+     "id": 5673,
+     "index": 41,
+     "text": "EATS",
+     "enabled": true
+    },
+    {
+     "id": 5674,
+     "index": 42,
+     "text": "USE",
+     "enabled": true
+    },
+    {
+     "id": 5675,
+     "index": 43,
+     "text": "USES",
+     "enabled": true
+    },
+    {
+     "id": 5676,
+     "index": 44,
+     "text": "USING",
+     "enabled": true
+    },
+    {
+     "id": 5677,
+     "index": 45,
+     "text": "COULDN'T",
+     "enabled": true
+    },
+    {
+     "id": 5678,
+     "index": 46,
+     "text": "CAPABLE",
+     "enabled": true
+    },
+    {
+     "id": 5679,
+     "index": 47,
+     "text": "DISAPPEAR",
+     "enabled": true
+    },
+    {
+     "id": 5680,
+     "index": 48,
+     "text": "APPEAR",
+     "enabled": true
+    },
+    {
+     "id": 5681,
+     "index": 49,
+     "text": "THROW",
+     "enabled": true
+    },
+    {
+     "id": 5682,
+     "index": 50,
+     "text": "WORRY",
+     "enabled": true
+    },
+    {
+     "id": 5683,
+     "index": 51,
+     "text": "SLEPT",
+     "enabled": true
+    },
+    {
+     "id": 5684,
+     "index": 52,
+     "text": "SLEEP",
+     "enabled": true
+    },
+    {
+     "id": 5685,
+     "index": 53,
+     "text": "RELEASE",
+     "enabled": true
+    },
+    {
+     "id": 5686,
+     "index": 54,
+     "text": "DRINKS",
+     "enabled": true
+    },
+    {
+     "id": 5687,
+     "index": 55,
+     "text": "RUNS",
+     "enabled": true
+    },
+    {
+     "id": 5688,
+     "index": 56,
+     "text": "RUN",
+     "enabled": true
+    },
+    {
+     "id": 5689,
+     "index": 57,
+     "text": "WORKS",
+     "enabled": true
+    },
+    {
+     "id": 5690,
+     "index": 58,
+     "text": "WORKING",
+     "enabled": true
+    },
+    {
+     "id": 5691,
+     "index": 59,
+     "text": "TALKING",
+     "enabled": true
+    },
+    {
+     "id": 5692,
+     "index": 60,
+     "text": "TALK",
+     "enabled": true
+    },
+    {
+     "id": 5693,
+     "index": 61,
+     "text": "SINK",
+     "enabled": true
+    },
+    {
+     "id": 5694,
+     "index": 62,
+     "text": "SMACK",
+     "enabled": true
+    },
+    {
+     "id": 5695,
+     "index": 63,
+     "text": "PRETEND",
+     "enabled": true
+    },
+    {
+     "id": 5696,
+     "index": 64,
+     "text": "PRAISE",
+     "enabled": true
+    },
+    {
+     "id": 5697,
+     "index": 65,
+     "text": "OVERDO",
+     "enabled": true
+    },
+    {
+     "id": 5698,
+     "index": 66,
+     "text": "SHOW",
+     "enabled": true
+    },
+    {
+     "id": 5699,
+     "index": 67,
+     "text": "LOOKS",
+     "enabled": true
+    },
+    {
+     "id": 5700,
+     "index": 68,
+     "text": "SEES",
+     "enabled": true
+    },
+    {
+     "id": 5701,
+     "index": 69,
+     "text": "SEEK",
+     "enabled": true
+    },
+    {
+     "id": 5702,
+     "index": 70,
+     "text": "OWN",
+     "enabled": true
+    },
+    {
+     "id": 5703,
+     "index": 71,
+     "text": "TAKE",
+     "enabled": true
+    },
+    {
+     "id": 5704,
+     "index": 72,
+     "text": "ALLOW",
+     "enabled": true
+    },
+    {
+     "id": 5705,
+     "index": 73,
+     "text": "FORGET",
+     "enabled": true
+    },
+    {
+     "id": 5706,
+     "index": 74,
+     "text": "FORGETS",
+     "enabled": true
+    },
+    {
+     "id": 5707,
+     "index": 75,
+     "text": "APPEARS",
+     "enabled": true
+    },
+    {
+     "id": 5708,
+     "index": 76,
+     "text": "FAINT",
+     "enabled": true
+    },
+    {
+     "id": 5709,
+     "index": 77,
+     "text": "FAINTED",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "symbol": "LIFESTYLE",
+   "name": "LIFESTYLE",
+   "words": [
+    {
+     "id": 6144,
+     "index": 0,
+     "text": "CHORES",
+     "enabled": true
+    },
+    {
+     "id": 6145,
+     "index": 1,
+     "text": "HOME",
+     "enabled": true
+    },
+    {
+     "id": 6146,
+     "index": 2,
+     "text": "MONEY",
+     "enabled": true
+    },
+    {
+     "id": 6147,
+     "index": 3,
+     "text": "ALLOWANCE",
+     "enabled": true
+    },
+    {
+     "id": 6148,
+     "index": 4,
+     "text": "BATH",
+     "enabled": true
+    },
+    {
+     "id": 6149,
+     "index": 5,
+     "text": "CONVERSATION",
+     "enabled": true
+    },
+    {
+     "id": 6150,
+     "index": 6,
+     "text": "SCHOOL",
+     "enabled": true
+    },
+    {
+     "id": 6151,
+     "index": 7,
+     "text": "COMMEMORATE",
+     "enabled": true
+    },
+    {
+     "id": 6152,
+     "index": 8,
+     "text": "HABIT",
+     "enabled": true
+    },
+    {
+     "id": 6153,
+     "index": 9,
+     "text": "GROUP",
+     "enabled": true
+    },
+    {
+     "id": 6154,
+     "index": 10,
+     "text": "WORD",
+     "enabled": true
+    },
+    {
+     "id": 6155,
+     "index": 11,
+     "text": "STORE",
+     "enabled": true
+    },
+    {
+     "id": 6156,
+     "index": 12,
+     "text": "SERVICE",
+     "enabled": true
+    },
+    {
+     "id": 6157,
+     "index": 13,
+     "text": "WORK",
+     "enabled": true
+    },
+    {
+     "id": 6158,
+     "index": 14,
+     "text": "SYSTEM",
+     "enabled": true
+    },
+    {
+     "id": 6159,
+     "index": 15,
+     "text": "TRAIN",
+     "enabled": true
+    },
+    {
+     "id": 6160,
+     "index": 16,
+     "text": "CLASS",
+     "enabled": true
+    },
+    {
+     "id": 6161,
+     "index": 17,
+     "text": "LESSONS",
+     "enabled": true
+    },
+    {
+     "id": 6162,
+     "index": 18,
+     "text": "INFORMATION",
+     "enabled": true
+    },
+    {
+     "id": 6163,
+     "index": 19,
+     "text": "LIVING",
+     "enabled": true
+    },
+    {
+     "id": 6164,
+     "index": 20,
+     "text": "TEACHER",
+     "enabled": true
+    },
+    {
+     "id": 6165,
+     "index": 21,
+     "text": "TOURNAMENT",
+     "enabled": true
+    },
+    {
+     "id": 6166,
+     "index": 22,
+     "text": "LETTER",
+     "enabled": true
+    },
+    {
+     "id": 6167,
+     "index": 23,
+     "text": "EVENT",
+     "enabled": true
+    },
+    {
+     "id": 6168,
+     "index": 24,
+     "text": "DIGITAL",
+     "enabled": true
+    },
+    {
+     "id": 6169,
+     "index": 25,
+     "text": "TEST",
+     "enabled": true
+    },
+    {
+     "id": 6170,
+     "index": 26,
+     "text": "DEPT. STORE",
+     "enabled": true
+    },
+    {
+     "id": 6171,
+     "index": 27,
+     "text": "TELEVISION",
+     "enabled": true
+    },
+    {
+     "id": 6172,
+     "index": 28,
+     "text": "PHONE",
+     "enabled": true
+    },
+    {
+     "id": 6173,
+     "index": 29,
+     "text": "ITEM",
+     "enabled": true
+    },
+    {
+     "id": 6174,
+     "index": 30,
+     "text": "NAME",
+     "enabled": true
+    },
+    {
+     "id": 6175,
+     "index": 31,
+     "text": "NEWS",
+     "enabled": true
+    },
+    {
+     "id": 6176,
+     "index": 32,
+     "text": "POPULAR",
+     "enabled": true
+    },
+    {
+     "id": 6177,
+     "index": 33,
+     "text": "PARTY",
+     "enabled": true
+    },
+    {
+     "id": 6178,
+     "index": 34,
+     "text": "STUDY",
+     "enabled": true
+    },
+    {
+     "id": 6179,
+     "index": 35,
+     "text": "MACHINE",
+     "enabled": true
+    },
+    {
+     "id": 6180,
+     "index": 36,
+     "text": "MAIL",
+     "enabled": true
+    },
+    {
+     "id": 6181,
+     "index": 37,
+     "text": "MESSAGE",
+     "enabled": true
+    },
+    {
+     "id": 6182,
+     "index": 38,
+     "text": "PROMISE",
+     "enabled": true
+    },
+    {
+     "id": 6183,
+     "index": 39,
+     "text": "DREAM",
+     "enabled": true
+    },
+    {
+     "id": 6184,
+     "index": 40,
+     "text": "KINDERGARTEN",
+     "enabled": true
+    },
+    {
+     "id": 6185,
+     "index": 41,
+     "text": "LIFE",
+     "enabled": true
+    },
+    {
+     "id": 6186,
+     "index": 42,
+     "text": "RADIO",
+     "enabled": true
+    },
+    {
+     "id": 6187,
+     "index": 43,
+     "text": "RENTAL",
+     "enabled": true
+    },
+    {
+     "id": 6188,
+     "index": 44,
+     "text": "WORLD",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "symbol": "HOBBIES",
+   "name": "HOBBIES",
+   "words": [
+    {
+     "id": 6656,
+     "index": 0,
+     "text": "IDOL",
+     "enabled": true
+    },
+    {
+     "id": 6657,
+     "index": 1,
+     "text": "ANIME",
+     "enabled": true
+    },
+    {
+     "id": 6658,
+     "index": 2,
+     "text": "SONG",
+     "enabled": true
+    },
+    {
+     "id": 6659,
+     "index": 3,
+     "text": "MOVIE",
+     "enabled": true
+    },
+    {
+     "id": 6660,
+     "index": 4,
+     "text": "SWEETS",
+     "enabled": true
+    },
+    {
+     "id": 6661,
+     "index": 5,
+     "text": "CHAT",
+     "enabled": true
+    },
+    {
+     "id": 6662,
+     "index": 6,
+     "text": "CHILD'S PLAY",
+     "enabled": true
+    },
+    {
+     "id": 6663,
+     "index": 7,
+     "text": "TOYS",
+     "enabled": true
+    },
+    {
+     "id": 6664,
+     "index": 8,
+     "text": "MUSIC",
+     "enabled": true
+    },
+    {
+     "id": 6665,
+     "index": 9,
+     "text": "CARDS",
+     "enabled": true
+    },
+    {
+     "id": 6666,
+     "index": 10,
+     "text": "SHOPPING",
+     "enabled": true
+    },
+    {
+     "id": 6667,
+     "index": 11,
+     "text": "CAMERA",
+     "enabled": true
+    },
+    {
+     "id": 6668,
+     "index": 12,
+     "text": "VIEWING",
+     "enabled": true
+    },
+    {
+     "id": 6669,
+     "index": 13,
+     "text": "SPECTATOR",
+     "enabled": true
+    },
+    {
+     "id": 6670,
+     "index": 14,
+     "text": "GOURMET",
+     "enabled": true
+    },
+    {
+     "id": 6671,
+     "index": 15,
+     "text": "GAME",
+     "enabled": true
+    },
+    {
+     "id": 6672,
+     "index": 16,
+     "text": "RPG",
+     "enabled": true
+    },
+    {
+     "id": 6673,
+     "index": 17,
+     "text": "COLLECTION",
+     "enabled": true
+    },
+    {
+     "id": 6674,
+     "index": 18,
+     "text": "COMPLETE",
+     "enabled": true
+    },
+    {
+     "id": 6675,
+     "index": 19,
+     "text": "MAGAZINE",
+     "enabled": true
+    },
+    {
+     "id": 6676,
+     "index": 20,
+     "text": "WALK",
+     "enabled": true
+    },
+    {
+     "id": 6677,
+     "index": 21,
+     "text": "BIKE",
+     "enabled": true
+    },
+    {
+     "id": 6678,
+     "index": 22,
+     "text": "HOBBY",
+     "enabled": true
+    },
+    {
+     "id": 6679,
+     "index": 23,
+     "text": "SPORTS",
+     "enabled": true
+    },
+    {
+     "id": 6680,
+     "index": 24,
+     "text": "SOFTWARE",
+     "enabled": true
+    },
+    {
+     "id": 6681,
+     "index": 25,
+     "text": "SONGS",
+     "enabled": true
+    },
+    {
+     "id": 6682,
+     "index": 26,
+     "text": "DIET",
+     "enabled": true
+    },
+    {
+     "id": 6683,
+     "index": 27,
+     "text": "TREASURE",
+     "enabled": true
+    },
+    {
+     "id": 6684,
+     "index": 28,
+     "text": "TRAVEL",
+     "enabled": true
+    },
+    {
+     "id": 6685,
+     "index": 29,
+     "text": "DANCE",
+     "enabled": true
+    },
+    {
+     "id": 6686,
+     "index": 30,
+     "text": "CHANNEL",
+     "enabled": true
+    },
+    {
+     "id": 6687,
+     "index": 31,
+     "text": "MAKING",
+     "enabled": true
+    },
+    {
+     "id": 6688,
+     "index": 32,
+     "text": "FISHING",
+     "enabled": true
+    },
+    {
+     "id": 6689,
+     "index": 33,
+     "text": "DATE",
+     "enabled": true
+    },
+    {
+     "id": 6690,
+     "index": 34,
+     "text": "DESIGN",
+     "enabled": true
+    },
+    {
+     "id": 6691,
+     "index": 35,
+     "text": "LOCOMOTIVE",
+     "enabled": true
+    },
+    {
+     "id": 6692,
+     "index": 36,
+     "text": "PLUSH DOLL",
+     "enabled": true
+    },
+    {
+     "id": 6693,
+     "index": 37,
+     "text": "PC",
+     "enabled": true
+    },
+    {
+     "id": 6694,
+     "index": 38,
+     "text": "FLOWERS",
+     "enabled": true
+    },
+    {
+     "id": 6695,
+     "index": 39,
+     "text": "HERO",
+     "enabled": true
+    },
+    {
+     "id": 6696,
+     "index": 40,
+     "text": "NAP",
+     "enabled": true
+    },
+    {
+     "id": 6697,
+     "index": 41,
+     "text": "HEROINE",
+     "enabled": true
+    },
+    {
+     "id": 6698,
+     "index": 42,
+     "text": "FASHION",
+     "enabled": true
+    },
+    {
+     "id": 6699,
+     "index": 43,
+     "text": "ADVENTURE",
+     "enabled": true
+    },
+    {
+     "id": 6700,
+     "index": 44,
+     "text": "BOARD",
+     "enabled": true
+    },
+    {
+     "id": 6701,
+     "index": 45,
+     "text": "BALL",
+     "enabled": true
+    },
+    {
+     "id": 6702,
+     "index": 46,
+     "text": "BOOK",
+     "enabled": true
+    },
+    {
+     "id": 6703,
+     "index": 47,
+     "text": "FESTIVAL",
+     "enabled": true
+    },
+    {
+     "id": 6704,
+     "index": 48,
+     "text": "COMICS",
+     "enabled": true
+    },
+    {
+     "id": 6705,
+     "index": 49,
+     "text": "HOLIDAY",
+     "enabled": true
+    },
+    {
+     "id": 6706,
+     "index": 50,
+     "text": "PLANS",
+     "enabled": true
+    },
+    {
+     "id": 6707,
+     "index": 51,
+     "text": "TRENDY",
+     "enabled": true
+    },
+    {
+     "id": 6708,
+     "index": 52,
+     "text": "VACATION",
+     "enabled": true
+    },
+    {
+     "id": 6709,
+     "index": 53,
+     "text": "LOOK",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "symbol": "TIME",
+   "name": "TIME",
+   "words": [
+    {
+     "id": 7168,
+     "index": 0,
+     "text": "FALL",
+     "enabled": true
+    },
+    {
+     "id": 7169,
+     "index": 1,
+     "text": "MORNING",
+     "enabled": true
+    },
+    {
+     "id": 7170,
+     "index": 2,
+     "text": "TOMORROW",
+     "enabled": true
+    },
+    {
+     "id": 7171,
+     "index": 3,
+     "text": "LAST",
+     "enabled": true
+    },
+    {
+     "id": 7172,
+     "index": 4,
+     "text": "DAY",
+     "enabled": true
+    },
+    {
+     "id": 7173,
+     "index": 5,
+     "text": "SOMETIME",
+     "enabled": true
+    },
+    {
+     "id": 7174,
+     "index": 6,
+     "text": "ALWAYS",
+     "enabled": true
+    },
+    {
+     "id": 7175,
+     "index": 7,
+     "text": "CURRENT",
+     "enabled": true
+    },
+    {
+     "id": 7176,
+     "index": 8,
+     "text": "FOREVER",
+     "enabled": true
+    },
+    {
+     "id": 7177,
+     "index": 9,
+     "text": "DAYS",
+     "enabled": true
+    },
+    {
+     "id": 7178,
+     "index": 10,
+     "text": "END",
+     "enabled": true
+    },
+    {
+     "id": 7179,
+     "index": 11,
+     "text": "TUESDAY",
+     "enabled": true
+    },
+    {
+     "id": 7180,
+     "index": 12,
+     "text": "YESTERDAY",
+     "enabled": true
+    },
+    {
+     "id": 7181,
+     "index": 13,
+     "text": "TODAY",
+     "enabled": true
+    },
+    {
+     "id": 7182,
+     "index": 14,
+     "text": "FRIDAY",
+     "enabled": true
+    },
+    {
+     "id": 7183,
+     "index": 15,
+     "text": "MONDAY",
+     "enabled": true
+    },
+    {
+     "id": 7184,
+     "index": 16,
+     "text": "LATER",
+     "enabled": true
+    },
+    {
+     "id": 7185,
+     "index": 17,
+     "text": "EARLIER",
+     "enabled": true
+    },
+    {
+     "id": 7186,
+     "index": 18,
+     "text": "ANOTHER",
+     "enabled": true
+    },
+    {
+     "id": 7187,
+     "index": 19,
+     "text": "TIME",
+     "enabled": true
+    },
+    {
+     "id": 7188,
+     "index": 20,
+     "text": "FINISH",
+     "enabled": true
+    },
+    {
+     "id": 7189,
+     "index": 21,
+     "text": "WEDNESDAY",
+     "enabled": true
+    },
+    {
+     "id": 7190,
+     "index": 22,
+     "text": "SOON",
+     "enabled": true
+    },
+    {
+     "id": 7191,
+     "index": 23,
+     "text": "START",
+     "enabled": true
+    },
+    {
+     "id": 7192,
+     "index": 24,
+     "text": "MONTH",
+     "enabled": true
+    },
+    {
+     "id": 7193,
+     "index": 25,
+     "text": "STOP",
+     "enabled": true
+    },
+    {
+     "id": 7194,
+     "index": 26,
+     "text": "NOW",
+     "enabled": true
+    },
+    {
+     "id": 7195,
+     "index": 27,
+     "text": "FINAL",
+     "enabled": true
+    },
+    {
+     "id": 7196,
+     "index": 28,
+     "text": "NEXT",
+     "enabled": true
+    },
+    {
+     "id": 7197,
+     "index": 29,
+     "text": "AGE",
+     "enabled": true
+    },
+    {
+     "id": 7198,
+     "index": 30,
+     "text": "SATURDAY",
+     "enabled": true
+    },
+    {
+     "id": 7199,
+     "index": 31,
+     "text": "SUMMER",
+     "enabled": true
+    },
+    {
+     "id": 7200,
+     "index": 32,
+     "text": "SUNDAY",
+     "enabled": true
+    },
+    {
+     "id": 7201,
+     "index": 33,
+     "text": "BEGINNING",
+     "enabled": true
+    },
+    {
+     "id": 7202,
+     "index": 34,
+     "text": "SPRING",
+     "enabled": true
+    },
+    {
+     "id": 7203,
+     "index": 35,
+     "text": "DAYTIME",
+     "enabled": true
+    },
+    {
+     "id": 7204,
+     "index": 36,
+     "text": "WINTER",
+     "enabled": true
+    },
+    {
+     "id": 7205,
+     "index": 37,
+     "text": "DAILY",
+     "enabled": true
+    },
+    {
+     "id": 7206,
+     "index": 38,
+     "text": "OLDEN",
+     "enabled": true
+    },
+    {
+     "id": 7207,
+     "index": 39,
+     "text": "ALMOST",
+     "enabled": true
+    },
+    {
+     "id": 7208,
+     "index": 40,
+     "text": "NEARLY",
+     "enabled": true
+    },
+    {
+     "id": 7209,
+     "index": 41,
+     "text": "THURSDAY",
+     "enabled": true
+    },
+    {
+     "id": 7210,
+     "index": 42,
+     "text": "NIGHTTIME",
+     "enabled": true
+    },
+    {
+     "id": 7211,
+     "index": 43,
+     "text": "NIGHT",
+     "enabled": true
+    },
+    {
+     "id": 7212,
+     "index": 44,
+     "text": "WEEK",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "symbol": "MISC",
+   "name": "MISC",
+   "words": [
+    {
+     "id": 7680,
+     "index": 0,
+     "text": "HIGHS",
+     "enabled": true
+    },
+    {
+     "id": 7681,
+     "index": 1,
+     "text": "LOWS",
+     "enabled": true
+    },
+    {
+     "id": 7682,
+     "index": 2,
+     "text": "UM",
+     "enabled": true
+    },
+    {
+     "id": 7683,
+     "index": 3,
+     "text": "REAR",
+     "enabled": true
+    },
+    {
+     "id": 7684,
+     "index": 4,
+     "text": "THINGS",
+     "enabled": true
+    },
+    {
+     "id": 7685,
+     "index": 5,
+     "text": "THING",
+     "enabled": true
+    },
+    {
+     "id": 7686,
+     "index": 6,
+     "text": "BELOW",
+     "enabled": true
+    },
+    {
+     "id": 7687,
+     "index": 7,
+     "text": "ABOVE",
+     "enabled": true
+    },
+    {
+     "id": 7688,
+     "index": 8,
+     "text": "BACK",
+     "enabled": true
+    },
+    {
+     "id": 7689,
+     "index": 9,
+     "text": "HIGH",
+     "enabled": true
+    },
+    {
+     "id": 7690,
+     "index": 10,
+     "text": "HERE",
+     "enabled": true
+    },
+    {
+     "id": 7691,
+     "index": 11,
+     "text": "INSIDE",
+     "enabled": true
+    },
+    {
+     "id": 7692,
+     "index": 12,
+     "text": "OUTSIDE",
+     "enabled": true
+    },
+    {
+     "id": 7693,
+     "index": 13,
+     "text": "BESIDE",
+     "enabled": true
+    },
+    {
+     "id": 7694,
+     "index": 14,
+     "text": "THIS IS IT!",
+     "enabled": true
+    },
+    {
+     "id": 7695,
+     "index": 15,
+     "text": "THIS",
+     "enabled": true
+    },
+    {
+     "id": 7696,
+     "index": 16,
+     "text": "EVERY",
+     "enabled": true
+    },
+    {
+     "id": 7697,
+     "index": 17,
+     "text": "THESE",
+     "enabled": true
+    },
+    {
+     "id": 7698,
+     "index": 18,
+     "text": "THESE WERE",
+     "enabled": true
+    },
+    {
+     "id": 7699,
+     "index": 19,
+     "text": "DOWN",
+     "enabled": true
+    },
+    {
+     "id": 7700,
+     "index": 20,
+     "text": "THAT",
+     "enabled": true
+    },
+    {
+     "id": 7701,
+     "index": 21,
+     "text": "THOSE ARE",
+     "enabled": true
+    },
+    {
+     "id": 7702,
+     "index": 22,
+     "text": "THOSE WERE",
+     "enabled": true
+    },
+    {
+     "id": 7703,
+     "index": 23,
+     "text": "THAT'S IT!",
+     "enabled": true
+    },
+    {
+     "id": 7704,
+     "index": 24,
+     "text": "AM",
+     "enabled": true
+    },
+    {
+     "id": 7705,
+     "index": 25,
+     "text": "THAT WAS",
+     "enabled": true
+    },
+    {
+     "id": 7706,
+     "index": 26,
+     "text": "FRONT",
+     "enabled": true
+    },
+    {
+     "id": 7707,
+     "index": 27,
+     "text": "UP",
+     "enabled": true
+    },
+    {
+     "id": 7708,
+     "index": 28,
+     "text": "CHOICE",
+     "enabled": true
+    },
+    {
+     "id": 7709,
+     "index": 29,
+     "text": "FAR",
+     "enabled": true
+    },
+    {
+     "id": 7710,
+     "index": 30,
+     "text": "AWAY",
+     "enabled": true
+    },
+    {
+     "id": 7711,
+     "index": 31,
+     "text": "NEAR",
+     "enabled": true
+    },
+    {
+     "id": 7712,
+     "index": 32,
+     "text": "WHERE",
+     "enabled": true
+    },
+    {
+     "id": 7713,
+     "index": 33,
+     "text": "WHEN",
+     "enabled": true
+    },
+    {
+     "id": 7714,
+     "index": 34,
+     "text": "WHAT",
+     "enabled": true
+    },
+    {
+     "id": 7715,
+     "index": 35,
+     "text": "DEEP",
+     "enabled": true
+    },
+    {
+     "id": 7716,
+     "index": 36,
+     "text": "SHALLOW",
+     "enabled": true
+    },
+    {
+     "id": 7717,
+     "index": 37,
+     "text": "WHY",
+     "enabled": true
+    },
+    {
+     "id": 7718,
+     "index": 38,
+     "text": "CONFUSED",
+     "enabled": true
+    },
+    {
+     "id": 7719,
+     "index": 39,
+     "text": "OPPOSITE",
+     "enabled": true
+    },
+    {
+     "id": 7720,
+     "index": 40,
+     "text": "LEFT",
+     "enabled": true
+    },
+    {
+     "id": 7721,
+     "index": 41,
+     "text": "RIGHT",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "symbol": "ADJECTIVES",
+   "name": "ADJECTIVES",
+   "words": [
+    {
+     "id": 8192,
+     "index": 0,
+     "text": "WANDERING",
+     "enabled": true
+    },
+    {
+     "id": 8193,
+     "index": 1,
+     "text": "RICKETY",
+     "enabled": true
+    },
+    {
+     "id": 8194,
+     "index": 2,
+     "text": "ROCK-SOLID",
+     "enabled": true
+    },
+    {
+     "id": 8195,
+     "index": 3,
+     "text": "HUNGRY",
+     "enabled": true
+    },
+    {
+     "id": 8196,
+     "index": 4,
+     "text": "TIGHT",
+     "enabled": true
+    },
+    {
+     "id": 8197,
+     "index": 5,
+     "text": "TICKLISH",
+     "enabled": true
+    },
+    {
+     "id": 8198,
+     "index": 6,
+     "text": "TWIRLING",
+     "enabled": true
+    },
+    {
+     "id": 8199,
+     "index": 7,
+     "text": "SPIRALING",
+     "enabled": true
+    },
+    {
+     "id": 8200,
+     "index": 8,
+     "text": "THIRSTY",
+     "enabled": true
+    },
+    {
+     "id": 8201,
+     "index": 9,
+     "text": "LOLLING",
+     "enabled": true
+    },
+    {
+     "id": 8202,
+     "index": 10,
+     "text": "SILKY",
+     "enabled": true
+    },
+    {
+     "id": 8203,
+     "index": 11,
+     "text": "SADLY",
+     "enabled": true
+    },
+    {
+     "id": 8204,
+     "index": 12,
+     "text": "HOPELESS",
+     "enabled": true
+    },
+    {
+     "id": 8205,
+     "index": 13,
+     "text": "USELESS",
+     "enabled": true
+    },
+    {
+     "id": 8206,
+     "index": 14,
+     "text": "DROOLING",
+     "enabled": true
+    },
+    {
+     "id": 8207,
+     "index": 15,
+     "text": "EXCITING",
+     "enabled": true
+    },
+    {
+     "id": 8208,
+     "index": 16,
+     "text": "THICK",
+     "enabled": true
+    },
+    {
+     "id": 8209,
+     "index": 17,
+     "text": "SMOOTH",
+     "enabled": true
+    },
+    {
+     "id": 8210,
+     "index": 18,
+     "text": "SLIMY",
+     "enabled": true
+    },
+    {
+     "id": 8211,
+     "index": 19,
+     "text": "THIN",
+     "enabled": true
+    },
+    {
+     "id": 8212,
+     "index": 20,
+     "text": "BREAK",
+     "enabled": true
+    },
+    {
+     "id": 8213,
+     "index": 21,
+     "text": "VORACIOUS",
+     "enabled": true
+    },
+    {
+     "id": 8214,
+     "index": 22,
+     "text": "SCATTER",
+     "enabled": true
+    },
+    {
+     "id": 8215,
+     "index": 23,
+     "text": "AWESOME",
+     "enabled": true
+    },
+    {
+     "id": 8216,
+     "index": 24,
+     "text": "WIMPY",
+     "enabled": true
+    },
+    {
+     "id": 8217,
+     "index": 25,
+     "text": "WOBBLY",
+     "enabled": true
+    },
+    {
+     "id": 8218,
+     "index": 26,
+     "text": "SHAKY",
+     "enabled": true
+    },
+    {
+     "id": 8219,
+     "index": 27,
+     "text": "RIPPED",
+     "enabled": true
+    },
+    {
+     "id": 8220,
+     "index": 28,
+     "text": "SHREDDED",
+     "enabled": true
+    },
+    {
+     "id": 8221,
+     "index": 29,
+     "text": "INCREASING",
+     "enabled": true
+    },
+    {
+     "id": 8222,
+     "index": 30,
+     "text": "YET",
+     "enabled": true
+    },
+    {
+     "id": 8223,
+     "index": 31,
+     "text": "DESTROYED",
+     "enabled": true
+    },
+    {
+     "id": 8224,
+     "index": 32,
+     "text": "FIERY",
+     "enabled": true
+    },
+    {
+     "id": 8225,
+     "index": 33,
+     "text": "LOVEY-DOVEY",
+     "enabled": true
+    },
+    {
+     "id": 8226,
+     "index": 34,
+     "text": "HAPPILY",
+     "enabled": true
+    },
+    {
+     "id": 8227,
+     "index": 35,
+     "text": "ANTICIPATION",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "symbol": "EVENTS",
+   "name": "EVENTS",
+   "words": [
+    {
+     "id": 8704,
+     "index": 0,
+     "text": "APPEAL",
+     "enabled": true
+    },
+    {
+     "id": 8705,
+     "index": 1,
+     "text": "EVENTS",
+     "enabled": true
+    },
+    {
+     "id": 8706,
+     "index": 2,
+     "text": "STAY-AT-HOME",
+     "enabled": true
+    },
+    {
+     "id": 8707,
+     "index": 3,
+     "text": "BERRY",
+     "enabled": true
+    },
+    {
+     "id": 8708,
+     "index": 4,
+     "text": "CONTEST",
+     "enabled": true
+    },
+    {
+     "id": 8709,
+     "index": 5,
+     "text": "MC",
+     "enabled": true
+    },
+    {
+     "id": 8710,
+     "index": 6,
+     "text": "JUDGE",
+     "enabled": true
+    },
+    {
+     "id": 8711,
+     "index": 7,
+     "text": "SUPER",
+     "enabled": true
+    },
+    {
+     "id": 8712,
+     "index": 8,
+     "text": "STAGE",
+     "enabled": true
+    },
+    {
+     "id": 8713,
+     "index": 9,
+     "text": "HALL OF FAME",
+     "enabled": true
+    },
+    {
+     "id": 8714,
+     "index": 10,
+     "text": "EVOLUTION",
+     "enabled": true
+    },
+    {
+     "id": 8715,
+     "index": 11,
+     "text": "HYPER",
+     "enabled": true
+    },
+    {
+     "id": 8716,
+     "index": 12,
+     "text": "BATTLE TOWER",
+     "enabled": true
+    },
+    {
+     "id": 8717,
+     "index": 13,
+     "text": "LEADERS",
+     "enabled": true
+    },
+    {
+     "id": 8718,
+     "index": 14,
+     "text": "BATTLE ROOM",
+     "enabled": true
+    },
+    {
+     "id": 8719,
+     "index": 15,
+     "text": "HIDDEN",
+     "enabled": true
+    },
+    {
+     "id": 8720,
+     "index": 16,
+     "text": "SECRET BASE",
+     "enabled": true
+    },
+    {
+     "id": 8721,
+     "index": 17,
+     "text": "BLEND",
+     "enabled": true
+    },
+    {
+     "id": 8722,
+     "index": 18,
+     "text": "{POKEBLOCK}",
+     "enabled": true
+    },
+    {
+     "id": 8723,
+     "index": 19,
+     "text": "MASTER",
+     "enabled": true
+    },
+    {
+     "id": 8724,
+     "index": 20,
+     "text": "RANK",
+     "enabled": true
+    },
+    {
+     "id": 8725,
+     "index": 21,
+     "text": "RIBBON",
+     "enabled": true
+    },
+    {
+     "id": 8726,
+     "index": 22,
+     "text": "CRUSH",
+     "enabled": true
+    },
+    {
+     "id": 8727,
+     "index": 23,
+     "text": "DIRECT",
+     "enabled": true
+    },
+    {
+     "id": 8728,
+     "index": 24,
+     "text": "TOWER",
+     "enabled": true
+    },
+    {
+     "id": 8729,
+     "index": 25,
+     "text": "UNION",
+     "enabled": true
+    },
+    {
+     "id": 8730,
+     "index": 26,
+     "text": "ROOM",
+     "enabled": true
+    },
+    {
+     "id": 8731,
+     "index": 27,
+     "text": "WIRELESS",
+     "enabled": true
+    },
+    {
+     "id": 8732,
+     "index": 28,
+     "text": "FRONTIER",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "symbol": "MOVE_1",
+   "name": "MOVE_1",
+   "words": [
+    {
+     "id": 9287,
+     "index": 71,
+     "text": "ABSORB",
+     "enabled": true
+    },
+    {
+     "id": 9393,
+     "index": 177,
+     "text": "AEROBLAST",
+     "enabled": true
+    },
+    {
+     "id": 9313,
+     "index": 97,
+     "text": "AGILITY",
+     "enabled": true
+    },
+    {
+     "id": 9530,
+     "index": 314,
+     "text": "AIR CUTTER",
+     "enabled": true
+    },
+    {
+     "id": 9462,
+     "index": 246,
+     "text": "ANCIENTPOWER",
+     "enabled": true
+    },
+    {
+     "id": 9528,
+     "index": 312,
+     "text": "AROMATHERAPY",
+     "enabled": true
+    },
+    {
+     "id": 9526,
+     "index": 310,
+     "text": "ASTONISH",
+     "enabled": true
+    },
+    {
+     "id": 9278,
+     "index": 62,
+     "text": "AURORA BEAM",
+     "enabled": true
+    },
+    {
+     "id": 9333,
+     "index": 117,
+     "text": "BIDE",
+     "enabled": true
+    },
+    {
+     "id": 9236,
+     "index": 20,
+     "text": "BIND",
+     "enabled": true
+    },
+    {
+     "id": 9260,
+     "index": 44,
+     "text": "BITE",
+     "enabled": true
+    },
+    {
+     "id": 9496,
+     "index": 280,
+     "text": "BRICK BREAK",
+     "enabled": true
+    },
+    {
+     "id": 9361,
+     "index": 145,
+     "text": "BUBBLE",
+     "enabled": true
+    },
+    {
+     "id": 9484,
+     "index": 268,
+     "text": "CHARGE",
+     "enabled": true
+    },
+    {
+     "id": 9420,
+     "index": 204,
+     "text": "CHARM",
+     "enabled": true
+    },
+    {
+     "id": 9344,
+     "index": 128,
+     "text": "CLAMP",
+     "enabled": true
+    },
+    {
+     "id": 9325,
+     "index": 109,
+     "text": "CONFUSE RAY",
+     "enabled": true
+    },
+    {
+     "id": 9348,
+     "index": 132,
+     "text": "CONSTRICT",
+     "enabled": true
+    },
+    {
+     "id": 9538,
+     "index": 322,
+     "text": "COSMIC POWER",
+     "enabled": true
+    },
+    {
+     "id": 9284,
+     "index": 68,
+     "text": "COUNTER",
+     "enabled": true
+    },
+    {
+     "id": 9368,
+     "index": 152,
+     "text": "CRABHAMMER",
+     "enabled": true
+    },
+    {
+     "id": 9454,
+     "index": 238,
+     "text": "CROSS CHOP",
+     "enabled": true
+    },
+    {
+     "id": 9458,
+     "index": 242,
+     "text": "CRUNCH",
+     "enabled": true
+    },
+    {
+     "id": 9231,
+     "index": 15,
+     "text": "CUT",
+     "enabled": true
+    },
+    {
+     "id": 9307,
+     "index": 91,
+     "text": "DIG",
+     "enabled": true
+    },
+    {
+     "id": 9266,
+     "index": 50,
+     "text": "DISABLE",
+     "enabled": true
+    },
+    {
+     "id": 9320,
+     "index": 104,
+     "text": "DOUBLE TEAM",
+     "enabled": true
+    },
+    {
+     "id": 9254,
+     "index": 38,
+     "text": "DOUBLE-EDGE",
+     "enabled": true
+    },
+    {
+     "id": 9219,
+     "index": 3,
+     "text": "DOUBLESLAP",
+     "enabled": true
+    },
+    {
+     "id": 9305,
+     "index": 89,
+     "text": "EARTHQUAKE",
+     "enabled": true
+    },
+    {
+     "id": 9443,
+     "index": 227,
+     "text": "ENCORE",
+     "enabled": true
+    },
+    {
+     "id": 9499,
+     "index": 283,
+     "text": "ENDEAVOR",
+     "enabled": true
+    },
+    {
+     "id": 9419,
+     "index": 203,
+     "text": "ENDURE",
+     "enabled": true
+    },
+    {
+     "id": 9542,
+     "index": 326,
+     "text": "EXTRASENSORY",
+     "enabled": true
+    },
+    {
+     "id": 9461,
+     "index": 245,
+     "text": "EXTREMESPEED",
+     "enabled": true
+    },
+    {
+     "id": 9479,
+     "index": 263,
+     "text": "FACADE",
+     "enabled": true
+    },
+    {
+     "id": 9529,
+     "index": 313,
+     "text": "FAKE TEARS",
+     "enabled": true
+    },
+    {
+     "id": 9306,
+     "index": 90,
+     "text": "FISSURE",
+     "enabled": true
+    },
+    {
+     "id": 9391,
+     "index": 175,
+     "text": "FLAIL",
+     "enabled": true
+    },
+    {
+     "id": 9388,
+     "index": 172,
+     "text": "FLAME WHEEL",
+     "enabled": true
+    },
+    {
+     "id": 9269,
+     "index": 53,
+     "text": "FLAMETHROWER",
+     "enabled": true
+    },
+    {
+     "id": 9476,
+     "index": 260,
+     "text": "FLATTER",
+     "enabled": true
+    },
+    {
+     "id": 9235,
+     "index": 19,
+     "text": "FLY",
+     "enabled": true
+    },
+    {
+     "id": 9332,
+     "index": 116,
+     "text": "FOCUS ENERGY",
+     "enabled": true
+    },
+    {
+     "id": 9480,
+     "index": 264,
+     "text": "FOCUS PUNCH",
+     "enabled": true
+    },
+    {
+     "id": 9482,
+     "index": 266,
+     "text": "FOLLOW ME",
+     "enabled": true
+    },
+    {
+     "id": 9418,
+     "index": 202,
+     "text": "GIGA DRAIN",
+     "enabled": true
+    },
+    {
+     "id": 9536,
+     "index": 320,
+     "text": "GRASSWHISTLE",
+     "enabled": true
+    },
+    {
+     "id": 9290,
+     "index": 74,
+     "text": "GROWTH",
+     "enabled": true
+    },
+    {
+     "id": 9504,
+     "index": 288,
+     "text": "GRUDGE",
+     "enabled": true
+    },
+    {
+     "id": 9232,
+     "index": 16,
+     "text": "GUST",
+     "enabled": true
+    },
+    {
+     "id": 9474,
+     "index": 258,
+     "text": "HAIL",
+     "enabled": true
+    },
+    {
+     "id": 9322,
+     "index": 106,
+     "text": "HARDEN",
+     "enabled": true
+    },
+    {
+     "id": 9330,
+     "index": 114,
+     "text": "HAZE",
+     "enabled": true
+    },
+    {
+     "id": 9245,
+     "index": 29,
+     "text": "HEADBUTT",
+     "enabled": true
+    },
+    {
+     "id": 9431,
+     "index": 215,
+     "text": "HEAL BELL",
+     "enabled": true
+    },
+    {
+     "id": 9311,
+     "index": 95,
+     "text": "HYPNOSIS",
+     "enabled": true
+    },
+    {
+     "id": 9517,
+     "index": 301,
+     "text": "ICE BALL",
+     "enabled": true
+    },
+    {
+     "id": 9412,
+     "index": 196,
+     "text": "ICY WIND",
+     "enabled": true
+    },
+    {
+     "id": 9447,
+     "index": 231,
+     "text": "IRON TAIL",
+     "enabled": true
+    },
+    {
+     "id": 9218,
+     "index": 2,
+     "text": "KARATE CHOP",
+     "enabled": true
+    },
+    {
+     "id": 9350,
+     "index": 134,
+     "text": "KINESIS",
+     "enabled": true
+    },
+    {
+     "id": 9357,
+     "index": 141,
+     "text": "LEECH LIFE",
+     "enabled": true
+    },
+    {
+     "id": 9338,
+     "index": 122,
+     "text": "LICK",
+     "enabled": true
+    },
+    {
+     "id": 9358,
+     "index": 142,
+     "text": "LOVELY KISS",
+     "enabled": true
+    },
+    {
+     "id": 9283,
+     "index": 67,
+     "text": "LOW KICK",
+     "enabled": true
+    },
+    {
+     "id": 9428,
+     "index": 212,
+     "text": "MEAN LOOK",
+     "enabled": true
+    },
+    {
+     "id": 9478,
+     "index": 262,
+     "text": "MEMENTO",
+     "enabled": true
+    },
+    {
+     "id": 9535,
+     "index": 319,
+     "text": "METAL SOUND",
+     "enabled": true
+    },
+    {
+     "id": 9525,
+     "index": 309,
+     "text": "METEOR MASH",
+     "enabled": true
+    },
+    {
+     "id": 9386,
+     "index": 170,
+     "text": "MIND READER",
+     "enabled": true
+    },
+    {
+     "id": 9335,
+     "index": 119,
+     "text": "MIRROR MOVE",
+     "enabled": true
+    },
+    {
+     "id": 9270,
+     "index": 54,
+     "text": "MIST",
+     "enabled": true
+    },
+    {
+     "id": 9450,
+     "index": 234,
+     "text": "MORNING SUN",
+     "enabled": true
+    },
+    {
+     "id": 9483,
+     "index": 267,
+     "text": "NATURE POWER",
+     "enabled": true
+    },
+    {
+     "id": 9387,
+     "index": 171,
+     "text": "NIGHTMARE",
+     "enabled": true
+    },
+    {
+     "id": 9406,
+     "index": 190,
+     "text": "OCTAZOOKA",
+     "enabled": true
+    },
+    {
+     "id": 9532,
+     "index": 316,
+     "text": "ODOR SLEUTH",
+     "enabled": true
+    },
+    {
+     "id": 9416,
+     "index": 200,
+     "text": "OUTRAGE",
+     "enabled": true
+    },
+    {
+     "id": 9531,
+     "index": 315,
+     "text": "OVERHEAT",
+     "enabled": true
+    },
+    {
+     "id": 9436,
+     "index": 220,
+     "text": "PAIN SPLIT",
+     "enabled": true
+    },
+    {
+     "id": 9397,
+     "index": 181,
+     "text": "POWDER SNOW",
+     "enabled": true
+    },
+    {
+     "id": 9276,
+     "index": 60,
+     "text": "PSYBEAM",
+     "enabled": true
+    },
+    {
+     "id": 9460,
+     "index": 244,
+     "text": "PSYCH UP",
+     "enabled": true
+    },
+    {
+     "id": 9310,
+     "index": 94,
+     "text": "PSYCHIC",
+     "enabled": true
+    },
+    {
+     "id": 9570,
+     "index": 354,
+     "text": "PSYCHO BOOST",
+     "enabled": true
+    },
+    {
+     "id": 9365,
+     "index": 149,
+     "text": "PSYWAVE",
+     "enabled": true
+    },
+    {
+     "id": 9444,
+     "index": 228,
+     "text": "PURSUIT",
+     "enabled": true
+    },
+    {
+     "id": 9315,
+     "index": 99,
+     "text": "RAGE",
+     "enabled": true
+    },
+    {
+     "id": 9456,
+     "index": 240,
+     "text": "RAIN DANCE",
+     "enabled": true
+    },
+    {
+     "id": 9445,
+     "index": 229,
+     "text": "RAPID SPIN",
+     "enabled": true
+    },
+    {
+     "id": 9229,
+     "index": 13,
+     "text": "RAZOR WIND",
+     "enabled": true
+    },
+    {
+     "id": 9321,
+     "index": 105,
+     "text": "RECOVER",
+     "enabled": true
+    },
+    {
+     "id": 9432,
+     "index": 216,
+     "text": "RETURN",
+     "enabled": true
+    },
+    {
+     "id": 9395,
+     "index": 179,
+     "text": "REVERSAL",
+     "enabled": true
+    },
+    {
+     "id": 9373,
+     "index": 157,
+     "text": "ROCK SLIDE",
+     "enabled": true
+    },
+    {
+     "id": 9465,
+     "index": 249,
+     "text": "ROCK SMASH",
+     "enabled": true
+    },
+    {
+     "id": 9304,
+     "index": 88,
+     "text": "ROCK THROW",
+     "enabled": true
+    },
+    {
+     "id": 9533,
+     "index": 317,
+     "text": "ROCK TOMB",
+     "enabled": true
+    },
+    {
+     "id": 9421,
+     "index": 205,
+     "text": "ROLLOUT",
+     "enabled": true
+    },
+    {
+     "id": 9437,
+     "index": 221,
+     "text": "SACRED FIRE",
+     "enabled": true
+    },
+    {
+     "id": 9435,
+     "index": 219,
+     "text": "SAFEGUARD",
+     "enabled": true
+    },
+    {
+     "id": 9544,
+     "index": 328,
+     "text": "SAND TOMB",
+     "enabled": true
+    },
+    {
+     "id": 9244,
+     "index": 28,
+     "text": "SAND-ATTACK",
+     "enabled": true
+    },
+    {
+     "id": 9417,
+     "index": 201,
+     "text": "SANDSTORM",
+     "enabled": true
+    },
+    {
+     "id": 9400,
+     "index": 184,
+     "text": "SCARY FACE",
+     "enabled": true
+    },
+    {
+     "id": 9319,
+     "index": 103,
+     "text": "SCREECH",
+     "enabled": true
+    },
+    {
+     "id": 9336,
+     "index": 120,
+     "text": "SELFDESTRUCT",
+     "enabled": true
+    },
+    {
+     "id": 9463,
+     "index": 247,
+     "text": "SHADOW BALL",
+     "enabled": true
+    },
+    {
+     "id": 9541,
+     "index": 325,
+     "text": "SHADOW PUNCH",
+     "enabled": true
+    },
+    {
+     "id": 9375,
+     "index": 159,
+     "text": "SHARPEN",
+     "enabled": true
+    },
+    {
+     "id": 9545,
+     "index": 329,
+     "text": "SHEER COLD",
+     "enabled": true
+    },
+    {
+     "id": 9540,
+     "index": 324,
+     "text": "SIGNAL BEAM",
+     "enabled": true
+    },
+    {
+     "id": 9534,
+     "index": 318,
+     "text": "SILVER WIND",
+     "enabled": true
+    },
+    {
+     "id": 9263,
+     "index": 47,
+     "text": "SING",
+     "enabled": true
+    },
+    {
+     "id": 9382,
+     "index": 166,
+     "text": "SKETCH",
+     "enabled": true
+    },
+    {
+     "id": 9501,
+     "index": 285,
+     "text": "SKILL SWAP",
+     "enabled": true
+    },
+    {
+     "id": 9359,
+     "index": 143,
+     "text": "SKY ATTACK",
+     "enabled": true
+    },
+    {
+     "id": 9543,
+     "index": 327,
+     "text": "SKY UPPERCUT",
+     "enabled": true
+    },
+    {
+     "id": 9379,
+     "index": 163,
+     "text": "SLASH",
+     "enabled": true
+    },
+    {
+     "id": 9481,
+     "index": 265,
+     "text": "SMELLINGSALT",
+     "enabled": true
+    },
+    {
+     "id": 9339,
+     "index": 123,
+     "text": "SMOG",
+     "enabled": true
+    },
+    {
+     "id": 9324,
+     "index": 108,
+     "text": "SMOKESCREEN",
+     "enabled": true
+    },
+    {
+     "id": 9389,
+     "index": 173,
+     "text": "SNORE",
+     "enabled": true
+    },
+    {
+     "id": 9292,
+     "index": 76,
+     "text": "SOLARBEAM",
+     "enabled": true
+    },
+    {
+     "id": 9265,
+     "index": 49,
+     "text": "SONICBOOM",
+     "enabled": true
+    },
+    {
+     "id": 9425,
+     "index": 209,
+     "text": "SPARK",
+     "enabled": true
+    },
+    {
+     "id": 9385,
+     "index": 169,
+     "text": "SPIDER WEB",
+     "enabled": true
+    },
+    {
+     "id": 9396,
+     "index": 180,
+     "text": "SPITE",
+     "enabled": true
+    },
+    {
+     "id": 9363,
+     "index": 147,
+     "text": "SPORE",
+     "enabled": true
+    },
+    {
+     "id": 9286,
+     "index": 70,
+     "text": "STRENGTH",
+     "enabled": true
+    },
+    {
+     "id": 9297,
+     "index": 81,
+     "text": "STRING SHOT",
+     "enabled": true
+    },
+    {
+     "id": 9294,
+     "index": 78,
+     "text": "STUN SPORE",
+     "enabled": true
+    },
+    {
+     "id": 9282,
+     "index": 66,
+     "text": "SUBMISSION",
+     "enabled": true
+    },
+    {
+     "id": 9378,
+     "index": 162,
+     "text": "SUPER FANG",
+     "enabled": true
+    },
+    {
+     "id": 9423,
+     "index": 207,
+     "text": "SWAGGER",
+     "enabled": true
+    },
+    {
+     "id": 9446,
+     "index": 230,
+     "text": "SWEET SCENT",
+     "enabled": true
+    },
+    {
+     "id": 9345,
+     "index": 129,
+     "text": "SWIFT",
+     "enabled": true
+    },
+    {
+     "id": 9451,
+     "index": 235,
+     "text": "SYNTHESIS",
+     "enabled": true
+    },
+    {
+     "id": 9255,
+     "index": 39,
+     "text": "TAIL WHIP",
+     "enabled": true
+    },
+    {
+     "id": 9253,
+     "index": 37,
+     "text": "THRASH",
+     "enabled": true
+    },
+    {
+     "id": 9303,
+     "index": 87,
+     "text": "THUNDER",
+     "enabled": true
+    },
+    {
+     "id": 9301,
+     "index": 85,
+     "text": "THUNDERBOLT",
+     "enabled": true
+    },
+    {
+     "id": 9225,
+     "index": 9,
+     "text": "THUNDERPUNCH",
+     "enabled": true
+    },
+    {
+     "id": 9537,
+     "index": 321,
+     "text": "TICKLE",
+     "enabled": true
+    },
+    {
+     "id": 9475,
+     "index": 259,
+     "text": "TORMENT",
+     "enabled": true
+    },
+    {
+     "id": 9469,
+     "index": 253,
+     "text": "UPROAR",
+     "enabled": true
+    },
+    {
+     "id": 9449,
+     "index": 233,
+     "text": "VITAL THROW",
+     "enabled": true
+    },
+    {
+     "id": 9539,
+     "index": 323,
+     "text": "WATER SPOUT",
+     "enabled": true
+    },
+    {
+     "id": 9527,
+     "index": 311,
+     "text": "WEATHER BALL",
+     "enabled": true
+    },
+    {
+     "id": 9466,
+     "index": 250,
+     "text": "WHIRLPOOL",
+     "enabled": true
+    },
+    {
+     "id": 9477,
+     "index": 261,
+     "text": "WILL-O-WISP",
+     "enabled": true
+    },
+    {
+     "id": 9326,
+     "index": 110,
+     "text": "WITHDRAW",
+     "enabled": true
+    },
+    {
+     "id": 9497,
+     "index": 281,
+     "text": "YAWN",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "symbol": "MOVE_2",
+   "name": "MOVE_2",
+   "words": [
+    {
+     "id": 9779,
+     "index": 51,
+     "text": "ACID",
+     "enabled": true
+    },
+    {
+     "id": 9879,
+     "index": 151,
+     "text": "ACID ARMOR",
+     "enabled": true
+    },
+    {
+     "id": 10060,
+     "index": 332,
+     "text": "AERIAL ACE",
+     "enabled": true
+    },
+    {
+     "id": 9861,
+     "index": 133,
+     "text": "AMNESIA",
+     "enabled": true
+    },
+    {
+     "id": 10020,
+     "index": 292,
+     "text": "ARM THRUST",
+     "enabled": true
+    },
+    {
+     "id": 10002,
+     "index": 274,
+     "text": "ASSIST",
+     "enabled": true
+    },
+    {
+     "id": 9941,
+     "index": 213,
+     "text": "ATTRACT",
+     "enabled": true
+    },
+    {
+     "id": 9868,
+     "index": 140,
+     "text": "BARRAGE",
+     "enabled": true
+    },
+    {
+     "id": 9840,
+     "index": 112,
+     "text": "BARRIER",
+     "enabled": true
+    },
+    {
+     "id": 9954,
+     "index": 226,
+     "text": "BATON PASS",
+     "enabled": true
+    },
+    {
+     "id": 9979,
+     "index": 251,
+     "text": "BEAT UP",
+     "enabled": true
+    },
+    {
+     "id": 9915,
+     "index": 187,
+     "text": "BELLY DRUM",
+     "enabled": true
+    },
+    {
+     "id": 10035,
+     "index": 307,
+     "text": "BLAST BURN",
+     "enabled": true
+    },
+    {
+     "id": 10027,
+     "index": 299,
+     "text": "BLAZE KICK",
+     "enabled": true
+    },
+    {
+     "id": 9787,
+     "index": 59,
+     "text": "BLIZZARD",
+     "enabled": true
+    },
+    {
+     "id": 10063,
+     "index": 335,
+     "text": "BLOCK",
+     "enabled": true
+    },
+    {
+     "id": 9762,
+     "index": 34,
+     "text": "BODY SLAM",
+     "enabled": true
+    },
+    {
+     "id": 9853,
+     "index": 125,
+     "text": "BONE CLUB",
+     "enabled": true
+    },
+    {
+     "id": 9926,
+     "index": 198,
+     "text": "BONE RUSH",
+     "enabled": true
+    },
+    {
+     "id": 9883,
+     "index": 155,
+     "text": "BONEMERANG",
+     "enabled": true
+    },
+    {
+     "id": 10068,
+     "index": 340,
+     "text": "BOUNCE",
+     "enabled": true
+    },
+    {
+     "id": 9789,
+     "index": 61,
+     "text": "BUBBLEBEAM",
+     "enabled": true
+    },
+    {
+     "id": 10067,
+     "index": 339,
+     "text": "BULK UP",
+     "enabled": true
+    },
+    {
+     "id": 10059,
+     "index": 331,
+     "text": "BULLET SEED",
+     "enabled": true
+    },
+    {
+     "id": 10075,
+     "index": 347,
+     "text": "CALM MIND",
+     "enabled": true
+    },
+    {
+     "id": 10021,
+     "index": 293,
+     "text": "CAMOUFLAGE",
+     "enabled": true
+    },
+    {
+     "id": 9732,
+     "index": 4,
+     "text": "COMET PUNCH",
+     "enabled": true
+    },
+    {
+     "id": 9821,
+     "index": 93,
+     "text": "CONFUSION",
+     "enabled": true
+    },
+    {
+     "id": 9888,
+     "index": 160,
+     "text": "CONVERSION",
+     "enabled": true
+    },
+    {
+     "id": 9904,
+     "index": 176,
+     "text": "CONVERSION 2",
+     "enabled": true
+    },
+    {
+     "id": 9906,
+     "index": 178,
+     "text": "COTTON SPORE",
+     "enabled": true
+    },
+    {
+     "id": 10071,
+     "index": 343,
+     "text": "COVET",
+     "enabled": true
+    },
+    {
+     "id": 10034,
+     "index": 306,
+     "text": "CRUSH CLAW",
+     "enabled": true
+    },
+    {
+     "id": 9902,
+     "index": 174,
+     "text": "CURSE",
+     "enabled": true
+    },
+    {
+     "id": 9839,
+     "index": 111,
+     "text": "DEFENSE CURL",
+     "enabled": true
+    },
+    {
+     "id": 9922,
+     "index": 194,
+     "text": "DESTINY BOND",
+     "enabled": true
+    },
+    {
+     "id": 9925,
+     "index": 197,
+     "text": "DETECT",
+     "enabled": true
+    },
+    {
+     "id": 10019,
+     "index": 291,
+     "text": "DIVE",
+     "enabled": true
+    },
+    {
+     "id": 9874,
+     "index": 146,
+     "text": "DIZZY PUNCH",
+     "enabled": true
+    },
+    {
+     "id": 10081,
+     "index": 353,
+     "text": "DOOM DESIRE",
+     "enabled": true
+    },
+    {
+     "id": 9752,
+     "index": 24,
+     "text": "DOUBLE KICK",
+     "enabled": true
+    },
+    {
+     "id": 10065,
+     "index": 337,
+     "text": "DRAGON CLAW",
+     "enabled": true
+    },
+    {
+     "id": 10077,
+     "index": 349,
+     "text": "DRAGON DANCE",
+     "enabled": true
+    },
+    {
+     "id": 9810,
+     "index": 82,
+     "text": "DRAGON RAGE",
+     "enabled": true
+    },
+    {
+     "id": 9953,
+     "index": 225,
+     "text": "DRAGONBREATH",
+     "enabled": true
+    },
+    {
+     "id": 9866,
+     "index": 138,
+     "text": "DREAM EATER",
+     "enabled": true
+    },
+    {
+     "id": 9793,
+     "index": 65,
+     "text": "DRILL PECK",
+     "enabled": true
+    },
+    {
+     "id": 9951,
+     "index": 223,
+     "text": "DYNAMICPUNCH",
+     "enabled": true
+    },
+    {
+     "id": 9849,
+     "index": 121,
+     "text": "EGG BOMB",
+     "enabled": true
+    },
+    {
+     "id": 9780,
+     "index": 52,
+     "text": "EMBER",
+     "enabled": true
+    },
+    {
+     "id": 10012,
+     "index": 284,
+     "text": "ERUPTION",
+     "enabled": true
+    },
+    {
+     "id": 9881,
+     "index": 153,
+     "text": "EXPLOSION",
+     "enabled": true
+    },
+    {
+     "id": 9913,
+     "index": 185,
+     "text": "FAINT ATTACK",
+     "enabled": true
+    },
+    {
+     "id": 9980,
+     "index": 252,
+     "text": "FAKE OUT",
+     "enabled": true
+    },
+    {
+     "id": 9934,
+     "index": 206,
+     "text": "FALSE SWIPE",
+     "enabled": true
+    },
+    {
+     "id": 10025,
+     "index": 297,
+     "text": "FEATHERDANCE",
+     "enabled": true
+    },
+    {
+     "id": 9854,
+     "index": 126,
+     "text": "FIRE BLAST",
+     "enabled": true
+    },
+    {
+     "id": 9735,
+     "index": 7,
+     "text": "FIRE PUNCH",
+     "enabled": true
+    },
+    {
+     "id": 9811,
+     "index": 83,
+     "text": "FIRE SPIN",
+     "enabled": true
+    },
+    {
+     "id": 9876,
+     "index": 148,
+     "text": "FLASH",
+     "enabled": true
+    },
+    {
+     "id": 9921,
+     "index": 193,
+     "text": "FORESIGHT",
+     "enabled": true
+    },
+    {
+     "id": 10066,
+     "index": 338,
+     "text": "FRENZY PLANT",
+     "enabled": true
+    },
+    {
+     "id": 9946,
+     "index": 218,
+     "text": "FRUSTRATION",
+     "enabled": true
+    },
+    {
+     "id": 9759,
+     "index": 31,
+     "text": "FURY ATTACK",
+     "enabled": true
+    },
+    {
+     "id": 9938,
+     "index": 210,
+     "text": "FURY CUTTER",
+     "enabled": true
+    },
+    {
+     "id": 9882,
+     "index": 154,
+     "text": "FURY SWIPES",
+     "enabled": true
+    },
+    {
+     "id": 9976,
+     "index": 248,
+     "text": "FUTURE SIGHT",
+     "enabled": true
+    },
+    {
+     "id": 9865,
+     "index": 137,
+     "text": "GLARE",
+     "enabled": true
+    },
+    {
+     "id": 9773,
+     "index": 45,
+     "text": "GROWL",
+     "enabled": true
+    },
+    {
+     "id": 9740,
+     "index": 12,
+     "text": "GUILLOTINE",
+     "enabled": true
+    },
+    {
+     "id": 9985,
+     "index": 257,
+     "text": "HEAT WAVE",
+     "enabled": true
+    },
+    {
+     "id": 9998,
+     "index": 270,
+     "text": "HELPING HAND",
+     "enabled": true
+    },
+    {
+     "id": 9864,
+     "index": 136,
+     "text": "HI JUMP KICK",
+     "enabled": true
+    },
+    {
+     "id": 9965,
+     "index": 237,
+     "text": "HIDDEN POWER",
+     "enabled": true
+    },
+    {
+     "id": 9758,
+     "index": 30,
+     "text": "HORN ATTACK",
+     "enabled": true
+    },
+    {
+     "id": 9760,
+     "index": 32,
+     "text": "HORN DRILL",
+     "enabled": true
+    },
+    {
+     "id": 10064,
+     "index": 336,
+     "text": "HOWL",
+     "enabled": true
+    },
+    {
+     "id": 10036,
+     "index": 308,
+     "text": "HYDRO CANNON",
+     "enabled": true
+    },
+    {
+     "id": 9784,
+     "index": 56,
+     "text": "HYDRO PUMP",
+     "enabled": true
+    },
+    {
+     "id": 9791,
+     "index": 63,
+     "text": "HYPER BEAM",
+     "enabled": true
+    },
+    {
+     "id": 9886,
+     "index": 158,
+     "text": "HYPER FANG",
+     "enabled": true
+    },
+    {
+     "id": 10032,
+     "index": 304,
+     "text": "HYPER VOICE",
+     "enabled": true
+    },
+    {
+     "id": 9786,
+     "index": 58,
+     "text": "ICE BEAM",
+     "enabled": true
+    },
+    {
+     "id": 9736,
+     "index": 8,
+     "text": "ICE PUNCH",
+     "enabled": true
+    },
+    {
+     "id": 10061,
+     "index": 333,
+     "text": "ICICLE SPEAR",
+     "enabled": true
+    },
+    {
+     "id": 10014,
+     "index": 286,
+     "text": "IMPRISON",
+     "enabled": true
+    },
+    {
+     "id": 10003,
+     "index": 275,
+     "text": "INGRAIN",
+     "enabled": true
+    },
+    {
+     "id": 10062,
+     "index": 334,
+     "text": "IRON DEFENSE",
+     "enabled": true
+    },
+    {
+     "id": 9754,
+     "index": 26,
+     "text": "JUMP KICK",
+     "enabled": true
+    },
+    {
+     "id": 10010,
+     "index": 282,
+     "text": "KNOCK OFF",
+     "enabled": true
+    },
+    {
+     "id": 10076,
+     "index": 348,
+     "text": "LEAF BLADE",
+     "enabled": true
+    },
+    {
+     "id": 9801,
+     "index": 73,
+     "text": "LEECH SEED",
+     "enabled": true
+    },
+    {
+     "id": 9771,
+     "index": 43,
+     "text": "LEER",
+     "enabled": true
+    },
+    {
+     "id": 9841,
+     "index": 113,
+     "text": "LIGHT SCREEN",
+     "enabled": true
+    },
+    {
+     "id": 9927,
+     "index": 199,
+     "text": "LOCK-ON",
+     "enabled": true
+    },
+    {
+     "id": 10023,
+     "index": 295,
+     "text": "LUSTER PURGE",
+     "enabled": true
+    },
+    {
+     "id": 9911,
+     "index": 183,
+     "text": "MACH PUNCH",
+     "enabled": true
+    },
+    {
+     "id": 10005,
+     "index": 277,
+     "text": "MAGIC COAT",
+     "enabled": true
+    },
+    {
+     "id": 10073,
+     "index": 345,
+     "text": "MAGICAL LEAF",
+     "enabled": true
+    },
+    {
+     "id": 9950,
+     "index": 222,
+     "text": "MAGNITUDE",
+     "enabled": true
+    },
+    {
+     "id": 9824,
+     "index": 96,
+     "text": "MEDITATE",
+     "enabled": true
+    },
+    {
+     "id": 9800,
+     "index": 72,
+     "text": "MEGA DRAIN",
+     "enabled": true
+    },
+    {
+     "id": 9753,
+     "index": 25,
+     "text": "MEGA KICK",
+     "enabled": true
+    },
+    {
+     "id": 9733,
+     "index": 5,
+     "text": "MEGA PUNCH",
+     "enabled": true
+    },
+    {
+     "id": 9952,
+     "index": 224,
+     "text": "MEGAHORN",
+     "enabled": true
+    },
+    {
+     "id": 9960,
+     "index": 232,
+     "text": "METAL CLAW",
+     "enabled": true
+    },
+    {
+     "id": 9846,
+     "index": 118,
+     "text": "METRONOME",
+     "enabled": true
+    },
+    {
+     "id": 9936,
+     "index": 208,
+     "text": "MILK DRINK",
+     "enabled": true
+    },
+    {
+     "id": 9830,
+     "index": 102,
+     "text": "MIMIC",
+     "enabled": true
+    },
+    {
+     "id": 9835,
+     "index": 107,
+     "text": "MINIMIZE",
+     "enabled": true
+    },
+    {
+     "id": 9971,
+     "index": 243,
+     "text": "MIRROR COAT",
+     "enabled": true
+    },
+    {
+     "id": 10024,
+     "index": 296,
+     "text": "MIST BALL",
+     "enabled": true
+    },
+    {
+     "id": 9964,
+     "index": 236,
+     "text": "MOONLIGHT",
+     "enabled": true
+    },
+    {
+     "id": 10069,
+     "index": 341,
+     "text": "MUD SHOT",
+     "enabled": true
+    },
+    {
+     "id": 10028,
+     "index": 300,
+     "text": "MUD SPORT",
+     "enabled": true
+    },
+    {
+     "id": 9917,
+     "index": 189,
+     "text": "MUD-SLAP",
+     "enabled": true
+    },
+    {
+     "id": 10058,
+     "index": 330,
+     "text": "MUDDY WATER",
+     "enabled": true
+    },
+    {
+     "id": 10030,
+     "index": 302,
+     "text": "NEEDLE ARM",
+     "enabled": true
+    },
+    {
+     "id": 9829,
+     "index": 101,
+     "text": "NIGHT SHADE",
+     "enabled": true
+    },
+    {
+     "id": 9734,
+     "index": 6,
+     "text": "PAY DAY",
+     "enabled": true
+    },
+    {
+     "id": 9792,
+     "index": 64,
+     "text": "PECK",
+     "enabled": true
+    },
+    {
+     "id": 9923,
+     "index": 195,
+     "text": "PERISH SONG",
+     "enabled": true
+    },
+    {
+     "id": 9808,
+     "index": 80,
+     "text": "PETAL DANCE",
+     "enabled": true
+    },
+    {
+     "id": 9770,
+     "index": 42,
+     "text": "PIN MISSILE",
+     "enabled": true
+    },
+    {
+     "id": 10033,
+     "index": 305,
+     "text": "POISON FANG",
+     "enabled": true
+    },
+    {
+     "id": 9867,
+     "index": 139,
+     "text": "POISON GAS",
+     "enabled": true
+    },
+    {
+     "id": 9768,
+     "index": 40,
+     "text": "POISON STING",
+     "enabled": true
+    },
+    {
+     "id": 10070,
+     "index": 342,
+     "text": "POISON TAIL",
+     "enabled": true
+    },
+    {
+     "id": 9805,
+     "index": 77,
+     "text": "POISONPOWDER",
+     "enabled": true
+    },
+    {
+     "id": 9729,
+     "index": 1,
+     "text": "POUND",
+     "enabled": true
+    },
+    {
+     "id": 9945,
+     "index": 217,
+     "text": "PRESENT",
+     "enabled": true
+    },
+    {
+     "id": 9910,
+     "index": 182,
+     "text": "PROTECT",
+     "enabled": true
+    },
+    {
+     "id": 9826,
+     "index": 98,
+     "text": "QUICK ATTACK",
+     "enabled": true
+    },
+    {
+     "id": 9803,
+     "index": 75,
+     "text": "RAZOR LEAF",
+     "enabled": true
+    },
+    {
+     "id": 10006,
+     "index": 278,
+     "text": "RECYCLE",
+     "enabled": true
+    },
+    {
+     "id": 9843,
+     "index": 115,
+     "text": "REFLECT",
+     "enabled": true
+    },
+    {
+     "id": 10015,
+     "index": 287,
+     "text": "REFRESH",
+     "enabled": true
+    },
+    {
+     "id": 9884,
+     "index": 156,
+     "text": "REST",
+     "enabled": true
+    },
+    {
+     "id": 10007,
+     "index": 279,
+     "text": "REVENGE",
+     "enabled": true
+    },
+    {
+     "id": 9774,
+     "index": 46,
+     "text": "ROAR",
+     "enabled": true
+    },
+    {
+     "id": 10078,
+     "index": 350,
+     "text": "ROCK BLAST",
+     "enabled": true
+    },
+    {
+     "id": 10000,
+     "index": 272,
+     "text": "ROLE PLAY",
+     "enabled": true
+    },
+    {
+     "id": 9755,
+     "index": 27,
+     "text": "ROLLING KICK",
+     "enabled": true
+    },
+    {
+     "id": 9738,
+     "index": 10,
+     "text": "SCRATCH",
+     "enabled": true
+    },
+    {
+     "id": 10018,
+     "index": 290,
+     "text": "SECRET POWER",
+     "enabled": true
+    },
+    {
+     "id": 9797,
+     "index": 69,
+     "text": "SEISMIC TOSS",
+     "enabled": true
+    },
+    {
+     "id": 10079,
+     "index": 351,
+     "text": "SHOCK WAVE",
+     "enabled": true
+    },
+    {
+     "id": 9858,
+     "index": 130,
+     "text": "SKULL BASH",
+     "enabled": true
+    },
+    {
+     "id": 10031,
+     "index": 303,
+     "text": "SLACK OFF",
+     "enabled": true
+    },
+    {
+     "id": 9749,
+     "index": 21,
+     "text": "SLAM",
+     "enabled": true
+    },
+    {
+     "id": 9807,
+     "index": 79,
+     "text": "SLEEP POWDER",
+     "enabled": true
+    },
+    {
+     "id": 9942,
+     "index": 214,
+     "text": "SLEEP TALK",
+     "enabled": true
+    },
+    {
+     "id": 9852,
+     "index": 124,
+     "text": "SLUDGE",
+     "enabled": true
+    },
+    {
+     "id": 9916,
+     "index": 188,
+     "text": "SLUDGE BOMB",
+     "enabled": true
+    },
+    {
+     "id": 10017,
+     "index": 289,
+     "text": "SNATCH",
+     "enabled": true
+    },
+    {
+     "id": 9863,
+     "index": 135,
+     "text": "SOFTBOILED",
+     "enabled": true
+    },
+    {
+     "id": 9859,
+     "index": 131,
+     "text": "SPIKE CANNON",
+     "enabled": true
+    },
+    {
+     "id": 9919,
+     "index": 191,
+     "text": "SPIKES",
+     "enabled": true
+    },
+    {
+     "id": 9983,
+     "index": 255,
+     "text": "SPIT UP",
+     "enabled": true
+    },
+    {
+     "id": 9878,
+     "index": 150,
+     "text": "SPLASH",
+     "enabled": true
+    },
+    {
+     "id": 9939,
+     "index": 211,
+     "text": "STEEL WING",
+     "enabled": true
+    },
+    {
+     "id": 9982,
+     "index": 254,
+     "text": "STOCKPILE",
+     "enabled": true
+    },
+    {
+     "id": 9751,
+     "index": 23,
+     "text": "STOMP",
+     "enabled": true
+    },
+    {
+     "id": 9893,
+     "index": 165,
+     "text": "STRUGGLE",
+     "enabled": true
+    },
+    {
+     "id": 9892,
+     "index": 164,
+     "text": "SUBSTITUTE",
+     "enabled": true
+    },
+    {
+     "id": 9969,
+     "index": 241,
+     "text": "SUNNY DAY",
+     "enabled": true
+    },
+    {
+     "id": 10004,
+     "index": 276,
+     "text": "SUPERPOWER",
+     "enabled": true
+    },
+    {
+     "id": 9776,
+     "index": 48,
+     "text": "SUPERSONIC",
+     "enabled": true
+    },
+    {
+     "id": 9785,
+     "index": 57,
+     "text": "SURF",
+     "enabled": true
+    },
+    {
+     "id": 9984,
+     "index": 256,
+     "text": "SWALLOW",
+     "enabled": true
+    },
+    {
+     "id": 9914,
+     "index": 186,
+     "text": "SWEET KISS",
+     "enabled": true
+    },
+    {
+     "id": 9742,
+     "index": 14,
+     "text": "SWORDS DANCE",
+     "enabled": true
+    },
+    {
+     "id": 9761,
+     "index": 33,
+     "text": "TACKLE",
+     "enabled": true
+    },
+    {
+     "id": 10022,
+     "index": 294,
+     "text": "TAIL GLOW",
+     "enabled": true
+    },
+    {
+     "id": 9764,
+     "index": 36,
+     "text": "TAKE DOWN",
+     "enabled": true
+    },
+    {
+     "id": 9997,
+     "index": 269,
+     "text": "TAUNT",
+     "enabled": true
+    },
+    {
+     "id": 10026,
+     "index": 298,
+     "text": "TEETER DANCE",
+     "enabled": true
+    },
+    {
+     "id": 9828,
+     "index": 100,
+     "text": "TELEPORT",
+     "enabled": true
+    },
+    {
+     "id": 9896,
+     "index": 168,
+     "text": "THIEF",
+     "enabled": true
+    },
+    {
+     "id": 9814,
+     "index": 86,
+     "text": "THUNDER WAVE",
+     "enabled": true
+    },
+    {
+     "id": 9812,
+     "index": 84,
+     "text": "THUNDERSHOCK",
+     "enabled": true
+    },
+    {
+     "id": 9820,
+     "index": 92,
+     "text": "TOXIC",
+     "enabled": true
+    },
+    {
+     "id": 9872,
+     "index": 144,
+     "text": "TRANSFORM",
+     "enabled": true
+    },
+    {
+     "id": 9889,
+     "index": 161,
+     "text": "TRI ATTACK",
+     "enabled": true
+    },
+    {
+     "id": 9999,
+     "index": 271,
+     "text": "TRICK",
+     "enabled": true
+    },
+    {
+     "id": 9895,
+     "index": 167,
+     "text": "TRIPLE KICK",
+     "enabled": true
+    },
+    {
+     "id": 9769,
+     "index": 41,
+     "text": "TWINEEDLE",
+     "enabled": true
+    },
+    {
+     "id": 9967,
+     "index": 239,
+     "text": "TWISTER",
+     "enabled": true
+    },
+    {
+     "id": 9739,
+     "index": 11,
+     "text": "VICEGRIP",
+     "enabled": true
+    },
+    {
+     "id": 9750,
+     "index": 22,
+     "text": "VINE WHIP",
+     "enabled": true
+    },
+    {
+     "id": 10072,
+     "index": 344,
+     "text": "VOLT TACKLE",
+     "enabled": true
+    },
+    {
+     "id": 9783,
+     "index": 55,
+     "text": "WATER GUN",
+     "enabled": true
+    },
+    {
+     "id": 10080,
+     "index": 352,
+     "text": "WATER PULSE",
+     "enabled": true
+    },
+    {
+     "id": 10074,
+     "index": 346,
+     "text": "WATER SPORT",
+     "enabled": true
+    },
+    {
+     "id": 9855,
+     "index": 127,
+     "text": "WATERFALL",
+     "enabled": true
+    },
+    {
+     "id": 9746,
+     "index": 18,
+     "text": "WHIRLWIND",
+     "enabled": true
+    },
+    {
+     "id": 9745,
+     "index": 17,
+     "text": "WING ATTACK",
+     "enabled": true
+    },
+    {
+     "id": 10001,
+     "index": 273,
+     "text": "WISH",
+     "enabled": true
+    },
+    {
+     "id": 9763,
+     "index": 35,
+     "text": "WRAP",
+     "enabled": true
+    },
+    {
+     "id": 9920,
+     "index": 192,
+     "text": "ZAP CANNON",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "symbol": "TRENDY_SAYING",
+   "name": "TRENDY_SAYING",
+   "words": [
+    {
+     "id": 10240,
+     "index": 0,
+     "text": "KTHX, BYE.",
+     "enabled": true
+    },
+    {
+     "id": 10241,
+     "index": 1,
+     "text": "YES, SIR!",
+     "enabled": true
+    },
+    {
+     "id": 10242,
+     "index": 2,
+     "text": "AVANT GARDE",
+     "enabled": true
+    },
+    {
+     "id": 10243,
+     "index": 3,
+     "text": "COUPLE",
+     "enabled": true
+    },
+    {
+     "id": 10244,
+     "index": 4,
+     "text": "MUCH OBLIGED",
+     "enabled": true
+    },
+    {
+     "id": 10245,
+     "index": 5,
+     "text": "YEEHAW!",
+     "enabled": true
+    },
+    {
+     "id": 10246,
+     "index": 6,
+     "text": "MEGA",
+     "enabled": true
+    },
+    {
+     "id": 10247,
+     "index": 7,
+     "text": "1-HIT KO!",
+     "enabled": true
+    },
+    {
+     "id": 10248,
+     "index": 8,
+     "text": "DESTINY",
+     "enabled": true
+    },
+    {
+     "id": 10249,
+     "index": 9,
+     "text": "CANCEL",
+     "enabled": true
+    },
+    {
+     "id": 10250,
+     "index": 10,
+     "text": "NEW",
+     "enabled": true
+    },
+    {
+     "id": 10251,
+     "index": 11,
+     "text": "FLATTEN",
+     "enabled": true
+    },
+    {
+     "id": 10252,
+     "index": 12,
+     "text": "KIDDING",
+     "enabled": true
+    },
+    {
+     "id": 10253,
+     "index": 13,
+     "text": "LOSER",
+     "enabled": true
+    },
+    {
+     "id": 10254,
+     "index": 14,
+     "text": "LOSING",
+     "enabled": true
+    },
+    {
+     "id": 10255,
+     "index": 15,
+     "text": "HAPPENING",
+     "enabled": true
+    },
+    {
+     "id": 10256,
+     "index": 16,
+     "text": "HIP AND",
+     "enabled": true
+    },
+    {
+     "id": 10257,
+     "index": 17,
+     "text": "SHAKE",
+     "enabled": true
+    },
+    {
+     "id": 10258,
+     "index": 18,
+     "text": "SHADY",
+     "enabled": true
+    },
+    {
+     "id": 10259,
+     "index": 19,
+     "text": "UPBEAT",
+     "enabled": true
+    },
+    {
+     "id": 10260,
+     "index": 20,
+     "text": "MODERN",
+     "enabled": true
+    },
+    {
+     "id": 10261,
+     "index": 21,
+     "text": "SMELL YA",
+     "enabled": true
+    },
+    {
+     "id": 10262,
+     "index": 22,
+     "text": "BANG",
+     "enabled": true
+    },
+    {
+     "id": 10263,
+     "index": 23,
+     "text": "KNOCKOUT",
+     "enabled": true
+    },
+    {
+     "id": 10264,
+     "index": 24,
+     "text": "HASSLE",
+     "enabled": true
+    },
+    {
+     "id": 10265,
+     "index": 25,
+     "text": "WINNER",
+     "enabled": true
+    },
+    {
+     "id": 10266,
+     "index": 26,
+     "text": "FEVER",
+     "enabled": true
+    },
+    {
+     "id": 10267,
+     "index": 27,
+     "text": "WANNABE",
+     "enabled": true
+    },
+    {
+     "id": 10268,
+     "index": 28,
+     "text": "BABY",
+     "enabled": true
+    },
+    {
+     "id": 10269,
+     "index": 29,
+     "text": "HEART",
+     "enabled": true
+    },
+    {
+     "id": 10270,
+     "index": 30,
+     "text": "OLD",
+     "enabled": true
+    },
+    {
+     "id": 10271,
+     "index": 31,
+     "text": "YOUNG",
+     "enabled": true
+    },
+    {
+     "id": 10272,
+     "index": 32,
+     "text": "UGLY",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "symbol": "POKEMON_NATIONAL",
+   "name": "POKEMON_NATIONAL",
+   "words": [
+    {
+     "id": 10815,
+     "index": 63,
+     "text": "ABRA",
+     "enabled": true
+    },
+    {
+     "id": 10894,
+     "index": 142,
+     "text": "AERODACTYL",
+     "enabled": true
+    },
+    {
+     "id": 10942,
+     "index": 190,
+     "text": "AIPOM",
+     "enabled": true
+    },
+    {
+     "id": 10817,
+     "index": 65,
+     "text": "ALAKAZAM",
+     "enabled": true
+    },
+    {
+     "id": 10933,
+     "index": 181,
+     "text": "AMPHAROS",
+     "enabled": true
+    },
+    {
+     "id": 10776,
+     "index": 24,
+     "text": "ARBOK",
+     "enabled": true
+    },
+    {
+     "id": 10811,
+     "index": 59,
+     "text": "ARCANINE",
+     "enabled": true
+    },
+    {
+     "id": 10920,
+     "index": 168,
+     "text": "ARIADOS",
+     "enabled": true
+    },
+    {
+     "id": 10896,
+     "index": 144,
+     "text": "ARTICUNO",
+     "enabled": true
+    },
+    {
+     "id": 10936,
+     "index": 184,
+     "text": "AZUMARILL",
+     "enabled": true
+    },
+    {
+     "id": 10905,
+     "index": 153,
+     "text": "BAYLEEF",
+     "enabled": true
+    },
+    {
+     "id": 10767,
+     "index": 15,
+     "text": "BEEDRILL",
+     "enabled": true
+    },
+    {
+     "id": 10934,
+     "index": 182,
+     "text": "BELLOSSOM",
+     "enabled": true
+    },
+    {
+     "id": 10821,
+     "index": 69,
+     "text": "BELLSPROUT",
+     "enabled": true
+    },
+    {
+     "id": 10761,
+     "index": 9,
+     "text": "BLASTOISE",
+     "enabled": true
+    },
+    {
+     "id": 10994,
+     "index": 242,
+     "text": "BLISSEY",
+     "enabled": true
+    },
+    {
+     "id": 10753,
+     "index": 1,
+     "text": "BULBASAUR",
+     "enabled": true
+    },
+    {
+     "id": 10764,
+     "index": 12,
+     "text": "BUTTERFREE",
+     "enabled": true
+    },
+    {
+     "id": 10762,
+     "index": 10,
+     "text": "CATERPIE",
+     "enabled": true
+    },
+    {
+     "id": 11003,
+     "index": 251,
+     "text": "CELEBI",
+     "enabled": true
+    },
+    {
+     "id": 10865,
+     "index": 113,
+     "text": "CHANSEY",
+     "enabled": true
+    },
+    {
+     "id": 10758,
+     "index": 6,
+     "text": "CHARIZARD",
+     "enabled": true
+    },
+    {
+     "id": 10756,
+     "index": 4,
+     "text": "CHARMANDER",
+     "enabled": true
+    },
+    {
+     "id": 10757,
+     "index": 5,
+     "text": "CHARMELEON",
+     "enabled": true
+    },
+    {
+     "id": 10904,
+     "index": 152,
+     "text": "CHIKORITA",
+     "enabled": true
+    },
+    {
+     "id": 10922,
+     "index": 170,
+     "text": "CHINCHOU",
+     "enabled": true
+    },
+    {
+     "id": 10788,
+     "index": 36,
+     "text": "CLEFABLE",
+     "enabled": true
+    },
+    {
+     "id": 10787,
+     "index": 35,
+     "text": "CLEFAIRY",
+     "enabled": true
+    },
+    {
+     "id": 10925,
+     "index": 173,
+     "text": "CLEFFA",
+     "enabled": true
+    },
+    {
+     "id": 10843,
+     "index": 91,
+     "text": "CLOYSTER",
+     "enabled": true
+    },
+    {
+     "id": 10974,
+     "index": 222,
+     "text": "CORSOLA",
+     "enabled": true
+    },
+    {
+     "id": 10921,
+     "index": 169,
+     "text": "CROBAT",
+     "enabled": true
+    },
+    {
+     "id": 10911,
+     "index": 159,
+     "text": "CROCONAW",
+     "enabled": true
+    },
+    {
+     "id": 10856,
+     "index": 104,
+     "text": "CUBONE",
+     "enabled": true
+    },
+    {
+     "id": 10907,
+     "index": 155,
+     "text": "CYNDAQUIL",
+     "enabled": true
+    },
+    {
+     "id": 10977,
+     "index": 225,
+     "text": "DELIBIRD",
+     "enabled": true
+    },
+    {
+     "id": 10839,
+     "index": 87,
+     "text": "DEWGONG",
+     "enabled": true
+    },
+    {
+     "id": 10802,
+     "index": 50,
+     "text": "DIGLETT",
+     "enabled": true
+    },
+    {
+     "id": 10884,
+     "index": 132,
+     "text": "DITTO",
+     "enabled": true
+    },
+    {
+     "id": 10837,
+     "index": 85,
+     "text": "DODRIO",
+     "enabled": true
+    },
+    {
+     "id": 10836,
+     "index": 84,
+     "text": "DODUO",
+     "enabled": true
+    },
+    {
+     "id": 10984,
+     "index": 232,
+     "text": "DONPHAN",
+     "enabled": true
+    },
+    {
+     "id": 10900,
+     "index": 148,
+     "text": "DRAGONAIR",
+     "enabled": true
+    },
+    {
+     "id": 10901,
+     "index": 149,
+     "text": "DRAGONITE",
+     "enabled": true
+    },
+    {
+     "id": 10899,
+     "index": 147,
+     "text": "DRATINI",
+     "enabled": true
+    },
+    {
+     "id": 10848,
+     "index": 96,
+     "text": "DROWZEE",
+     "enabled": true
+    },
+    {
+     "id": 10803,
+     "index": 51,
+     "text": "DUGTRIO",
+     "enabled": true
+    },
+    {
+     "id": 10958,
+     "index": 206,
+     "text": "DUNSPARCE",
+     "enabled": true
+    },
+    {
+     "id": 10885,
+     "index": 133,
+     "text": "EEVEE",
+     "enabled": true
+    },
+    {
+     "id": 10775,
+     "index": 23,
+     "text": "EKANS",
+     "enabled": true
+    },
+    {
+     "id": 10877,
+     "index": 125,
+     "text": "ELECTABUZZ",
+     "enabled": true
+    },
+    {
+     "id": 10853,
+     "index": 101,
+     "text": "ELECTRODE",
+     "enabled": true
+    },
+    {
+     "id": 10991,
+     "index": 239,
+     "text": "ELEKID",
+     "enabled": true
+    },
+    {
+     "id": 10996,
+     "index": 244,
+     "text": "ENTEI",
+     "enabled": true
+    },
+    {
+     "id": 10948,
+     "index": 196,
+     "text": "ESPEON",
+     "enabled": true
+    },
+    {
+     "id": 10854,
+     "index": 102,
+     "text": "EXEGGCUTE",
+     "enabled": true
+    },
+    {
+     "id": 10855,
+     "index": 103,
+     "text": "EXEGGUTOR",
+     "enabled": true
+    },
+    {
+     "id": 10835,
+     "index": 83,
+     "text": "FARFETCH'D",
+     "enabled": true
+    },
+    {
+     "id": 10774,
+     "index": 22,
+     "text": "FEAROW",
+     "enabled": true
+    },
+    {
+     "id": 10912,
+     "index": 160,
+     "text": "FERALIGATR",
+     "enabled": true
+    },
+    {
+     "id": 10932,
+     "index": 180,
+     "text": "FLAAFFY",
+     "enabled": true
+    },
+    {
+     "id": 10888,
+     "index": 136,
+     "text": "FLAREON",
+     "enabled": true
+    },
+    {
+     "id": 10957,
+     "index": 205,
+     "text": "FORRETRESS",
+     "enabled": true
+    },
+    {
+     "id": 10914,
+     "index": 162,
+     "text": "FURRET",
+     "enabled": true
+    },
+    {
+     "id": 10844,
+     "index": 92,
+     "text": "GASTLY",
+     "enabled": true
+    },
+    {
+     "id": 10846,
+     "index": 94,
+     "text": "GENGAR",
+     "enabled": true
+    },
+    {
+     "id": 10826,
+     "index": 74,
+     "text": "GEODUDE",
+     "enabled": true
+    },
+    {
+     "id": 10955,
+     "index": 203,
+     "text": "GIRAFARIG",
+     "enabled": true
+    },
+    {
+     "id": 10959,
+     "index": 207,
+     "text": "GLIGAR",
+     "enabled": true
+    },
+    {
+     "id": 10796,
+     "index": 44,
+     "text": "GLOOM",
+     "enabled": true
+    },
+    {
+     "id": 10794,
+     "index": 42,
+     "text": "GOLBAT",
+     "enabled": true
+    },
+    {
+     "id": 10870,
+     "index": 118,
+     "text": "GOLDEEN",
+     "enabled": true
+    },
+    {
+     "id": 10807,
+     "index": 55,
+     "text": "GOLDUCK",
+     "enabled": true
+    },
+    {
+     "id": 10828,
+     "index": 76,
+     "text": "GOLEM",
+     "enabled": true
+    },
+    {
+     "id": 10962,
+     "index": 210,
+     "text": "GRANBULL",
+     "enabled": true
+    },
+    {
+     "id": 10827,
+     "index": 75,
+     "text": "GRAVELER",
+     "enabled": true
+    },
+    {
+     "id": 10840,
+     "index": 88,
+     "text": "GRIMER",
+     "enabled": true
+    },
+    {
+     "id": 10810,
+     "index": 58,
+     "text": "GROWLITHE",
+     "enabled": true
+    },
+    {
+     "id": 10882,
+     "index": 130,
+     "text": "GYARADOS",
+     "enabled": true
+    },
+    {
+     "id": 10845,
+     "index": 93,
+     "text": "HAUNTER",
+     "enabled": true
+    },
+    {
+     "id": 10966,
+     "index": 214,
+     "text": "HERACROSS",
+     "enabled": true
+    },
+    {
+     "id": 10859,
+     "index": 107,
+     "text": "HITMONCHAN",
+     "enabled": true
+    },
+    {
+     "id": 10858,
+     "index": 106,
+     "text": "HITMONLEE",
+     "enabled": true
+    },
+    {
+     "id": 10989,
+     "index": 237,
+     "text": "HITMONTOP",
+     "enabled": true
+    },
+    {
+     "id": 11002,
+     "index": 250,
+     "text": "HO-OH",
+     "enabled": true
+    },
+    {
+     "id": 10915,
+     "index": 163,
+     "text": "HOOTHOOT",
+     "enabled": true
+    },
+    {
+     "id": 10939,
+     "index": 187,
+     "text": "HOPPIP",
+     "enabled": true
+    },
+    {
+     "id": 10868,
+     "index": 116,
+     "text": "HORSEA",
+     "enabled": true
+    },
+    {
+     "id": 10981,
+     "index": 229,
+     "text": "HOUNDOOM",
+     "enabled": true
+    },
+    {
+     "id": 10980,
+     "index": 228,
+     "text": "HOUNDOUR",
+     "enabled": true
+    },
+    {
+     "id": 10849,
+     "index": 97,
+     "text": "HYPNO",
+     "enabled": true
+    },
+    {
+     "id": 10926,
+     "index": 174,
+     "text": "IGGLYBUFF",
+     "enabled": true
+    },
+    {
+     "id": 10754,
+     "index": 2,
+     "text": "IVYSAUR",
+     "enabled": true
+    },
+    {
+     "id": 10791,
+     "index": 39,
+     "text": "JIGGLYPUFF",
+     "enabled": true
+    },
+    {
+     "id": 10887,
+     "index": 135,
+     "text": "JOLTEON",
+     "enabled": true
+    },
+    {
+     "id": 10941,
+     "index": 189,
+     "text": "JUMPLUFF",
+     "enabled": true
+    },
+    {
+     "id": 10876,
+     "index": 124,
+     "text": "JYNX",
+     "enabled": true
+    },
+    {
+     "id": 10892,
+     "index": 140,
+     "text": "KABUTO",
+     "enabled": true
+    },
+    {
+     "id": 10893,
+     "index": 141,
+     "text": "KABUTOPS",
+     "enabled": true
+    },
+    {
+     "id": 10816,
+     "index": 64,
+     "text": "KADABRA",
+     "enabled": true
+    },
+    {
+     "id": 10766,
+     "index": 14,
+     "text": "KAKUNA",
+     "enabled": true
+    },
+    {
+     "id": 10867,
+     "index": 115,
+     "text": "KANGASKHAN",
+     "enabled": true
+    },
+    {
+     "id": 10982,
+     "index": 230,
+     "text": "KINGDRA",
+     "enabled": true
+    },
+    {
+     "id": 10851,
+     "index": 99,
+     "text": "KINGLER",
+     "enabled": true
+    },
+    {
+     "id": 10861,
+     "index": 109,
+     "text": "KOFFING",
+     "enabled": true
+    },
+    {
+     "id": 10850,
+     "index": 98,
+     "text": "KRABBY",
+     "enabled": true
+    },
+    {
+     "id": 10923,
+     "index": 171,
+     "text": "LANTURN",
+     "enabled": true
+    },
+    {
+     "id": 10883,
+     "index": 131,
+     "text": "LAPRAS",
+     "enabled": true
+    },
+    {
+     "id": 10998,
+     "index": 246,
+     "text": "LARVITAR",
+     "enabled": true
+    },
+    {
+     "id": 10918,
+     "index": 166,
+     "text": "LEDIAN",
+     "enabled": true
+    },
+    {
+     "id": 10917,
+     "index": 165,
+     "text": "LEDYBA",
+     "enabled": true
+    },
+    {
+     "id": 10860,
+     "index": 108,
+     "text": "LICKITUNG",
+     "enabled": true
+    },
+    {
+     "id": 11001,
+     "index": 249,
+     "text": "LUGIA",
+     "enabled": true
+    },
+    {
+     "id": 10820,
+     "index": 68,
+     "text": "MACHAMP",
+     "enabled": true
+    },
+    {
+     "id": 10819,
+     "index": 67,
+     "text": "MACHOKE",
+     "enabled": true
+    },
+    {
+     "id": 10818,
+     "index": 66,
+     "text": "MACHOP",
+     "enabled": true
+    },
+    {
+     "id": 10992,
+     "index": 240,
+     "text": "MAGBY",
+     "enabled": true
+    },
+    {
+     "id": 10971,
+     "index": 219,
+     "text": "MAGCARGO",
+     "enabled": true
+    },
+    {
+     "id": 10881,
+     "index": 129,
+     "text": "MAGIKARP",
+     "enabled": true
+    },
+    {
+     "id": 10878,
+     "index": 126,
+     "text": "MAGMAR",
+     "enabled": true
+    },
+    {
+     "id": 10833,
+     "index": 81,
+     "text": "MAGNEMITE",
+     "enabled": true
+    },
+    {
+     "id": 10834,
+     "index": 82,
+     "text": "MAGNETON",
+     "enabled": true
+    },
+    {
+     "id": 10808,
+     "index": 56,
+     "text": "MANKEY",
+     "enabled": true
+    },
+    {
+     "id": 10978,
+     "index": 226,
+     "text": "MANTINE",
+     "enabled": true
+    },
+    {
+     "id": 10931,
+     "index": 179,
+     "text": "MAREEP",
+     "enabled": true
+    },
+    {
+     "id": 10935,
+     "index": 183,
+     "text": "MARILL",
+     "enabled": true
+    },
+    {
+     "id": 10857,
+     "index": 105,
+     "text": "MAROWAK",
+     "enabled": true
+    },
+    {
+     "id": 10906,
+     "index": 154,
+     "text": "MEGANIUM",
+     "enabled": true
+    },
+    {
+     "id": 10804,
+     "index": 52,
+     "text": "MEOWTH",
+     "enabled": true
+    },
+    {
+     "id": 10763,
+     "index": 11,
+     "text": "METAPOD",
+     "enabled": true
+    },
+    {
+     "id": 10903,
+     "index": 151,
+     "text": "MEW",
+     "enabled": true
+    },
+    {
+     "id": 10902,
+     "index": 150,
+     "text": "MEWTWO",
+     "enabled": true
+    },
+    {
+     "id": 10993,
+     "index": 241,
+     "text": "MILTANK",
+     "enabled": true
+    },
+    {
+     "id": 10952,
+     "index": 200,
+     "text": "MISDREAVUS",
+     "enabled": true
+    },
+    {
+     "id": 10898,
+     "index": 146,
+     "text": "MOLTRES",
+     "enabled": true
+    },
+    {
+     "id": 10874,
+     "index": 122,
+     "text": "MR. MIME",
+     "enabled": true
+    },
+    {
+     "id": 10841,
+     "index": 89,
+     "text": "MUK",
+     "enabled": true
+    },
+    {
+     "id": 10950,
+     "index": 198,
+     "text": "MURKROW",
+     "enabled": true
+    },
+    {
+     "id": 10929,
+     "index": 177,
+     "text": "NATU",
+     "enabled": true
+    },
+    {
+     "id": 10786,
+     "index": 34,
+     "text": "NIDOKING",
+     "enabled": true
+    },
+    {
+     "id": 10783,
+     "index": 31,
+     "text": "NIDOQUEEN",
+     "enabled": true
+    },
+    {
+     "id": 10781,
+     "index": 29,
+     "text": "NIDORAN♀",
+     "enabled": true
+    },
+    {
+     "id": 10784,
+     "index": 32,
+     "text": "NIDORAN♂",
+     "enabled": true
+    },
+    {
+     "id": 10782,
+     "index": 30,
+     "text": "NIDORINA",
+     "enabled": true
+    },
+    {
+     "id": 10785,
+     "index": 33,
+     "text": "NIDORINO",
+     "enabled": true
+    },
+    {
+     "id": 10790,
+     "index": 38,
+     "text": "NINETALES",
+     "enabled": true
+    },
+    {
+     "id": 10916,
+     "index": 164,
+     "text": "NOCTOWL",
+     "enabled": true
+    },
+    {
+     "id": 10976,
+     "index": 224,
+     "text": "OCTILLERY",
+     "enabled": true
+    },
+    {
+     "id": 10795,
+     "index": 43,
+     "text": "ODDISH",
+     "enabled": true
+    },
+    {
+     "id": 10890,
+     "index": 138,
+     "text": "OMANYTE",
+     "enabled": true
+    },
+    {
+     "id": 10891,
+     "index": 139,
+     "text": "OMASTAR",
+     "enabled": true
+    },
+    {
+     "id": 10847,
+     "index": 95,
+     "text": "ONIX",
+     "enabled": true
+    },
+    {
+     "id": 10798,
+     "index": 46,
+     "text": "PARAS",
+     "enabled": true
+    },
+    {
+     "id": 10799,
+     "index": 47,
+     "text": "PARASECT",
+     "enabled": true
+    },
+    {
+     "id": 10805,
+     "index": 53,
+     "text": "PERSIAN",
+     "enabled": true
+    },
+    {
+     "id": 10983,
+     "index": 231,
+     "text": "PHANPY",
+     "enabled": true
+    },
+    {
+     "id": 10924,
+     "index": 172,
+     "text": "PICHU",
+     "enabled": true
+    },
+    {
+     "id": 10770,
+     "index": 18,
+     "text": "PIDGEOT",
+     "enabled": true
+    },
+    {
+     "id": 10769,
+     "index": 17,
+     "text": "PIDGEOTTO",
+     "enabled": true
+    },
+    {
+     "id": 10768,
+     "index": 16,
+     "text": "PIDGEY",
+     "enabled": true
+    },
+    {
+     "id": 10777,
+     "index": 25,
+     "text": "PIKACHU",
+     "enabled": true
+    },
+    {
+     "id": 10973,
+     "index": 221,
+     "text": "PILOSWINE",
+     "enabled": true
+    },
+    {
+     "id": 10956,
+     "index": 204,
+     "text": "PINECO",
+     "enabled": true
+    },
+    {
+     "id": 10879,
+     "index": 127,
+     "text": "PINSIR",
+     "enabled": true
+    },
+    {
+     "id": 10938,
+     "index": 186,
+     "text": "POLITOED",
+     "enabled": true
+    },
+    {
+     "id": 10812,
+     "index": 60,
+     "text": "POLIWAG",
+     "enabled": true
+    },
+    {
+     "id": 10813,
+     "index": 61,
+     "text": "POLIWHIRL",
+     "enabled": true
+    },
+    {
+     "id": 10814,
+     "index": 62,
+     "text": "POLIWRATH",
+     "enabled": true
+    },
+    {
+     "id": 10829,
+     "index": 77,
+     "text": "PONYTA",
+     "enabled": true
+    },
+    {
+     "id": 10889,
+     "index": 137,
+     "text": "PORYGON",
+     "enabled": true
+    },
+    {
+     "id": 10985,
+     "index": 233,
+     "text": "PORYGON2",
+     "enabled": true
+    },
+    {
+     "id": 10809,
+     "index": 57,
+     "text": "PRIMEAPE",
+     "enabled": true
+    },
+    {
+     "id": 10806,
+     "index": 54,
+     "text": "PSYDUCK",
+     "enabled": true
+    },
+    {
+     "id": 10999,
+     "index": 247,
+     "text": "PUPITAR",
+     "enabled": true
+    },
+    {
+     "id": 10947,
+     "index": 195,
+     "text": "QUAGSIRE",
+     "enabled": true
+    },
+    {
+     "id": 10908,
+     "index": 156,
+     "text": "QUILAVA",
+     "enabled": true
+    },
+    {
+     "id": 10963,
+     "index": 211,
+     "text": "QWILFISH",
+     "enabled": true
+    },
+    {
+     "id": 10778,
+     "index": 26,
+     "text": "RAICHU",
+     "enabled": true
+    },
+    {
+     "id": 10995,
+     "index": 243,
+     "text": "RAIKOU",
+     "enabled": true
+    },
+    {
+     "id": 10830,
+     "index": 78,
+     "text": "RAPIDASH",
+     "enabled": true
+    },
+    {
+     "id": 10772,
+     "index": 20,
+     "text": "RATICATE",
+     "enabled": true
+    },
+    {
+     "id": 10771,
+     "index": 19,
+     "text": "RATTATA",
+     "enabled": true
+    },
+    {
+     "id": 10975,
+     "index": 223,
+     "text": "REMORAID",
+     "enabled": true
+    },
+    {
+     "id": 10864,
+     "index": 112,
+     "text": "RHYDON",
+     "enabled": true
+    },
+    {
+     "id": 10863,
+     "index": 111,
+     "text": "RHYHORN",
+     "enabled": true
+    },
+    {
+     "id": 10779,
+     "index": 27,
+     "text": "SANDSHREW",
+     "enabled": true
+    },
+    {
+     "id": 10780,
+     "index": 28,
+     "text": "SANDSLASH",
+     "enabled": true
+    },
+    {
+     "id": 10964,
+     "index": 212,
+     "text": "SCIZOR",
+     "enabled": true
+    },
+    {
+     "id": 10875,
+     "index": 123,
+     "text": "SCYTHER",
+     "enabled": true
+    },
+    {
+     "id": 10869,
+     "index": 117,
+     "text": "SEADRA",
+     "enabled": true
+    },
+    {
+     "id": 10871,
+     "index": 119,
+     "text": "SEAKING",
+     "enabled": true
+    },
+    {
+     "id": 10838,
+     "index": 86,
+     "text": "SEEL",
+     "enabled": true
+    },
+    {
+     "id": 10913,
+     "index": 161,
+     "text": "SENTRET",
+     "enabled": true
+    },
+    {
+     "id": 10842,
+     "index": 90,
+     "text": "SHELLDER",
+     "enabled": true
+    },
+    {
+     "id": 10965,
+     "index": 213,
+     "text": "SHUCKLE",
+     "enabled": true
+    },
+    {
+     "id": 10979,
+     "index": 227,
+     "text": "SKARMORY",
+     "enabled": true
+    },
+    {
+     "id": 10940,
+     "index": 188,
+     "text": "SKIPLOOM",
+     "enabled": true
+    },
+    {
+     "id": 10832,
+     "index": 80,
+     "text": "SLOWBRO",
+     "enabled": true
+    },
+    {
+     "id": 10951,
+     "index": 199,
+     "text": "SLOWKING",
+     "enabled": true
+    },
+    {
+     "id": 10831,
+     "index": 79,
+     "text": "SLOWPOKE",
+     "enabled": true
+    },
+    {
+     "id": 10970,
+     "index": 218,
+     "text": "SLUGMA",
+     "enabled": true
+    },
+    {
+     "id": 10987,
+     "index": 235,
+     "text": "SMEARGLE",
+     "enabled": true
+    },
+    {
+     "id": 10990,
+     "index": 238,
+     "text": "SMOOCHUM",
+     "enabled": true
+    },
+    {
+     "id": 10967,
+     "index": 215,
+     "text": "SNEASEL",
+     "enabled": true
+    },
+    {
+     "id": 10895,
+     "index": 143,
+     "text": "SNORLAX",
+     "enabled": true
+    },
+    {
+     "id": 10961,
+     "index": 209,
+     "text": "SNUBBULL",
+     "enabled": true
+    },
+    {
+     "id": 10773,
+     "index": 21,
+     "text": "SPEAROW",
+     "enabled": true
+    },
+    {
+     "id": 10919,
+     "index": 167,
+     "text": "SPINARAK",
+     "enabled": true
+    },
+    {
+     "id": 10759,
+     "index": 7,
+     "text": "SQUIRTLE",
+     "enabled": true
+    },
+    {
+     "id": 10986,
+     "index": 234,
+     "text": "STANTLER",
+     "enabled": true
+    },
+    {
+     "id": 10873,
+     "index": 121,
+     "text": "STARMIE",
+     "enabled": true
+    },
+    {
+     "id": 10872,
+     "index": 120,
+     "text": "STARYU",
+     "enabled": true
+    },
+    {
+     "id": 10960,
+     "index": 208,
+     "text": "STEELIX",
+     "enabled": true
+    },
+    {
+     "id": 10937,
+     "index": 185,
+     "text": "SUDOWOODO",
+     "enabled": true
+    },
+    {
+     "id": 10997,
+     "index": 245,
+     "text": "SUICUNE",
+     "enabled": true
+    },
+    {
+     "id": 10944,
+     "index": 192,
+     "text": "SUNFLORA",
+     "enabled": true
+    },
+    {
+     "id": 10943,
+     "index": 191,
+     "text": "SUNKERN",
+     "enabled": true
+    },
+    {
+     "id": 10972,
+     "index": 220,
+     "text": "SWINUB",
+     "enabled": true
+    },
+    {
+     "id": 10866,
+     "index": 114,
+     "text": "TANGELA",
+     "enabled": true
+    },
+    {
+     "id": 10880,
+     "index": 128,
+     "text": "TAUROS",
+     "enabled": true
+    },
+    {
+     "id": 10968,
+     "index": 216,
+     "text": "TEDDIURSA",
+     "enabled": true
+    },
+    {
+     "id": 10824,
+     "index": 72,
+     "text": "TENTACOOL",
+     "enabled": true
+    },
+    {
+     "id": 10825,
+     "index": 73,
+     "text": "TENTACRUEL",
+     "enabled": true
+    },
+    {
+     "id": 10927,
+     "index": 175,
+     "text": "TOGEPI",
+     "enabled": true
+    },
+    {
+     "id": 10928,
+     "index": 176,
+     "text": "TOGETIC",
+     "enabled": true
+    },
+    {
+     "id": 10910,
+     "index": 158,
+     "text": "TOTODILE",
+     "enabled": true
+    },
+    {
+     "id": 10909,
+     "index": 157,
+     "text": "TYPHLOSION",
+     "enabled": true
+    },
+    {
+     "id": 11000,
+     "index": 248,
+     "text": "TYRANITAR",
+     "enabled": true
+    },
+    {
+     "id": 10988,
+     "index": 236,
+     "text": "TYROGUE",
+     "enabled": true
+    },
+    {
+     "id": 10949,
+     "index": 197,
+     "text": "UMBREON",
+     "enabled": true
+    },
+    {
+     "id": 10953,
+     "index": 201,
+     "text": "UNOWN",
+     "enabled": true
+    },
+    {
+     "id": 10969,
+     "index": 217,
+     "text": "URSARING",
+     "enabled": true
+    },
+    {
+     "id": 10886,
+     "index": 134,
+     "text": "VAPOREON",
+     "enabled": true
+    },
+    {
+     "id": 10801,
+     "index": 49,
+     "text": "VENOMOTH",
+     "enabled": true
+    },
+    {
+     "id": 10800,
+     "index": 48,
+     "text": "VENONAT",
+     "enabled": true
+    },
+    {
+     "id": 10755,
+     "index": 3,
+     "text": "VENUSAUR",
+     "enabled": true
+    },
+    {
+     "id": 10823,
+     "index": 71,
+     "text": "VICTREEBEL",
+     "enabled": true
+    },
+    {
+     "id": 10797,
+     "index": 45,
+     "text": "VILEPLUME",
+     "enabled": true
+    },
+    {
+     "id": 10852,
+     "index": 100,
+     "text": "VOLTORB",
+     "enabled": true
+    },
+    {
+     "id": 10789,
+     "index": 37,
+     "text": "VULPIX",
+     "enabled": true
+    },
+    {
+     "id": 10760,
+     "index": 8,
+     "text": "WARTORTLE",
+     "enabled": true
+    },
+    {
+     "id": 10765,
+     "index": 13,
+     "text": "WEEDLE",
+     "enabled": true
+    },
+    {
+     "id": 10822,
+     "index": 70,
+     "text": "WEEPINBELL",
+     "enabled": true
+    },
+    {
+     "id": 10862,
+     "index": 110,
+     "text": "WEEZING",
+     "enabled": true
+    },
+    {
+     "id": 10792,
+     "index": 40,
+     "text": "WIGGLYTUFF",
+     "enabled": true
+    },
+    {
+     "id": 10954,
+     "index": 202,
+     "text": "WOBBUFFET",
+     "enabled": true
+    },
+    {
+     "id": 10946,
+     "index": 194,
+     "text": "WOOPER",
+     "enabled": true
+    },
+    {
+     "id": 10930,
+     "index": 178,
+     "text": "XATU",
+     "enabled": true
+    },
+    {
+     "id": 10945,
+     "index": 193,
+     "text": "YANMA",
+     "enabled": true
+    },
+    {
+     "id": 10897,
+     "index": 145,
+     "text": "ZAPDOS",
+     "enabled": true
+    },
+    {
+     "id": 10793,
+     "index": 41,
+     "text": "ZUBAT",
+     "enabled": true
+    }
+   ]
+  }
+ ],
+ "defaults": {
+  "profile": [
+   2601,
+   4128,
+   526,
+   2611
+  ],
+  "battle_start": [
+   4111,
+   2562,
+   3621,
+   3075,
+   2051,
+   3072
+  ],
+  "battle_won": [
+   3130,
+   3130,
+   3073,
+   2602,
+   1543,
+   3073
+  ],
+  "battle_lost": [
+   4153,
+   4654,
+   3076,
+   2621,
+   1584,
+   3076
+  ]
+ }
+}
