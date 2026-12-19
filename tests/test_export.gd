@@ -2424,6 +2424,66 @@ func _test_birch_speech() -> void:
 	var a4: float = float(bs.call("get_kb_state")["arrow_x"])
 	_check(is_equal_approx(a1, 86.0) and is_equal_approx(a2, 88.0) and is_equal_approx(a3, 89.0) and is_equal_approx(a4, 90.0),
 		"▶ 箭头每 8 帧按原版 {0,-4,-2,-1} 摆动（墨迹左沿 x=86/88/89/90，非静止）")
+	# 原版光标：cursor.png 第 0 帧 16×16 粗框（墨迹 80 px，中段两侧断开 2 行），
+	# 颜色按 SpriteCB_Cursor sColor 在红 (255,8,8) ↔ 白 (255,255,255) 间脉动（非静态粉框）
+	var cur_px := 0
+	for row_segs in bs.call("get_kb_cursor_rows"):
+		for seg in row_segs:
+			cur_px += int(seg[1]) - int(seg[0])
+	var cur_rows: Array = bs.call("get_kb_cursor_rows")
+	_check(cur_rows.size() == 16 and cur_px == 80 and (cur_rows[7] as Array).is_empty() and (cur_rows[8] as Array).is_empty(),
+		"命名光标复原原版 cursor.png 16×16 圆角粗框：墨迹 80 px、中段两侧断开 2 行（%d px）" % cur_px)
+	bs.call("_open_naming_screen")
+	bs.call("step_frames", 1)
+	st = bs.call("get_kb_state")
+	var cc0: Color = st["cursor_color"]
+	_check(int(st["cursor_t"]) == 0 and cc0.is_equal_approx(Color8(255, 8, 8)),
+		"命名光标初始为原版红色 (255,8,8)（cursor.png 调色板 index1，不再用静态浅粉框）")
+	bs.call("step_frames", 7)
+	st = bs.call("get_kb_state")
+	var cc8: Color = st["cursor_color"]
+	_check(int(st["cursor_t"]) == 8 and cc8.is_equal_approx(Color8(255, 132, 132)),
+		"光标闪烁按原版 sColor 每 2 帧 +2：第 8 帧 t=8 → (255,132,132)")
+	bs.call("step_frames", 8)
+	st = bs.call("get_kb_state")
+	var cc16: Color = st["cursor_color"]
+	_check(int(st["cursor_t"]) == 16 and cc16.is_equal_approx(Color8(255, 255, 255)),
+		"光标闪烁到 t=16 为纯白 (255,255,255)（MultiplyInverted 混向纯白）")
+	bs.call("step_frames", 4)
+	st = bs.call("get_kb_state")
+	var cc12: Color = st["cursor_color"]
+	_check(int(st["cursor_t"]) == 12 and cc12.is_equal_approx(Color8(255, 189, 189)),
+		"光标闪烁到顶后反向回落：t=12 → (255,189,189)")
+	bs.call("kb_move", 1)
+	bs.call("step_frames", 1)
+	st = bs.call("get_kb_state")
+	var cc_r: Color = st["cursor_color"]
+	_check(int(st["cursor_t"]) == 0 and cc_r.is_equal_approx(Color8(255, 8, 8)),
+		"光标移动后按原版 SpriteCB_Cursor 复位为红色重新起闪")
+	# 按钮高亮：原版 Task_UpdateButtonFlash 改按钮调色板 index14（深灰 57 描边，每按钮 78 px）
+	var btn_px_ok := true
+	for b in range(3):
+		var bpts: Array = bs.call("_kb_button_pixels", 0, b)
+		if bpts.size() != 78:
+			btn_px_ok = false
+	_check(btn_px_ok, "按钮高亮像素取自原版 index14 描边：三按钮各 78 px（与 back_button/ok_button.png 一致）")
+	bs.call("_open_naming_screen")
+	for _i in range(8):
+		bs.call("kb_move", 1)
+	bs.call("step_frames", 4)
+	st = bs.call("get_kb_state")
+	_check(int(st["button_flash_id"]) == 0 and int(st["button_flash_t"]) == 8,
+		"光标进按钮列启动原版按钮闪烁：翻页按钮 t 4→6→8（Task_UpdateButtonFlash，每 2 帧一步）")
+	bs.call("kb_move_row", 1)
+	bs.call("step_frames", 4)
+	st = bs.call("get_kb_state")
+	_check(int(st["button_flash_id"]) == 1 and int(st["button_flash_t"]) == 8,
+		"切到 BACK 按钮后按钮闪烁任务按原版重启（t 从 4 重新递增到 8）")
+	bs.call("kb_move", -1)
+	bs.call("step_frames", 1)
+	st = bs.call("get_kb_state")
+	_check(int(st["button_flash_id"]) == -1,
+		"离开按钮列回字母区后按钮闪烁停止（原版 TryStartButtonFlash(BUTTON_COUNT)）")
 	# 恢复空白初始状态，供后续既有“逐字输入—确认”断言使用
 	bs.call("_open_naming_screen")
 

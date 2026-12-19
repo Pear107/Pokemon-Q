@@ -130,9 +130,28 @@ const KB_LABELS := ["lower", "upper", "others"]
 const KB_COL_X := [37.5, 49.5, 61.5, 93.5, 105.5, 117.5, 129.5, 161.0]
 const KB_BASE_Y := 79.0
 const KB_ROW_STEP := 16.0
-# 选中框（原版浅粉描边 252,203,216，实测 12×16，中心对准字母中心）。
-const KB_CURSOR_W := 12.0
-const KB_CURSOR_H := 16.0
+# 原版选中光标（graphics/naming_screen/cursor.png 第 0 帧，16×16，调色板 index1 = (255,8,8) 红）：
+# 2px 圆角粗框，墨迹占 x2..13 / y0..15，中段左右两侧断开 2 行（y7-8）。
+# 每行是若干 [起, 止) 半开区间。闪烁由 SpriteCB_Cursor 的 sColor(0→16→0) 驱动，
+# MultiplyInverted 把红 (255,8,8) 逐级混到纯白 (255,255,255)。
+const KB_CURSOR_ROWS := [
+    [[4, 12]],
+    [[3, 13]],
+    [[2, 5], [11, 14]],
+    [[2, 4], [12, 14]],
+    [[2, 4], [12, 14]],
+    [[2, 4], [12, 14]],
+    [[2, 4], [12, 14]],
+    [],
+    [],
+    [[2, 4], [12, 14]],
+    [[2, 4], [12, 14]],
+    [[2, 4], [12, 14]],
+    [[2, 4], [12, 14]],
+    [[2, 5], [11, 14]],
+    [[3, 13]],
+    [[4, 12]],
+]
 # 原版键盘光标是二维的：列 0..列数-1 为字母键，列 == 列数 为「按钮列」（屏幕右侧三按钮）。
 # 字母页列数 8，符号页列数 6（sPageColumnCounts）。在按钮列上 row 0..2 = 翻页(LOWER/upper/others) / BACK / OK。
 # row → 按钮映射 sKeyRowToButtonRow = {0,1,1,2}；按钮 → row 映射 sButtonRowToKeyRow = {0,0,3}，
@@ -234,6 +253,20 @@ var _name_input_done: bool = false
 var _und_pos: int = -1        # 下划线拨动动画：上次“当前输入格”
 var _und_idx: int = 0
 var _und_delay: int = 0
+# 原版光标闪烁状态机（SpriteCB_Cursor）：sColor 0→16→0，每 2 帧步进 2
+var _kb_cur_key: int = -9999
+var _kb_cur_t: int = 0
+var _kb_cur_incr: int = 2
+var _kb_cur_delay: int = 2
+# 原版按钮高亮闪烁状态机（StartButtonFlash / Task_UpdateButtonFlash）：调色板 index14 混白
+var _btn_flash_id: int = -1
+var _btn_flash_t: int = 0
+var _btn_flash_incr: int = 2
+var _btn_flash_delay: int = 0
+var _btn_flash_delta: int = 0
+var _btn_flash_keep: bool = false
+var _btn_flash_allow: bool = false
+var _kb_btn_px: Dictionary = {}   # 每页每按钮 index14 像素缓存（"页_按钮" → [Vector2i 屏幕坐标]）
 
 # 原版 GBA 像素字体
 var _font_tex: Texture2D = null
@@ -833,8 +866,17 @@ func _open_naming_screen() -> void:
     _und_pos = -1
     _und_idx = 0
     _und_delay = 0
+    _kb_cur_key = -9999
+    _kb_cur_t = 0
+    _kb_cur_incr = 2
+    _kb_cur_delay = 2
+    _btn_flash_id = -1
+    _btn_flash_allow = false
+    _btn_flash_t = 0
 
 func _tick_naming() -> void:
+    _kb_cursor_tick()
+    _kb_button_flash_tick()
     # 原版 SpriteCB_Underscore：当前输入格的下划线每帧 delay+1，>8 换下一相位 {2,3,2,1}；
     # 输入位置变化时立即复位（回到相位 0）。
     var pos := _name_input_pos()
@@ -899,6 +941,9 @@ func kb_current_char() -> String:
 func get_kb_page() -> int:
     return _kb_page
 
+func get_kb_cursor_rows() -> Array:
+    return KB_CURSOR_ROWS
+
 func get_kb_keys_page() -> Array:
     return KB_KEYS
 
@@ -911,7 +956,114 @@ func get_kb_state() -> Dictionary:
         "underscore_offset": int(NAME_UNDER_OFFSETS[_und_idx]),
         "arrow_dx": _name_arrow_shift(), "arrow_phase": _name_arrow_phase(),
         "arrow_x": _name_arrow_x(),
+        "cursor_t": _kb_cur_t, "cursor_color": _kb_cursor_color(),
+        "button_flash_t": _btn_flash_t, "button_flash_id": _btn_flash_id,
     }
+
+# 光标闪烁（原版 SpriteCB_Cursor）：位置变化 / 光标隐藏在按钮列时 sColor 归 0（红），
+# 之后每 2 帧 +2，0→16 再 16→0 往返；颜色 = (255,8,8) 按 sColor 用 MultiplyInverted 混向纯白。
+func _kb_cursor_key() -> int:
+    if _kb_on_buttons():
+        return -1
+    return _kb_row * 16 + _kb_col
+
+func _kb_cursor_color() -> Color:
+    var t := clampi(_kb_cur_t, 0, 16)
+    var g5: int = 1 + ((30 * t) >> 4)
+    var v: int = (g5 << 3) | (g5 >> 2)
+    return Color8(255, v, v)
+
+func _kb_cursor_tick() -> void:
+    var key := _kb_cursor_key()
+    if key != _kb_cur_key:
+        _kb_cur_key = key
+        _kb_cur_t = 0
+        _kb_cur_incr = 2
+        _kb_cur_delay = 2
+    if key < 0:
+        _kb_cur_t = 0
+        _kb_cur_incr = 2
+        _kb_cur_delay = 2
+        return
+    _kb_cur_delay -= 1
+    if _kb_cur_delay <= 0:
+        _kb_cur_t += _kb_cur_incr
+        if _kb_cur_t >= 16:
+            _kb_cur_t = 16
+            _kb_cur_incr = -_kb_cur_incr
+        elif _kb_cur_t <= 0:
+            _kb_cur_t = 0
+            _kb_cur_incr = -_kb_cur_incr
+        _kb_cur_delay = 2
+
+# 按钮高亮闪烁（原版 Task_UpdateButtonFlash）：按钮图调色板 index14 = (57,57,57)，
+# 进入/切换按钮列按钮时从 tColor=4,+2,delta=4 起步，混向纯白；到 16/delta22 后以 -4 回落，
+# 落到 0 再按 keepFlashing 循环。
+func _kb_button_flash_color() -> Color:
+    var t := clampi(_btn_flash_t, 0, 16)
+    var v5: int = 7 + ((24 * t) >> 4)
+    var v: int = (v5 << 3) | (v5 >> 2)
+    return Color8(v, v, v)
+
+func _kb_button_flash_tick() -> void:
+    var want := _kb_button_index()
+    if want != _btn_flash_id:
+        if want < 0:
+            _btn_flash_id = -1
+            _btn_flash_allow = false
+        else:
+            _btn_flash_id = want
+            _btn_flash_t = 4
+            _btn_flash_incr = 2
+            _btn_flash_delay = 0
+            _btn_flash_delta = 4
+            _btn_flash_keep = true
+            _btn_flash_allow = true
+    if _btn_flash_id < 0 or not _btn_flash_allow:
+        return
+    if _btn_flash_delay > 0:
+        _btn_flash_delay -= 1
+        if _btn_flash_delay > 0:
+            return
+    _btn_flash_delay = 2
+    if _btn_flash_incr >= 0:
+        if _btn_flash_t < 14:
+            _btn_flash_t += _btn_flash_incr
+            _btn_flash_delta += _btn_flash_incr
+        else:
+            _btn_flash_t = 16
+            _btn_flash_delta += 1
+    else:
+        _btn_flash_t += _btn_flash_incr
+        _btn_flash_delta += _btn_flash_incr
+    if _btn_flash_t == 16 and _btn_flash_delta == 22:
+        _btn_flash_incr = -4
+    elif _btn_flash_t == 0:
+        _btn_flash_allow = _btn_flash_keep
+        _btn_flash_incr = 2
+        _btn_flash_delta = 0
+
+func _kb_button_pixels(kb_page: int, button: int) -> Array:
+    # 从当页键盘素材的按钮矩形中找出原版 index14 像素（深灰 57）——每个按钮恰 78 px
+    # （与 back_button.png / ok_button.png 的 index14 描边数量一致）。
+    var key := "%d_%d" % [kb_page, button]
+    if _kb_btn_px.has(key):
+        return _kb_btn_px[key]
+    var res: Array = []
+    var r: Rect2 = KB_BUTTON_RECTS[button]
+    var path := ProjectSettings.globalize_path("res://assets/gba/intro/birch_speech/ns_kb_page%d.png" % kb_page)
+    if FileAccess.file_exists(path):
+        var img := Image.load_from_file(path)
+        if img != null:
+            var ax := int(r.position.x) - 20
+            var ay := int(r.position.y) - 76
+            for y in range(int(r.size.y)):
+                for x in range(int(r.size.x)):
+                    var c := img.get_pixel(ax + x, ay + y)
+                    if c.r8 == 57 and c.g8 == 57 and c.b8 == 57:
+                        res.append(Vector2i(int(r.position.x) + x, int(r.position.y) + y))
+    _kb_btn_px[key] = res
+    return res
 
 func kb_move(dc: int) -> void:
     # 左右移动列（原版 HandleDpadMovement）：越界时在「字母列 ↔ 按钮列」间环绕；
@@ -1429,8 +1581,8 @@ func _draw_naming_screen() -> void:
     if kb_tex != null:
         draw_texture_rect(kb_tex, Rect2(20, 76, 208, 76), false)
 
-    # 动态选中光标：字母列画浅粉框（原版 252,203,216，中心对准字母中心，符号页用 6 列坐标）；
-    # 按钮列不画字母框（原版光标精灵在按钮列隐藏），改为对应按钮闪烁高亮（原版按钮调色板脉动）。
+    # 动态选中光标：字母列画原版 cursor.png 16×16 红框（红 255,8,8 ↔ 白 255,255,255 脉动）；
+    # 按钮列不画字母框（原版光标精灵在按钮列隐藏），改为对应按钮调色板 index14 描边闪烁混白。
     if not _kb_on_buttons():
         var cy := KB_BASE_Y + _kb_row * KB_ROW_STEP
         _draw_kb_cursor(_kb_col_x(_kb_col), cy)
@@ -1438,23 +1590,30 @@ func _draw_naming_screen() -> void:
         _draw_kb_button_highlight(_kb_button_index())
 
 func _draw_kb_button_highlight(button: int) -> void:
+    # 原版按钮高亮不是贴着粉/黄描边框：Task_UpdateButtonFlash 改的是按钮调色板 index14
+    # （深灰 57 描边，每按钮 78 px）→ MultiplyInverted 混白。这里只重着色这些描边像素。
     if button < 0 or button >= KB_BUTTON_RECTS.size():
         return
-    var r: Rect2 = KB_BUTTON_RECTS[button]
-    var pulse := 0.5 + 0.5 * sin(float(_frame) * 0.45)
-    var edge := Color(1.0, 0.55, 0.68, 1.0).lerp(Color(1.0, 0.90, 0.45, 1.0), pulse)
-    draw_rect(r, Color(edge.r, edge.g, edge.b, 0.18 + 0.22 * pulse))
-    draw_rect(r, edge, false, 2.0)
+    if _btn_flash_id != button:
+        return
+    var col := _kb_button_flash_color()
+    var pts := _kb_button_pixels(clampi(_kb_page, 0, 2), button)
+    for p in pts:
+        draw_rect(Rect2(float(p.x), float(p.y), 1, 1), col)
 
 func _draw_kb_cursor(cx: float, top_y: float) -> void:
-    # 原版选中字母框：浅粉描边（真机取色 252,203,216），实测 12×16，
-    # 顶部 y=字母顶+1（屏幕 y80-95），以字母中心 cx 居中，中间透明露出烘焙字母。
-    var pink := Color(252.0 / 255.0, 203.0 / 255.0, 216.0 / 255.0, 1.0)
-    var r := Rect2(cx - KB_CURSOR_W / 2.0, top_y + 1.0, KB_CURSOR_W, KB_CURSOR_H)
-    draw_rect(Rect2(r.position.x + 1, r.position.y, r.size.x - 2, 1), pink)
-    draw_rect(Rect2(r.position.x + 1, r.end.y - 1, r.size.x - 2, 1), pink)
-    draw_rect(Rect2(r.position.x, r.position.y + 1, 1, r.size.y - 2), pink)
-    draw_rect(Rect2(r.end.x - 1, r.position.y + 1, 1, r.size.y - 2), pink)
+    # 原版光标 cursor.png 第 0 帧（16×16 精灵，墨迹 x2..13 / y0..15）：2px 圆角粗框、
+    # 中段两侧断开 2 行；中心对准字母中心 (cx, top_y+8.5)。颜色按 SpriteCB_Cursor
+    # 的 sColor 在红 (255,8,8) 与白 (255,255,255) 之间脉动，移动后从红色重新开始。
+    var col := _kb_cursor_color()
+    var ox := roundf(cx) - 8.0
+    var oy := roundf(top_y) + 1.0
+    for y in range(KB_CURSOR_ROWS.size()):
+        var segs: Array = KB_CURSOR_ROWS[y]
+        for seg in segs:
+            var a: int = int(seg[0])
+            var b: int = int(seg[1])
+            draw_rect(Rect2(ox + a, oy + y, b - a, 1), col)
 
 func _draw_yesno() -> void:
     var mx: float = 144.0
