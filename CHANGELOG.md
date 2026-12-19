@@ -1,5 +1,27 @@
 # 变更说明
 
+## 2026-12-19（五十四）：图鉴列表对齐 / 研究所入馆 / 八道馆真实交互流程 / 卡面金额与时间核验
+
+- **需求**：图鉴界面木守宫被盖住、当前精灵没在光标上；研究所截图人物跑到房间外；第三张 8 徽章流程是否正常；卡面 TIME 0 与金额是否异常。
+- **图鉴主列表修复（`scripts/overworld.gd`）**：
+  - 行坐标补原版 `initialVOffset=8`：`y = k * 16 + yoff - 8`，选中行（`k=5`）对齐白色高亮条 `y=72..87`；当前选中精灵与右侧列表高亮行一致。
+  - GBA OAM 仿射矩阵是逆缩放：显示缩放 = `gSineTable[data5+64] / 256`（中心 `256/256=1.0`，`data5=±32` 邻居 `181/256≈0.707`）；旧实现 `65536 / sine` 把邻居放大 1.414 倍盖住中心，已修正。
+  - 三只精灵改为倒序绘制，低 OAM 索引（上方 `selectedMon-1`）在后绘制位于顶层；新增 `_pdx_draw_tex_clipped(tex, dst, clip)`，把精灵裁剪在白色展示窗 `Rect2(64, 24, 64, 112)` 内，杜绝溢出遮住列表文字/边框。
+  - 核对 302 实机图：No.001 TREECKO 在高亮行与展示窗居中，下方 GROVYLE 缩 0.707 后在窗内裁切，不再覆盖中心精灵。
+- **研究所领图鉴人物出界（`tests/full_playthrough2.gd`）**：
+  - 根因：测试 `start_map("LittlerootTown_ProfessorBirchsLab")` 未指定入口，玩家默认落在房间中心，`GivePokedexEvent` 的 `walk_up × 7` 直接走出 13×13 房间顶部。
+  - 现改为真实门口 warp 起点 `{"x": 6, "y": 12, "dir": 2, "run_scripts": true}`，7 步上移后落在 Birch (6,4) 前方 `(6,5)`，`283_pokedex_received_dialog.png` / `284_pokedex_received.png` 玩家在室内。
+- **八道馆徽章流程（`tests/full_playthrough2.gd`）**：
+  - 各馆改为真实地图 warp 入口 + `run_scripts: true`，执行 `OnLoad / OnTransition / OnWarp`（不再 `run_scripts: false` 跳过地图脚本）。
+  - 根因定位：`SootopolisCity_Gym_1F` 在跳过 `OnTransition` 时 `VAR_ICE_STEP_COUNT=0`，帧表命中 `SootopolisCity_Gym_1F_EventScript_FallThroughIce` → `warphole` 导致旧 287 截图全黑；现 `OnTransition` 自动置 `VAR_ICE_STEP_COUNT=1`，画面正常。
+  - Petalburg 以 Wally 教程完成态 `VAR_PETALBURG_GYM_STATE=2` 开始，前四馆馆主脚本各自 `addvar +1` 自然累计到 6（NormanBattle），胜利后为 7；Fortree / Mossdeep 不改该状态与原版一致。
+  - 玩家移动到馆主面前一格朝北调用 `interact()`，由原版馆主 NPC 的脚本触发战斗/胜利剧情（逐个 `交互=true`），替代直接 `run_script(label)`；八徽章全部获得。
+- **金额 / 时间 / POKéDEX 核验**：
+  - 8 徽章卡面 `MONEY ¥31400` 符合原版公式：初始 3000 + Route103 劲敌 300 + 八馆主 28100；馆主明细 `ROXANNE_1=1500, BRAWLY_1=1900, WATTSON_1=2400, FLANNERY_1=2900, NORMAN_1=3100, WINONA_1=3300, TATE_AND_LIZA_1=8400（双打×2）, JUAN_1=4600`（`4×末位等级×25`）。测试跳过途中的普通训练家，故金额只有道馆 + 劲敌部分；后续 854 训练家清扫及通关后可达上限 999999。
+  - 卡面 `TIME` 为原版 `H:MM`（只显示小时/分钟）：8 徽章截图时实际累计约 9 秒，故显示 `0:00` 属正常；测试随后推进 3600 帧（60 秒）断言总秒数 ≥60 且卡面进位为 `0:01`，最终 0:02。
+  - 8 徽章时 `POKéDEX 6` 为测试在领图鉴后直接注入 6 只主力进队伍导致 owned=6（并非计数错误）；全流程真实收集后为 239。
+- **验证结果**：`tests/test_export.gd` **2002 PASS / 0 FAIL**；`tests/test_vm.gd` **448 PASS / 0 FAIL**；`tests/full_playthrough2.gd` **38 SNAPS / 0 FAIL**，更新 `screenshots/283、284、286、287、288、302` 等实机截图。
+
 ## 2026-12-19（五十三）：图鉴显示 / 金钱与时间增长 / 原版训练家 ID / 训练家卡 POKéDEX 行修复
 
 - **需求**：图鉴显示不对；金钱和时间没有增长；ID 是否用原版算法生成；金钱下面是不是少了一项。

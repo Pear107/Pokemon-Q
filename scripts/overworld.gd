@@ -5983,6 +5983,20 @@ func _draw_pokedex() -> void:
         PDX_PAGE_SEARCH:
             _draw_pdx_search()
 
+func _pdx_draw_tex_clipped(tex: Texture2D, dst: Rect2, clip: Rect2) -> void:
+    if tex == null or dst.size.x <= 0.0 or dst.size.y <= 0.0:
+        return
+    var r := dst.intersection(clip)
+    if r.size.x <= 0.0 or r.size.y <= 0.0:
+        return
+    var tw := float(tex.get_width())
+    var th := float(tex.get_height())
+    var sx := (r.position.x - dst.position.x) / dst.size.x * tw
+    var sy := (r.position.y - dst.position.y) / dst.size.y * th
+    var sw := r.size.x / dst.size.x * tw
+    var sh := r.size.y / dst.size.y * th
+    draw_texture_rect_region(tex, r, Rect2(sx, sy, sw, sh))
+
 func _draw_pdx_list() -> void:
     var bg := _pdx_bg_file("bg_list")
     _pdx_blit(bg, Vector2.ZERO)
@@ -5992,10 +6006,11 @@ func _draw_pdx_list() -> void:
         yoff = _pdx_scroll_step - 16
     elif _pdx_scroll_dir == 2:
         yoff = 16 - _pdx_scroll_step
+    # 原版 BG2VOFS 初始偏移 initialVOffset=8：选中行（k=5）落在 y=72 的白色高亮条内（72..87）
     var base_idx := _pdx_selected - 5
     for k in range(11):
         var idx := base_idx + k
-        var y := k * 16 + yoff
+        var y := k * 16 + yoff - 8
         if y <= -16 or y >= 160:
             continue
         if idx < 0 or idx >= _pdx_count:
@@ -6017,9 +6032,13 @@ func _draw_pdx_list() -> void:
             _pdx_draw_text(Vector2(176, y + 1), nm, true, PDX_SHADOW)
         else:
             _pdx_draw_text(Vector2(176, y + 1), "----------", true, PDX_SHADOW)
-    # 三只精灵（含滚动时的额外精灵）
-    for s_v in _pdx_sprites:
-        var s := s_v as Dictionary
+    # 三只精灵（含滚动时的额外精灵）：
+    # 原版 OAM 仿射矩阵为「逆缩放」，显示缩放 = gSineTable[data5 + 64] / 256
+    # （选中居中 1.0，前后邻居 0.707 并在滚动时由 0 放大入场），而非放大邻居；
+    # OAM 索引小者在前（上方精灵优先），且 priority=3 被 BG 面板遮挡，只露出白窗 x64..127 / y24..135 区域。
+    var mon_clip := Rect2(64.0, 24.0, 64.0, 112.0)
+    for si in range(_pdx_sprites.size() - 1, -1, -1):
+        var s := _pdx_sprites[si] as Dictionary
         var idx := int(s.get("idx", -1))
         var d5 := int(s.get("data5", 0))
         if d5 <= -64 or d5 >= 64:
@@ -6034,15 +6053,13 @@ func _draw_pdx_list() -> void:
         if tex == null:
             continue
         var y2 := int(float(_pdx_sine_idx(d5)) * 76.0 / 256.0)
-        var sd := _pdx_sine_idx(d5 + 64)
-        var varv := 0
-        if sd != 0:
-            varv = mini(int(65536 / maxi(1, sd)), 0xFFFF)
-        var scale_y := float(varv) / 256.0
+        var scale_y := clampf(float(_pdx_sine_idx(d5 + 64)) / 256.0, 0.0, 1.0)
         var h := 64.0 * scale_y
+        if h <= 0.0:
+            continue
         var cx := 96.0
         var cy := 80.0 + float(y2)
-        draw_texture_rect(tex, Rect2(cx - 32.0, cy - h * 0.5, 64.0, h), false)
+        _pdx_draw_tex_clipped(tex, Rect2(cx - 32.0, cy - h * 0.5, 64.0, h), mon_clip)
     # 旋转球（两只，轨道偏移 + 旋转）
     var ball_tex := _pdx_tex_file(PDX_DIR + "ball.png")
     if ball_tex != null:

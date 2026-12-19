@@ -867,8 +867,9 @@ func _run() -> void:
 			money_before_rival, money_after_rival, rival_prize_expect,
 			int(((rival_rec.get("party", [{}]) as Array)[-1] as Dictionary).get("level", 0)),
 			GameSystemsScript.trainer_class_money_multiplier(str(rival_rec.get("class", "")))])
-	# 回研究所：OnFrame 检测 VAR_BIRCH_LAB_STATE=4 → GivePokedexEvent → ReceivePokedex 设置 FLAG_SYS_POKEDEX_GET
-	ow.call("start_map", "LittlerootTown_ProfessorBirchsLab", {"run_scripts": true})
+	# 回研究所：从真实门口 warp（6,12）进馆，OnFrame 检测 VAR_BIRCH_LAB_STATE=4 → GivePokedexEvent
+	# 原版 GivePokedexEvent 会让玩家向上走 7 步到 (6,5)（Birch 前），起点必须在门口而非屏幕中央，否则会走出房间
+	ow.call("start_map", "LittlerootTown_ProfessorBirchsLab", {"x": 6, "y": 12, "dir": 2, "run_scripts": true})
 	var dex_give_snap := false
 	var dex_received := false
 	for i in range(1800):
@@ -929,43 +930,99 @@ func _run() -> void:
 	_check(p_now.size() == 6 and str((p_now[0] as Dictionary).get("species", "")) == "RAYQUAZA", "主力 6 只齐备且 RAYQUAZA 在队首（EV 510）")
 	_note("主力队伍: " + str(ow.call("get_player_party")))
 
-	# ==== 4. 八个道馆 ====
+	# ==== 4. 八个道馆（真实地图脚本 + 馆主战：OnLoad/OnTransition/OnWarp 与馆主脚本均按原版运行）====
+	# 道馆入口坐标取各地图 warp（从馆门进入的落点），BFS 奖励按顺序推进 Petalburg 状态
 	var gyms := [
-		["RustboroCity_Gym", "RustboroCity_Gym_EventScript_Roxanne", "FLAG_BADGE01_GET"],
-		["DewfordTown_Gym", "DewfordTown_Gym_EventScript_Brawly", "FLAG_BADGE02_GET"],
-		["MauvilleCity_Gym", "MauvilleCity_Gym_EventScript_Wattson", "FLAG_BADGE03_GET"],
-		["LavaridgeTown_Gym_1F", "LavaridgeTown_Gym_1F_EventScript_Flannery", "FLAG_BADGE04_GET"],
-		["PetalburgCity_Gym", "PetalburgCity_Gym_EventScript_Norman", "FLAG_BADGE05_GET"],
-		["FortreeCity_Gym", "FortreeCity_Gym_EventScript_Winona", "FLAG_BADGE06_GET"],
-		["MossdeepCity_Gym", "MossdeepCity_Gym_EventScript_TateAndLiza", "FLAG_BADGE07_GET"],
-		["SootopolisCity_Gym_1F", "SootopolisCity_Gym_1F_EventScript_Juan", "FLAG_BADGE08_GET"],
+		["RustboroCity_Gym", "RustboroCity_Gym_EventScript_Roxanne", "FLAG_BADGE01_GET", 5, 19, 2],
+		["DewfordTown_Gym", "DewfordTown_Gym_EventScript_Brawly", "FLAG_BADGE02_GET", 5, 27, 2],
+		["MauvilleCity_Gym", "MauvilleCity_Gym_EventScript_Wattson", "FLAG_BADGE03_GET", 4, 20, 2],
+		["LavaridgeTown_Gym_1F", "LavaridgeTown_Gym_1F_EventScript_Flannery", "FLAG_BADGE04_GET", 13, 18, 2],
+		["PetalburgCity_Gym", "PetalburgCity_Gym_EventScript_Norman", "FLAG_BADGE05_GET", 4, 111, 2],
+		["FortreeCity_Gym", "FortreeCity_Gym_EventScript_Winona", "FLAG_BADGE06_GET", 15, 24, 2],
+		["MossdeepCity_Gym", "MossdeepCity_Gym_EventScript_TateAndLiza", "FLAG_BADGE07_GET", 6, 35, 2],
+		["SootopolisCity_Gym_1F", "SootopolisCity_Gym_1F_EventScript_Juan", "FLAG_BADGE08_GET", 8, 25, 2],
 	]
+	# Petalburg 主线中的 Wally 教学在开局阶段完成，状态 2 = 教程结束；此后每获一枚徽章由馆主脚本 addvar +1，
+	# 打到第五馆前恰好累计为 6（NormanBattle）。测试跳过 Wally 教学，直接以状态 2 作为已完成态。
+	ow.call("set_var", "VAR_PETALBURG_GYM_STATE", 2)
 	var badge_ok := 0
 	for g_v in gyms:
 		var g: Array = g_v as Array
-		ow.call("start_map", str(g[0]), {"run_scripts": false})
-		ow.call("step_frames", 4)
-		await process_frame
-		if str(g[2]) == "FLAG_BADGE05_GET":
-			ow.call("set_var", "VAR_PETALBURG_GYM_STATE", 6)
-		var started: bool = bool(ow.call("run_script", str(g[1])))
+		var petal_state_before: int = _var(ow, "VAR_PETALBURG_GYM_STATE")
+		ow.call("start_map", str(g[0]), {"x": int(g[3]), "y": int(g[4]), "dir": int(g[5]), "run_scripts": true})
+		# 推进淡入并让地图 OnLoad / OnTransition / OnWarp 生效（Sootopolis OnTransition 会自动设 VAR_ICE_STEP_COUNT=1）
+		for _f in range(24):
+			ow.call("step_frames", 1)
+			await process_frame
+		await _wait_fade_done(ow)
+		if bool(ow.call("is_script_active")) or bool(ow.call("is_dialog_open")):
+			await _pump_ow(ow, 600, 30)
+		# 走到馆主面前（从地图数据取馆主对象坐标的正下方一格）并朝北按 A 交互，
+		# 由原版馆主 NPC 的 script 触发战斗/胜利剧情（而非直接 run_script 调脚本标签）
+		var mdoc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/%s.json" % str(g[0]))) as Dictionary
+		var leader_x := -1
+		var leader_y := -1
+		for oe_v in (mdoc.get("object_events", []) as Array):
+			if oe_v is Dictionary and str((oe_v as Dictionary).get("script", "")) == str(g[1]):
+				leader_x = int((oe_v as Dictionary).get("x", -1))
+				leader_y = int((oe_v as Dictionary).get("y", -1))
+				break
+		var placed := false
+		if leader_x >= 0 and leader_y >= 0:
+			ow.set("_ptile", Vector2i(leader_x, leader_y + 1))
+			ow.set("_pdir", 2)
+			placed = true
+		var started: bool = placed and bool(ow.call("interact"))
 		var dlg_n: int = await _pump_ow(ow, 1200, 50, str(g[2]))
 		var got := _flag(ow, str(g[2]))
 		if got:
 			badge_ok += 1
-		_note("道馆 %s: started=%s dialogs=%d badge %s=%s" % [str(g[0]), str(started), dlg_n, str(g[2]), str(got)])
+		_note("道馆 %s: 馆主(%d,%d) 交互=%s dialogs=%d badge %s=%s（Petalburg state %d→%d，ICE_STEP=%d）" % [
+			str(g[0]), leader_x, leader_y, str(started), dlg_n, str(g[2]), str(got),
+			petal_state_before, _var(ow, "VAR_PETALBURG_GYM_STATE"), _var(ow, "VAR_ICE_STEP_COUNT")])
 		if str(g[2]) == "FLAG_BADGE01_GET" or str(g[2]) == "FLAG_BADGE08_GET":
 			await _save_img("gym_%s_after" % str(g[2]).to_lower().replace("flag_badge", "badge").replace("_get", ""), 2)
 	_check(badge_ok == 8, "八个道馆徽章全部获得（%d/8）" % badge_ok)
-	# 训练家卡展示徽章
+	# 训练家卡展示徽章 + 金额/时间核验
 	await _wait_fade_done(ow)
+	var tc_8: Dictionary = ow.call("get_trainer_card_state")
+	var money_8 := int(tc_8.get("money", 0))
+	var gym_ids := ["ROXANNE_1", "BRAWLY_1", "WATTSON_1", "FLANNERY_1", "NORMAN_1", "WINONA_1", "TATE_AND_LIZA_1", "JUAN_1"]
+	var gym_prize_sum := 0
+	var gym_prize_detail: Array = []
+	for gid in gym_ids:
+		for tr_v in (tr_doc.get("trainers", []) as Array):
+			if tr_v is Dictionary and str((tr_v as Dictionary).get("id", "")) == gid:
+				var gp := GameSystemsScript.trainer_prize_money(tr_v as Dictionary, {"party": ow.call("get_player_party")})
+				gym_prize_sum += gp
+				gym_prize_detail.append("%s=%d" % [str(gid), gp])
+				break
+	_check(money_8 == 3000 + rival_prize_expect + gym_prize_sum,
+		"8 徽章金额符合原版奖金公式：初始 3000 + Route103 劲敌 %d + 八馆主 %d = ¥%d（%s；Tate&Liza 双打×2）" % [
+			rival_prize_expect, gym_prize_sum, money_8, ", ".join(gym_prize_detail)])
+	var sec_8 := int(tc_8.get("play_seconds", 0))
+	if sec_8 < 60:
+		# 原版 TIME 卡面为 H:MM（不足 60 秒显示 0:00）；测试流程多由脚本/模拟战斗快进，累计不足 1 分钟，
+		# 此处按真实游戏帧率再走 3600 帧（60 秒）验证分钟进位为 0:01（不是跳过计时或硬编码显示）
+		ow.call("step_frames", 3600)
+	var tc_8b: Dictionary = ow.call("get_trainer_card_state")
+	var pt_8b: Dictionary = GameSystemsScript.play_time_values(ow.get("_gs") as Dictionary)
+	var total_sec_8b := int(pt_8b.get("hours", 0)) * 3600 + int(pt_8b.get("minutes", 0)) * 60 + int(pt_8b.get("seconds", 0))
+	_check(str(tc_8b.get("play_time", "")) == "0:01" and total_sec_8b >= 60,
+		"游戏时间随帧累计并进位：%d 秒 → 卡面 TIME %s（总 %d 秒；原版 60 帧=1 秒，H:MM 显示）" % [
+			sec_8, str(tc_8b.get("play_time", "")), total_sec_8b])
+	_note("8 徽章卡面：IDNo.%05d MONEY ¥%d POKéDEX %d TIME %s（实测 play_seconds=%d，seen=%d owned=%d）" % [
+		int(tc_8b.get("trainer_id", 0)), int(tc_8b.get("money", 0)), int(tc_8b.get("caught_mons", 0)),
+		str(tc_8b.get("play_time", "")), int(tc_8b.get("play_seconds", 0)),
+		int((ow.call("get_pokedex_state") as Dictionary).get("hoenn_seen", 0)),
+		int((ow.call("get_pokedex_state") as Dictionary).get("hoenn_own", 0))])
 	var tc_ok: bool = bool(ow.call("_open_trainer_card"))
 	if tc_ok:
 		ow.call("step_frames", 6)
 		await process_frame
 		await _save_img("trainer_card_8_badges", 2)
 		var tcs: Dictionary = ow.call("get_trainer_card_state")
-		_note("训练家卡（8 徽章）: stats=%s" % str(tcs.get("badges", "")))
+		_note("训练家卡（8 徽章）: stats=%s badges=%s" % [str(tcs.get("badges", "")), str(tcs.get("badges_mask", ""))])
 		ow.call("close_trainer_card")
 		ow.call("step_frames", 2)
 
