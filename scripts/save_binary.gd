@@ -2324,6 +2324,91 @@ static func _encode_sb1_extras(sb1: Array, src: Dictionary, doc: Dictionary) -> 
 			_w8(sb1, 0x3D86, _dget_int(wp, "pattern_unlocked"))
 			_w8(sb1, 0x3D87, _dget_int(wp, "padding"))
 
+## 将导入存档保留的完整背包槽位（bag_slots）与当前背包聚合对账，尽量贴近原版 AddBagItem/RemoveBagItem：
+## - 槽位聚合仍与背包一致时原样返回（保留原槽序/重复叠放/空槽残留 quantity 密文语义）；
+## - 背包变化时：移除物品的槽位清空为 quantity=0（原版移除行为）；仍存在的物品保留原槽位并更新数量；
+##   新增/溢出物品写入首个空槽（原版添加行为）；未被触碰的空槽保留其残留 quantity。
+static func reconcile_bag_slots(bag_slots_src: Dictionary, bag_v: Dictionary) -> Dictionary:
+	var d := _data()
+	var item_pocket: Dictionary = d["item_pocket"] as Dictionary
+	var out: Dictionary = {}
+	for peg in BAG_LAYOUT:
+		var pkey := str(peg["pocket"])
+		var cap := int(peg["cap"])
+		var base_arr = bag_slots_src.get(pkey, [])
+		var slots: Array = []
+		for si in range(cap):
+			var iid := 0
+			var qty := 0
+			if base_arr is Array and si < (base_arr as Array).size():
+				var sv = (base_arr as Array)[si]
+				if sv is Dictionary:
+					var sd := sv as Dictionary
+					iid = int(sd.get("item_id", sd.get("id", 0))) & 0xFFFF
+					qty = int(sd.get("quantity", sd.get("qty", 0))) & 0xFFFF
+				else:
+					iid = int(sv) & 0xFFFF
+			slots.append({"item_id": iid, "quantity": qty})
+		var want: Dictionary = {}
+		for ik in bag_v.keys():
+			var q := int(bag_v[ik])
+			if q <= 0:
+				continue
+			var iid2 := resolve_item_id(str(ik))
+			if iid2 <= 0:
+				continue
+			var pk := str(item_pocket.get(iid2, "items"))
+			if pk != pkey:
+				continue
+			want[iid2] = int(want.get(iid2, 0)) + q
+		var derived: Dictionary = {}
+		for sl in slots:
+			var siid := int(sl["item_id"])
+			if siid != 0:
+				derived[siid] = int(derived.get(siid, 0)) + int(sl["quantity"])
+		var same := derived.size() == want.size()
+		if same:
+			for wid in want.keys():
+				if int(derived.get(wid, -1)) != int(want[wid]):
+					same = false
+					break
+		if same:
+			out[pkey] = slots
+			continue
+		var remaining: Dictionary = want.duplicate(true)
+		# 仍在背包中的已有槽位保留位置并更新数量；已从背包移除的槽位按原版清空 quantity=0
+		for sl2 in slots:
+			var siid2 := int(sl2["item_id"])
+			if siid2 == 0:
+				continue
+			if not remaining.has(siid2) or int(remaining[siid2]) <= 0:
+				sl2["item_id"] = 0
+				sl2["quantity"] = 0
+				continue
+			var rem := int(remaining[siid2])
+			var take := mini(rem, 999)
+			sl2["quantity"] = take
+			remaining[siid2] = rem - take
+		# 新物品/溢出数量按 id 顺序写入首个空槽（空槽残留 quantity 被新物品覆盖）
+		var new_ids: Array = want.keys()
+		new_ids.sort()
+		for wid2 in new_ids:
+			var rem2 := int(remaining.get(wid2, 0))
+			if rem2 <= 0:
+				continue
+			for sl3 in slots:
+				if rem2 <= 0:
+					break
+				if int(sl3["item_id"]) != 0:
+					continue
+				var take2 := mini(rem2, 999)
+				sl3["item_id"] = int(wid2)
+				sl3["quantity"] = take2
+				rem2 -= take2
+			remaining[wid2] = rem2
+		out[pkey] = slots
+	return out
+
 static func _build_blocks(doc: Dictionary, key: int) -> Dictionary:
 	var d := _data()
 	var sb2_src: Dictionary = (doc.get("SaveBlock2", {}) as Dictionary) if (doc.get("SaveBlock2") is Dictionary) else {}

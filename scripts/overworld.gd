@@ -15,6 +15,7 @@ const ScriptVM = preload("res://scripts/script_vm.gd")
 const PokenavUIScript = preload("res://scripts/pokenav_ui.gd")
 const GameSystemsScript = preload("res://scripts/game_systems.gd")
 const BattleCalcScript = preload("res://scripts/battle_calc.gd")
+const SaveBinaryScript = preload("res://scripts/save_binary.gd")
 
 const TILE := 16
 const VIEW_W := 240
@@ -9058,12 +9059,15 @@ func _save_build_payload(slot: int) -> Dictionary:
         "pc_items": vm_pc_items, "decorations": vm_decorations,
         "systems": sb1_systems,
     }
-    # 导入卡带 .sav 的其余 SaveBlock1 区段原样透传（运行期改过背包则丢弃 bag_slots 以按新背包重排）
+    # 导入卡带 .sav 的其余 SaveBlock1 区段原样透传；运行期改过背包时对账槽位，
+    # 保留未被触碰空槽的 quantity 残留密文语义（未改动时逐字节原样保留）
     for exk in _sav_sb1_extras.keys():
         var eks := str(exk)
         if eks == "bag_slots":
-            if bag_copy == _sav_bag_snapshot:
-                save_block1[eks] = (_sav_sb1_extras[exk] as Dictionary).duplicate(true)
+            var bslots: Dictionary = (_sav_sb1_extras[exk] as Dictionary).duplicate(true)
+            if bag_copy != _sav_bag_snapshot:
+                bslots = SaveBinaryScript.reconcile_bag_slots(bslots, bag_copy)
+            save_block1[eks] = bslots
             continue
         var exv = _sav_sb1_extras[exk]
         if exv is Dictionary or exv is Array:

@@ -107,6 +107,7 @@ func _run() -> void:
 	await _test_dual_slot_fallback()
 	await _test_unmodeled_fields()
 	await _test_empty_nickname_raw()
+	await _test_bag_residual_ciphertext()
 	await _test_overworld_integration()
 	_clear_engine_metas()
 
@@ -615,7 +616,9 @@ func _test_unmodeled_fields() -> void:
 		bag_slots_fix[pkey] = arrp
 	(bag_slots_fix["items"] as Array)[0] = {"item_id": SB.resolve_item_id("ITEM_POTION"), "quantity": 7}
 	(bag_slots_fix["items"] as Array)[1] = {"item_id": 0, "quantity": 0x24A4}
+	(bag_slots_fix["items"] as Array)[2] = {"item_id": 0, "quantity": 0x1234}
 	(bag_slots_fix["key"] as Array)[2] = {"item_id": SB.resolve_item_id("ITEM_MACH_BIKE"), "quantity": 1}
+	(bag_slots_fix["balls"] as Array)[0] = {"item_id": 0, "quantity": 0x5555}
 	sb1_saved["bag_slots"] = bag_slots_fix
 	var gsa_fix: Array = []
 	for gsi in range(64):
@@ -1281,6 +1284,25 @@ func _test_unmodeled_fields() -> void:
 		and str(((pl_sb1.get("registered_texts", []) as Array)[0] as Dictionary).get("text", "")) == "HELLO"
 		and int((pl_sb1.get("walda_phrase", {}) as Dictionary).get("pattern_id", -1)) == 8,
 		"_save_build_payload 保留其余 SaveBlock1 区段并透传")
+	# 运行期改动背包后保存：槽位对账，未被触碰空槽的残留 quantity 保留，移除槽位归零
+	var vm_bag_test: Dictionary = vm.get("bag") as Dictionary
+	vm_bag_test["ITEM_SUPER_POTION"] = 4
+	vm_bag_test.erase("ITEM_MACH_BIKE")
+	var pl_bagchg: Dictionary = ow.call("_save_build_payload", 1) as Dictionary
+	var pl_bagchg_slots: Dictionary = ((pl_bagchg["SaveBlock1"] as Dictionary).get("bag_slots", {})) as Dictionary
+	var pl_chg_items: Array = pl_bagchg_slots.get("items", []) as Array
+	var pl_chg_key: Array = pl_bagchg_slots.get("key", []) as Array
+	var pl_chg_balls: Array = pl_bagchg_slots.get("balls", []) as Array
+	_check(pl_chg_items.size() == 30 and pl_chg_key.size() == 30 and pl_chg_balls.size() == 16
+		and int((pl_chg_items[1] as Dictionary).get("item_id", 0)) == SB.resolve_item_id("ITEM_SUPER_POTION")
+		and int((pl_chg_items[1] as Dictionary).get("quantity", -1)) == 4
+		and int((pl_chg_items[2] as Dictionary).get("item_id", -1)) == 0
+		and int((pl_chg_items[2] as Dictionary).get("quantity", -1)) == 0x1234
+		and int((pl_chg_key[2] as Dictionary).get("item_id", -1)) == 0
+		and int((pl_chg_key[2] as Dictionary).get("quantity", -1)) == 0
+		and int((pl_chg_balls[0] as Dictionary).get("item_id", -1)) == 0
+		and int((pl_chg_balls[0] as Dictionary).get("quantity", -1)) == 0x5555,
+		"_save_build_payload 运行期改背包后对账 bag_slots：新物品写入空槽/未触碰空槽残留 0x1234 与 0x5555 保留/移除槽位归零")
 	_check(pl.get("TrainerHillChallenge") is Dictionary and pl.get("RecordedBattle") is Dictionary
 		and int((pl.get("TrainerHillChallenge") as Dictionary).get("num_trainers", 0)) == 3
 		and (pl.get("RecordedBattle") as Dictionary).get("rng_seed", 0) == 0xDEADBEEF,
@@ -1320,6 +1342,56 @@ func _test_empty_nickname_raw() -> void:
 		and str(dec_zero.get("nickname_raw", "")) != ""
 		and enc_zero[8] == 0 and enc_zero[17] == 0 and same_zero,
 		"空昵称原始字节全 0（非规范 padding）：解码仍为空串，重编码按 nickname_raw 逐字节还原且不回退物种名")
+
+# ---------------------------------------------------------------------------
+# 3.95 背包空槽残留密文独立修复（槽位对账保留未触碰空槽 quantity，支持运行期改背包）
+# ---------------------------------------------------------------------------
+func _test_bag_residual_ciphertext() -> void:
+	var caps := {"items": 30, "key": 30, "balls": 16, "tmhm": 64, "berries": 46}
+	var base_slots: Dictionary = {}
+	for pkey in caps.keys():
+		var arr: Array = []
+		for i in range(int(caps[pkey])):
+			arr.append({"item_id": 0, "quantity": 0})
+		base_slots[pkey] = arr
+	var potion_id := SB.resolve_item_id("ITEM_POTION")
+	var super_id := SB.resolve_item_id("ITEM_SUPER_POTION")
+	var bike_id := SB.resolve_item_id("ITEM_MACH_BIKE")
+	var oran_id := SB.resolve_item_id("ITEM_ORAN_BERRY")
+	(base_slots["items"] as Array)[0] = {"item_id": potion_id, "quantity": 7}
+	(base_slots["items"] as Array)[1] = {"item_id": 0, "quantity": 0x24A4}
+	(base_slots["items"] as Array)[2] = {"item_id": 0, "quantity": 0x1234}
+	(base_slots["key"] as Array)[1] = {"item_id": bike_id, "quantity": 1}
+	(base_slots["key"] as Array)[2] = {"item_id": 0, "quantity": 0xABCD}
+	(base_slots["balls"] as Array)[0] = {"item_id": 0, "quantity": 0x5555}
+	# 未变化：槽序/空槽残留原样保留
+	var rec_same := SB.reconcile_bag_slots(base_slots, {"ITEM_POTION": 7, "ITEM_MACH_BIKE": 1})
+	var same_items: Array = rec_same["items"] as Array
+	var same_key: Array = rec_same["key"] as Array
+	_check(int((same_items[1] as Dictionary).get("quantity", -1)) == 0x24A4
+		and int((same_items[2] as Dictionary).get("quantity", -1)) == 0x1234
+		and int((same_key[2] as Dictionary).get("quantity", -1)) == 0xABCD
+		and int((rec_same["balls"] as Array)[0].get("quantity", -1)) == 0x5555,
+		"reconcile_bag_slots 未变化时原样保留空槽残留 quantity（0x24A4/0x1234/0xABCD/0x5555）")
+	# 变化：新增物品占首个空槽、移除槽位归零、其他未触碰空槽残留保留
+	var rec_chg := SB.reconcile_bag_slots(base_slots, {"ITEM_POTION": 7, "ITEM_SUPER_POTION": 5, "ITEM_ORAN_BERRY": 2})
+	var chg_items: Array = rec_chg["items"] as Array
+	var chg_key: Array = rec_chg["key"] as Array
+	var chg_balls: Array = rec_chg["balls"] as Array
+	var chg_berries: Array = rec_chg["berries"] as Array
+	_check(int((chg_items[0] as Dictionary).get("item_id", 0)) == potion_id
+		and int((chg_items[0] as Dictionary).get("quantity", -1)) == 7
+		and int((chg_items[1] as Dictionary).get("item_id", 0)) == super_id
+		and int((chg_items[1] as Dictionary).get("quantity", -1)) == 5
+		and int((chg_items[2] as Dictionary).get("item_id", -1)) == 0
+		and int((chg_items[2] as Dictionary).get("quantity", -1)) == 0x1234
+		and int((chg_key[1] as Dictionary).get("item_id", -1)) == 0
+		and int((chg_key[1] as Dictionary).get("quantity", -1)) == 0
+		and int((chg_key[2] as Dictionary).get("quantity", -1)) == 0xABCD
+		and int((chg_balls[0] as Dictionary).get("quantity", -1)) == 0x5555
+		and int((chg_berries[0] as Dictionary).get("item_id", 0)) == oran_id
+		and int((chg_berries[0] as Dictionary).get("quantity", -1)) == 2,
+		"reconcile_bag_slots 变化时：新物品写入首个空槽/移除槽位 quantity=0/未触碰空槽残留（0x1234、0xABCD、0x5555）保留")
 
 # ---------------------------------------------------------------------------
 # 4. 项目运行流程集成：伴随 .sav / 双槽轮转 / 主菜单 CONTINUE 回退 / 导入
