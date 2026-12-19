@@ -1034,7 +1034,14 @@ def export_birch_ui(root, out, src_out):
     _btn(184, 136, 46, 20)  # OK
     nb.save(os.path.join(bd, "ns_background.png"))
 
-    print("  birch_ui: gba_font.png, gba_font_widths.json, gba_charmap.json, ui_border.png, ns_background.png, ui_cursor/ok/back/underscore.png")
+    # ns_kb_page0/1/2.png（三页键盘+按钮，208×76）不从本脚本生成：
+    # 它们由 mGBA 真机抓帧烘焙（tools/mgba_harness，ROM pokeemerald_modern.gba），
+    # 逐像素取自原版命名界面的大写/小写/符号三页。合成方式：
+    #   - 键盘区 (20,76)-(180,152) 取「光标在按钮行」的纯净帧（字母无选中框）
+    #   - 按钮区 (180,76)-(228,152) 取「光标在字母区」的纯净帧（按钮无高亮）
+    # 拼成 208×76。已随项目提交，不需要重跑本脚本生成。
+
+    print("  birch_ui: gba_font.png, gba_font_widths.json, gba_charmap.json, ui_border.png, ns_background.png, ns_kb_page0/1/2.png, ui_cursor/ok/back/underscore.png")
 
 
 if __name__ == "__main__":

@@ -2133,7 +2133,7 @@ func _test_birch_speech() -> void:
 	await process_frame
 	bs.set("change_scene_on_start", false)
 	bs.set_process(false)
-	_check(bs.call("assets_loaded_ok") and bs.call("get_asset_paths").size() == 17, "载入 14 张原版素材（含原版像素字体/9-slice 白色边框/命名画面米黄横纹背景/命名按钮）+ 3 份元数据（get_asset_paths 17 项）全部成功")
+	_check(bs.call("assets_loaded_ok") and bs.call("get_asset_paths").size() == 20, "载入 17 张原版素材（含原版像素字体/9-slice 白色边框/命名画面米黄横纹背景/命名按钮/三页真机键盘素材）+ 3 份元数据（get_asset_paths 20 项）全部成功")
 	_check(str(bs.call("get_stage")) == "intro" and int(bs.call("get_frame")) == 0, "初始阶段为黑幕淡入（intro）")
 
 	# 黑幕淡入 → 平台/博士显现 → welcome 对话
@@ -2195,6 +2195,31 @@ func _test_birch_speech() -> void:
 		"命名界面名字区有黑色 ▶ 箭头（原版真机帧逐像素）")
 	_check(ns_under.r8 < 130 and ns_under.g8 < 130 and ns_under.b8 < 130,
 		"命名界面名字区有深灰下划线长度条（原版真机帧逐像素）")
+
+	# 三页键盘素材按原版真机帧烘焙：背景色蓝灰/棕橙/绿，字母原版像素字体，无选中框残留。
+	var kb_base := "res://assets/gba/intro/birch_speech/ns_kb_page%d.png"
+	var kb_colors := [Color8(123, 173, 198), Color8(214, 156, 115), Color8(148, 189, 107)]
+	for pg in range(3):
+		var kp := ProjectSettings.globalize_path(kb_base % pg)
+		var kimg := Image.load_from_file(kp)
+		_check(kimg != null and kimg.get_size() == Vector2i(208, 76),
+			"命名键盘第 %d 页素材存在且为 208×76（原版真机帧逐像素烘焙）" % pg)
+		if kimg != null:
+			var kc := kimg.get_pixel(4, 4)
+			var want: Color = kb_colors[pg]
+			_check(abs(kc.r8 - want.r8) < 6 and abs(kc.g8 - want.g8) < 6 and abs(kc.b8 - want.b8) < 6,
+				"命名键盘第 %d 页背景色为原版配色（大写蓝灰/小写棕橙/符号绿）" % pg)
+			# 无选中框残留（原版浅粉 252,203,216 / 白 252,253,255）
+			var has_cursor := false
+			for ky in range(76):
+				for kx in range(208):
+					var cp := kimg.get_pixel(kx, ky)
+					if (cp.r8 == 252 and cp.g8 == 203 and cp.b8 == 216) or (cp.r8 == 252 and cp.g8 == 253 and cp.b8 == 255):
+						has_cursor = true
+						break
+				if has_cursor:
+					break
+			_check(not has_cursor, "命名键盘第 %d 页无选中框残留（选中框由代码动态绘制）" % pg)
 
 	# 命名：清空后逐字输入自定义名字，确认
 	for _i in range(8):

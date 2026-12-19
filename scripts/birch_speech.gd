@@ -118,12 +118,16 @@ const KB_KEYS := [
 # 按钮标签 = 当前页可切换到的下一页（原版当前 Upper 页按钮显示 lower）。
 # 原版 page_swap_lower/upper/others.png 三词：lower / upper / others。
 const KB_LABELS := ["lower", "upper", "others"]
-# 键盘字母起点与列偏移（原版真机帧 n205 实测）：A=32 B=47 C=59 D=91 E=103 F=115 …
-# 基准 x=32；每组 3 键（ABC / DEF），组间距 32px，键间距 12px。
-const KB_BASE_X := 32.0
+# 键盘字母「中心 X」（原版真机帧烘焙素材逐像素实测，屏幕坐标）：
+# 列0-5 = A/B/C/D/E/F 中心 37.5/49.5/61.5/93.5/105.5/117.5；
+# 列6 = 第4组首键（S/Z）中心 129.5；列7 = 行尾标点（.,）中心 161。
+# 键盘字母「顶 Y」：行0=79 行1=95 行2=111 行3=127（行距 16）。
+const KB_COL_X := [37.5, 49.5, 61.5, 93.5, 105.5, 117.5, 129.5, 161.0]
 const KB_BASE_Y := 79.0
 const KB_ROW_STEP := 16.0
-const KB_COL_X := [0, 15, 27, 59, 71, 83, 128, 140]  # 原版真机帧实测字母列起点 - 32
+# 选中框（原版浅粉描边 252,203,216，实测 12×16，中心对准字母中心）。
+const KB_CURSOR_W := 12.0
+const KB_CURSOR_H := 16.0
 # 三个独立按钮（原版 sprite：BACK x204 y116 / OK x204 y140 / page-swap x204 y83）
 # 光标 row：0..3=字母行，4=LOWER(翻页)，5=BACK(退格)，6=OK(确认)
 const KB_LOWER_ROW := 4
@@ -254,14 +258,16 @@ func _load_tex(file_name: String) -> Texture2D:
 
 func _load_assets() -> void:
     for n in ["bs_sky", "bs_platform", "bs_birch", "bs_brendan", "bs_may", "bs_lotad", "bs_pokeball",
-              "gba_font", "ui_border", "ns_background", "ui_cursor", "ui_ok", "ui_back", "ui_underscore"]:
+              "gba_font", "ui_border", "ns_background", "ui_cursor", "ui_ok", "ui_back", "ui_underscore",
+              "ns_kb_page0", "ns_kb_page1", "ns_kb_page2"]:
         _textures[n] = _load_tex(n)
     _font_tex = _textures.get("gba_font")
 
 func get_asset_paths() -> Array[String]:
     var out: Array[String] = []
     for n in ["bs_sky", "bs_platform", "bs_birch", "bs_brendan", "bs_may", "bs_lotad", "bs_pokeball",
-              "gba_font", "ui_border", "ns_background", "ui_cursor", "ui_ok", "ui_back", "ui_underscore"]:
+              "gba_font", "ui_border", "ns_background", "ui_cursor", "ui_ok", "ui_back", "ui_underscore",
+              "ns_kb_page0", "ns_kb_page1", "ns_kb_page2"]:
         out.append(ASSET_DIR + n + ".png")
     out.append(META_PATH)
     out.append(FONT_WIDTHS_PATH)
@@ -1037,28 +1043,6 @@ func _gba_draw_text(pos: Vector2, text: String, col: Color = C_TEXT,
         draw_texture_rect_region(_font_tex, Rect2(x, y, cw, FONT_GLYPH_H), src, col, false)
         x += cw
 
-## 缩放版文字绘制（用于命名界面按钮标签等小字区）：字形宽高按 scale 缩放。
-func _draw_text_scaled(pos: Vector2, text: String, col: Color, scale: float) -> void:
-    if _font_tex == null:
-        return
-    var x := pos.x
-    var y := pos.y
-    var gh := FONT_GLYPH_H * scale
-    for ch in text:
-        var code := _char_code(ch)
-        if code < 0 or code >= 512:
-            x += 6.0 * scale
-            continue
-        var col_idx := code % 16
-        var row_idx := code / 16
-        var cw := 6
-        if code < _font_widths.size():
-            cw = int(_font_widths[code])
-        cw = clampi(cw, 1, FONT_CELL)
-        var src := Rect2(col_idx * FONT_CELL, row_idx * FONT_CELL, cw, FONT_GLYPH_H)
-        draw_texture_rect_region(_font_tex, Rect2(x, y, cw * scale, gh), src, col, false)
-        x += cw * scale
-
 ## 原版 message_box 边框（ui_border.png 40×24）：
 ##   [0..16 左角][16..24 顶/底中段][24..40 右角] × [0..8 上][8..16 中][16..24 下]
 ## 圆角宽 16px，侧边厚 8px，内部白底（与原版 NewGameBirchSpeech_CreateDialogueWindowBorder 一致）。
@@ -1142,41 +1126,34 @@ func _draw_naming_screen() -> void:
     if name_str.length() > 0:
         _gba_draw_text(Vector2(86.0, 52.0), name_str, C_TEXT)
 
-    # 键盘字母：原版真机帧 n205 实测基准 (32, 79)，行距 16，白字带深灰描边。
-    var page_keys: Array = KB_KEYS[clampi(_kb_page, 0, KB_KEYS.size() - 1)]
-    for r in range(KB_ROWS):
-        var row: String = str(page_keys[r])
-        var base_y := KB_BASE_Y + r * KB_ROW_STEP
-        for c in range(row.length()):
-            var ch := row[c]
-            if ch == " ":
-                continue
-            var kx: float = KB_BASE_X + float(KB_COL_X[c])
-            var selected := (r == _kb_row and c == _kb_col)
-            if selected:
-                # 原版光标 sprite：粉色圆角轮廓（真机取色 252,111,123），覆盖在字母上。
-                _draw_kb_cursor(kx, base_y)
-            # 原版键盘区白字 + 深灰阴影（真机取色 #FFFFFF + #636363）。
-            _gba_draw_text(Vector2(kx, base_y), ch, C_WHITE, Color(0.39, 0.39, 0.39, 1.0))
+    # 键盘+按钮区：三页素材直接取自原版真机帧（ns_kb_page0/1/2.png，208×76），
+    # 覆盖屏幕 x20-228 y76-152。字母、背景色（大写蓝灰/小写棕橙/符号绿）、
+    # 按钮标签（lower/others/upper，含 SELECT/B BUTTON/START 提示框）全部 100% 原版像素，
+    # 不再用代码重绘（旧方案字体模糊、sz 位置偏、upper/others 与 lower 不像）。
+    var kb_page := clampi(_kb_page, 0, 2)
+    var kb_tex: Texture2D = _textures.get("ns_kb_page%d" % kb_page)
+    if kb_tex != null:
+        draw_texture_rect(kb_tex, Rect2(20, 76, 208, 76), false)
 
-    # 按钮行（LOWER/BACK/OK）选中光标：原版选中时标签反白，这里用粉色小三角标记。
-    if _kb_row >= KB_ROWS:
-        var by := 78.0 + (_kb_row - KB_ROWS) * 30.0
-        _draw_triangle(Vector2(186.0, by + 4.0), Color(0.99, 0.44, 0.48, 1.0))
+    # 动态选中光标：字母行画浅粉框（原版 252,203,216，中心对准字母中心）；
+    # 按钮行画浅粉小三角。光标是唯一动态元素，随方向键移动。
+    if _kb_row < KB_ROWS:
+        var row: String = str(KB_KEYS[kb_page][_kb_row])
+        var cc := clampi(_kb_col, 0, row.length() - 1)
+        if cc < KB_COL_X.size():
+            var cx: float = float(KB_COL_X[cc])
+            var cy: float = KB_BASE_Y + _kb_row * KB_ROW_STEP
+            _draw_kb_cursor(cx, cy)
+    else:
+        # 按钮行：LOWER/BACK/OK 三按钮中心 y≈84/116/140，三角在 x186。
+        var by := 84.0 + (_kb_row - KB_ROWS) * 28.0
+        _draw_triangle(Vector2(186.0, by + 2.0), Color(252.0 / 255.0, 203.0 / 255.0, 216.0 / 255.0, 1.0))
 
-    # 翻页时覆盖 lower 按钮标签：背景画死 "lower"，切到小写/符号页需重画标签。
-    # 原版三页标签为 lower/upper/others（page_swap_*.png 专用小字体）。项目字体较高，
-    # 用棕色底盖住旧标签后缩放绘制白字，避免溢出按钮区。
-    if _kb_page != 0:
-        draw_rect(Rect2(189, 79, 28, 10), Color(214.0 / 255.0, 156.0 / 255.0, 115.0 / 255.0, 1.0))
-        var fb: String = "others" if _kb_page == 2 else "upper"
-        _draw_text_scaled(Vector2(189.0, 79.0), fb, C_WHITE, 0.55)
-
-func _draw_kb_cursor(x: float, y: float) -> void:
-    # 原版选中字母光标：粉色圆角方框（sprite cursor.png 16x24 的选中态），
-    # 真机取色 (252,111,123)。画 11x14 圆角轮廓，中间透明露出白字。
-    var pink := Color(252.0 / 255.0, 111.0 / 255.0, 123.0 / 255.0, 1.0)
-    var r := Rect2(x - 2, y - 1, 12, 15)
+func _draw_kb_cursor(cx: float, top_y: float) -> void:
+    # 原版选中字母框：浅粉描边（真机取色 252,203,216），实测 12×16，
+    # 顶部 y=字母顶+1（屏幕 y80-95），以字母中心 cx 居中，中间透明露出烘焙字母。
+    var pink := Color(252.0 / 255.0, 203.0 / 255.0, 216.0 / 255.0, 1.0)
+    var r := Rect2(cx - KB_CURSOR_W / 2.0, top_y + 1.0, KB_CURSOR_W, KB_CURSOR_H)
     draw_rect(Rect2(r.position.x + 1, r.position.y, r.size.x - 2, 1), pink)
     draw_rect(Rect2(r.position.x + 1, r.end.y - 1, r.size.x - 2, 1), pink)
     draw_rect(Rect2(r.position.x, r.position.y + 1, 1, r.size.y - 2), pink)
