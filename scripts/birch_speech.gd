@@ -117,7 +117,7 @@ const KB_KEYS := [
 const KB_LABELS := ["Lower", "Upper", "Symbols"]
 # 键盘单元格：8 键分 4 组（每组 2 键 + 空格），贴合原版 ABC DEF 布局。
 # 单元格 X 偏移（相对键盘框左边 26）：4 组 × 2 键，落在框内 26..171。
-const KB_COL_X := [0, 17, 40, 57, 80, 97, 120, 137]
+const KB_COL_X := [0, 12, 24, 56, 68, 80, 92, 123]  # 原版 sPageColumnXPos
 # 三个独立按钮（原版 sprite：BACK x204 y116 / OK x204 y140 / page-swap x204 y83）
 # 光标 row：0..3=字母行，4=LOWER(翻页)，5=BACK(退格)，6=OK(确认)
 const KB_LOWER_ROW := 4
@@ -335,8 +335,12 @@ func _tick() -> void:
         ST_POKEMON:
             if _pokeball_active:
                 _pokeball_t = minf(_pokeball_t + 1.0 / 60.0, 1.0)
+            # 精灵球释放完成后，莲叶童子常驻显示在博士身旁（原版 lotad invisible=FALSE）
+            if _pokeball_t >= 1.0:
+                _lotad_alpha = 1.0
             if _advance_typing():
                 _pokeball_active = false
+                _lotad_alpha = 1.0
                 _goto(ST_MAIN_SPEECH, _txt("main_speech"))
         ST_MAIN_SPEECH:
             if _advance_typing():
@@ -410,6 +414,8 @@ func _enter_main_menu() -> void:
     _menu_cursor = 0
 
 func main_menu_items() -> Array:
+    # 可操作项（测试与光标循环依赖）：无存档仅 NEW GAME，有存档 CONTINUE/NEW GAME。
+    # OPTION 作为原版视觉项在绘制时补出，但不参与光标/确认（本项目未实现设置菜单）。
     var out: Array = []
     if _menu_has_save:
         out.append("CONTINUE")
@@ -465,22 +471,37 @@ func _continue_game() -> void:
         _scene_switch_scheduled = true
 
 func _draw_main_menu() -> void:
-    draw_rect(Rect2(0, 0, GBA_WIDTH, GBA_HEIGHT), Color(0.05, 0.11, 0.22, 1.0))
-    var title := "POKéMON EMERALD"
-    _gba_draw_text(Vector2(int((GBA_WIDTH - _text_px_width(title)) / 2), 26), title, C_WHITE)
+    # 原版 Task_DisplayMainMenu：纯蓝紫渐变底（本阶段为 #8C94FF），菜单窗口从
+    # tilemapLeft=2/top=1 起（像素 16,8），每项宽 26 tile(208px)、高 2 tile(16px)，
+    # 选中项白底、未选中灰底，选中项左侧 ▶ 箭头；无游戏 logo、无底部提示。
+    var bg_top := Color(140.0 / 255.0, 148.0 / 255.0, 255.0 / 255.0, 1.0)
+    draw_rect(Rect2(0, 0, GBA_WIDTH, GBA_HEIGHT), bg_top)
     var items := main_menu_items()
-    var box_h := 20 + items.size() * 18
-    var box := Rect2(76, 58, 88, box_h)
-    _draw_border(box)
-    for i in range(items.size()):
-        var ty := int(box.position.y) + 10 + i * 18
-        var label := str(items[i])
-        if i == _menu_cursor:
-            _draw_triangle(Vector2(box.position.x + 8, ty + 3), C_CURSOR)
-            _gba_draw_text(Vector2(box.position.x + 18, ty), label, C_TEXT)
+    var mx := 16.0
+    var my := 8.0
+    var mw := 208.0
+    var mh := 24.0
+    var gap := 4.0
+    # 原版无存档时菜单为 NEW GAME / OPTION；有存档为 CONTINUE / NEW GAME / OPTION / MYSTERY GIFT
+    var labels_full := ["CONTINUE", "NEW GAME", "OPTION", "MYSTERY GIFT"]
+    var shown: Array = []
+    for it in items:
+        shown.append(str(it))
+    shown.append("OPTION")  # 原版视觉项，灰色不可选
+    for i in range(shown.size()):
+        var label := str(shown[i])
+        var yy := my + i * (mh + gap)
+        var selected := (i == _menu_cursor and i < items.size())
+        # 外框（深蓝灰阴影）+ 内底（选中白、未选中灰）
+        draw_rect(Rect2(mx - 2, yy - 2, mw + 4, mh + 4), Color(0.20, 0.20, 0.42, 1.0))
+        draw_rect(Rect2(mx - 1, yy - 1, mw + 2, mh + 2), Color(0.55, 0.55, 0.68, 1.0))
+        if selected:
+            draw_rect(Rect2(mx, yy, mw, mh), Color(1, 1, 1, 1.0))
+            _draw_triangle(Vector2(mx + 4, yy + 9), C_CURSOR)
+            _gba_draw_text(Vector2(mx + 16, yy + 5), label, C_TEXT)
         else:
-            _gba_draw_text(Vector2(box.position.x + 18, ty), label, C_TEXT)
-    _gba_draw_text(Vector2(8, 148), "A: OK", C_WHITE)
+            draw_rect(Rect2(mx, yy, mw, mh), Color(0.55, 0.55, 0.55, 1.0))
+            _gba_draw_text(Vector2(mx + 16, yy + 5), label, Color(0.18, 0.18, 0.22, 1.0))
     if _fade_alpha > 0.001:
         draw_rect(Rect2(0, 0, GBA_WIDTH, GBA_HEIGHT), Color(0, 0, 0, _fade_alpha))
 
@@ -504,10 +525,12 @@ func _tick_intro() -> void:
     var pf := clampf(float(_stage_frame - 24) / float(PLATFORM_FADE_DELAY * 8), 0.0, 1.0)
     _platform_alpha = pf
     _birch_alpha = clampf(float(_stage_frame - 24) / float(SPRITE_FADE_DELAY * 16), 0.0, 1.0)
-    _lotad_alpha = _birch_alpha
+    # 原版：intro/welcome 阶段只有博士站在平台上，莲叶童子此时 invisible=TRUE，
+    # 直到 This is a POKéMON 才由精灵球释放出来。
+    _lotad_alpha = 0.0
     if _stage_frame >= WAIT_BIRCH_FRAMES:
         _birch_alpha = 1.0
-        _lotad_alpha = 1.0
+        _lotad_alpha = 0.0
         _platform_alpha = 1.0
         _sky_alpha = 1.0
         _start_dialogue(_txt("welcome"))
@@ -688,16 +711,13 @@ func _open_naming_screen() -> void:
     _stage = ST_NAMING
     _stage_frame = 0
     _dialog_visible = false
+    # 原版 NAMING_SCREEN_PLAYER 的 copyExistingString=FALSE：输入框初始为空。
+    # 预设名只会在玩家跳过命名时作为默认值使用，绝不直接显示在输入框里。
     _kb_page = 0
     _kb_col = 0
     _kb_row = 0
     _name_chars.clear()
     _name_input_done = false
-    if _default_male.size() > 0 and _default_female.size() > 0:
-        var pool: Array = _default_male if _gender == MALE else _default_female
-        var suggested: String = str(pool[randi() % pool.size()])
-        for c in suggested.substr(0, NAME_MAX_LEN):
-            _name_chars.append(c)
 
 func _kb_key_at(row: int, col: int) -> String:
     if _kb_page < 0 or _kb_page >= KB_KEYS.size():
@@ -830,13 +850,16 @@ func _tick_fade_out() -> void:
         player_configured.emit(_gender, _player_name)
         finished.emit()
         if change_scene_on_start:
-            # 原版链路：开场介绍 + 主角设置完成后，从货车抵达未白镇开始原版地图漫游。
-            Engine.set_meta("overworld_start_map", "LittlerootTown")
+            # 原版链路：CB2_NewGameBirchSpeech 结束后 → CB2_NewGame →
+            # NewGameInitData + gFieldCallback=ExecuteTruckSequence，从 InsideOfTruck
+            # 货车内部开场（下货 → 动态传送至未白镇 → 触发妈妈/劲敌等开场事件）。
+            # 此前错误地直接设 LittlerootTown，绕过了卡车序列与所有开场事件。
+            Engine.set_meta("overworld_start_map", "InsideOfTruck")
             Engine.set_meta("overworld_player_name", _player_name if _player_name != "" else ("BRENDAN" if _gender == MALE else "MAY"))
             Engine.set_meta("overworld_player_gender", "MALE" if _gender == MALE else "FEMALE")
             Engine.set_meta("overworld_return_map", "LittlerootTown")
             # 触发原版 NewGameInitData：生成训练家 ID、清零游戏时间 / 图鉴 / 金钱等
-            Engine.set_meta("overworld_new_game", {"map": "LittlerootTown"})
+            Engine.set_meta("overworld_new_game", {"map": "InsideOfTruck", "run_scripts": true})
             get_tree().change_scene_to_file(OVERWORLD_SCENE)
 
 # ---------------------------------------------------------------------------
@@ -883,17 +906,23 @@ func _draw_player(name: String) -> void:
     if tex == null or _player_alpha <= 0.001:
         return
     var sz := tex.get_size() * _player_scale
-    var pos := Vector2(_player_x - sz.x / 2.0, _player_y - sz.y / 2.0 + (1.0 - _player_scale) * 40.0)
+    # 原版主角仿射精灵以中心 (_player_x, _player_y) 缩放，无额外脚底下移；
+    # Are you ready 阶段的下移由 SpriteCB_MovePlayerDownWhileShrinking 每帧 +0.75 完成。
+    var pos := Vector2(_player_x - sz.x / 2.0, _player_y - sz.y / 2.0)
     var c := Color(1, 1, 1, clampf(_player_alpha, 0.0, 1.0))
     draw_texture_rect(tex, Rect2(pos, sz), false, c)
 
 func _draw_pokeball() -> void:
-    # 原版 CreatePokeballSpriteToReleaseMon：球从博士手抛物线抛出→旋转→
-    # 在目标点放大闪烁开启→精灵以 BATTLER_AFFINE_EMERGE 缩放弹出。
+    # 原版 CreatePokeballSpriteToReleaseMon(spriteId, ..., 112, 58, 0, 0, 32, ...)：
+    # 精灵球 OAM 为 16×16（sBallOamData SPRITE_SIZE(16x16)），从博士手 (112,58) 抛物线
+    # 抛到莲叶童子处 (100,75)，旋转后在目标点开合，精灵以 BATTLER_AFFINE_EMERGE 弹出。
     var tex: Texture2D = _textures.get("bs_pokeball")
     var t := clampf(_pokeball_t, 0.0, 1.0)
-    var T_FLIGHT := 0.55   # 抛掷飞行
-    var T_OPEN := 0.78     # 球体放大开启
+    var BALL_FROM := Vector2(112.0, 58.0)   # 原版抛出点
+    var BALL_TO := Vector2(100.0, 75.0)     # 原版落点（lotad 位置）
+    var T_FLIGHT := 0.55
+    var T_OPEN := 0.78
+    var BALL_SIZE := 16.0                    # 原版精灵球 16×16（此前误用 32）
     if t < T_OPEN and tex != null:
         var px: float
         var py: float
@@ -901,28 +930,26 @@ func _draw_pokeball() -> void:
         var ball_squash := 1.0
         var ball_alpha := 1.0
         if t < T_FLIGHT:
-            # 抛物线飞行，水平压缩模拟球体旋转（GBA 精灵球绕轴转）
             var ft := t / T_FLIGHT
-            px = lerpf(float(BIRCH_X), float(LOTAD_X), ft)
-            py = lerpf(float(SPRITE_Y), float(LOTAD_Y), ft) - sin(ft * PI) * 26.0
-            ball_squash = 0.35 + 0.65 * absf(cos(ft * PI * 3.0))  # 旋转压扁
+            px = lerpf(BALL_FROM.x, BALL_TO.x, ft)
+            py = lerpf(BALL_FROM.y, BALL_TO.y, ft) - sin(ft * PI) * 22.0
+            ball_squash = 0.35 + 0.65 * absf(cos(ft * PI * 3.0))  # GBA 球绕轴旋转压扁
         else:
-            # 到位后放大 + 闪烁（开启瞬间）
             var ot := (t - T_FLIGHT) / (T_OPEN - T_FLIGHT)
-            px = float(LOTAD_X)
-            py = float(LOTAD_Y)
-            ball_scale = 1.0 + ot * 0.6
+            px = BALL_TO.x
+            py = BALL_TO.y
+            ball_scale = 1.0 + ot * 0.5
             ball_alpha = 1.0 if int(ot * 8.0) % 2 == 0 else 0.35
-        var bw := 32.0 * ball_scale * ball_squash
-        var bh := 32.0 * ball_scale
+        var bw := BALL_SIZE * ball_scale * ball_squash
+        var bh := BALL_SIZE * ball_scale
         draw_texture_rect(tex, Rect2(Vector2(px - bw / 2.0, py - bh / 2.0), Vector2(bw, bh)),
                           false, Color(1, 1, 1, ball_alpha))
-    # 莲叶童子：球开启后以缩放弹出（scale 0.3→1.0），并轻微上浮回弹
+    # 莲叶童子：球开启后以缩放弹出（scale 0.3→1.0）
     if t >= T_FLIGHT:
         var et := clampf((t - T_FLIGHT) / (1.0 - T_FLIGHT), 0.0, 1.0)
-        var emerge := clampf(et * 1.5, 0.0, 1.0)         # 前半段放大出生
-        var sc := 0.3 + 0.7 * ease_out_back(emerge)       # 回弹式缩放
-        var rise := (1.0 - emerge) * 10.0                 # 从球里上浮
+        var emerge := clampf(et * 1.5, 0.0, 1.0)
+        var sc := 0.3 + 0.7 * ease_out_back(emerge)
+        var rise := (1.0 - emerge) * 8.0
         var lotex: Texture2D = _textures.get("bs_lotad")
         if lotex != null:
             var lw := 64.0 * sc
@@ -1062,66 +1089,62 @@ func _draw_gender_menu() -> void:
             _gba_draw_text(Vector2(mx + 14, ty), labels[i])
 
 func _draw_naming_screen() -> void:
-    # 原版命名画面是独立场景：米黄横条纹纸背景 + 蓝框白底窗口 + 右侧三按钮。
+    # 原版命名画面（naming_screen.c）：素材 ns_background.png 已画好全部框（蓝边白底）：
+    #   banner x6-234 y4-24 / 输入框 x56-184 y32-58 / 键盘 x20-180 y70-148 / 右侧三按钮 x184-228。
+    # 蓝色框是素材自带，这里只负责填文字；窗口坐标与原版 tilemap 一致。
     var bg: Texture2D = _textures.get("ns_background")
     if bg != null:
         draw_texture_rect(bg, Rect2(0, 0, GBA_WIDTH, GBA_HEIGHT), false)
     else:
         draw_rect(Rect2(0, 0, GBA_WIDTH, GBA_HEIGHT), Color(0.94, 0.92, 0.80))
 
-    # 顶部标题栏（WIN_BANNER，box 6,4,228,20）：居中显示提示
-    var title := "What's your name?"
+    # 顶部 banner：原版 title = gText_YourName = "YOUR NAME?"（居中，18px 内边距）
+    var title := "YOUR NAME?"
     var tw := _text_px_width(title)
-    _gba_draw_text(Vector2((GBA_WIDTH - tw) / 2, 8), title)
+    _gba_draw_text(Vector2((GBA_WIDTH - tw) / 2.0, 13.0), title)
 
-    # 输入窗口（WIN_TEXT_ENTRY_BOX，box 56,32,128,26）：白底深字显示已输入名字
+    # 输入框：原版 WIN_TEXT_ENTRY x=64/tilemapLeft=8, top=6 → 文字起点约 (72, 40)，
+    # 初始为空（copyExistingString=FALSE），逐字显示已输入内容 + 闪烁下划线。
     var name_str := ""
     for c in _name_chars:
         name_str += c
-    _gba_draw_text(Vector2(64, 39), name_str)
-    # 下划线光标（原版 underscore sprite，闪烁）
-    var ux := 64 + _text_px_width(name_str)
-    var uc := Color(1, 1, 1, 1)
-    uc.a = 1.0 if int(_frame / 16) % 2 == 0 else 0.0
+    var caret_x := 72.0 + _text_px_width(name_str)
+    _gba_draw_text(Vector2(72.0, 40.0), name_str)
+    # 下划线光标（原版 underscore sprite，闪烁，紧跟最后一个字符）
+    var uc := Color(1, 1, 1, 1.0 if int(_frame / 16) % 2 == 0 else 0.0)
     var us: Texture2D = _textures.get("ui_underscore")
     if us != null:
-        draw_texture_rect(us, Rect2(ux, 46, 8, 8), false, uc)
+        draw_texture_rect(us, Rect2(caret_x, 46.0, 8, 8), false, uc)
     else:
-        draw_rect(Rect2(ux, 51, 6, 2), Color(0.25, 0.35, 0.55, uc.a))
+        draw_rect(Rect2(caret_x, 51.0, 6, 2), Color(0.25, 0.35, 0.55, uc.a))
 
-    # 键盘区（WIN_KB_PAGE，box 20,70,160,78）：4 行 × 分组字母，白底深字；
-    # 选中字用红底反白。
+    # 键盘：原版光标基准 (38,88)，4 行每行 16px，列偏移 sPageColumnXPos={0,12,24,56,68,80,92,123}。
+    # 选中字用红底反白（原版光标 sprite 覆盖在字上）。
     for r in range(KB_ROWS):
-        var row: String = KB_KEYS[_kb_page][r]
-        var base_y := 80 + r * 15
+        var row: String = KB_KEYS[clampi(_kb_page, 0, KB_KEYS.size() - 1)][r]
+        var base_y := 84.0 + r * 16.0
         for c in range(row.length()):
             var ch := row[c]
-            var kx: int = 26 + int(KB_COL_X[c])
+            var kx: float = 38.0 + float(KB_COL_X[c])
             var selected := (r == _kb_row and c == _kb_col)
             if selected:
                 draw_rect(Rect2(kx - 2, base_y - 1, 11, 14), C_CURSOR)
             if ch == " ":
                 continue
-            if selected:
-                _gba_draw_text(Vector2(float(kx), float(base_y)), ch, C_WHITE)
-            else:
-                _gba_draw_text(Vector2(float(kx), float(base_y)), ch, C_TEXT)
+            _gba_draw_text(Vector2(kx, base_y), ch, C_WHITE if selected else C_TEXT)
 
-    # 右侧三按钮（原版独立 sprite，不再挤在键盘下方）：
-    #   LOWER(翻页) box 184,76,46,20 / BACK box 184,110 / OK box 184,136
+    # 右侧三按钮（原版独立 sprite）：MOVE / BACK / OK，白底字，选中红底反白。
+    # 素材框 x184-228，三按钮 y≈76-100 / 110-134 / 144-160。
     var btn_labels := [KB_LABELS[_kb_page], "BACK", "OK"]
     var btn_rows := [KB_LOWER_ROW, KB_BACK_ROW, KB_OK_ROW]
-    var btn_ys := [76.0, 110.0, 136.0]
+    var btn_ys := [80.0, 112.0, 144.0]
     for i in range(3):
         var by: float = float(btn_ys[i])
         var active: bool = _kb_row == int(btn_rows[i])
-        if active:
-            draw_rect(Rect2(184, by, 46, 20), C_CURSOR)
         var label: String = str(btn_labels[i])
         var lw := _text_px_width(label)
-        var lx := 184.0 + (46.0 - lw) / 2.0
-        _gba_draw_text(Vector2(lx, by + 4), label,
-                       C_WHITE if active else C_TEXT)
+        var lx := 184.0 + (44.0 - lw) / 2.0
+        _gba_draw_text(Vector2(lx, by), label, C_WHITE if active else Color(0.15, 0.15, 0.20, 1.0))
 
 func _draw_yesno() -> void:
     var mx: float = 144.0

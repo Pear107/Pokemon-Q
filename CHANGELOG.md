@@ -1,3 +1,15 @@
+## 2026-12-19（新游戏开场修复）：主菜单/命名 UI 对齐原版、精灵球尺寸、莲叶童子时序、卡车开场
+
+实机测试发现从标题进入 NEW GAME 后开场流程与原版 BPEE 不符，对照 pokeemerald `main_menu.c` / `naming_screen.c` / `overworld.c` 与 mGBA 真实 ROM 帧逐项修复：
+
+- **主菜单 UI 不一致**：原版 `Task_DisplayMainMenu` 为纯蓝紫渐变底（#8C94FF）+ 左上菜单框（tilemapLeft=2/top=1 → 像素 16,8，宽 26 tile=208px，选中白底、未选中灰底、▶ 箭头），**无游戏 logo、无底部提示**；此前项目画成深蓝底 + "POKéMON EMERALD" 标题 + 居中框 + "A: OK"。`scripts/birch_speech.gd::_draw_main_menu()` 按原版重画，OPTION 作为视觉项补出（不参与光标/确认，避免误触未实现的设置菜单）。
+- **博士出现时精灵一起出现**：原版 `AddBirchSpeechObjects` 中博士/莲叶童子/主角全部 `invisible=TRUE`，welcome 阶段只有博士站在平台上，莲叶童子直到 "This is a POKéMON" 才由精灵球释放。`_tick_intro()` 不再令 `_lotad_alpha = _birch_alpha`（intro/welcome 保持 0），仅精灵球释放后 `ST_POKEMON` 阶段才显示莲叶童子。
+- **精灵球太大**：原版精灵球 OAM 为 `SPRITE_SIZE(16x16)`，此前项目按 32×32（且放大 1.6×）绘制，约大 3 倍。`_draw_pokeball()` 改为 16×16 基准，抛出点 (112,58)→落点 (100,75) 对齐 `CreatePokeballSpriteToReleaseMon`。
+- **命名界面 UI 不对 + 未输入就有字串**：原版命名窗口 banner(0,0)/输入框 tilemapLeft=8,top=4/键盘 tilemapLeft=3,top=10，键盘列偏移 `sPageColumnXPos={0,12,24,56,68,80,92,123}`，光标基准 (38,88)；且 `NAMING_SCREEN_PLAYER.copyExistingString=FALSE`，输入框**初始为空**。`_draw_naming_screen()` 按原版框坐标（素材 ns_background.png 已含蓝边白底框）重排文字/光标/按钮；`_open_naming_screen()` 删除预填随机预设名（此前直接显示 "JAXSON" 等）——预设名仅在玩家跳过命名时作默认值。
+- **博士介绍完主角飞出屏幕**：此前 `_draw_player()` 在缩放时额外加 `(1-scale)*40` 下移，导致主角缩小过程中被推到屏幕外。原版仿射精灵以中心 (_player_x,_player_y) 缩放，下移仅由 `SpriteCB_MovePlayerDownWhileShrinking` 每帧 +0.75 完成；移除额外下移项。
+- **结束未传送到卡车 / 事件未触发**：原版链路为 `CB2_NewGameBirchSpeech` → `CB2_NewGame` → `NewGameInitData` + `gFieldCallback=ExecuteTruckSequence`，从 InsideOfTruck 货车内部开场（震动/开门/下货 → 动态传送未白镇 → 触发妈妈接进屋、劲敌等开场事件）。此前 birch 结尾错误地把 `overworld_start_map` 与 `overworld_new_game.map` 设为 LittlerootTown，绕过卡车序列和全部开场事件。改为 InsideOfTruck 并带 `run_scripts:true`。
+- **验证回归**：`tests/test_export.gd` 2002 PASS（命名预填断言改为"输入框初始为空"，主菜单绘制对齐）；`tests/test_save.gd` 43 PASS；`tests/full_playthrough2.gd` FAIL 0（InsideOfTruck → 未白镇 → 领初始精灵 → 二周目通关全链路正常）；截图逐帧核对主菜单、博士、精灵球、命名、性别、ready 各阶段。
+
 ## 2026-12-19（画面修复·补）：标题界面精灵按 GBA 中心坐标定位（修正“歪了”）
 
 - **根因**：原版 `CreateSprite(template, x, y, ...)` 的坐标是精灵**中心点**（运行时 `oam.x = sprite.x + centerToCornerVecX`，64×32 精灵居中偏移 `(-32,-16)`，32×8 字符精灵偏移 `(-16,-4)`）；项目把 `VERSION_LEFT_X=98 / VERSION_RIGHT_X=162 / PRESS_Y=108 / COPYRIGHT_Y=148` 等中心坐标直接当作 TextureRect 左上角使用，导致 `EMERALD VERSION` 整体右移 32px、下移 16px，`PRESS START` 与版权行右移 24px、下移 4px，与标志/画面中心错位而呈现“歪了”。

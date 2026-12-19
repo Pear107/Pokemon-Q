@@ -2163,7 +2163,7 @@ func _test_birch_speech() -> void:
 	_check(int(bs.call("get_player_gender")) == 1 and str(bs.call("get_stage")) == "whats_name", "选择 GIRL 后主角性别=1，进入 whats_name")
 	_check(int(bs.call("get_player_x")) == 180, "选择性别后主角保持右侧 x=180（原版位置，不提前移到中心）")
 	_check(_bs_step_stage(bs, "naming", 2000), "whats_name 打印完成进入命名画面（naming）")
-	_check((bs.call("get_name_chars") as Array).size() > 0, "命名画面载入预设名作为初始建议")
+	_check((bs.call("get_name_chars") as Array).size() == 0, "命名画面输入框初始为空（原版 copyExistingString=FALSE，不预填名字）")
 
 	# 命名：清空后逐字输入自定义名字，确认
 	for _i in range(8):
