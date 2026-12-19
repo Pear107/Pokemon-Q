@@ -310,6 +310,8 @@ func _process(delta: float) -> void:
         _frame_accum -= 1.0
         guard += 1
         _tick()
+    # 开场白/主菜单全部为自定义 _draw 绘制，必须每帧请求重绘（淡入淡出、文字动画、闪烁）。
+    queue_redraw()
 
 func step_frames(n: int) -> void:
     for _i in n:

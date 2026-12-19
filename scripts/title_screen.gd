@@ -492,12 +492,12 @@ func _tick() -> void:
 			_fade_alpha = clampf(float(_out_elapsed) / float(FADE_OUT_FRAMES), 0.0, 1.0)
 			if _out_elapsed >= FADE_OUT_FRAMES and not _scene_switch_scheduled:
 				_scene_switch_scheduled = true
-			if _music_player != null:
-				_music_player.stop()
-			if change_scene_on_start:
-				# PRESS START 后进入原版主菜单（CONTINUE / NEW GAME），随后新游戏开场或读取存档。
-				Engine.set_meta("show_main_menu", true)
-				get_tree().change_scene_to_file(BIRCH_SCENE)
+				if _music_player != null:
+					_music_player.stop()
+				if change_scene_on_start:
+					# PRESS START 后进入原版主菜单（CONTINUE / NEW GAME），随后新游戏开场或读取存档。
+					Engine.set_meta("show_main_menu", true)
+					get_tree().change_scene_to_file(BIRCH_SCENE)
 
 func _process(delta: float) -> void:
 	_anim_time += delta

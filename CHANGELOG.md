@@ -1,5 +1,12 @@
 # 变更说明
 
+## 2026-12-19（实机修复）：标题画面回车黑屏 / 无法进入主菜单与新游戏
+
+- **复现**：实机运行 `intro → 标题（裂空座界面）` 按回车后全黑且不出现主菜单，无法选 NEW GAME / CONTINUE。
+- **根因 1（主因）**：`scripts/birch_speech.gd` 为纯自定义 `_draw` 界面，`_process()` 只推进状态机帧循环却从未调用 `queue_redraw()`；切入小田卷主菜单时首帧 `_fade_alpha=1` 绘制成全黑，之后状态虽在淡入（`_fade_alpha` 递减）但画面不再重绘，导致永久黑屏（无任何脚本报错）。
+- **根因 2**：`scripts/title_screen.gd` 的 `PHASE_OUT` 在淡出满 24 帧后未用 `_scene_switch_scheduled` 约束 `change_scene_to_file`，每帧重复调度切换；现改为只在首次调度时停止音乐、设置 `show_main_menu` 并切到 `birch_speech.tscn`。
+- **修复与验证**：`birch_speech.gd::_process()` 每帧 `queue_redraw()`（覆盖主菜单淡入、对话逐字、性别/命名/YES-NO、过场淡入淡出等全部自定义绘制阶段）。xvfb 实机按键链路 `跳过开场 → 标题裂空座界面回车 → 主菜单（CONTINUE / NEW GAME，淡入后正常显示）→ ↓ 选 NEW GAME → 回车 → 小田卷开场（博士/莲叶童子/对话框）` 逐帧截图确认正常。回归：`test_save.gd` 43 PASS、`test_save_sav.gd` 119 PASS、`test_export.gd` 2002 PASS。
+
 ## 2026-12-19（六十·补）：空昵称与背包空槽残留密文单独修复
 
 - **空昵称独立修复**：`scripts/save_binary.gd` 新增 `_encode_mon_nickname` / `_put_empty_nickname_raw`：空昵称保留空串且不再回退物种名；当原始昵称字节与规范编码（Box/Pokemon `FF 00...`、殿堂 `00...`）不同（如全 0 非规范 padding），解码时追加 `nickname_raw`（base64），重编码原样写回；覆盖队伍/箱子/培育屋/殿堂路径。对应测试见 `tests/test_save_sav.gd` `_test_empty_nickname_raw`。
