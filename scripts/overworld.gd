@@ -257,6 +257,11 @@ var _pending_wild_battle_req: Dictionary = {}
 var _battle_resume: Dictionary = {}         # 战前脚本断点（DoSpecialTrainerBattle 等），战后继续执行
 var _battle_resume_pending: Dictionary = {}
 var _champion_savewarp: bool = false         # 冠军存档点（HallOfFame 的 SetChampionSaveWarp）
+# 导入 .sav 时原样保留的对象事件/模板（真实卡带继续游戏依赖它们生成玩家与 NPC；切图后失效）
+var _sav_object_events: String = ""
+var _sav_object_event_templates: String = ""
+var _sav_object_map: String = ""
+var _continue_game_warp: bool = true          # specialSaveWarpFlags.continue_game_warp（原版正常存档为 false）
 var _trainers_defeated_count: int = 0        # 训练家击败计数（本次运行内累计）
 # 初始宝可梦选择层（Route101 的 BirchsBag → special ChooseStarter）
 var _starter_select_active: bool = false
@@ -9011,8 +9016,13 @@ func _save_build_payload(slot: int) -> Dictionary:
     sb1_systems.erase("pokedex")
     sb1_systems.erase("pc")
     var records_copy: Dictionary = (systems_copy.get("records", {}) as Dictionary).duplicate(true)
+    var vm_pc_items: Dictionary = (_vm.pc_items.duplicate(true) if _vm != null else {})
+    var vm_decorations: Dictionary = (_vm.decorations.duplicate(true) if _vm != null else {})
+    # 仅当仍停留在导入该 .sav 时的同一张地图，才沿用原版对象事件/模板 + continue_game_warp=false；
+    # 否则（新游戏/换图/无原字节）置 continue_game_warp=true，让真实 ROM 用地图头模板重新生成。
+    var keep_sav_objects := _sav_object_event_templates != "" and _cur_name == _sav_object_map
     var special_flags := {
-        "continue_game_warp": true,
+        "continue_game_warp": true if not keep_sav_objects else _continue_game_warp,
         "champion_savewarp": _champion_savewarp,
     }
     var save_block2 := {
@@ -9034,8 +9044,13 @@ func _save_build_payload(slot: int) -> Dictionary:
         "map": _cur_name, "x": _ptile.x, "y": _ptile.y, "dir": _pdir,
         "vars": vars_copy, "flags": flags_copy, "party": party_copy,
         "bag": bag_copy, "money": money_now, "coins": coins_now, "starter_choice": starter_choice,
+        "pc_items": vm_pc_items, "decorations": vm_decorations,
         "systems": sb1_systems,
     }
+    if keep_sav_objects:
+        if _sav_object_events != "":
+            save_block1["object_events"] = _sav_object_events
+        save_block1["object_event_templates"] = _sav_object_event_templates
     var storage_block := {
         "current_box": int(pc.get("current_box", 0)),
         "boxes": boxes_copy,
@@ -9244,6 +9259,10 @@ func _apply_save_document(data: Dictionary, slot: int, path: String, from_backup
     else:
         var recs_for_warp: Dictionary = (_gs.get("records", {}) as Dictionary)
         _champion_savewarp = bool(recs_for_warp.get("champion_savewarp", false))
+    _continue_game_warp = bool(special.get("continue_game_warp", true))
+    _sav_object_events = str(sb1.get("object_events", data.get("object_events", "")))
+    _sav_object_event_templates = str(sb1.get("object_event_templates", data.get("object_event_templates", "")))
+    _sav_object_map = str(sb1.get("map", data.get("map", "")))
     if _vm != null:
         _vm.player_name = player_name
         _vm.player_gender = player_gender
@@ -9256,6 +9275,18 @@ func _apply_save_document(data: Dictionary, slot: int, path: String, from_backup
             _vm.bag[str(k)] = int(bag_src[k])
         _vm.vars = _vars.duplicate(true)
         _vm.flags = _flags.duplicate(true)
+        _vm.pc_items.clear()
+        var pci_src = sb1.get("pc_items", data.get("pc_items", {}))
+        if pci_src is Dictionary:
+            for pk in (pci_src as Dictionary).keys():
+                var pq2 := int((pci_src as Dictionary)[pk])
+                if pq2 > 0:
+                    _vm.pc_items[str(pk)] = pq2
+        _vm.decorations.clear()
+        var dec_src2 = sb1.get("decorations", data.get("decorations", {}))
+        if dec_src2 is Dictionary:
+            for dk2 in (dec_src2 as Dictionary).keys():
+                _vm.decorations[str(dk2)] = str((dec_src2 as Dictionary)[dk2])
     Engine.set_meta("overworld_gs", _gs.duplicate(true))
     var target_map := str(sb1.get("map", data.get("map", "")))
     var sx := int(sb1.get("x", data.get("x", -1)))
@@ -10080,6 +10111,10 @@ func system_new_game(opts: Dictionary = {}) -> Dictionary:
     _fade_mode = "none"
     _fade_alpha = 0.0
     _champion_savewarp = false
+    _sav_object_events = ""
+    _sav_object_event_templates = ""
+    _sav_object_map = ""
+    _continue_game_warp = true
     _encryption_key = 0
     _save_menu_active = false
     _save_menu_cursor = 0

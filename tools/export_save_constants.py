@@ -9,6 +9,9 @@
   game_stats: GAME_STAT_* -> 下标
   trainers:  TRAINER_* -> 编号（战胜旗标位 = 0x500 + 编号）
   maps:   地图名（如 LittlerootTown） -> {"group": g, "num": n}
+  berry_trees: BERRY_TREE_* -> 树果地编号（berryTrees[] 下标）
+  decorations: DECOR_* -> 装饰品编号（decorations.h）
+  decoration_categories: 装饰品编号 -> 分类（DESK/CHAIR/...，用于 SaveBlock1 装饰库存数组）
 """
 import argparse
 import json
@@ -62,7 +65,8 @@ def main():
     src = args.src
     inc = os.path.join(src, "include")
     defs = {}
-    for hdr in ("constants/flags.h", "constants/vars.h", "constants/game_stat.h", "constants/opponents.h"):
+    for hdr in ("constants/flags.h", "constants/vars.h", "constants/game_stat.h",
+                "constants/opponents.h", "constants/berry.h", "constants/decorations.h"):
         parse_defines(os.path.join(inc, hdr), inc, defs, set())
     flags = {}
     for k, v in defs.items():
@@ -86,21 +90,45 @@ def main():
         for mi, mname in enumerate(groups.get(gname, [])):
             if isinstance(mname, str):
                 maps[mname] = {"group": gi, "num": mi}
+    berry_trees = {k: v for k, v in defs.items()
+                   if k.startswith("BERRY_TREE_") and isinstance(v, int) and 0 <= v < 128}
+    decorations = {k: v for k, v in defs.items()
+                   if k.startswith("DECOR_") and isinstance(v, int) and 0 <= v <= 121}
+    # 解析 src/data/decoration/header.h 中每个装饰的 category（DECORCAT_*）
+    deco_decl = ""
+    deco_paths = [
+        os.path.join(src, "src/data/decoration/header.h"),
+        os.path.join(src, "src/data/decorations.h"),
+    ]
+    for dp in deco_paths:
+        if os.path.exists(dp):
+            deco_decl = open(dp, encoding="utf-8", errors="replace").read()
+            break
+    deco_cat_by_id = {}
+    for m in re.finditer(r"\[\s*(DECOR_[A-Z0-9_]+)\s*\]\s*=\s*\{(.*?)\}", deco_decl, re.S):
+        cname, body = m.group(1), m.group(2)
+        cm = re.search(r"\.category\s*=\s*(DECORCAT_[A-Z0-9_]+)", body)
+        if cm and cname in decorations:
+            deco_cat_by_id[str(decorations[cname])] = cm.group(1).replace("DECORCAT_", "")
     out = {
-        "source": "pokeemerald include/constants/{flags,vars,game_stat}.h + data/maps/map_groups.json",
+        "source": "pokeemerald include/constants/{flags,vars,game_stat,opponents,berry,decorations}.h + data/maps/map_groups.json + src/data/decoration/header.h",
         "flags_count": flags_count,
         "flags": dict(sorted(flags.items())),
         "vars": dict(sorted(vars_map.items())),
         "game_stats": dict(sorted(stats.items())),
         "trainers": dict(sorted(trainers.items())),
         "maps": dict(sorted(maps.items())),
+        "berry_trees": dict(sorted(berry_trees.items())),
+        "decorations": dict(sorted(decorations.items())),
+        "decoration_categories": deco_cat_by_id,
     }
     os.makedirs(args.out, exist_ok=True)
     p = os.path.join(args.out, "save_constants.json")
     with open(p, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     print("save_constants:", len(flags), "flags /", len(vars_map), "vars /", len(stats), "stats /",
-          len(trainers), "trainers /", len(maps), "maps ->", p)
+          len(trainers), "trainers /", len(maps), "maps /", len(berry_trees), "berry_trees /",
+          len(decorations), "decorations /", len(deco_cat_by_id), "decor_cats ->", p)
 
 
 if __name__ == "__main__":

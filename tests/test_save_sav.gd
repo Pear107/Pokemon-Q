@@ -6,7 +6,10 @@ extends SceneTree
 ##     宝可梦 48B secure 子结构按 personality%24 排列再 XOR (personality^otId)）；
 ##  3) 双槽轮转与备份槽、扇区损坏回退、坏档/空档/尺寸错误；
 ##  4) 导入还原（姓名/性别/ID/地图坐标/队伍/PC/背包/图鉴/旗标/变量/统计/殿堂扇区）；
-##  5) 接入项目流程：system_save_game 同步写 .sav、主菜单 CONTINUE 识别 .sav 回退、system_load_sav/import_sav。
+##  5) 扩展字段建模：options/时钟、培育屋（2 槽+蛋+步数）、树果地 128 槽、宝方块 40 槽、
+##     PC 道具 50 槽（数量不加密）、装饰库存 8 分类、秘密基地、开拓区 BP/连胜、联机记录、
+##     巡回者/礼物缎带/训练家名册/山丘；
+##  6) 接入项目流程：system_save_game 同步写 .sav、主菜单 CONTINUE 识别 .sav 回退、system_load_sav/import_sav。
 ## 运行: godot --headless --path . --script tests/test_save_sav.gd
 
 const GS = preload("res://scripts/game_systems.gd")
@@ -92,6 +95,7 @@ func _run() -> void:
 	await _test_export_format_encryption()
 	await _test_key_rotation_and_import()
 	await _test_dual_slot_fallback()
+	await _test_unmodeled_fields()
 	await _test_overworld_integration()
 	_clear_engine_metas()
 
@@ -366,6 +370,340 @@ func _test_dual_slot_fallback() -> void:
 	_check(not bool(imp5.get("ok", true)) and str(imp5.get("error", "")) == "bad_size",
 		"长度非 128 KiB → error=bad_size")
 	_check(ex["bytes"] is PackedByteArray and bytes.size() == 0x20000, "export_sav 返回 PackedByteArray 128 KiB")
+
+# ---------------------------------------------------------------------------
+# 3.5 扩展字段建模往返（树果地 / 培育屋 / PC 道具 / 宝方块 / 装饰 / 开拓区 / 选项等）
+# ---------------------------------------------------------------------------
+func _test_unmodeled_fields() -> void:
+	_clean(JSON_PATH)
+	_clear_engine_metas()
+	var ow := _spawn_ow()
+	await process_frame
+	await process_frame
+	ow.call("system_new_game", {"trainer_id_low": 0x2468, "map": "LittlerootTown", "x": 10, "y": 8, "dir": 2})
+	ow.call("step_frames", 15)
+	ow.set("player_name", "BRENDAN")
+	var vm: Object = ow.get("_vm") as Object
+	var gs: Dictionary = ow.get("_gs") as Dictionary
+	GS.clock_set(gs, 14, 35, 2)
+	(gs["clock"] as Dictionary)["acc"] = 42.0
+	var dc: Dictionary = gs["daycare"] as Dictionary
+	dc["mons"] = [
+		{"species": "PIKACHU", "level": 20, "personality": 0x12345678, "ot_id": 0x220D2468,
+			"item": "ITEM_LIGHT_BALL", "friendship": 70, "moves": ["MOVE_THUNDERBOLT"],
+			"evs": {}, "ivs": {}, "nickname": "SPARKY", "ot_name": "BRENDAN"},
+		{"species": "DITTO", "level": 18, "personality": 0x87654321, "ot_id": 0x220D2468,
+			"item": "ITEM_NONE", "friendship": 70, "moves": [], "evs": {}, "ivs": {}},
+	]
+	dc["steps"] = 123
+	dc["egg_ready"] = true
+	dc["egg_species"] = "PICHU"
+	(gs["berries"] as Dictionary)["plots"] = {
+		"BERRY_TREE_ROUTE_102_ORAN": {"berry": "ORAN_BERRY", "stage": 3, "minutes_left": 77,
+			"watered": [true, true, false, false], "yield": 0, "planted_at": 100},
+		"BERRY_TREE_ROUTE_102_PECHA": {"berry": "PECHA_BERRY", "stage": 5, "minutes_left": 0,
+			"watered": [true, true, true, true], "yield": 3, "planted_at": 100},
+	}
+	gs["pokeblocks"] = [
+		{"color": 2, "color_key": "BLUE", "color_name": "Blue", "spicy": 10, "dry": 20,
+			"sweet": 5, "bitter": 0, "sour": 0, "feel": 30, "level": 20, "berries": ["CHESTO_BERRY"]},
+		{"color": 14, "color_key": "GOLD", "color_name": "Gold", "spicy": 51, "dry": 60,
+			"sweet": 0, "bitter": 0, "sour": 0, "feel": 12, "level": 60, "berries": []},
+	]
+	(gs["secret_base"] as Dictionary)["owner"] = "BRENDAN"
+	(gs["secret_base"] as Dictionary)["decorations"] = ["DECOR_ATTRACT_MAT", "DECOR_AZURILL_DOLL"]
+	(gs["frontier"] as Dictionary)["bp"] = 456
+	(gs["frontier"] as Dictionary)["streaks"] = {"tower": 57, "arena": 3, "factory": 12}
+	var recs: Dictionary = gs["records"] as Dictionary
+	recs["steps"] = 555
+	recs["trades"] = 4
+	recs["pokeblocks_made"] = 9
+	recs["caught_total"] = 8
+	recs["contests_won"] = 2
+	recs["game_clear_count"] = 2
+	recs["link_wins"] = 12
+	recs["link_losses"] = 5
+	recs["link_battles"] = 20
+	recs["berries_planted"] = 6
+	recs["hatched_eggs"] = 3
+	recs["evolved_pokemon"] = 4
+	recs["contests_entered"] = 7
+	recs["ribbons_received"] = 8
+	(vm.get("pc_items") as Dictionary)["ITEM_RARE_CANDY"] = 4
+	(vm.get("pc_items") as Dictionary)["ITEM_MASTER_BALL"] = 1
+	(vm.get("decorations") as Dictionary)["DECOR:63"] = "DECOR_ATTRACT_MAT"
+	(vm.get("decorations") as Dictionary)["DECOR:95"] = "DECOR_AZURILL_DOLL"
+	(vm.get("decorations") as Dictionary)["DECOR:23"] = "DECOR_BIG_PLANT"
+	vm.set("money", 5555)
+	var sr: Dictionary = ow.call("system_save_game", 1, JSON_PATH)
+	_check(bool(sr.get("ok", false)) and bool(sr.get("sav_ok", false)),
+		"扩展字段存档：JSON 与伴随 .sav 生成")
+	var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(JSON_PATH)) as Dictionary
+	var sb1_saved: Dictionary = doc["SaveBlock1"] as Dictionary
+	_check((sb1_saved.get("pc_items", {}) as Dictionary).size() == 2
+		and (sb1_saved.get("decorations", {}) as Dictionary).size() == 3,
+		"SaveBlock1 JSON 携带 pc_items（2 种）与 decorations（3 件）")
+	# 在 JSON 中补充原版独有/可选字段再导出
+	(doc["SaveBlock2"] as Dictionary)["options"] = {
+		"text_speed": 2, "window_frame": 4, "sound": 1, "battle_style": 1,
+		"battle_scene_off": 1, "map_zoom": 1, "button_mode": 2,
+	}
+	sb1_saved["registered_item"] = "ITEM_MACH_BIKE"
+	sb1_saved["link_battle_records"] = [{"name": "MAY", "trainer_id": 0x4444, "wins": 12, "losses": 5, "draws": 3}]
+	sb1_saved["roamer"] = {
+		"ivs": 0x11223344, "personality": 0x55667788, "species": "LATIOS", "hp": 150,
+		"level": 40, "status": 0, "cool": 10, "beauty": 20, "cute": 30, "smart": 40,
+		"tough": 50, "active": true,
+	}
+	sb1_saved["trainer_name_records"] = [{"trainer_id": 0x5555, "name": "WALLY"}]
+	sb1_saved["trainer_hill_times"] = [123, 456, 789]
+	sb1_saved["trainer_hill"] = {"timer": 321, "best_time": 654, "unk": 7}
+	sb1_saved["gift_ribbons"] = [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1]
+	(doc["SaveBlock2"] as Dictionary)["gcn_link_flags"] = 0x0C0C0001
+	# 对象事件 / 对象事件模板原字节 + 原版正常存档的 specialSaveWarpFlags=0（不强制 continue warp）
+	var oe_bytes := PackedByteArray()
+	oe_bytes.resize(0x240)
+	for oei in range(0x240):
+		oe_bytes[oei] = (oei * 7 + 3) & 0xFF
+	var oet_bytes := PackedByteArray()
+	oet_bytes.resize(0x600)
+	for oeti in range(0x600):
+		oet_bytes[oeti] = (oeti * 11 + 5) & 0xFF
+	var oe_b64 := Marshalls.raw_to_base64(oe_bytes)
+	var oet_b64 := Marshalls.raw_to_base64(oet_bytes)
+	sb1_saved["object_events"] = oe_b64
+	sb1_saved["object_event_templates"] = oet_b64
+	(doc["SaveBlock2"] as Dictionary)["special_save_warp_flags"] = {
+		"continue_game_warp": false, "champion_savewarp": false,
+	}
+	var key := int(((doc["SaveBlock2"] as Dictionary).get("encryption_key", 0))) & 0xFFFFFFFF
+	var ex: Dictionary = SB.export_sav(doc, {"counter": 1})
+	_check(bool(ex.get("ok", false)), "扩展字段导出 128 KiB .sav")
+	var sav := ex["bytes"] as PackedByteArray
+	var slot := 1  # counter=1 → 物理槽 1
+	# 原始字节核对
+	_check(_u16(sav, _phys(slot, 0, 0x14)) == 0x0F22
+		and int(sav[_phys(slot, 0, 0x13)]) == 2
+		and _u16(sav, _phys(slot, 0, 0x98)) == 2
+		and int(sav[_phys(slot, 0, 0x9C)]) == 42,
+		"SaveBlock2：options raw=0x0F22/button=2、localTimeOffset 2 日 14:35:42 落盘")
+	_check(_u16(sav, _phys(slot, 0, 0xEB8)) == 456,
+		"SaveBlock2.BattleFrontier.battlePoints=456")
+	var streak_abs_ok := _u16(sav, _phys(slot, 0, 0xCE0)) == 57 \
+		and _u16(sav, _phys(slot, 0, 0xDDA)) == 3 \
+		and _u16(sav, _phys(slot, 0, 0xDE2)) == 12
+	_check(streak_abs_ok, "BattleFrontier 连胜：tower=57@0xCE0 / arena=3@0xDDA / factory=12@0xDE2")
+	# PC 道具（不加密）
+	var pid_master := SB.resolve_item_id("ITEM_MASTER_BALL")
+	var pid_candy := SB.resolve_item_id("ITEM_RARE_CANDY")
+	var pc_plain_ok := false
+	var pc_plain_count := 0
+	for pi in range(50):
+		var iid2 := _u16(sav, _phys(slot, 1, 0x498 + pi * 4))
+		var q2 := _u16(sav, _phys(slot, 1, 0x498 + pi * 4 + 2))
+		if iid2 == pid_master and q2 == 1:
+			pc_plain_ok = true
+		if iid2 == pid_candy and q2 == 4:
+			pc_plain_ok = true
+		if iid2 == pid_master or iid2 == pid_candy:
+			pc_plain_count += 1
+	_check(pc_plain_ok and pc_plain_count == 2,
+		"PC 道具 50 槽：MASTER_BALL=1 / RARE_CANDY=4 明文数量（GetPCItemQuantity 不 XOR）")
+	_check(_u16(sav, _phys(slot, 1, 0x496)) == SB.resolve_item_id("ITEM_MACH_BIKE"),
+		"SaveBlock1.registeredItem=ITEM_MACH_BIKE")
+	# 树果地（站点编号：ROUTE_102_ORAN=2、ROUTE_102_PECHA=1）
+	var oran_idx := int((SB._data()["berry_trees"] as Dictionary)["BERRY_TREE_ROUTE_102_ORAN"])
+	var pecha_idx := int((SB._data()["berry_trees"] as Dictionary)["BERRY_TREE_ROUTE_102_PECHA"])
+	var ob := _phys(slot, 1, 0x169C + oran_idx * 8)
+	var pb := _phys(slot, 1, 0x169C + pecha_idx * 8)
+	_check(int(sav[ob]) == 7 and int(sav[ob + 1]) == 3
+		and _u16(sav, ob + 2) == 77 and int(sav[ob + 4]) == 0 and int(sav[ob + 5]) == 0x30,
+		"BerryTree ORAN：berry=7 stage=3 minutes=77 yield=0 watered1/2=1（0x30）")
+	_check(int(sav[pb]) == 3 and int(sav[pb + 1]) == 5
+		and _u16(sav, pb + 2) == 0 and int(sav[pb + 4]) == 3 and int(sav[pb + 5]) == 0xF0,
+		"BerryTree PECHA：berry=3 stage=5 minutes=0 yield=3 watered1..4=1（0xF0）")
+	# 宝方块
+	var pbo := _phys(slot, 1, 0x848)
+	_check(int(sav[pbo]) == 2 and int(sav[pbo + 1]) == 10 and int(sav[pbo + 2]) == 20
+		and int(sav[pbo + 3]) == 5 and int(sav[pbo + 6]) == 30
+		and int(sav[pbo + 8]) == 14 and int(sav[pbo + 8 + 1]) == 51 and int(sav[pbo + 8 + 6]) == 12,
+		"Pokeblock 0x848 ×8B：color/spicy/dry/sweet/feel 与第 2 个 GOLD 方块")
+	# 培育屋
+	var dco := _phys(slot, 1, 0x3030)
+	var pichu_sid := int(SB._data()["species_ids"]["PICHU"])
+	_check(_u32(sav, dco) == 0x12345678 and _u32(sav, dco + 4) == 0x220D2468
+		and _u32(sav, dco + 0x8C) == 0x87654321
+		and int(sav[dco + 0x118]) == 0x01 and int(sav[dco + 0x119]) == (pichu_sid & 0xFF)
+		and int(sav[dco + 0x11A]) == ((pichu_sid >> 8) & 0xFF)
+		and int(sav[dco + 0x11C]) == 123,
+		"DayCare：2 槽 BoxPokemon 明文头 + offspringPersonality 标记(0xA5|pid<<8|PICHU) + stepCounter=123")
+	_check(_u32(sav, dco + 0x88) == 123 and _u32(sav, dco + 0x8C + 0x88) == 123,
+		"DaycareMon.steps=123 同步写入两槽")
+	# 装饰库存 + 秘密基地
+	var plant_has := false
+	var mat_has := false
+	var doll_has := false
+	for doi in range(10):
+		if int(sav[_phys(slot, 1, 0x2748 + doi)]) == 23:
+			plant_has = true
+	for doi2 in range(30):
+		if int(sav[_phys(slot, 1, 0x2770 + doi2)]) == 63:
+			mat_has = true
+	for doi3 in range(40):
+		if int(sav[_phys(slot, 1, 0x2798 + doi3)]) == 95:
+			doll_has = true
+	_check(plant_has and mat_has and doll_has,
+		"装饰库存分类：PLANT=BIG_PLANT(23) / MAT=ATTRACT_MAT(63) / DOLL=AZURILL_DOLL(95)")
+	var sbo := _phys(slot, 1, 0x1A9C)
+	_check(int(sav[sbo + 18]) == 63 and int(sav[sbo + 19]) == 95
+		and int(sav[sbo + 34]) == 0 and int(sav[sbo + 35]) == 1,
+		"SecretBase[0].decorations/decorationPositions：ATTRACT_MAT@0、AZURILL_DOLL@1")
+	# 联机记录 / 礼物缎带 / 巡回者 / 训练家名册 / 山丘
+	var lbo := _phys(slot, 1, 0x3150)
+	var nm_may := SB.encode_gba_name("MAY", 8, true)
+	_check(int(sav[lbo]) == int(nm_may[0]) and int(sav[lbo + 1]) == int(nm_may[1])
+		and int(sav[lbo + 2]) == int(nm_may[2])
+		and _u16(sav, lbo + 8) == 0x4444 and _u16(sav, lbo + 10) == 12
+		and _u16(sav, lbo + 12) == 5 and _u16(sav, lbo + 14) == 3,
+		"LinkBattleRecords[0]：MAY 名称（GBA 文本）+ tid=0x4444 / 12-5-3")
+	_check(int(sav[_phys(slot, 1, 0x31A8)]) == 1 and int(sav[_phys(slot, 1, 0x31AA)]) == 1,
+		"giftRibbons[11] 位图落盘")
+	var rmo := _phys(slot, 1, 0x31DC)
+	_check(_u32(sav, rmo) == 0x11223344 and _u32(sav, rmo + 4) == 0x55667788
+		and _u16(sav, rmo + 8) == SB._data()["species_ids"]["LATIOS"]
+		and _u16(sav, rmo + 10) == 150 and int(sav[rmo + 12]) == 40 and int(sav[rmo + 19]) == 1,
+		"Roamer：ivs/personality/LATIOS/hp150/Lv40/active=1")
+	var nm_wally := SB.encode_gba_name("WALLY", 8, true)
+	_check(int(sav[_phys(slot, 1, 0x3B98 + 4)]) == int(nm_wally[0])
+		and int(sav[_phys(slot, 1, 0x3B98 + 5)]) == int(nm_wally[1])
+		and _u32(sav, _phys(slot, 1, 0x3B98)) == 0x5555
+		and _u32(sav, _phys(slot, 1, 0x3718)) == 123,
+		"TrainerNameRecord WALLY（GBA 文本）+ TrainerHillTimes[0]=123")
+	# 对象事件 / 模板原字节 + specialSaveWarpFlags=0
+	_check(int(sav[_phys(slot, 0, 0x09)]) == 0
+		and int(sav[_phys(slot, 1, 0xA30)]) == 3 and int(sav[_phys(slot, 1, 0xA31)]) == 10
+		and int(sav[_phys(slot, 1, 0xC70)]) == 5 and int(sav[_phys(slot, 1, 0xC71)]) == 16
+		and int(sav[_phys(slot, 1, 0xC70 + 0x5FF)]) == ((0x5FF * 11 + 5) & 0xFF),
+		"objectEvents@0xA30 / objectEventTemplates@0xC70 原字节落盘 + sf=0x00")
+	# 解码往返
+	var imp: Dictionary = SB.import_sav(sav)
+	_check(bool(imp.get("ok", false)) and int(imp.get("frontier_bp", -1)) == 456
+		and int(imp.get("pc_items", -1)) == 2 and int(imp.get("decorations", -1)) == 3
+		and int(imp.get("berries", -1)) == 2 and int(imp.get("pokeblocks", -1)) == 2
+		and int(imp.get("daycare_mons", -1)) == 2 and bool(imp.get("daycare_egg", false)),
+		"import_sav 摘要：BP456 / PC2 / 装饰3 / 树果2 / 方块2 / 培育屋2+蛋")
+	var idoc: Dictionary = imp["data"] as Dictionary
+	var isb2: Dictionary = idoc["SaveBlock2"] as Dictionary
+	var isb1: Dictionary = idoc["SaveBlock1"] as Dictionary
+	var isys: Dictionary = isb1["systems"] as Dictionary
+	var iopts: Dictionary = isb2["options"] as Dictionary
+	_check(int(iopts.get("raw", 0)) == 0x0F22 and int(iopts.get("text_speed", -1)) == 2
+		and int(iopts.get("window_frame", -1)) == 4 and int(iopts.get("sound", -1)) == 1
+		and int(iopts.get("battle_style", -1)) == 1 and int(iopts.get("battle_scene_off", -1)) == 1
+		and int(iopts.get("map_zoom", -1)) == 1 and int(iopts.get("button_mode", -1)) == 2,
+		"导入还原 options：raw=0x0F22 / speed2 / frame4 / stereo / SET / 关动画 / 缩放 / L=A")
+	var iclk: Dictionary = isys["clock"] as Dictionary
+	_check(int(iclk.get("day", -1)) == 2 and int(iclk.get("hour", -1)) == 14
+		and int(iclk.get("minute", -1)) == 35 and int(float(iclk.get("acc", 0.0))) == 42,
+		"导入还原 clock：2 日 14:35:42")
+	var idc: Dictionary = isys["daycare"] as Dictionary
+	var idmons: Array = idc.get("mons", []) as Array
+	_check(idmons.size() == 2
+		and str((idmons[0] as Dictionary).get("species", "")) == "PIKACHU"
+		and int((idmons[0] as Dictionary).get("level", 0)) == 20
+		and str((idmons[0] as Dictionary).get("nickname", "")) == "SPARKY"
+		and str((idmons[1] as Dictionary).get("species", "")) == "DITTO"
+		and int(idc.get("steps", -1)) == 123 and bool(idc.get("egg_ready", false))
+		and str(idc.get("egg_species", "")) == "PICHU",
+		"导入还原培育屋：PIKACHU Lv20 SPARKY + DITTO / steps123 / 蛋=PICHU")
+	var iplots: Dictionary = ((isys["berries"] as Dictionary).get("plots", {})) as Dictionary
+	var ioran: Dictionary = iplots.get("BERRY_TREE_ROUTE_102_ORAN", {}) as Dictionary
+	var ipecha: Dictionary = iplots.get("BERRY_TREE_ROUTE_102_PECHA", {}) as Dictionary
+	_check(str(ioran.get("berry", "")) == "ORAN_BERRY" and int(ioran.get("stage", -1)) == 3
+		and int(ioran.get("minutes_left", -1)) == 77
+		and (ioran.get("watered", []) as Array) == [true, true, false, false]
+		and str(ipecha.get("berry", "")) == "PECHA_BERRY" and int(ipecha.get("stage", -1)) == 5
+		and int(ipecha.get("yield", -1)) == 3
+		and (ipecha.get("watered", []) as Array) == [true, true, true, true],
+		"导入还原树果地：ORAN 阶段3/77分/前两次浇水，PECHA 阶段5/产量3/四次浇水")
+	var ipbs: Array = isys["pokeblocks"] as Array
+	_check(ipbs.size() == 2
+		and int((ipbs[0] as Dictionary).get("color", -1)) == 2
+		and str((ipbs[0] as Dictionary).get("color_key", "")) == "BLUE"
+		and int((ipbs[0] as Dictionary).get("spicy", -1)) == 10
+		and int((ipbs[0] as Dictionary).get("level", -1)) == 20
+		and int((ipbs[1] as Dictionary).get("color", -1)) == 14
+		and str((ipbs[1] as Dictionary).get("color_name", "")) == "Gold"
+		and int((ipbs[1] as Dictionary).get("feel", -1)) == 12,
+		"导入还原宝方块：BLUE(10/20/5/feel30/level20) + GOLD(51/feel12)")
+	var ipcitems: Dictionary = isb1["pc_items"] as Dictionary
+	_check(int(ipcitems.get("ITEM_RARE_CANDY", 0)) == 4
+		and int(ipcitems.get("ITEM_MASTER_BALL", 0)) == 1 and ipcitems.size() == 2,
+		"导入还原 pc_items：RARE_CANDY=4 / MASTER_BALL=1")
+	var idecor: Dictionary = isb1["decorations"] as Dictionary
+	_check(str(idecor.get("DECOR:63", "")) == "DECOR_ATTRACT_MAT"
+		and str(idecor.get("DECOR:95", "")) == "DECOR_AZURILL_DOLL"
+		and str(idecor.get("DECOR:23", "")) == "DECOR_BIG_PLANT" and idecor.size() == 3,
+		"导入还原装饰库存：DECOR:63/95/23 -> DECOR_* 键名")
+	var isb: Dictionary = isys["secret_base"] as Dictionary
+	_check((isb.get("decorations", []) as Array) == ["DECOR_ATTRACT_MAT", "DECOR_AZURILL_DOLL"]
+		and str(isb.get("owner", "")) == "BRENDAN",
+		"导入还原秘密基地：owner=BRENDAN + 2 件装饰")
+	var ifr: Dictionary = isys["frontier"] as Dictionary
+	var ifrs: Dictionary = ifr.get("streaks", {}) as Dictionary
+	_check(int(ifr.get("bp", -1)) == 456 and int(ifrs.get("tower", -1)) == 57
+		and int(ifrs.get("arena", -1)) == 3 and int(ifrs.get("factory", -1)) == 12,
+		"导入还原开拓区：BP456 / 连胜 tower57 arena3 factory12")
+	var irecs: Dictionary = isys["records"] as Dictionary
+	_check(int(irecs.get("steps", -1)) == 555 and int(irecs.get("trades", -1)) == 4
+		and int(irecs.get("link_wins", -1)) == 12 and int(irecs.get("link_losses", -1)) == 5
+		and int(irecs.get("link_battles", -1)) == 20 and int(irecs.get("link_draws", -1)) == 3
+		and int(irecs.get("berries_planted", -1)) == 6 and int(irecs.get("hatched_eggs", -1)) == 3
+		and int(irecs.get("evolved_pokemon", -1)) == 4 and int(irecs.get("contests_entered", -1)) == 7
+		and int(irecs.get("ribbons_received", -1)) == 8,
+		"导入还原 records：steps/trades/link 12-5-3(总20)/berries/eggs/evolve/contest/ribbons")
+	_check(str(isb1.get("registered_item", "")) == "ITEM_MACH_BIKE"
+		and (isb1.get("link_battle_records", []) as Array).size() == 1
+		and int(((isb1["link_battle_records"] as Array)[0] as Dictionary).get("draws", -1)) == 3
+		and int((isb1.get("gift_ribbons", []) as Array)[0]) == 1
+		and str((isb1.get("roamer", {}) as Dictionary).get("species", "")) == "LATIOS"
+		and bool((isb1.get("roamer", {}) as Dictionary).get("active", false))
+		and str((((isb1.get("trainer_name_records", []) as Array)[0]) as Dictionary).get("name", "")) == "WALLY"
+		and int((isb1.get("trainer_hill_times", []) as Array)[0]) == 123
+		and int((isb1.get("trainer_hill", {}) as Dictionary).get("best_time", -1)) == 654
+		and str(isb1.get("object_events", "")) == oe_b64
+		and str(isb1.get("object_event_templates", "")) == oet_b64
+		and not bool(((isb2.get("special_save_warp_flags", {}) as Dictionary).get("continue_game_warp", true))),
+		"导入还原注册道具/联机记录/缎带/巡回者/训练家名册/山丘 + 对象事件/模板字节 + sf continue=false")
+	# 回填 overworld VM 状态
+	ow.call("_apply_save_document", idoc, 1, JSON_PATH, false)
+	_check((vm.get("pc_items") as Dictionary).size() == 2
+		and int((vm.get("pc_items") as Dictionary).get("ITEM_RARE_CANDY", 0)) == 4
+		and (vm.get("decorations") as Dictionary).size() == 3
+		and str((vm.get("decorations") as Dictionary).get("DECOR:95", "")) == "DECOR_AZURILL_DOLL",
+		"_apply_save_document 回填 VM：pc_items 2 种 / decorations 3 件")
+	_check(str(ow.get("_sav_object_events")) == oe_b64
+		and str(ow.get("_sav_object_event_templates")) == oet_b64
+		and str(ow.get("_sav_object_map")) == "LittlerootTown"
+		and bool(ow.get("_continue_game_warp")) == false,
+		"_apply_save_document 记录原版对象事件/模板、来源地图与 continue_game_warp=false")
+	var pl: Dictionary = ow.call("_save_build_payload", 1) as Dictionary
+	var pl_sb1: Dictionary = pl["SaveBlock1"] as Dictionary
+	var pl_sb2: Dictionary = pl["SaveBlock2"] as Dictionary
+	_check(str(pl_sb1.get("object_events", "")) == oe_b64
+		and str(pl_sb1.get("object_event_templates", "")) == oet_b64
+		and ((pl_sb2.get("special_save_warp_flags", {}) as Dictionary).get("continue_game_warp", true) == false),
+		"_save_build_payload 同图保存保留原对象事件/模板与 continue_game_warp=false")
+	# 换图后不再沿用旧对象事件，并强制 continue_game_warp=true（让 ROM 用新地图头模板）
+	ow.set("_cur_name", "OldaleTown")
+	var pl2: Dictionary = ow.call("_save_build_payload", 1) as Dictionary
+	var pl2_sb1: Dictionary = pl2["SaveBlock1"] as Dictionary
+	var pl2_sb2: Dictionary = pl2["SaveBlock2"] as Dictionary
+	_check(not pl2_sb1.has("object_events") and not pl2_sb1.has("object_event_templates")
+		and ((pl2_sb2.get("special_save_warp_flags", {}) as Dictionary).get("continue_game_warp", false) == true),
+		"_save_build_payload 换图后丢弃旧对象事件并强制 continue_game_warp=true")
+	ow.queue_free()
+	await process_frame
 
 # ---------------------------------------------------------------------------
 # 4. 项目运行流程集成：伴随 .sav / 双槽轮转 / 主菜单 CONTINUE 回退 / 导入

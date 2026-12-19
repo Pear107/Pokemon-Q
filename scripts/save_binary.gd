@@ -13,10 +13,12 @@ extends RefCounted
 ##   src/pokemon.c：BoxPokemon 80B / Pokemon 100B、personality ^ otId 加密的 4×12B 子结构、
 ##     子结构按 personality % 24 排列、校验和为子结构 u16 和；
 ##   src/hall_of_fame.c：HallOfFameTeam[50] × 6 × 20B（sector 28–29，id=校验和）。
-## 另有 data/charmap.json（GBA 文本）、data/save_constants.json（flags/vars/gameStats/trainers/maps）、
-## data/items.json / data/names.json / data/pokemon.json / data/moves.json。
-## 说明：SaveBlock1 中本作未建模的系统字段（秘密基地、树果、TV、装饰、邮件等）以 0 填充；
-## 对应本作扩展系统状态不跨越卡带边界（仅核心进度、队伍、PC、背包、图鉴、旗标/变量、殿堂）。
+## 另有 data/charmap.json（GBA 文本）、data/save_constants.json（flags/vars/gameStats/trainers/maps/
+## berry_trees/decorations/decoration_categories）、data/items.json / data/names.json /
+## data/pokemon.json / data/moves.json / data/berries.json。
+## 已建模字段：SaveBlock2 options/图鉴扩展/时钟/BP 与连胜；SaveBlock1 PC 道具、注册道具、方块、
+## 树果地 128 槽、培育屋（2 槽 + 蛋 + 步数）、秘密基地（装饰 + 位置）、装饰库存 8 分类、
+## 连接对战记录、巡回者、山丘时间、训练家名册等；装扮/邮件/TV/EventObject/神秘礼物等保持 0。
 
 const BreedingCalc = preload("res://scripts/breeding_calc.gd")
 const BattleCalc = preload("res://scripts/battle_calc.gd")
@@ -109,6 +111,34 @@ static func _copy_to(dst: Array, doff: int, src: Array, soff: int, n: int) -> vo
 	for i in range(n):
 		dst[doff + i] = int(src[soff + i]) & 0xFF
 
+## 读出一段缓冲区并编码为 base64（用于原样保留对象事件等游戏运行时结构）
+static func _slice_b64(buf: Array, off: int, size: int) -> String:
+	var pb := PackedByteArray()
+	pb.resize(size)
+	for i in range(size):
+		pb[i] = int(buf[off + i]) & 0xFF
+	return Marshalls.raw_to_base64(pb)
+
+static func _all_zero(buf: Array, off: int, size: int) -> bool:
+	for i in range(size):
+		if (int(buf[off + i]) & 0xFF) != 0:
+			return false
+	return true
+
+## 将 base64 字符串或字节数组写入缓冲区（超出 cap 截断）
+static func _write_raw_bytes(buf: Array, off: int, src, cap: int) -> void:
+	if src is String:
+		var txt := str(src)
+		if txt == "":
+			return
+		var pb := Marshalls.base64_to_raw(txt)
+		for i in range(mini(pb.size(), cap)):
+			buf[off + i] = int(pb[i]) & 0xFF
+	elif src is Array:
+		var arr := src as Array
+		for i in range(mini(arr.size(), cap)):
+			buf[off + i] = int(arr[i]) & 0xFF
+
 # ---------------------------------------------------------------------------
 # 数据表
 # ---------------------------------------------------------------------------
@@ -130,6 +160,8 @@ static func _data() -> Dictionary:
 		"item_id": {}, "item_key": {}, "item_pocket": {}, "item_name": {},
 		"flags": {}, "flag_names": {}, "vars": {}, "var_names": {},
 		"game_stats": {}, "trainers": {}, "trainer_by_id": {}, "maps": {}, "map_by_gn": {},
+		"berry_trees": {}, "berry_tree_by_id": {}, "berry_recs": {}, "berry_key_by_id": {},
+		"decorations": {}, "decor_by_id": {}, "decor_cat": {},
 	}
 	var cm = _read_json("res://data/charmap.json")
 	if cm is Dictionary:
@@ -247,6 +279,36 @@ static func _data() -> Dictionary:
 					var num := int((mv5 as Dictionary).get("num", 0))
 					(d["maps"] as Dictionary)[str(k5)] = {"group": grp, "num": num}
 					(d["map_by_gn"] as Dictionary)[(grp << 8) | num] = str(k5)
+		var bt = scd.get("berry_trees", {})
+		if bt is Dictionary:
+			for kb in (bt as Dictionary).keys():
+				var ib := int((bt as Dictionary)[kb])
+				(d["berry_trees"] as Dictionary)[str(kb)] = ib
+				if not (d["berry_tree_by_id"] as Dictionary).has(ib):
+					(d["berry_tree_by_id"] as Dictionary)[ib] = str(kb)
+		var dc = scd.get("decorations", {})
+		if dc is Dictionary:
+			for kd in (dc as Dictionary).keys():
+				var idd := int((dc as Dictionary)[kd])
+				(d["decorations"] as Dictionary)[str(kd)] = idd
+				if not (d["decor_by_id"] as Dictionary).has(idd):
+					(d["decor_by_id"] as Dictionary)[idd] = str(kd)
+		var dcc = scd.get("decoration_categories", {})
+		if dcc is Dictionary:
+			for kc in (dcc as Dictionary).keys():
+				(d["decor_cat"] as Dictionary)[int(str(kc))] = str((dcc as Dictionary)[kc]).to_upper()
+	var bd = _read_json("res://data/berries.json")
+	if bd is Dictionary:
+		var bsv = (bd as Dictionary).get("berries", {})
+		if bsv is Dictionary:
+			for kb2 in (bsv as Dictionary).keys():
+				var br = (bsv as Dictionary)[kb2]
+				if br is Dictionary:
+					var bid := int((br as Dictionary).get("id", 0))
+					var bkey := str(kb2).to_upper()
+					(d["berry_recs"] as Dictionary)[bkey] = br
+					if bid > 0 and not (d["berry_key_by_id"] as Dictionary).has(bid):
+						(d["berry_key_by_id"] as Dictionary)[bid] = bkey
 	_data_cache = d
 	return d
 
@@ -365,6 +427,121 @@ static func mon_nature_name(mon: Dictionary) -> String:
 static func _is_shiny(ot_id: int, pid: int) -> bool:
 	var v := ((ot_id >> 16) & 0xFFFF) ^ (ot_id & 0xFFFF) ^ ((pid >> 16) & 0xFFFF) ^ (pid & 0xFFFF)
 	return v < 8
+
+# ---------------------------------------------------------------------------
+# 有符号读 / 时钟 / 装饰 / 培育屋蛋辅助
+# ---------------------------------------------------------------------------
+static func _r8s(b: Array, o: int) -> int:
+	var v := _r8(b, o)
+	return v - 256 if v >= 128 else v
+
+static func _r16s(b: Array, o: int) -> int:
+	var v := _r16(b, o)
+	return v - 65536 if v >= 32768 else v
+
+## struct Time（8B 槽位）：s16 days@0 / s8 hours@2 / s8 minutes@3 / s8 seconds@4
+static func _write_time(buf: Array, off: int, days: int, hour: int, minute: int, second: int) -> void:
+	_w16(buf, off, days & 0xFFFF)
+	_w8(buf, off + 2, hour & 0xFF)
+	_w8(buf, off + 3, minute & 0xFF)
+	_w8(buf, off + 4, second & 0xFF)
+
+static func _read_time(buf: Array, off: int) -> Dictionary:
+	return {"day": _r16s(buf, off), "hour": _r8s(buf, off + 2), "minute": _r8s(buf, off + 3), "second": _r8s(buf, off + 4)}
+
+static func _resolve_decor_id(raw_v) -> int:
+	var d := _data()
+	var decs: Dictionary = d["decorations"] as Dictionary
+	if raw_v is int or raw_v is float:
+		return int(raw_v) & 0xFF
+	var s := str(raw_v).strip_edges()
+	if s == "" or s == "0" or s == "DECOR_NONE":
+		return 0
+	if s.begins_with("DECOR:"):
+		var num := s.substr(6)
+		if num.is_valid_int():
+			return int(num) & 0xFF
+	var up := s.to_upper()
+	if decs.has(up):
+		return int(decs[up]) & 0xFF
+	if up.begins_with("DECOR_") and decs.has(up):
+		return int(decs[up]) & 0xFF
+	# 常见裸名（如 ATTRACT_MAT）补前缀
+	if decs.has("DECOR_" + up):
+		return int(decs["DECOR_" + up]) & 0xFF
+	return 0
+
+static func _decor_key_name(id: int) -> String:
+	var d := _data()
+	if (d["decor_by_id"] as Dictionary).has(id):
+		return str((d["decor_by_id"] as Dictionary)[id])
+	return "DECOR_%d" % id
+
+static func _resolve_pc_items(items) -> Dictionary:
+	var out := {}
+	if not (items is Dictionary):
+		return out
+	for k in (items as Dictionary).keys():
+		var q := int((items as Dictionary)[k])
+		if q <= 0:
+			continue
+		var iid := resolve_item_id(str(k))
+		if iid <= 0:
+			continue
+		out[iid] = int(out.get(iid, 0)) + q
+	return out
+
+const POKEBLOCK_COLOR_KEYS := [
+	"NONE", "RED", "BLUE", "PINK", "GREEN", "YELLOW", "PURPLE", "INDIGO", "BROWN",
+	"LIGHT_BLUE", "OLIVE", "GRAY", "BLACK", "WHITE", "GOLD",
+]
+const POKEBLOCK_COLOR_TEXT := [
+	"NONE", "Red", "Blue", "Pink", "Green", "Yellow", "Purple", "Indigo", "Brown",
+	"Light Blue", "Olive", "Gray", "Black", "White", "Gold",
+]
+## 项目 egg_ready 标记：offspringPersonality = 0xA5 | (speciesId << 8) | 1（对原版仅视作随机个性值）
+static func _encode_egg_personality(species_id: int) -> int:
+	return (0xA5000001 | ((species_id & 0xFFFF) << 8)) & 0xFFFFFFFF
+
+static func _decode_egg_species(pid: int, mons: Array) -> String:
+	var d := _data()
+	if (pid & 0xFF000001) == 0xA5000001:
+		var sid := (pid >> 8) & 0xFFFF
+		var sp := str((d["species_by_id"] as Dictionary).get(sid, ""))
+		if sp != "":
+			return sp
+	# 原版随机个性值：按父母种类近似还原蛋种
+	if mons.is_empty():
+		return ""
+	var mother := str((mons[0] as Dictionary).get("species", "")).to_upper().replace("SPECIES_", "")
+	if mons.size() >= 2:
+		var b := str((mons[1] as Dictionary).get("species", "")).to_upper().replace("SPECIES_", "")
+		if mother == "DITTO" and b != "":
+			mother = b
+		elif b == "DITTO":
+			pass
+	match mother:
+		"MARILL", "AZUMARILL":
+			return "MARILL"
+		"JIGGLYPUFF", "WIGGLYTUFF":
+			return "IGGLYBUFF"
+		"PIKACHU", "RAICHU":
+			return "PICHU"
+		"WOBBUFFET":
+			return "WOBBUFFET"
+		"CLEFAIRY", "CLEFABLE":
+			return "CLEFFA"
+		"TOGEPI", "TOGETIC":
+			return "TOGEPI"
+		"HITMONLEE", "HITMONCHAN", "HITMONTOP":
+			return "TYROGUE"
+		"JYNX":
+			return "SMOOCHUM"
+		"ELECTABUZZ":
+			return "ELEKID"
+		"MAGMAR":
+			return "MAGBY"
+	return mother
 
 # ---------------------------------------------------------------------------
 # 宝可梦编码（BoxPokemon 80B / Pokemon 100B）
@@ -733,30 +910,56 @@ static func _build_blocks(doc: Dictionary, key: int) -> Dictionary:
 	_w8(sb2, 0x10, clampi(int(pt.get("minutes", 0)), 0, 59))
 	_w8(sb2, 0x11, clampi(int(pt.get("seconds", 0)), 0, 59))
 	_w8(sb2, 0x12, clampi(int(pt.get("vblanks", 0)), 0, 59))
-	_w8(sb2, 0x13, 0)
-	_w16(sb2, 0x14, 0x0000)
-	_w8(sb2, 0x18, 0)  # order
-	_w8(sb2, 0x19, 1 if is_national else 0)  # mode
-	_w8(sb2, 0x1A, 0xDA if is_national else 0)  # nationalMagic
-	_w8(sb2, 0x1B, 0)
-	_w32(sb2, 0x1C, 0)
-	_w32(sb2, 0x20, 0)
-	_w32(sb2, 0x24, 0)
+	# 选项（optionsButtonMode @0x13、options u16 @0x14 位域）；缺省同原版 new_game：MID/框0/MONO/SHIFT/开动画/不缩放
+	var opt_src: Dictionary = (sb2_src.get("options", {})) as Dictionary if sb2_src.get("options") is Dictionary else {}
+	var opt_raw := 0x0001
+	if opt_src.has("raw"):
+		opt_raw = int(opt_src["raw"]) & 0xFFFF
+	elif not opt_src.is_empty():
+		opt_raw = (clampi(int(opt_src.get("text_speed", 1)), 0, 7) & 0x7) \
+			| ((clampi(int(opt_src.get("window_frame", 0)), 0, 31) & 0x1F) << 3) \
+			| ((int(opt_src.get("sound", 0)) & 1) << 8) \
+			| ((int(opt_src.get("battle_style", 0)) & 1) << 9) \
+			| ((int(opt_src.get("battle_scene_off", 0)) & 1) << 10) \
+			| ((int(opt_src.get("map_zoom", 0)) & 1) << 11)
+	var opt_btn := int(opt_src.get("button_mode", sb2_src.get("options_button_mode", 0))) & 0xFF
+	_w8(sb2, 0x13, opt_btn)
+	_w16(sb2, 0x14, opt_raw)
+	_w8(sb2, 0x18, int(pokedex.get("order", 0)) & 0xFF)  # order
+	_w8(sb2, 0x19, int(pokedex.get("mode", 1 if is_national else 0)) & 0xFF)
+	_w8(sb2, 0x1A, int(pokedex.get("national_magic", 0xDA if is_national else 0)) & 0xFF)
+	_w8(sb2, 0x1B, int(pokedex.get("unknown2", 0)) & 0xFF)
+	_w32(sb2, 0x1C, int(pokedex.get("unown_personality", 0)) & 0xFFFFFFFF)
+	_w32(sb2, 0x20, int(pokedex.get("spinda_personality", 0)) & 0xFFFFFFFF)
+	_w32(sb2, 0x24, int(pokedex.get("unknown3", 0)) & 0xFFFFFFFF)
 	var dex := _dex_bits(pokedex)
 	_copy_to(sb2, 0x28, dex["owned"] as Array, 0, DEX_FLAG_BYTES)
 	_copy_to(sb2, 0x5C, dex["seen"] as Array, 0, DEX_FLAG_BYTES)
 	var clk: Dictionary = (systems.get("clock", {})) as Dictionary if systems.get("clock") is Dictionary else {}
 	var days := int(clk.get("day", 0))
-	_w16(sb2, 0x98, days & 0xFFFF)
-	_w8(sb2, 0x9A, int(clk.get("hour", 0)) & 0xFF)
-	_w8(sb2, 0x9B, int(clk.get("minute", 0)) & 0xFF)
-	_w8(sb2, 0x9C, 0)
+	var clk_sec := int(clk.get("seconds", int(float(clk.get("acc", 0.0)))))
+	_write_time(sb2, 0x98, days, int(clk.get("hour", 0)), int(clk.get("minute", 0)), clampi(clk_sec, 0, 59))
 	_copy_to(sb2, 0xA0, sb2, 0x98, 8)
-	_w32(sb2, 0xA8, 0)
+	_w32(sb2, 0xA8, int(sb2_src.get("gcn_link_flags", 0)) & 0xFFFFFFFF)
 	_w32(sb2, 0xAC, key)
 	# BerryCrush.berryPowderAmount 位于 0x1EC + 8 = 0x1F4，加密存储（powder ^ key）
 	var powder_val := int(doc.get("berry_powder", 0)) & 0xFFFFFFFF
 	_w32(sb2, 0x1F4, (powder_val ^ key) & 0xFFFFFFFF)
+	# BattleFrontier（@0x64C）：BP/卡片BP/对战计数 + 各设施当前连胜（[0][0] 单打 Lv50 槽）
+	var fr_src: Dictionary = (systems.get("frontier", {})) as Dictionary if systems.get("frontier") is Dictionary else {}
+	var fr_bp := clampi(int(fr_src.get("bp", 0)), 0, 65535)
+	_w16(sb2, 0xEB8, fr_bp)
+	_w16(sb2, 0xEBA, clampi(int(fr_src.get("card_bp", fr_bp)), 0, 65535))
+	_w32(sb2, 0xEBC, int(fr_src.get("battles", 0)) & 0xFFFFFFFF)
+	var streaks_src: Dictionary = (fr_src.get("streaks", {})) as Dictionary if fr_src.get("streaks") is Dictionary else {}
+	var streak_offs := {
+		"tower": [0xCE0, 8], "dome": [0xD0C, 4], "palace": [0xDC8, 4],
+		"arena": [0xDDA, 2], "factory": [0xDE2, 4], "pike": [0xE04, 2], "pyramid": [0xE1A, 2],
+	}
+	for sk in streak_offs.keys():
+		if streaks_src.has(sk):
+			var soff := int((streak_offs[sk] as Array)[0])
+			_w16(sb2, soff, clampi(int(streaks_src[sk]), 0, 65535))
 
 	# ---- SaveBlock1 (0x3D88) ----
 	var sb1 := _new_buf(SB1_SIZE)
@@ -778,11 +981,16 @@ static func _build_blocks(doc: Dictionary, key: int) -> Dictionary:
 		_w8(sb1, woff2 + 3, 0)
 		_w16(sb1, woff2 + 4, sx & 0xFFFF)
 		_w16(sb1, woff2 + 6, sy & 0xFFFF)
-	_w16(sb1, 0x2C, 0)
-	_w8(sb1, 0x2E, 0)
-	_w8(sb1, 0x2F, 0)
-	_w8(sb1, 0x30, 0)
-	_w16(sb1, 0x32, 0)
+	_w16(sb1, 0x2C, int(sb1_src.get("saved_music", 0)) & 0xFFFF)
+	_w8(sb1, 0x2E, int(sb1_src.get("weather", 0)) & 0xFF)
+	_w8(sb1, 0x2F, int(sb1_src.get("weather_cycle_stage", 0)) & 0xFF)
+	_w8(sb1, 0x30, int(sb1_src.get("flash_level", 0)) & 0xFF)
+	_w16(sb1, 0x32, int(sb1_src.get("map_layout_id", 0)) & 0xFFFF)
+	# 对象事件（0xA30，OBJECT_EVENTS_COUNT=16 × 36B）与对象事件模板（0xC70，64 × 24B）
+	# 真实卡带存档用它继续游戏（specialSaveWarpFlags 无 continue_game_warp 时由存档对象生成玩家/NPC）；
+	# 以 base64 原字节保留，缺省为 0（此时 continue_game_warp=true 由 ROM 从地图头重载模板）。
+	_write_raw_bytes(sb1, 0xA30, sb1_src.get("object_events", doc.get("object_events", "")), 0x240)
+	_write_raw_bytes(sb1, 0xC70, sb1_src.get("object_event_templates", doc.get("object_event_templates", "")), 0x600)
 	var party_v = sb1_src.get("party", doc.get("party", []))
 	var party: Array = party_v as Array if party_v is Array else []
 	_w8(sb1, 0x234, mini(party.size(), 6))
@@ -795,7 +1003,17 @@ static func _build_blocks(doc: Dictionary, key: int) -> Dictionary:
 	_w32(sb1, 0x490, money_val ^ (key & 0xFFFFFFFF))
 	var coins_val := int(sb1_src.get("coins", doc.get("coins", 0))) & 0xFFFF
 	_w16(sb1, 0x494, coins_val ^ (key & 0xFFFF))
-	# PC 道具（50 槽）未建模 → 0
+	_w16(sb1, 0x496, resolve_item_id(str(sb1_src.get("registered_item", "ITEM_NONE"))) & 0xFFFF)
+	# PC 道具（50 槽 × ItemSlot{u16 itemId, u16 quantity}；quantity 原版不加密 GetPCItemQuantity）
+	var pc_item_src = sb1_src.get("pc_items", doc.get("pc_items", {}))
+	var pc_item_map := _resolve_pc_items(pc_item_src)
+	var pc_item_ids: Array = pc_item_map.keys()
+	pc_item_ids.sort()
+	for pii in range(mini(pc_item_ids.size(), 50)):
+		var piid := int(pc_item_ids[pii])
+		var poff2 := 0x498 + pii * 4
+		_w16(sb1, poff2, piid & 0xFFFF)
+		_w16(sb1, poff2 + 2, clampi(int(pc_item_map[piid]), 1, 65535))
 	# 背包五口袋
 	var bag_v = sb1_src.get("bag", doc.get("bag", {}))
 	var bag: Dictionary = bag_v as Dictionary if bag_v is Dictionary else {}
@@ -820,6 +1038,22 @@ static func _build_blocks(doc: Dictionary, key: int) -> Dictionary:
 			var it: Dictionary = parr[si] as Dictionary
 			_w16(sb1, off + si * 4, int(it["id"]))
 			_w16(sb1, off + si * 4 + 2, int(it["qty"]) ^ (key & 0xFFFF))
+	# 宝方块（0x848，40 × 8B：color/spicy/dry/sweet/bitter/sour/feel + pad）
+	var pbs_src_v = systems.get("pokeblocks", [])
+	if pbs_src_v is Array:
+		for pbi in range(mini((pbs_src_v as Array).size(), 40)):
+			var pbv = (pbs_src_v as Array)[pbi]
+			if not (pbv is Dictionary):
+				continue
+			var pbd := pbv as Dictionary
+			var pboff := 0x848 + pbi * 8
+			_w8(sb1, pboff + 0, int(pbd.get("color", 0)) & 0xFF)
+			_w8(sb1, pboff + 1, clampi(int(pbd.get("spicy", 0)), 0, 255))
+			_w8(sb1, pboff + 2, clampi(int(pbd.get("dry", 0)), 0, 255))
+			_w8(sb1, pboff + 3, clampi(int(pbd.get("sweet", 0)), 0, 255))
+			_w8(sb1, pboff + 4, clampi(int(pbd.get("bitter", 0)), 0, 255))
+			_w8(sb1, pboff + 5, clampi(int(pbd.get("sour", 0)), 0, 255))
+			_w8(sb1, pboff + 6, clampi(int(pbd.get("feel", 0)), 0, 255))
 	# 图鉴 seen1 / seen2 与 SaveBlock2.seen 保持一致
 	_copy_to(sb1, 0x988, dex["seen"] as Array, 0, DEX_FLAG_BYTES)
 	_copy_to(sb1, 0x3B24, dex["seen"] as Array, 0, DEX_FLAG_BYTES)
@@ -871,8 +1105,214 @@ static func _build_blocks(doc: Dictionary, key: int) -> Dictionary:
 				var idx2 := int(gsmap[gname])
 				if idx2 >= 0 and idx2 < GAME_STATS_COUNT:
 					stat_vals[idx2] = int(recs[rec_key]) & 0xFFFFFFFF
+	# 联机平局 = link_battles - wins - losses（项目若提供 link_battles）
+	if gsmap.has("GAME_STAT_LINK_BATTLE_DRAWS"):
+		var lw := int(recs.get("link_wins", 0))
+		var ll := int(recs.get("link_losses", 0))
+		var lb := int(recs.get("link_battles", 0))
+		var draws_v := int(recs.get("link_draws", maxi(0, lb - lw - ll)))
+		var idxd := int(gsmap["GAME_STAT_LINK_BATTLE_DRAWS"])
+		if idxd >= 0 and idxd < GAME_STATS_COUNT:
+			stat_vals[idxd] = draws_v & 0xFFFFFFFF
+	# 树果采摘 / 孵蛋 / 钓鱼 / 进化 / 华丽大赛参赛等已有记录项
+	var extra_stats := {
+		"GAME_STAT_PLANTED_BERRIES": "berries_planted",
+		"GAME_STAT_HATCHED_EGGS": "hatched_eggs",
+		"GAME_STAT_EVOLVED_POKEMON": "evolved_pokemon",
+		"GAME_STAT_ENTERED_CONTEST": "contests_entered",
+		"GAME_STAT_RECEIVED_RIBBONS": "ribbons_received",
+	}
+	for gname2 in extra_stats.keys():
+		var rk2 := str(extra_stats[gname2])
+		if gsmap.has(gname2) and recs.has(rk2):
+			var idxe := int(gsmap[gname2])
+			if idxe >= 0 and idxe < GAME_STATS_COUNT:
+				stat_vals[idxe] = int(recs[rk2]) & 0xFFFFFFFF
 	for si2 in range(GAME_STATS_COUNT):
 		_w32(sb1, 0x159C + si2 * 4, (int(stat_vals[si2]) & 0xFFFFFFFF) ^ (key & 0xFFFFFFFF))
+	# 树果地（0x169C，128 × 8B：berry, stage:7|stopGrowth:1, u16 minutes, yield,
+	#   regrowth:4|watered1..4，末 2B 对齐填充）
+	var berries_sys: Dictionary = (systems.get("berries", {})) as Dictionary if systems.get("berries") is Dictionary else {}
+	var plots_src: Dictionary = (berries_sys.get("plots", {})) as Dictionary if berries_sys.get("plots") is Dictionary else {}
+	var btree_ids: Dictionary = d["berry_trees"] as Dictionary
+	for site_k in plots_src.keys():
+		var site_s := str(site_k)
+		if not btree_ids.has(site_s):
+			continue
+		var tidx := int(btree_ids[site_s])
+		if tidx < 0 or tidx >= 128:
+			continue
+		var pv = plots_src[site_k]
+		if not (pv is Dictionary):
+			continue
+		var plotd := pv as Dictionary
+		var brec: Dictionary = (d["berry_recs"] as Dictionary).get(str(plotd.get("berry", "")).to_upper(), {}) as Dictionary
+		var bid2 := int(brec.get("id", 0)) & 0xFF
+		if bid2 <= 0:
+			continue
+		var bst := clampi(int(plotd.get("stage", 0)), 0, 127)
+		var bstop := 1 if bool(plotd.get("stop_growth", false)) else 0
+		var boff := 0x169C + tidx * 8
+		_w8(sb1, boff + 0, bid2)
+		_w8(sb1, boff + 1, (bst & 0x7F) | (bstop << 7))
+		var bmins := 0 if bst >= 5 else clampi(int(plotd.get("minutes_left", 0)), 0, 65535)
+		_w16(sb1, boff + 2, bmins)
+		_w8(sb1, boff + 4, clampi(int(plotd.get("yield", 0)), 0, 255))
+		var bregr := int(plotd.get("regrowth", 0)) & 0xF
+		var bwbits := 0
+		var wv = plotd.get("watered", [])
+		if wv is Array:
+			for wi2 in range(4):
+				if wi2 < (wv as Array).size() and bool((wv as Array)[wi2]):
+					bwbits |= 1 << (4 + wi2)
+		_w8(sb1, boff + 5, bregr | bwbits)
+	# 秘密基地（0x1A9C，20 × 0xA0，仅建模 0 号位 + 其余基地基础信息）
+	var sbsys: Dictionary = (systems.get("secret_base", {})) as Dictionary if systems.get("secret_base") is Dictionary else {}
+	var sb_decs_src = sbsys.get("decorations", [])
+	var sb0 := 0x1A9C
+	var sb0_any := (not (sb_decs_src is Array) or not (sb_decs_src as Array).is_empty()) or str(sbsys.get("owner", "")) != ""
+	if sb0_any:
+		_w8(sb1, sb0 + 0, 0)  # secretBaseId（保留 0 号；项目以 map 字符串定位）
+		_w8(sb1, sb0 + 1, 0x01)  # toRegister=1
+		var sowner := str(sbsys.get("owner", name))
+		var snb := encode_gba_name(sowner, 7, false)
+		_copy_to(sb1, sb0 + 2, snb, 0, 7)
+		_w32(sb1, sb0 + 9, tid)
+		_w8(sb1, sb0 + 13, 2)  # LANGUAGE_ENGLISH
+		var regv = sbsys.get("registry", [])
+		_w16(sb1, sb0 + 14, mini((regv as Array).size() if regv is Array else 0, 65535))
+		_w8(sb1, sb0 + 16, 0)
+		if sb_decs_src is Array:
+			for sdi in range(mini((sb_decs_src as Array).size(), 16)):
+				var did := _resolve_decor_id((sb_decs_src as Array)[sdi])
+				if did > 0:
+					_w8(sb1, sb0 + 18 + sdi, did)
+					_w8(sb1, sb0 + 34 + sdi, sdi)
+	# 玩家房间装饰 + 装饰库存（8 分类紧凑数组）
+	var dec_src = sb1_src.get("decorations", doc.get("decorations", {}))
+	var dec_by_cat := {"DESK": [], "CHAIR": [], "PLANT": [], "ORNAMENT": [], "MAT": [], "POSTER": [], "DOLL": [], "CUSHION": []}
+	if dec_src is Dictionary:
+		var dec_ids: Array = []
+		for dk in (dec_src as Dictionary).keys():
+			var did2 := _resolve_decor_id(dk)
+			if did2 <= 0:
+				did2 = _resolve_decor_id((dec_src as Dictionary)[dk])
+			if did2 > 0 and not dec_ids.has(did2):
+				dec_ids.append(did2)
+		dec_ids.sort()
+		for did3_v in dec_ids:
+			var did3 := int(did3_v)
+			var cat := str((d["decor_cat"] as Dictionary).get(did3, ""))
+			if dec_by_cat.has(cat):
+				(dec_by_cat[cat] as Array).append(did3)
+	var decor_layout := [
+		["DESK", 0x2734, 10], ["CHAIR", 0x273E, 10], ["PLANT", 0x2748, 10], ["ORNAMENT", 0x2752, 30],
+		["MAT", 0x2770, 30], ["POSTER", 0x278E, 10], ["DOLL", 0x2798, 40], ["CUSHION", 0x27C0, 10],
+	]
+	for dli in decor_layout:
+		var catk := str(dli[0])
+		var dlo := int(dli[1])
+		var dlc := int(dli[2])
+		var dlarr: Array = dec_by_cat[catk] as Array
+		for di2 in range(mini(dlarr.size(), dlc)):
+			_w8(sb1, dlo + di2, int(dlarr[di2]) & 0xFF)
+	# 培育屋（0x3030，DayCare 0x120 = 2×DaycareMon 0x8C + offspringPersonality + stepCounter）
+	var dc_src: Dictionary = (systems.get("daycare", {})) as Dictionary if systems.get("daycare") is Dictionary else {}
+	var dc_mons = dc_src.get("mons", [])
+	var dc_any := (dc_mons is Array and not (dc_mons as Array).is_empty()) or bool(dc_src.get("egg_ready", false))
+	if dc_any:
+		var dc_base := 0x3030
+		for dci in range(2):
+			if dc_mons is Array and dci < (dc_mons as Array).size() and (dc_mons as Array)[dci] is Dictionary:
+				var dcmon := (dc_mons as Array)[dci] as Dictionary
+				var mbuf2 := encode_box_mon(dcmon, ctx)
+				_copy_to(sb1, dc_base + dci * 0x8C, mbuf2, 0, 80)
+				var mmoff := dc_base + dci * 0x8C + 0x50
+				var pnb2 := encode_gba_name(name, 8, true)
+				_copy_to(sb1, mmoff + 0x12, pnb2, 0, 8)
+				_w32(sb1, mmoff + 0x1A, tid)
+				var dsid := int((d["species_ids"] as Dictionary).get(str(dcmon.get("species", "")).to_upper(), 0))
+				_w16(sb1, mmoff + 0x1E, dsid & 0xFFFF)
+				_w16(sb1, mmoff + 0x20, resolve_item_id(str(dcmon.get("item", "ITEM_NONE"))) & 0xFFFF)
+				var onb2 := encode_gba_name(str(dcmon.get("ot_name", name)), 8, true)
+				_copy_to(sb1, mmoff + 0x24, onb2, 0, 8)
+				var mnb2 := encode_gba_name(str(dcmon.get("nickname", str(dcmon.get("species", "")))), 11, true)
+				_copy_to(sb1, mmoff + 0x2C, mnb2, 0, 11)
+				_w8(sb1, mmoff + 0x37, 0x22)  # gameLanguage=2 / monLanguage=2
+				_w32(sb1, dc_base + dci * 0x8C + 0x88, int(dc_src.get("steps", 0)) & 0xFFFFFFFF)
+		var dcoff_pers := dc_base + 0x118
+		var dcoff_step := dc_base + 0x11C
+		if bool(dc_src.get("egg_ready", false)):
+			var esid := int((d["species_ids"] as Dictionary).get(str(dc_src.get("egg_species", "")).to_upper(), 0))
+			_w32(sb1, dcoff_pers, _encode_egg_personality(esid))
+		_w8(sb1, dcoff_step, int(dc_src.get("steps", 0)) & 0xFF)
+	# 联机对战记录（0x3150：5 × 16B + languages[5]）
+	var lbr_src_v = sb1_src.get("link_battle_records", [])
+	var lbr_entries: Array = []
+	if lbr_src_v is Array:
+		for le in (lbr_src_v as Array):
+			if le is Dictionary:
+				lbr_entries.append(le)
+	if lbr_entries.is_empty():
+		var lw2 := int(recs.get("link_wins", 0))
+		var ll2 := int(recs.get("link_losses", 0))
+		var lb2 := int(recs.get("link_battles", 0))
+		var ld2 := int(recs.get("link_draws", maxi(0, lb2 - lw2 - ll2)))
+		if lw2 + ll2 + ld2 > 0:
+			lbr_entries.append({"name": name, "trainer_id": 0, "wins": lw2, "losses": ll2, "draws": ld2})
+	for lbri in range(mini(lbr_entries.size(), 5)):
+		var lbe: Dictionary = lbr_entries[lbri] as Dictionary
+		var lboff := 0x3150 + lbri * 16
+		var lnb := encode_gba_name(str(lbe.get("name", "")), 8, true)
+		_copy_to(sb1, lboff, lnb, 0, 8)
+		_w16(sb1, lboff + 8, int(lbe.get("trainer_id", 0)) & 0xFFFF)
+		_w16(sb1, lboff + 10, clampi(int(lbe.get("wins", 0)), 0, 65535))
+		_w16(sb1, lboff + 12, clampi(int(lbe.get("losses", 0)), 0, 65535))
+		_w16(sb1, lboff + 14, clampi(int(lbe.get("draws", 0)), 0, 65535))
+		_w8(sb1, 0x3150 + 0x50 + lbri, 2)
+	# 礼物缎带（0x31A8，11 字节位图）
+	var gr_v = sb1_src.get("gift_ribbons", [])
+	if gr_v is Array:
+		for gri in range(mini((gr_v as Array).size(), 11)):
+			_w8(sb1, 0x31A8 + gri, int((gr_v as Array)[gri]) & 0xFF)
+	# 巡回者（0x31DC，28B）
+	var roam: Dictionary = (sb1_src.get("roamer", {})) as Dictionary if sb1_src.get("roamer") is Dictionary else {}
+	if not roam.is_empty():
+		_w32(sb1, 0x31DC + 0, int(roam.get("ivs", 0)) & 0xFFFFFFFF)
+		_w32(sb1, 0x31DC + 4, int(roam.get("personality", 0)) & 0xFFFFFFFF)
+		var rsp = roam.get("species", 0)
+		var rsid := int(rsp) if (rsp is int or rsp is float) else int((d["species_ids"] as Dictionary).get(str(rsp).to_upper(), 0))
+		_w16(sb1, 0x31DC + 8, rsid & 0xFFFF)
+		_w16(sb1, 0x31DC + 10, int(roam.get("hp", 0)) & 0xFFFF)
+		_w8(sb1, 0x31DC + 12, int(roam.get("level", 0)) & 0xFF)
+		_w8(sb1, 0x31DC + 13, int(roam.get("status", 0)) & 0xFF)
+		_w8(sb1, 0x31DC + 14, int(roam.get("cool", 0)) & 0xFF)
+		_w8(sb1, 0x31DC + 15, int(roam.get("beauty", 0)) & 0xFF)
+		_w8(sb1, 0x31DC + 16, int(roam.get("cute", 0)) & 0xFF)
+		_w8(sb1, 0x31DC + 17, int(roam.get("smart", 0)) & 0xFF)
+		_w8(sb1, 0x31DC + 18, int(roam.get("tough", 0)) & 0xFF)
+		_w8(sb1, 0x31DC + 19, 1 if bool(roam.get("active", false)) else 0)
+	# 训练家名册（0x3B98，20 × 12B：u32 trainerId + name[8]）与山丘时间（0x3718，3 × u32）
+	var tnr_v = sb1_src.get("trainer_name_records", [])
+	if tnr_v is Array:
+		for tni in range(mini((tnr_v as Array).size(), 20)):
+			if not ((tnr_v as Array)[tni] is Dictionary):
+				continue
+			var tnr: Dictionary = (tnr_v as Array)[tni] as Dictionary
+			var tnoff := 0x3B98 + tni * 12
+			_w32(sb1, tnoff, int(tnr.get("trainer_id", 0)) & 0xFFFFFFFF)
+			var tnnb := encode_gba_name(str(tnr.get("name", "")), 8, true)
+			_copy_to(sb1, tnoff + 4, tnnb, 0, 8)
+	var tht_v = sb1_src.get("trainer_hill_times", [])
+	if tht_v is Array:
+		for thi in range(mini((tht_v as Array).size(), 3)):
+			_w32(sb1, 0x3718 + thi * 4, int((tht_v as Array)[thi]) & 0xFFFFFFFF)
+	var th_v = sb1_src.get("trainer_hill", {})
+	if th_v is Dictionary and not (th_v as Dictionary).is_empty():
+		var thd := th_v as Dictionary
+		_w32(sb1, 0x3D64, int(thd.get("timer", 0)) & 0xFFFFFFFF)
+		_w32(sb1, 0x3D68, int(thd.get("best_time", 0)) & 0xFFFFFFFF)
+		_w8(sb1, 0x3D6C, int(thd.get("unk", 0)) & 0xFF)
 
 	# ---- PokemonStorage (0x83D0 = 14×30×80 + 命名/壁纸) ----
 	var st := _new_buf(STORAGE_SIZE)
@@ -1172,6 +1612,18 @@ static func _decode_sb1(sb2: Array, sb1: Array, st: Array, hof_teams: Array) -> 
 	var key := _r32(sb2, 0xAC)
 	var mode := _r8(sb2, 0x19)
 	var nat_magic := _r8(sb2, 0x1A)
+	var opt_btn := _r8(sb2, 0x13)
+	var opt_raw := _r16(sb2, 0x14)
+	var options := {
+		"button_mode": opt_btn, "raw": opt_raw,
+		"text_speed": opt_raw & 0x7, "window_frame": (opt_raw >> 3) & 0x1F,
+		"sound": (opt_raw >> 8) & 1, "battle_style": (opt_raw >> 9) & 1,
+		"battle_scene_off": (opt_raw >> 10) & 1, "map_zoom": (opt_raw >> 11) & 1,
+	}
+	var clk_local := _read_time(sb2, 0x98)
+	var dex_order := _r8(sb2, 0x18)
+	var dex_unown := _r32(sb2, 0x1C)
+	var dex_spinda := _r32(sb2, 0x20)
 	# 旗标（先解码，供全国图鉴 / 通关 / 训练家计数使用）
 	var flag_count := int(d.get("flags_count", 2400))
 	var flag_bytes := (flag_count + 7) / 8
@@ -1221,7 +1673,9 @@ static func _decode_sb1(sb2: Array, sb1: Array, st: Array, hof_teams: Array) -> 
 		pdx_seen[sp] = true
 	for sp2 in owned_list:
 		pdx_owned[sp2] = true
-	var pokedex := {"seen": pdx_seen, "owned": pdx_owned}
+	var pokedex := {"seen": pdx_seen, "owned": pdx_owned,
+		"order": dex_order, "mode": mode, "national_magic": nat_magic,
+		"unown_personality": dex_unown, "spinda_personality": dex_spinda}
 
 	# Step 1 位置 / 地图
 	var map_name := ""
@@ -1285,13 +1739,30 @@ static func _decode_sb1(sb2: Array, sb1: Array, st: Array, hof_teams: Array) -> 
 		"GAME_STAT_POKEBLOCKS": "pokeblocks_made", "GAME_STAT_POKEMON_TRADES": "trades",
 		"GAME_STAT_LINK_BATTLE_WINS": "link_wins", "GAME_STAT_LINK_BATTLE_LOSSES": "link_losses",
 		"GAME_STAT_ENTERED_HOF": "game_clear_count",
+		"GAME_STAT_LINK_BATTLE_DRAWS": "__link_draws",
+		"GAME_STAT_PLANTED_BERRIES": "berries_planted",
+		"GAME_STAT_HATCHED_EGGS": "hatched_eggs",
+		"GAME_STAT_EVOLVED_POKEMON": "evolved_pokemon",
+		"GAME_STAT_ENTERED_CONTEST": "contests_entered",
+		"GAME_STAT_RECEIVED_RIBBONS": "ribbons_received",
 	}
+	var link_draws_v := 0
 	for sname in stat_recs.keys():
 		if gsmap.has(sname):
 			var idx3 := int(gsmap[sname])
 			var v3 := int(stat_dec.get(idx3, 0))
 			if v3 > 0:
-				recs[str(stat_recs[sname])] = v3
+				var rkey3 := str(stat_recs[sname])
+				if rkey3 == "__link_draws":
+					link_draws_v = v3
+				else:
+					recs[rkey3] = v3
+	if link_draws_v > 0:
+		recs["link_draws"] = link_draws_v
+	if recs.has("link_wins") or recs.has("link_losses"):
+		var lb_sum := int(recs.get("link_wins", 0)) + int(recs.get("link_losses", 0)) + link_draws_v
+		if lb_sum > 0:
+			recs["link_battles"] = maxi(int(recs.get("link_battles", 0)), lb_sum)
 	var trainer_defeated_cnt := 0
 	for fid2 in range(TRAINER_FLAGS_START, TRAINER_FLAGS_START + 864):
 		if fid2 < flag_count:
@@ -1327,9 +1798,241 @@ static func _decode_sb1(sb2: Array, sb1: Array, st: Array, hof_teams: Array) -> 
 				slots[si3] = bm
 		boxes.append({"name": bname, "slots": slots})
 	var pc := {"current_box": clampi(cur_box, 0, BOX_COUNT - 1), "boxes": boxes}
-	var frontier: Dictionary = {}
+
+	# PC 道具（50 槽，quantity 不加密）
+	var pc_items := {}
+	for pii in range(50):
+		var piid := _r16(sb1, 0x498 + pii * 4)
+		if piid == 0:
+			continue
+		var pq := _r16(sb1, 0x498 + pii * 4 + 2)
+		if pq <= 0:
+			continue
+		var pik := item_key_from_id(piid)
+		if pik != "ITEM_NONE":
+			pc_items[pik] = int(pc_items.get(pik, 0)) + pq
+	var registered_item := item_key_from_id(_r16(sb1, 0x496)) if _r16(sb1, 0x496) != 0 else "ITEM_NONE"
+
+	# 宝方块（40 × 8B）
+	var pokeblocks_dec: Array = []
+	for pbi2 in range(40):
+		var pboff2 := 0x848 + pbi2 * 8
+		var pb_col := _r8(sb1, pboff2)
+		var pb_sp := _r8(sb1, pboff2 + 1)
+		var pb_dr := _r8(sb1, pboff2 + 2)
+		var pb_sw := _r8(sb1, pboff2 + 3)
+		var pb_bi := _r8(sb1, pboff2 + 4)
+		var pb_so := _r8(sb1, pboff2 + 5)
+		var pb_fe := _r8(sb1, pboff2 + 6)
+		if pb_col == 0 and pb_sp == 0 and pb_dr == 0 and pb_sw == 0 and pb_bi == 0 and pb_so == 0 and pb_fe == 0:
+			continue
+		var lvl := maxi(maxi(maxi(pb_sp, pb_dr), maxi(pb_sw, pb_bi)), pb_so)
+		pokeblocks_dec.append({
+			"color": pb_col if pb_col < POKEBLOCK_COLOR_KEYS.size() else 0,
+			"color_key": str(POKEBLOCK_COLOR_KEYS[pb_col] if pb_col < POKEBLOCK_COLOR_KEYS.size() else "NONE"),
+			"color_name": str(POKEBLOCK_COLOR_TEXT[pb_col] if pb_col < POKEBLOCK_COLOR_TEXT.size() else "NONE"),
+			"spicy": pb_sp, "dry": pb_dr, "sweet": pb_sw, "bitter": pb_bi, "sour": pb_so,
+			"feel": pb_fe, "level": lvl, "berries": [],
+		})
+
+	# 树果地（128 × 8B）
+	var plots_dec := {}
+	var btree_rev: Dictionary = d["berry_tree_by_id"] as Dictionary
+	var bkey_by_id: Dictionary = d["berry_key_by_id"] as Dictionary
+	for tidx2 in range(128):
+		var boff2 := 0x169C + tidx2 * 8
+		var bid3 := _r8(sb1, boff2)
+		if bid3 == 0:
+			continue
+		var site2 := str(btree_rev.get(tidx2, ""))
+		var bkey2 := str(bkey_by_id.get(bid3, ""))
+		if site2 == "" or bkey2 == "":
+			continue
+		var bsbyte2 := _r8(sb1, boff2 + 1)
+		var bstage2 := bsbyte2 & 0x7F
+		var bstop2 := ((bsbyte2 >> 7) & 1) != 0
+		var bmins2 := _r16(sb1, boff2 + 2)
+		var byield := _r8(sb1, boff2 + 4)
+		var bwb2 := _r8(sb1, boff2 + 5)
+		var plot2 := {
+			"berry": bkey2, "stage": bstage2, "minutes_left": bmins2,
+			"watered": [bool(bwb2 & 0x10), bool(bwb2 & 0x20), bool(bwb2 & 0x40), bool(bwb2 & 0x80)],
+			"yield": byield, "planted_at": 0,
+		}
+		if bstop2:
+			plot2["stop_growth"] = true
+		var bregr2 := bwb2 & 0xF
+		if bregr2 != 0:
+			plot2["regrowth"] = bregr2
+		plots_dec[site2] = plot2
+
+	# 装饰库存（8 分类紧凑数组）与秘密基地
+	var decorations_dec := {}
+	var decor_arrays := [
+		[0x2734, 10], [0x273E, 10], [0x2748, 10], [0x2752, 30],
+		[0x2770, 30], [0x278E, 10], [0x2798, 40], [0x27C0, 10],
+	]
+	for da in decor_arrays:
+		var dao := int((da as Array)[0])
+		var dac := int((da as Array)[1])
+		for dai in range(dac):
+			var did4 := _r8(sb1, dao + dai)
+			if did4 > 0:
+				decorations_dec["DECOR:%d" % did4] = _decor_key_name(did4)
+	var secret_base_dec := {"id": "", "map": "", "owner": "", "decorations": [], "other_bases": [], "registry": []}
+	var sb0 := 0x1A9C
+	var sb0_id := _r8(sb1, sb0)
+	var sb0_owner := decode_gba_name(sb1, sb0 + 2, 7)
+	var sb0_decs: Array = []
+	for sdi2 in range(16):
+		var sdid := _r8(sb1, sb0 + 18 + sdi2)
+		if sdid > 0:
+			sb0_decs.append(_decor_key_name(sdid))
+	if sb0_id != 0 or sb0_owner != "" or not sb0_decs.is_empty():
+		secret_base_dec["id"] = "base_%d" % sb0_id
+		secret_base_dec["owner"] = sb0_owner
+		secret_base_dec["decorations"] = sb0_decs
+		var reg_n2 := _r16(sb1, sb0 + 14)
+		var reg_l2: Array = []
+		for rgi in range(mini(reg_n2, 20)):
+			reg_l2.append(rgi)
+		secret_base_dec["registry"] = reg_l2
+	for obi in range(1, 20):
+		var obase := sb0 + obi * 0xA0
+		var ob_id := _r8(sb1, obase)
+		var ob_owner := decode_gba_name(sb1, obase + 2, 7)
+		var ob_decs: Array = []
+		for odi in range(16):
+			var odid := _r8(sb1, obase + 18 + odi)
+			if odid > 0:
+				ob_decs.append(_decor_key_name(odid))
+		if ob_id != 0 or ob_owner != "" or not ob_decs.is_empty():
+			(secret_base_dec["other_bases"] as Array).append({"id": ob_id, "owner": ob_owner, "decorations": ob_decs})
+
+	# 培育屋（DayCare @0x3030）
+	var daycare_mons: Array = []
+	for dci2 in range(2):
+		var dcbase2 := 0x3030 + dci2 * 0x8C
+		var dcmon2 := decode_box_mon(sb1, dcbase2)
+		if not dcmon2.is_empty():
+			daycare_mons.append(dcmon2)
+	var dc_steps2 := _r8(sb1, 0x3030 + 0x11C)
+	var dc_pid2 := _r32(sb1, 0x3030 + 0x118)
+	var dc_egg_ready2 := dc_pid2 != 0
+	var daycare_dec := {
+		"mons": daycare_mons, "steps": dc_steps2, "egg_ready": dc_egg_ready2,
+		"egg_species": _decode_egg_species(dc_pid2, daycare_mons) if dc_egg_ready2 else "",
+	}
+
+	# 联机对战记录（5 × 16B + languages[5]）
+	var lbr_dec: Array = []
+	var lbr_sw := 0
+	var lbr_sl := 0
+	var lbr_sd := 0
+	for lbi in range(5):
+		var lboff2 := 0x3150 + lbi * 16
+		var lnm := decode_gba_name(sb1, lboff2, 8)
+		var ltid2 := _r16(sb1, lboff2 + 8)
+		var lwins := _r16(sb1, lboff2 + 10)
+		var lloss := _r16(sb1, lboff2 + 12)
+		var ldraw := _r16(sb1, lboff2 + 14)
+		if lnm != "" or ltid2 != 0 or lwins + lloss + ldraw > 0:
+			lbr_dec.append({"name": lnm, "trainer_id": ltid2, "wins": lwins, "losses": lloss, "draws": ldraw})
+			lbr_sw += lwins
+			lbr_sl += lloss
+			lbr_sd += ldraw
+	if lbr_sw + lbr_sl > 0:
+		if not recs.has("link_wins") and lbr_sw > 0:
+			recs["link_wins"] = lbr_sw
+		if not recs.has("link_losses") and lbr_sl > 0:
+			recs["link_losses"] = lbr_sl
+	if lbr_sw + lbr_sl + lbr_sd > 0:
+		recs["link_battles"] = maxi(int(recs.get("link_battles", 0)), lbr_sw + lbr_sl + lbr_sd)
+	if lbr_sd > 0 and not recs.has("link_draws"):
+		recs["link_draws"] = lbr_sd
+
+	# 礼物缎带 / 巡回者 / 训练家名册 / 山丘
+	var gift_ribbons_dec: Array = []
+	var gift_any := false
+	for gri2 in range(11):
+		var grv := _r8(sb1, 0x31A8 + gri2)
+		gift_ribbons_dec.append(grv)
+		if grv != 0:
+			gift_any = true
+	var roamer_dec: Dictionary = {}
+	var rm_ivs := _r32(sb1, 0x31DC)
+	var rm_pid := _r32(sb1, 0x31DC + 4)
+	var rm_sp := _r16(sb1, 0x31DC + 8)
+	var rm_hp := _r16(sb1, 0x31DC + 10)
+	var rm_lv := _r8(sb1, 0x31DC + 12)
+	var rm_status := _r8(sb1, 0x31DC + 13)
+	var rm_active := _r8(sb1, 0x31DC + 19) != 0
+	if rm_active or rm_ivs != 0 or rm_pid != 0 or rm_sp != 0:
+		var rm_sp_name := str((d["species_by_id"] as Dictionary).get(rm_sp, ""))
+		roamer_dec = {
+			"ivs": rm_ivs, "personality": rm_pid,
+			"species": rm_sp_name if rm_sp_name != "" else rm_sp,
+			"hp": rm_hp, "level": rm_lv, "status": rm_status,
+			"cool": _r8(sb1, 0x31DC + 14), "beauty": _r8(sb1, 0x31DC + 15),
+			"cute": _r8(sb1, 0x31DC + 16), "smart": _r8(sb1, 0x31DC + 17),
+			"tough": _r8(sb1, 0x31DC + 18), "active": rm_active,
+		}
+	var tnr_dec: Array = []
+	for tni2 in range(20):
+		var tnoff2 := 0x3B98 + tni2 * 12
+		var tn_id := _r32(sb1, tnoff2)
+		var tn_name := decode_gba_name(sb1, tnoff2 + 4, 8)
+		if tn_id != 0 or tn_name != "":
+			tnr_dec.append({"trainer_id": tn_id, "name": tn_name})
+	var tht_dec: Array = []
+	var tht_any := false
+	for thi2 in range(3):
+		var thv := _r32(sb1, 0x3718 + thi2 * 4)
+		tht_dec.append(thv)
+		if thv != 0:
+			tht_any = true
+	var th_dec: Dictionary = {}
+	var th_timer := _r32(sb1, 0x3D64)
+	var th_best := _r32(sb1, 0x3D68)
+	var th_unk := _r8(sb1, 0x3D6C)
+	if th_timer != 0 or th_best != 0 or th_unk != 0:
+		th_dec = {"timer": th_timer, "best_time": th_best, "unk": th_unk}
+
+	# 开拓区（SB2 BattleFrontier @0x64C）：BP / 卡片BP / 对战数 / 各设施当前连胜（取各模式最大值）
+	var frontier := {"bp": _r16(sb2, 0xEB8), "symbols": {}, "streaks": {}}
+	var fcard2 := _r16(sb2, 0xEBA)
+	if fcard2 != int(frontier["bp"]):
+		frontier["card_bp"] = fcard2
+	var fbattles2 := _r32(sb2, 0xEBC)
+	if fbattles2 != 0:
+		frontier["battles"] = fbattles2
+	var fstreak_specs := [
+		["tower", 0xCE0, 8], ["dome", 0xD0C, 4], ["palace", 0xDC8, 4],
+		["arena", 0xDDA, 2], ["factory", 0xDE2, 4], ["pike", 0xE04, 2], ["pyramid", 0xE1A, 2],
+	]
+	var fstreaks_dec := {}
+	for fspec in fstreak_specs:
+		var fkey := str((fspec as Array)[0])
+		var fo := int((fspec as Array)[1])
+		var fn := int((fspec as Array)[2])
+		var fmax := 0
+		for fi in range(fn):
+			fmax = maxi(fmax, _r16(sb2, fo + fi * 2))
+		if fmax > 0:
+			fstreaks_dec[fkey] = fmax
+	frontier["streaks"] = fstreaks_dec
+
+	var clk_dec := {
+		"hour": int(clk_local["hour"]), "minute": int(clk_local["minute"]),
+		"day": int(clk_local["day"]), "acc": float(clk_local["second"]),
+		"set": (int(clk_local["day"]) != 0 or int(clk_local["hour"]) != 0 or int(clk_local["minute"]) != 0 or int(clk_local["second"]) != 0),
+	}
+	var play_time_dict := {"hours": hours, "minutes": minutes, "seconds": seconds, "vblanks": vblanks, "maxed": hours >= 999}
 	var systems := {
-		"version": 2, "pokedex": pokedex, "pc": pc, "frontier": frontier, "records": recs,
+		"version": 2, "clock": clk_dec, "play_time": play_time_dict,
+		"pokedex": pokedex, "pc": pc, "daycare": daycare_dec,
+		"berries": {"plots": plots_dec}, "pokeblocks": pokeblocks_dec,
+		"secret_base": secret_base_dec, "frontier": frontier, "records": recs,
 		"berry_powder": powder_dec,
 	}
 	var hof := {"records": recs.duplicate(true), "flag_game_clear": game_clear_flag}
@@ -1339,34 +2042,62 @@ static func _decode_sb1(sb2: Array, sb1: Array, st: Array, hof_teams: Array) -> 
 	var sb2_out := {
 		"player_name": name, "player_gender": gender,
 		"player_trainer_id": tid,
-		"play_time": {"hours": hours, "minutes": minutes, "seconds": seconds, "vblanks": vblanks, "maxed": hours >= 999},
+		"play_time": play_time_dict,
 		"pokedex": pokedex, "frontier": frontier,
 		"special_save_warp_flags": special,
+		"options": options,
+		"local_time_offset": clk_local,
 		"encryption_key": key,
 		"berry_powder": powder_dec,
 		"rng_state": "0",
 	}
 	var sb1_out := {
 		"map": map_name, "x": px, "y": py, "dir": 1,
+		"registered_item": registered_item,
+		"pc_items": pc_items, "decorations": decorations_dec,
+		"saved_music": _r16(sb1, 0x2C), "weather": _r8(sb1, 0x2E),
+		"weather_cycle_stage": _r8(sb1, 0x2F), "flash_level": _r8(sb1, 0x30),
+		"map_layout_id": _r16(sb1, 0x32),
 		"vars": vars, "flags": flags, "party": party, "bag": bag,
 		"money": money, "coins": coins, "starter_choice": -1,
-		"systems": {"version": 2, "daycare": {}, "berries": {}, "pokeblocks": [], "records": recs,
-			"clock": {}, "secret_base": {}, "ferry": {}, "safari": {}, "trick_house": {},
-			"tent": {}, "ecard": {}, "mystery": {}, "shiny_rolls": [], "trade_log": [],
-			"last_contest": {}, "frontier": {}, "pc": pc, "pokedex": pokedex},
+		"systems": systems,
 	}
+	if not lbr_dec.is_empty():
+		sb1_out["link_battle_records"] = lbr_dec
+	if gift_any:
+		sb1_out["gift_ribbons"] = gift_ribbons_dec
+	if not roamer_dec.is_empty():
+		sb1_out["roamer"] = roamer_dec
+	if not tnr_dec.is_empty():
+		sb1_out["trainer_name_records"] = tnr_dec
+	if tht_any:
+		sb1_out["trainer_hill_times"] = tht_dec
+	if not th_dec.is_empty():
+		sb1_out["trainer_hill"] = th_dec
+	# 对象事件 / 对象事件模板：非全 0 时以 base64 原字节保留（继续游戏时玩家/NPC 生成依赖它们）
+	if not _all_zero(sb1, 0xA30, 0x240):
+		sb1_out["object_events"] = _slice_b64(sb1, 0xA30, 0x240)
+	if not _all_zero(sb1, 0xC70, 0x600):
+		sb1_out["object_event_templates"] = _slice_b64(sb1, 0xC70, 0x600)
+	if _r32(sb2, 0xA8) != 0:
+		sb2_out["gcn_link_flags"] = _r32(sb2, 0xA8)
 	var doc := {
 		"slot": 1, "player_name": name, "player_gender": gender,
 		"map": map_name, "x": px, "y": py, "dir": 1,
 		"vars": vars, "flags": flags, "party": party, "bag": bag, "money": money,
 		"player_trainer_id": tid, "play_time": play_time_text,
 		"starter_choice": -1,
-		"systems": {"version": 2, "pokedex": pokedex, "pc": pc, "records": recs},
+		"pc_items": pc_items, "decorations": decorations_dec,
+		"systems": systems.duplicate(true),
 		"SaveBlock2": sb2_out, "SaveBlock1": sb1_out,
 		"PokemonStorage": pc, "HallOfFame": hof,
 	}
 	if powder_dec != 0:
 		doc["berry_powder"] = powder_dec
+	if sb1_out.has("object_events"):
+		doc["object_events"] = sb1_out["object_events"]
+	if sb1_out.has("object_event_templates"):
+		doc["object_event_templates"] = sb1_out["object_event_templates"]
 	return {
 		"doc": doc, "player_name": name, "player_gender": gender, "player_trainer_id": tid,
 		"map": map_name, "x": px, "y": py, "money": money, "coins": coins,
@@ -1375,6 +2106,10 @@ static func _decode_sb1(sb2: Array, sb1: Array, st: Array, hof_teams: Array) -> 
 		"pokedex_seen": pdx_seen.size(), "pokedex_owned": pdx_owned.size(),
 		"pc_count": _pc_count_from_pc(pc), "hof_teams": hof_teams.size(),
 		"encryption_key": key, "is_national": mode == 1 or nat_magic == 0xDA,
+		"pc_items": pc_items.size(), "decorations": decorations_dec.size(),
+		"berries": plots_dec.size(), "pokeblocks": pokeblocks_dec.size(),
+		"daycare_mons": daycare_mons.size(), "daycare_egg": dc_egg_ready2,
+		"frontier_bp": int(frontier["bp"]),
 	}
 
 static func _pc_count_from_pc(pc: Dictionary) -> int:
@@ -1423,4 +2158,8 @@ static func import_sav(bytes: PackedByteArray) -> Dictionary:
 		"pokedex_seen": core["pokedex_seen"], "pokedex_owned": core["pokedex_owned"],
 		"hof_teams": core["hof_teams"], "encryption_key": core["encryption_key"],
 		"coins": core["coins"], "is_national": core["is_national"],
+		"pc_items": core.get("pc_items", 0), "decorations": core.get("decorations", 0),
+		"berries": core.get("berries", 0), "pokeblocks": core.get("pokeblocks", 0),
+		"daycare_mons": core.get("daycare_mons", 0), "daycare_egg": core.get("daycare_egg", false),
+		"frontier_bp": core.get("frontier_bp", 0),
 	}
