@@ -1,3 +1,18 @@
+## 2026-12-19（补5）：性别相关 UI 与事件按原版 playerGender 对齐（命名头像 / 文本 / 战斗 / 背包）
+
+用户指出：「输入区人物没考虑到性别，排查跟性别相关的 ui 和事件」。对照 pokeemerald（BPEE）里所有 `playerGender` 依赖点逐项核对，修掉项目里没接性别的几处：
+
+- **命名界面小人头像固定为男孩（布兰登）**：原版 `NamingScreen_CreatePlayerIcon()` 用 `GetRivalAvatarGraphicsIdByStateIdAndGender(PLAYER_AVATAR_STATE_NORMAL, playerGender)` 建头像，选 GIRL 时应为小遥（棕发+绿头巾）。修复：用 mGBA 真机跑 GIRL 线抓取命名帧，取头像区 **x48-63, y32-55（16×24）** 逐像素替换，生成 `ns_background_female.png`（与 `ns_background.png` 同尺寸，仅该区域不同，区外 0 差异）；`scripts/birch_speech.gd::_draw_naming_screen()` 按 `_gender` 选 `ns_background_female` / `ns_background`（缺失回落男版）；`_load_assets()` / `get_asset_paths()` 加入该素材。
+- **性别相关事件 special / 占位符错误**：
+  - `GetPlayerBigGuyGirlString` 并入 `script_vm.gd`：向 `STR_VAR_1` 写 `Big guy`（男）/ `Big girl`（女），原来缺失导致 `{STR_VAR_1}` 展开为空（如妈妈/博士台词里称呼）。
+  - `GetRivalSonDaughterString` 新增：男 → `daughter`、女 → `son`（原版 `field_specials.c`，对手是异性主角）。
+  - `_format_text()` 的 `{RIVAL}` 原硬编码 `"MAY"`，改为男 → `MAY`、女 → `BRENDAN`（对应 `ExpandPlaceholder_RivalName`）。
+- **战斗玩家背面精灵未接性别**：`overworld.gd::_build_battle_encounter()` 的 enc 增加 `player_gender`；`battle.gd::_ready()` 按它设 `player_trainer_pic = may / brendan`，战斗出场背面条带随之切换（原版 `TRAINER_BACK_PIC_BRENDAN + playerGender`）。
+- **背包未用女版绿色背包**：`tools/export_battle_menu.py` 增导 `bag_items_female.png`（`bag_female.png` 帧 1..5 合 64×64）与 `bag_pockets_female.png`（帧 2，64×320），同 `bag.pal` 调色（核对 `menu_female.pal` 前 32 色与 `menu_male.pal` 相同，无需换调色板）；`battle.gd::_draw_bag_screen()` 按 `player_trainer_pic` 为女时选用，缺素材回落男版。
+- **排查确认本来就正确、无需改**：性别选择界面主角图、pokenav 地图图标与 Match Call 对手性别过滤、训练家卡女性底图/立绘、图鉴体型对比训练家图、overworld 各形态（骑车/冲浪/钓鱼等）按性别取图、`checkplayergender` 脚本指令、预设男女名表、存档 `player_gender` 读写、`VAR_OBJ_GFX` 解析（`Common_EventScript_SetupRivalGfxId` 可用）。
+- **已知未改动（不在本次范围）**：主菜单 BG 色在原版随性别（男 RGB(4,16,31) / 女 RGB(31,3,21)），项目固定 `#8C94FF`；overworld 的 `rival_name` 状态变量仍默认 `"MAY"`（台词里的 `{RIVAL}` 已在 VM 层按性别展开）。项目无华丽大赛 / easy chat / union room，不涉及。
+- **验证**：渲染 BOY/GIRL 两版命名界面，头像分别为绿发布兰登 / 棕发小遥，其余布局与背景一致（`preview_naming_gender_fix.png`）；`tests/test_export.gd` 素材数 23→24，新增 `ns_background_female` 头像区差异/区外一致断言、背包女版素材断言、enc 携带 `player_gender` 断言与 `_test_gender_ui()`（BigGuy/SonDaughter 文本、`{RIVAL}` 展开、战斗 `player_trainer_pic`、女背包素材），**2042 PASS / 0 FAIL**；`test_save.gd` 43、`test_save_sav.gd` 119、`test_vm.gd` 450、`test_gyms.gd` 64 均 PASS。
+
 ## 2026-12-19（补4）：修掉小写页 / 符号页键盘左侧的蓝色边框残留
 
 用户实机指出：命名界面切到小写页（棕）和符号页（绿）时，键盘区**左侧边框有一条蓝色竖边**，与原版不符（大写蓝页看不出）。

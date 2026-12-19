@@ -224,6 +224,10 @@ func _ready() -> void:
             return_x = int(enc.get("return_x", -1))
             return_y = int(enc.get("return_y", -1))
             return_dir = int(enc.get("return_dir", 1))
+            if enc.has("player_gender"):
+                # 原版 battle_controller_player.c：玩家背面精灵按性别取
+                # TRAINER_BACK_PIC_BRENDAN + playerGender（男主布兰登 / 女主小遥）
+                player_trainer_pic = "may" if str(enc.get("player_gender", "")).to_upper() == "FEMALE" else "brendan"
             return_to_overworld = true
     _rng.seed = transition_seed if transition_seed != 0 else int(Time.get_ticks_usec())
     _setup_battle()
@@ -2598,13 +2602,21 @@ func _draw_bag_screen() -> void:
     if arrows != null:
         draw_texture_rect_region(arrows, Rect2(20, 8, 16, 16), Rect2(0, 0, 16, 16))
         draw_texture_rect_region(arrows, Rect2(92, 8, 16, 16), Rect2(0, 16, 16, 16))
-    # 左侧背包图案（5 个口袋各自的背包帧 bag_pockets.png 64×320，原点 (36,34)；旧 bag_items.png 回退）
-    var pocket_tex := _get_tex(MENU_DIR + "bag_pockets.png")
+    # 左侧背包图案（5 个口袋各自的背包帧 64×320，原点 (36,34)；旧 bag_items 回退）
+    # 原版 item_menu.c：女主(saveBlock2.playerGender==FEMALE)改用 bag_female.png 背包精灵（绿色款），
+    # 男主用 bag_male.png；背景调色板男女前 32 色相同，仅背包图形不同。
+    var bag_female := player_trainer_pic.to_lower() == "may"
+    var pocket_key := "bag_pockets_female.png" if bag_female else "bag_pockets.png"
+    var pocket_tex := _get_tex(MENU_DIR + pocket_key)
+    if pocket_tex == null:
+        pocket_tex = _get_tex(MENU_DIR + "bag_pockets.png")
     if pocket_tex != null:
         draw_texture_rect_region(pocket_tex, Rect2(36, 34, 64, 64),
             Rect2(0, float(clampi(_bag_pocket, 0, 4)) * 64.0, 64, 64))
     else:
-        var bag_tex := _get_tex(MENU_DIR + "bag_items.png")
+        var bag_tex := _get_tex(MENU_DIR + ("bag_items_female.png" if bag_female else "bag_items.png"))
+        if bag_tex == null:
+            bag_tex = _get_tex(MENU_DIR + "bag_items.png")
         if bag_tex != null:
             draw_texture(bag_tex, Vector2(36, 34))
     var keys := _bag_pocket_stock(_bag_pocket)

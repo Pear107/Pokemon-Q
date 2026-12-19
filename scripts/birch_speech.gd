@@ -258,7 +258,7 @@ func _load_tex(file_name: String) -> Texture2D:
 
 func _load_assets() -> void:
     for n in ["bs_sky", "bs_platform", "bs_birch", "bs_brendan", "bs_may", "bs_lotad", "bs_pokeball",
-              "gba_font", "ui_border", "ns_background", "ui_cursor", "ui_ok", "ui_back", "ui_underscore",
+              "gba_font", "ui_border", "ns_background", "ns_background_female", "ui_cursor", "ui_ok", "ui_back", "ui_underscore",
               "ns_kb_page0", "ns_kb_page1", "ns_kb_page2",
               "ns_kb_edge0", "ns_kb_edge1", "ns_kb_edge2"]:
         _textures[n] = _load_tex(n)
@@ -267,7 +267,7 @@ func _load_assets() -> void:
 func get_asset_paths() -> Array[String]:
     var out: Array[String] = []
     for n in ["bs_sky", "bs_platform", "bs_birch", "bs_brendan", "bs_may", "bs_lotad", "bs_pokeball",
-              "gba_font", "ui_border", "ns_background", "ui_cursor", "ui_ok", "ui_back", "ui_underscore",
+              "gba_font", "ui_border", "ns_background", "ns_background_female", "ui_cursor", "ui_ok", "ui_back", "ui_underscore",
               "ns_kb_page0", "ns_kb_page1", "ns_kb_page2",
               "ns_kb_edge0", "ns_kb_edge1", "ns_kb_edge2"]:
         out.append(ASSET_DIR + n + ".png")
@@ -1114,7 +1114,14 @@ func _draw_naming_screen() -> void:
     #   标题 + 名字输入区的 ▶ 箭头与 7 格下划线长度条）、键盘蓝灰框 #7BAAC6、
     #   右侧三组按钮（棕色 lower + SELECT 提示框 / 黄色 BACK + B BUTTON / 黄色 OK + START）。
     # 这里只重绘动态部分：键盘字母（随页）、选中粉色光标、已输入名字、翻页时的按钮标签。
-    var bg: Texture2D = _textures.get("ns_background")
+    # 命名框内的小人头像随性别切换：原版 NamingScreen_CreatePlayerIcon 用
+    # GetRivalAvatarGraphicsIdByStateIdAndGender 创建主角南向帧（BOY=布兰登绿发 / GIRL=小遥棕发）。
+    # ns_background.png 烘焙的是男孩头像，女孩用 ns_background_female.png（仅头像区逐像素取自
+    # 真机选 GIRL 后的命名帧，其余与男孩版完全一致）。
+    var bg_key := "ns_background_female" if _gender == FEMALE else "ns_background"
+    var bg: Texture2D = _textures.get(bg_key)
+    if bg == null:
+        bg = _textures.get("ns_background")
     if bg != null:
         draw_texture_rect(bg, Rect2(0, 0, GBA_WIDTH, GBA_HEIGHT), false)
     else:

@@ -69,6 +69,7 @@ func _run() -> void:
 	await _test_battle()
 	await _test_battle_ext()
 	await _test_battle_menu_ui()
+	await _test_gender_ui()
 	await _test_title_screen()
 	await _test_ui()
 	print("结果: %d PASS / %d FAIL" % [_pass, _fail])
@@ -2133,7 +2134,7 @@ func _test_birch_speech() -> void:
 	await process_frame
 	bs.set("change_scene_on_start", false)
 	bs.set_process(false)
-	_check(bs.call("assets_loaded_ok") and bs.call("get_asset_paths").size() == 23, "载入 20 张原版素材（含原版像素字体/9-slice 白色边框/命名画面米黄横纹背景/命名按钮/三页真机键盘素材/三页键盘左边框条）+ 3 份元数据（get_asset_paths 23 项）全部成功")
+	_check(bs.call("assets_loaded_ok") and bs.call("get_asset_paths").size() == 24, "载入 21 张原版素材（含原版像素字体/9-slice 白色边框/命名画面米黄横纹背景（男/女两版头像）/命名按钮/三页真机键盘素材/三页键盘左边框条）+ 3 份元数据（get_asset_paths 24 项）全部成功")
 	_check(str(bs.call("get_stage")) == "intro" and int(bs.call("get_frame")) == 0, "初始阶段为黑幕淡入（intro）")
 
 	# 黑幕淡入 → 平台/博士显现 → welcome 对话
@@ -2188,6 +2189,26 @@ func _test_birch_speech() -> void:
 				ns_no_navy = false
 				break
 	_check(ns_no_navy, "命名界面无深蓝 #3152CD 边框残留（原版命名画面无此色）")
+	# 命名头像随性别切换：本测试选了 GIRL，命名界面应显示女孩(小遥棕发)头像。
+	# 女孩背景 ns_background_female.png 仅头像区(x48-63,y32-55)与男孩版不同，其余逐像素一致。
+	var ns_female_img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/gba/intro/birch_speech/ns_background_female.png"))
+	_check(ns_female_img != null and ns_female_img.get_size() == ns_img.get_size(),
+		"命名界面女孩版背景存在且尺寸与男孩版一致（240×160）")
+	if ns_female_img != null:
+		# 男孩头像绿发(约 99,150,90)，女孩头像棕发(约 150,100,70)：取头发像素 x55,y38
+		var male_hair := ns_img.get_pixel(55, 38)
+		var female_hair := ns_female_img.get_pixel(55, 38)
+		_check(female_hair != male_hair and female_hair.r8 > female_hair.b8,
+			"命名头像随性别切换：男孩版绿发、女孩版棕发（真机逐像素烘焙）")
+		# 头像区外应完全一致
+		var outside_diff := 0
+		for yy in range(160):
+			for xx in range(240):
+				if xx >= 48 and xx < 64 and yy >= 32 and yy < 56:
+					continue
+				if ns_female_img.get_pixel(xx, yy) != ns_img.get_pixel(xx, yy):
+					outside_diff += 1
+		_check(outside_diff == 0, "女孩版命名背景仅头像区与男孩版不同，其余逐像素一致（差异 %d）" % outside_diff)
 	# 真机帧背景特征：名字区 ▶ 箭头（黑色 x78,y55）与下划线长度条（深灰 x100,y62）
 	var ns_arrow := ns_img.get_pixel(52, 50)
 	var ns_under := ns_img.get_pixel(106, 62)
@@ -4312,6 +4333,8 @@ func _test_events_round49() -> void:
 	_check(sight_hit and bool(ow.call("is_dialog_open")), "训练家视线检测：Route102 (33,14) Calvin 朝南看到 3 格内玩家并触发脚本对话")
 	var enc_calvin: Dictionary = ow.call("_build_battle_encounter", "trainer")
 	_check(str(enc_calvin.get("trainer_id", "")) == "CALVIN_1" and str(enc_calvin.get("foe_species", "")) == "POOCHYENA" and int(enc_calvin.get("foe_level", 0)) == 5 and str(enc_calvin.get("method", "")) == "trainer", "训练家脚本 trainerbattle_single 生成真实战斗遭遇：CALVIN_1 / POOCHYENA Lv.5 / method=trainer")
+	_check(str(enc_calvin.get("player_gender", "")) == str(ow.get("player_gender")),
+		"遭遇数据携带玩家性别（战斗玩家背面精灵/背包按性别选择）")
 	var guard := 0
 	while bool(ow.call("is_dialog_open")) and guard < 30:
 		ow.call("advance_dialog")
@@ -6965,6 +6988,7 @@ func _test_battle_menu_ui() -> void:
 	# ---- 背包五口袋（ITEMS / POKé BALLS / TMs & HMs / BERRIES / KEY ITEMS）与树果介绍（BERRY TAG） ----
 	var bag_need := {
 		"bag_bg.png": Vector2i(240, 160), "bag_pockets.png": Vector2i(64, 320),
+		"bag_pockets_female.png": Vector2i(64, 320), "bag_items_female.png": Vector2i(64, 64),
 		"pocket_dot_on.png": Vector2i(8, 8), "bag_arrows.png": Vector2i(16, 64),
 		"berry_tag_bg.png": Vector2i(240, 160), "flavor_circle.png": Vector2i(64, 64),
 		"berry_tag_floor.png": Vector2i(8, 8), "berry_tag_scroll.png": Vector2i(240, 256),
@@ -9006,3 +9030,52 @@ func _test_round52() -> void:
 
 	ow.queue_free()
 	await process_frame
+
+# ---------------------------------------------------------------------------
+# 性别相关 UI 与事件（原版 playerGender 依赖点）
+# ---------------------------------------------------------------------------
+func _test_gender_ui() -> void:
+	# ---- 脚本 special：原版 field_specials.c ----
+	# GetPlayerBigGuyGirlString → STR_VAR_1 "Big guy"/"Big girl"（旧实现误写成 GUY/GIRL）
+	# GetRivalSonDaughterString → STR_VAR_1 "daughter"(男主)/"son"(女主)
+	# {RIVAL} 占位符 → ExpandPlaceholder_RivalName：男主 MAY / 女主 BRENDAN
+	var vm_g = load("res://scripts/script_vm.gd").new()
+	for row in [["MALE", "Big guy", "daughter", "MAY"], ["FEMALE", "Big girl", "son", "BRENDAN"]]:
+		var g := str(row[0])
+		vm_g.call("start_commands", [["special", "GetPlayerBigGuyGirlString"], ["end"]], {"gender": g})
+		vm_g.call("run")
+		var sv := vm_g.get("string_vars") as Dictionary
+		_check(str(sv.get("STR_VAR_1", "")) == str(row[1]),
+			"性别 %s：GetPlayerBigGuyGirlString → “%s”（原版 gText_BigGuy/BigGirl）" % [g, str(row[1])])
+		vm_g.call("start_commands", [["special", "GetRivalSonDaughterString"], ["end"]], {"gender": g})
+		vm_g.call("run")
+		sv = vm_g.get("string_vars") as Dictionary
+		_check(str(sv.get("STR_VAR_1", "")) == str(row[2]),
+			"性别 %s：GetRivalSonDaughterString → “%s”（男主女儿/女主儿子）" % [g, str(row[2])])
+		_check(str(vm_g.call("_format_text", "Meet {RIVAL}!$")) == "Meet %s!" % str(row[3]),
+			"性别 %s：{RIVAL} 展开为 %s（原版 ExpandPlaceholder_RivalName）" % [g, str(row[3])])
+	# ScriptVM 为 RefCounted，无需手动 free
+
+	# ---- 战斗：玩家背面精灵按性别（battle_controller_player.c TRAINER_BACK_PIC_BRENDAN + playerGender） ----
+	var ows := load("res://scenes/battle.tscn") as PackedScene
+	for g2 in ["MALE", "FEMALE"]:
+		Engine.set_meta("battle_encounter", {"foe_species": "ZIGZAGOON", "foe_level": 2, "player_gender": g2})
+		var bt: Node = ows.instantiate()
+		bt.set("use_input", false)
+		get_root().add_child(bt)
+		await process_frame
+		await process_frame
+		var want_pic := "may" if g2 == "FEMALE" else "brendan"
+		_check(str(bt.get("player_trainer_pic")) == want_pic and str(bt.call("_player_back_path")).ends_with("/" + want_pic + ".png"),
+			"性别 %s：战斗玩家背面精灵 → %s.png" % [g2, want_pic])
+		bt.free()
+		await process_frame
+
+	# ---- 背包：女版绿色背包素材（原版 gBagFemaleSpriteSheet = bag_female.png，同 bag.pal） ----
+	for f in ["bag_pockets_female.png", "bag_items_female.png"]:
+		_check(FileAccess.file_exists("res://assets/gba/battle/menu/" + f), "battle-menu: 女性背包素材存在: " + f)
+	var pm_img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/gba/battle/menu/bag_pockets.png"))
+	var pf_img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/gba/battle/menu/bag_pockets_female.png"))
+	_check(pm_img != null and pf_img != null and pm_img.get_size() == Vector2i(64, 320) and pf_img.get_size() == Vector2i(64, 320)
+		and pm_img.get_data() != pf_img.get_data(),
+		"battle-menu: 女版背包 64×320 与男版不同（原版 bag_female.png 绿色款）")

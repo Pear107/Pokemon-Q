@@ -1576,7 +1576,8 @@ func _format_text(raw: String) -> String:
 	s = s.replace("\\p", "\n\n").replace("\\n", "\n").replace("\\l", "")
 	s = s.replace("\\e", "…")
 	s = s.replace("{PLAYER}", player_name)
-	s = s.replace("{RIVAL}", rival_name)
+	# 原版 ExpandPlaceholder_RivalName：男主→对手 MAY，女主→对手 BRENDAN（对手固定为另一性别）
+	s = s.replace("{RIVAL}", "MAY" if player_gender == "MALE" else "BRENDAN")
 	s = s.replace("{STR_VAR_1}", str(string_vars.get("STR_VAR_1", "")))
 	s = s.replace("{STR_VAR_2}", str(string_vars.get("STR_VAR_2", "")))
 	s = s.replace("{STR_VAR_3}", str(string_vars.get("STR_VAR_3", "")))
@@ -3448,7 +3449,12 @@ func _call_special(name_raw: String) -> int:
 			"PlayerHasBerries":
 				result = 1 if _has_berry() else 0
 			"GetPlayerBigGuyGirlString":
-				_buffer_string("STR_VAR_1", "GUY" if player_gender == "MALE" else "GIRL")
+				# 原版 field_specials.c: gText_BigGuy "Big guy" / gText_BigGirl "Big girl"
+				_buffer_string("STR_VAR_1", "Big guy" if player_gender == "MALE" else "Big girl")
+				result = 0
+			"GetRivalSonDaughterString":
+				# 原版 field_specials.c：男主→对手是女孩(daughter)，女主→对手是男孩(son)
+				_buffer_string("STR_VAR_1", "daughter" if player_gender == "MALE" else "son")
 				result = 0
 			"ShowMapNamePopup":
 				result = 0

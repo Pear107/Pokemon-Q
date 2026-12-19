@@ -4,6 +4,7 @@
 来源与输出（assets/gba/battle/menu/）：
   graphics/bag/menu.png + menu.bin + menu_male.pal   -> bag_bg.png 240×160（背包整屏背景）
   graphics/bag/bag_male.png（第 2 帧 ITEMS）          -> bag_items.png 64×64
+  graphics/bag/bag_female.png（帧 1..5 / 第 2 帧）    -> bag_pockets_female.png 64×320 / bag_items_female.png 64×64（女主背包，同 bag.pal）
   graphics/items/icons/* + item_icon_table.h + *.pal  -> items/<KEY>.png 24×24（按 items.json 键名）
   graphics/party_menu/bg.png + bg.bin                 -> party_bg.png 240×160（条纹底图）
   graphics/party_menu/slot_{main,wide,wide_empty}.bin -> slot_main.png / slot_wide.png / *_sel.png / *_faint.png / slot_wide_empty.png
@@ -139,6 +140,16 @@ def export_bag(src, out_dir):
         fr = to_rgba_indexed(bag_img.crop((0, (i + 1) * 64, 64, (i + 2) * 64)), bag_pal)
         pockets.paste(fr, (0, i * 64))
     pockets.save(out_dir / "bag_pockets.png")
+
+    # 女性主角背包（原版 item_menu.c：gBagFemaleSpriteSheet = bag_female.png，同 bag.pal 调色板；
+    # 绿色款）→ bag_pockets_female.png 64×320 + bag_items_female.png 64×64
+    bag_female_img = Image.open(bag / "bag_female.png").convert("P")
+    to_rgba_indexed(bag_female_img.crop((0, 64, 64, 128)), bag_pal).save(out_dir / "bag_items_female.png")
+    pockets_f = Image.new("RGBA", (64, 320), (0, 0, 0, 0))
+    for i in range(5):
+        fr = to_rgba_indexed(bag_female_img.crop((0, (i + 1) * 64, 64, (i + 2) * 64)), bag_pal)
+        pockets_f.paste(fr, (0, i * 64))
+    pockets_f.save(out_dir / "bag_pockets_female.png")
 
     # 口袋指示方块：原版 menu.png tile 0x2B（当前口袋，红色方块）带 bank1 调色板 → 8×8 覆盖图块
     menu_atlas = Image.open(bag / "menu.png").convert("P")

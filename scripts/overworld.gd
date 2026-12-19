@@ -3548,6 +3548,7 @@ func _build_battle_encounter(kind: String = "") -> Dictionary:
         "party": player_party.duplicate(true),
         "return_map": _cur_name,
         "return_x": _ptile.x, "return_y": _ptile.y, "return_dir": _pdir,
+        "player_gender": player_gender,
     }
     if kind == "trainer" and not _pending_trainer_battle.is_empty():
         var tid := str(_pending_trainer_battle.get("trainer_id", ""))
