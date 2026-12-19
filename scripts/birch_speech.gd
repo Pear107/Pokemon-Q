@@ -105,19 +105,25 @@ const FADE_OUT_FRAMES := 24
 
 # 命名画面（原版 sNamingScreen，pokeemerald src/naming_screen.c）
 # 键盘 4 行，每行按原版分组显示（ABC DEF / GHI JKL / MNO PQRS / TUV WXYZ）。
-# 三页循环：小写 → 大写 → 符号（sKeyboardChars + 页切换按钮）。
+# 原版初始页是大写（pokeemerald MainState_FadeIn: currentPage = KBPAGE_LETTERS_UPPER）。
+# 三页循环顺序：大写 → 小写 → 符号（按钮显示"可切换到的下一页"标签）。
 const NAME_MAX_LEN := 7
 const KB_ROWS := 4
 const KB_COLS := 8
 const KB_KEYS := [
-    ["abcdef .", "ghijkl ,", "mnopqrs ", "tuvwxyz "],  # 0 小写
-    ["ABCDEF .", "GHIJKL ,", "MNOPQRS ", "TUVWXYZ "],  # 1 大写
+    ["ABCDEF .", "GHIJKL ,", "MNOPQRS ", "TUVWXYZ "],  # 0 大写（初始，原版 Upper）
+    ["abcdef .", "ghijkl ,", "mnopqrs ", "tuvwxyz "],  # 1 小写
     ["01234   ", "56789   ", "!?♂♀/-  ", "…“”‘'   "], # 2 符号
 ]
-const KB_LABELS := ["Lower", "Upper", "Symbols"]
-# 键盘单元格：8 键分 4 组（每组 2 键 + 空格），贴合原版 ABC DEF 布局。
-# 单元格 X 偏移（相对键盘框左边 26）：4 组 × 2 键，落在框内 26..171。
-const KB_COL_X := [0, 12, 24, 56, 68, 80, 92, 123]  # 原版 sPageColumnXPos
+# 按钮标签 = 当前页可切换到的下一页（原版当前 Upper 页按钮显示 lower）。
+# 原版 page_swap_lower/upper/others.png 三词：lower / upper / others。
+const KB_LABELS := ["lower", "upper", "others"]
+# 键盘字母起点与列偏移（原版真机帧 n205 实测）：A=32 B=47 C=59 D=91 E=103 F=115 …
+# 基准 x=32；每组 3 键（ABC / DEF），组间距 32px，键间距 12px。
+const KB_BASE_X := 32.0
+const KB_BASE_Y := 79.0
+const KB_ROW_STEP := 16.0
+const KB_COL_X := [0, 15, 27, 59, 71, 83, 128, 140]  # 原版真机帧实测字母列起点 - 32
 # 三个独立按钮（原版 sprite：BACK x204 y116 / OK x204 y140 / page-swap x204 y83）
 # 光标 row：0..3=字母行，4=LOWER(翻页)，5=BACK(退格)，6=OK(确认)
 const KB_LOWER_ROW := 4
@@ -732,6 +738,12 @@ func _kb_key_at(row: int, col: int) -> String:
 func kb_current_char() -> String:
     return _kb_key_at(_kb_row, _kb_col)
 
+func get_kb_page() -> int:
+    return _kb_page
+
+func get_kb_keys_page() -> Array:
+    return KB_KEYS
+
 func kb_move(dc: int) -> void:
     # 左右移动列，按当前行实际键数循环
     var row: String = KB_KEYS[clampi(_kb_page, 0, KB_KEYS.size() - 1)][_kb_row]
@@ -1025,6 +1037,28 @@ func _gba_draw_text(pos: Vector2, text: String, col: Color = C_TEXT,
         draw_texture_rect_region(_font_tex, Rect2(x, y, cw, FONT_GLYPH_H), src, col, false)
         x += cw
 
+## 缩放版文字绘制（用于命名界面按钮标签等小字区）：字形宽高按 scale 缩放。
+func _draw_text_scaled(pos: Vector2, text: String, col: Color, scale: float) -> void:
+    if _font_tex == null:
+        return
+    var x := pos.x
+    var y := pos.y
+    var gh := FONT_GLYPH_H * scale
+    for ch in text:
+        var code := _char_code(ch)
+        if code < 0 or code >= 512:
+            x += 6.0 * scale
+            continue
+        var col_idx := code % 16
+        var row_idx := code / 16
+        var cw := 6
+        if code < _font_widths.size():
+            cw = int(_font_widths[code])
+        cw = clampi(cw, 1, FONT_CELL)
+        var src := Rect2(col_idx * FONT_CELL, row_idx * FONT_CELL, cw, FONT_GLYPH_H)
+        draw_texture_rect_region(_font_tex, Rect2(x, y, cw * scale, gh), src, col, false)
+        x += cw * scale
+
 ## 原版 message_box 边框（ui_border.png 40×24）：
 ##   [0..16 左角][16..24 顶/底中段][24..40 右角] × [0..8 上][8..16 中][16..24 下]
 ## 圆角宽 16px，侧边厚 8px，内部白底（与原版 NewGameBirchSpeech_CreateDialogueWindowBorder 一致）。
@@ -1089,66 +1123,64 @@ func _draw_gender_menu() -> void:
             _gba_draw_text(Vector2(mx + 14, ty), labels[i])
 
 func _draw_naming_screen() -> void:
-    # 原版命名画面（naming_screen.c）：素材 ns_background.png 已画好全部框，配色按真机取色：
-    #   顶部蓝条 #1073E7 / banner+输入框白底银灰框 / 键盘蓝灰底 #7BAAC6+浅蓝框 / 右侧三按钮。
-    #   无深蓝 #3152CD 窗口框（那是早前错误近似，已按原版修掉）。
-    #   框体坐标：banner x6-234 / 输入框 x56-184 / 键盘 x20-180 / 右侧按钮 x184-228。
-    # 框体是素材自带，这里只负责填文字；窗口坐标与原版 tilemap 一致。
+    # 原版命名画面：ns_background.png 直接取自真机空白帧（n205），逐像素精确包含
+    #   顶部蓝条 #1073E7 + MOVE/OK/BACK 操作提示、米黄横纹背景、大框（小人 + YOUR NAME?
+    #   标题 + 名字输入区的 ▶ 箭头与 7 格下划线长度条）、键盘蓝灰框 #7BAAC6、
+    #   右侧三组按钮（棕色 lower + SELECT 提示框 / 黄色 BACK + B BUTTON / 黄色 OK + START）。
+    # 这里只重绘动态部分：键盘字母（随页）、选中粉色光标、已输入名字、翻页时的按钮标签。
     var bg: Texture2D = _textures.get("ns_background")
     if bg != null:
         draw_texture_rect(bg, Rect2(0, 0, GBA_WIDTH, GBA_HEIGHT), false)
     else:
         draw_rect(Rect2(0, 0, GBA_WIDTH, GBA_HEIGHT), Color(0.94, 0.92, 0.80))
 
-    # 顶部 banner：原版 title = gText_YourName = "YOUR NAME?"（居中，18px 内边距）
-    var title := "YOUR NAME?"
-    var tw := _text_px_width(title)
-    _gba_draw_text(Vector2((GBA_WIDTH - tw) / 2.0, 13.0), title)
-
-    # 输入框：原版 WIN_TEXT_ENTRY x=64/tilemapLeft=8, top=6 → 文字起点约 (72, 40)，
-    # 初始为空（copyExistingString=FALSE），逐字显示已输入内容 + 闪烁下划线。
+    # 名字输入：原版在 ▶ 箭头（x74-82）之后逐字显示，起点 x86，每字 8px。
+    # 背景已画好箭头和下划线长度条，这里只填已输入字符（深蓝黑字，原版无阴影）。
     var name_str := ""
     for c in _name_chars:
         name_str += c
-    var caret_x := 72.0 + _text_px_width(name_str)
-    _gba_draw_text(Vector2(72.0, 40.0), name_str)
-    # 下划线光标（原版 underscore sprite，闪烁，紧跟最后一个字符）
-    var uc := Color(1, 1, 1, 1.0 if int(_frame / 16) % 2 == 0 else 0.0)
-    var us: Texture2D = _textures.get("ui_underscore")
-    if us != null:
-        draw_texture_rect(us, Rect2(caret_x, 46.0, 8, 8), false, uc)
-    else:
-        draw_rect(Rect2(caret_x, 51.0, 6, 2), Color(0.25, 0.35, 0.55, uc.a))
+    if name_str.length() > 0:
+        _gba_draw_text(Vector2(86.0, 52.0), name_str, C_TEXT)
 
-    # 键盘：原版光标基准 (38,88)，4 行每行 16px，列偏移 sPageColumnXPos={0,12,24,56,68,80,92,123}。
-    # 选中字用红底反白（原版光标 sprite 覆盖在字上）。
+    # 键盘字母：原版真机帧 n205 实测基准 (32, 79)，行距 16，白字带深灰描边。
+    var page_keys: Array = KB_KEYS[clampi(_kb_page, 0, KB_KEYS.size() - 1)]
     for r in range(KB_ROWS):
-        var row: String = KB_KEYS[clampi(_kb_page, 0, KB_KEYS.size() - 1)][r]
-        var base_y := 84.0 + r * 16.0
+        var row: String = str(page_keys[r])
+        var base_y := KB_BASE_Y + r * KB_ROW_STEP
         for c in range(row.length()):
             var ch := row[c]
-            var kx: float = 38.0 + float(KB_COL_X[c])
-            var selected := (r == _kb_row and c == _kb_col)
-            if selected:
-                draw_rect(Rect2(kx - 2, base_y - 1, 11, 14), C_CURSOR)
             if ch == " ":
                 continue
-            # 原版键盘区是蓝灰底 + 白字（真机取色 #FFFFFF + #636363 阴影），
-            # 不是早前白底深蓝字。
-            _gba_draw_text(Vector2(kx, base_y), ch, C_WHITE)
+            var kx: float = KB_BASE_X + float(KB_COL_X[c])
+            var selected := (r == _kb_row and c == _kb_col)
+            if selected:
+                # 原版光标 sprite：粉色圆角轮廓（真机取色 252,111,123），覆盖在字母上。
+                _draw_kb_cursor(kx, base_y)
+            # 原版键盘区白字 + 深灰阴影（真机取色 #FFFFFF + #636363）。
+            _gba_draw_text(Vector2(kx, base_y), ch, C_WHITE, Color(0.39, 0.39, 0.39, 1.0))
 
-    # 右侧三按钮（原版独立 sprite）：MOVE / BACK / OK，白底字，选中红底反白。
-    # 素材框 x184-228，三按钮 y≈76-100 / 110-134 / 144-160。
-    var btn_labels := [KB_LABELS[_kb_page], "BACK", "OK"]
-    var btn_rows := [KB_LOWER_ROW, KB_BACK_ROW, KB_OK_ROW]
-    var btn_ys := [80.0, 112.0, 144.0]
-    for i in range(3):
-        var by: float = float(btn_ys[i])
-        var active: bool = _kb_row == int(btn_rows[i])
-        var label: String = str(btn_labels[i])
-        var lw := _text_px_width(label)
-        var lx := 184.0 + (44.0 - lw) / 2.0
-        _gba_draw_text(Vector2(lx, by), label, C_WHITE if active else Color(0.15, 0.15, 0.20, 1.0))
+    # 按钮行（LOWER/BACK/OK）选中光标：原版选中时标签反白，这里用粉色小三角标记。
+    if _kb_row >= KB_ROWS:
+        var by := 78.0 + (_kb_row - KB_ROWS) * 30.0
+        _draw_triangle(Vector2(186.0, by + 4.0), Color(0.99, 0.44, 0.48, 1.0))
+
+    # 翻页时覆盖 lower 按钮标签：背景画死 "lower"，切到小写/符号页需重画标签。
+    # 原版三页标签为 lower/upper/others（page_swap_*.png 专用小字体）。项目字体较高，
+    # 用棕色底盖住旧标签后缩放绘制白字，避免溢出按钮区。
+    if _kb_page != 0:
+        draw_rect(Rect2(189, 79, 28, 10), Color(214.0 / 255.0, 156.0 / 255.0, 115.0 / 255.0, 1.0))
+        var fb: String = "others" if _kb_page == 2 else "upper"
+        _draw_text_scaled(Vector2(189.0, 79.0), fb, C_WHITE, 0.55)
+
+func _draw_kb_cursor(x: float, y: float) -> void:
+    # 原版选中字母光标：粉色圆角方框（sprite cursor.png 16x24 的选中态），
+    # 真机取色 (252,111,123)。画 11x14 圆角轮廓，中间透明露出白字。
+    var pink := Color(252.0 / 255.0, 111.0 / 255.0, 123.0 / 255.0, 1.0)
+    var r := Rect2(x - 2, y - 1, 12, 15)
+    draw_rect(Rect2(r.position.x + 1, r.position.y, r.size.x - 2, 1), pink)
+    draw_rect(Rect2(r.position.x + 1, r.end.y - 1, r.size.x - 2, 1), pink)
+    draw_rect(Rect2(r.position.x, r.position.y + 1, 1, r.size.y - 2), pink)
+    draw_rect(Rect2(r.end.x - 1, r.position.y + 1, 1, r.size.y - 2), pink)
 
 func _draw_yesno() -> void:
     var mx: float = 144.0
