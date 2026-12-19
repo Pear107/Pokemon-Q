@@ -4283,6 +4283,11 @@ func _test_overworld() -> void:
 	_check(lt_flags.has("FLAG_VISITED_LITTLEROOT_TOWN"), "地图脚本 LittlerootTown_OnTransition 执行并同步旗标 FLAG_VISITED_LITTLEROOT_TOWN")
 	var lt_nb: Dictionary = ow.call("get_neighbor_names")
 	_check(str(lt_nb.get(2, "")) == "Route101" and ow.call("get_neighbor_origin", 2) == Vector2i(0, -20), "LittlerootTown 北接 Route101，世界原点 (0,-20)（offset=0, h=20）")
+	var lt_b0: Dictionary = ow.call("_cell_at", -1, 0)
+	var lt_b1: Dictionary = ow.call("_cell_at", -1, -1)
+	var lt_b2: Dictionary = ow.call("_cell_at", 0, -1)
+	_check(bool(lt_b0.get("border", false)) and int(lt_b0.get("mt", -1)) == 469 and int(lt_b1.get("mt", -1)) == 477 and int(lt_b2.get("mt", -1)) == 476,
+		"border 2×2 循环与原版 MAP_OFFSET 奇偶一致：LittlerootTown 边界 (-1,0)=469 / (-1,-1)=477 / (0,-1)=476（旧实现奇偶多 +1，四周树图块错位 1 格只显示半棵）")
 
 	# 拼接：PetalburgCity 西 Route104 / 东 Route102 原点按原版 offset 计算
 	ow.call("start_map", "PetalburgCity")

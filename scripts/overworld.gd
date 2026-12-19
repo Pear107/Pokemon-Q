@@ -829,11 +829,13 @@ func _cell_at(wx: int, wy: int) -> Dictionary:
                 "behavior": attr[0], "layer": attr[1],
                 "wx": wx, "wy": wy,
             }
-    # border：按当前地图局部坐标 2×2 循环，metatile 取当前地图 border，属性取主 tileset
+    # border：按当前地图局部坐标 2×2 循环，metatile 取当前地图 border，属性取主 tileset。
+    # 原版 GetBorderBlockAt 的坐标包含 MAP_OFFSET(=7)，((x+1)&1) 落在局部坐标上即 x&1
+    # （y 同理）；旧实现多 +1 使 2×2 边界树图块整体错位 1 格，地图四周的树只显示半棵。
     var border: Array = _cur_data.get("border", [])
     var bmt := 0
     if border.size() >= 4:
-        var idx := ((wx + 1) & 1) + ((((wy + 1) & 1)) << 1)
+        var idx := (wx & 1) + ((wy & 1) << 1)
         bmt = int(border[idx])
     var attr_b := _attr_of(_cur_primary, _cur_secondary, bmt)
     return {

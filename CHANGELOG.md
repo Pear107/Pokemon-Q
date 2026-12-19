@@ -1,3 +1,10 @@
+## 2026-12-19（补12）：修复地图边界 2×2 树图块错位（旁边的树只显示一半）
+
+用户复测：未白镇旁边的树不对，只显示了一半。定位到 border 边界 2×2 循环索引奇偶写反：
+
+- **根因（原版 `fieldmap.c::GetBorderBlockAt` + `MAP_OFFSET=7`）**：原版 `GetBorderBlockAt(x,y) = border[((x + 1) & 1) + (((y + 1) & 1) << 1)]`，但传入的 `x,y` 是**含 `MAP_OFFSET` 的备份地图坐标**（`gBackupMapLayout` 把地图放在 `(7,7)`，`gSaveBlock1Ptr->pos` 也带 +7），换算回地图局部坐标后 `((lx + 7 + 1) & 1) = lx & 1`、`(ly + 7 + 1) & 1 = ly & 1`。旧实现直接把 `((wx + 1) & 1) + (((wy + 1) & 1) << 1)` 用在局部坐标上，整体奇偶多 +1，导致边界 2×2 树图块序列相对地图边缘错位 1 格：一棵 32×32 树的左上/右上/左下/右下四块被错配（例如左上配到右上、下方配到右下），地图四周（未白镇左右树林、上下边缘）的树都被切掉一半/拼成半棵树。修复：`_cell_at` 边界索引改为 `(wx & 1) + ((wy & 1) << 1)`（`LittlerootTown` 边界 `(-1,0)=469 / (-1,-1)=477 / (0,-1)=476`，与 `border=[468,469,476,477]` 的左上/右上/左下/右下顺序完全对齐）。
+- **验证**：`tests/test_export.gd` 新增边界奇偶断言 → **2101 PASS / 0 FAIL**；xvfb 实拍未白镇四周（西/东/南/北边缘）逐图确认所有树均为完整圆树冠+树干（修复前左侧/边缘树只剩半棵竖条）；回归 `test_extras` 47 / `test_save` 45 / `test_vm` 457 全 PASS、`full_playthrough2` 通过（预览对比 `/workspace/preview_tree_border_fix.png`）。
+
 ## 2026-12-19（补11）：修复卡车朝向与“跳跃方向”观感（单帧 inanimate 图形被朝东镜像）
 
 用户复测：卡车朝向和人物跳跃方向还是不对。对照原版 `object_event_graphics_info.h` / `object_event_anims.h` / `sprite.c` 定位到同一根因：
