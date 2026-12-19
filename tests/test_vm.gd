@@ -597,6 +597,24 @@ func _test_trainers_and_specials() -> void:
 	_check(vm.get_var("VAR_0x8000") == 1, "checkplayergender 默认 MALE=0 走 Boy 分支")
 	_run_blocks(vm, {"Main": [["checkplayergender"], ["goto_if_eq", "VAR_RESULT", "FEMALE", "Girl"], ["goto", "Boy"]], "Boy": [["setvar", "VAR_0x8000", "1"], ["end"]], "Girl": [["setvar", "VAR_0x8000", "2"], ["end"]]}, "Main", {"gender": "FEMALE"})
 	_check(vm.get_var("VAR_0x8000") == 2, "checkplayergender FEMALE=1 走 Girl 分支")
+	# 对手名：原版不存档、按性别派生（男 MAY / 女 BRENDAN）
+	_check(ScriptVM.default_rival_name("MALE") == "MAY" and ScriptVM.default_rival_name("FEMALE") == "BRENDAN", "default_rival_name：男 MAY / 女 BRENDAN")
+	vm.reset({"gender": "FEMALE"})
+	_check(vm.rival_name == "BRENDAN", "reset FEMALE 时 rival_name 默认派生为 BRENDAN（实际 %s）" % vm.rival_name)
+	vm.reset({"player_gender": "FEMALE"})
+	_check(vm.rival_name == "BRENDAN", "reset 兼容 player_gender 键：FEMALE → BRENDAN")
+	vm.reset({"gender": "MALE"})
+	_check(vm.rival_name == "MAY", "reset MALE 时 rival_name 默认派生为 MAY")
+	vm.reset({"gender": "FEMALE", "rival_name": "CUSTOM"})
+	_check(vm.rival_name == "CUSTOM", "reset 显式传入 rival_name 时保留显式值")
+	vm.reset({"gender": "MALE"})
+	vm.player_gender = "FEMALE"
+	vm.sync_rival_name()
+	_check(vm.rival_name == "BRENDAN", "sync_rival_name：overworld 性别改为 FEMALE 后对手名同步为 BRENDAN")
+	var rsnap: Dictionary = vm.snapshot()
+	rsnap.erase("rival_name")
+	vm.restore(rsnap)
+	_check(vm.rival_name == "BRENDAN", "restore 旧快照缺 rival_name 时按性别补 BRENDAN")
 
 func _test_trainer_prize() -> void:
 	# 原版 GetTrainerMoneyToGive：4 * 最后一只等级 * 职业倍率（默认 5）* 护符金币 2 * 双打 2

@@ -6458,7 +6458,8 @@ func _start_run(label: String) -> void:
 		_vm = ScriptVM.new()
 	_sync_breakpoints()
 	var map_name := str(_current_data.get("name", ""))
-	var state := {"map": map_name, "player_name": "BRENDAN", "rival_name": "MAY"}
+	# rival_name 不传：脚本 VM 按主角性别派生（男 MAY / 女 BRENDAN，原版无独立对手名字段）
+	var state := {"map": map_name, "player_name": "BRENDAN"}
 	var warps: Array = _current_data.get("warp_events", [])
 	if not warps.is_empty() and warps[0] is Dictionary:
 		state["player_x"] = int((warps[0] as Dictionary).get("x", 0))

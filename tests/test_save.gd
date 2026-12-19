@@ -319,6 +319,10 @@ func _test_main_menu_startup() -> void:
 		and str(bs.call("get_main_menu_items")) == str(["CONTINUE", "NEW GAME"])
 		and int((bs.call("get_main_menu_state") as Dictionary).get("cursor", -1)) == 0,
 		"标题后主菜单：存在存档时显示 CONTINUE / NEW GAME（光标默认 CONTINUE）")
+	var bgc: Color = bs.call("get_main_menu_bg_color")
+	_check(str((bs.call("get_main_menu_state") as Dictionary).get("bg_gender", "")) == "FEMALE"
+		and bgc == Color8(255, 24, 173),
+		"主菜单底色随存档性别：女存档 → 粉 RGB(31,3,21)（实际 %s）" % str(bgc))
 	bs.call("step_frames", 30)
 	bs.call("move_main_menu", 1)
 	_check(int((bs.call("get_main_menu_state") as Dictionary).get("cursor", -1)) == 1, "主菜单下键移到 NEW GAME")
@@ -359,6 +363,10 @@ func _test_main_menu_startup() -> void:
 	_check(str(bs2.call("get_stage")) == "menu"
 		and str(bs2.call("get_main_menu_items")) == str(["NEW GAME"]),
 		"主菜单：无存档时仅显示 NEW GAME")
+	var bgc2: Color = bs2.call("get_main_menu_bg_color")
+	_check(str((bs2.call("get_main_menu_state") as Dictionary).get("bg_gender", "")) == "MALE"
+		and bgc2 == Color8(33, 132, 255),
+		"主菜单底色无存档默认男：蓝 RGB(4,16,31)（实际 %s）" % str(bgc2))
 	bs2.call("step_frames", 30)
 	bs2.call("confirm_main_menu")
 	_check(str(bs2.call("get_stage")) == "intro" and not Engine.has_meta("overworld_load_save"),

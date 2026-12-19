@@ -637,6 +637,17 @@ func clear_command_handler(op: String) -> void:
 
 
 ## 重置全部可变状态（自定义脚本 / 钩子保留）。state 可给出初始变量、标志、背包、地图等。
+## 原版没有独立的对手名存档字段：对手名由主角性别派生——男 → MAY、女 → BRENDAN
+## （string_util.c::ExpandPlaceholder_RivalName；对手是异性主角）。
+static func default_rival_name(gender: String) -> String:
+	return "MAY" if str(gender).to_upper() != "FEMALE" else "BRENDAN"
+
+
+## 按当前 player_gender 重新派生 rival_name（overworld 读档/新游戏同步主角后调用）。
+func sync_rival_name() -> void:
+	rival_name = default_rival_name(player_gender)
+
+
 func reset(state: Dictionary = {}) -> void:
 	status = "idle"
 	end_reason = ""
@@ -706,8 +717,10 @@ func reset(state: Dictionary = {}) -> void:
 		string_vars[sv] = ""
 
 	player_name = str(state.get("player_name", "BRENDAN"))
-	rival_name = str(state.get("rival_name", "MAY"))
-	player_gender = str(state.get("gender", "MALE")).to_upper()
+	player_gender = str(state.get("gender", state.get("player_gender", "MALE"))).to_upper()
+	if player_gender != "FEMALE":
+		player_gender = "MALE"
+	rival_name = str(state.get("rival_name", default_rival_name(player_gender)))
 	money = int(state.get("money", 3000))
 	player_trainer_id = int(state.get("player_trainer_id", 12345))
 	coins = int(state.get("coins", 0))
@@ -977,9 +990,11 @@ func restore(snap: Dictionary) -> void:
 	player_pos = snap.get("player_pos", Vector2i.ZERO) as Vector2i
 	player_facing = int(snap.get("player_facing", 1))
 	player_visible = bool(snap.get("player_visible", true))
-	player_gender = str(snap.get("player_gender", "MALE"))
+	player_gender = str(snap.get("player_gender", "MALE")).to_upper()
+	if player_gender != "FEMALE":
+		player_gender = "MALE"
 	player_name = str(snap.get("player_name", "BRENDAN"))
-	rival_name = str(snap.get("rival_name", "MAY"))
+	rival_name = str(snap.get("rival_name", default_rival_name(player_gender)))
 	current_map = str(snap.get("current_map", ""))
 	var md = snap.get("map_data", {})
 	map_data = md as Dictionary if md is Dictionary else {}
@@ -1577,7 +1592,7 @@ func _format_text(raw: String) -> String:
 	s = s.replace("\\e", "…")
 	s = s.replace("{PLAYER}", player_name)
 	# 原版 ExpandPlaceholder_RivalName：男主→对手 MAY，女主→对手 BRENDAN（对手固定为另一性别）
-	s = s.replace("{RIVAL}", "MAY" if player_gender == "MALE" else "BRENDAN")
+	s = s.replace("{RIVAL}", default_rival_name(player_gender))
 	s = s.replace("{STR_VAR_1}", str(string_vars.get("STR_VAR_1", "")))
 	s = s.replace("{STR_VAR_2}", str(string_vars.get("STR_VAR_2", "")))
 	s = s.replace("{STR_VAR_3}", str(string_vars.get("STR_VAR_3", "")))

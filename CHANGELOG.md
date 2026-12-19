@@ -1,3 +1,12 @@
+## 2026-12-19（补6）：主菜单底色随存档性别 / 对手名 `rival_name` 改为按性别派生
+
+接着上一轮「发现但未改」的条目收尾（用户要求发现的 3 项一起处理）：
+
+- **主菜单底色固定 `#8C94FF`，未按性别**：原版 `main_menu.c` 在主菜单加载时按 `gSaveBlock2Ptr->playerGender` 设 BG 调色板——男 `RGB(4,16,31)`、女 `RGB(31,3,21)`（无存档时存档块清零，默认男）。修复：`scripts/birch_speech.gd` 新增 `C_MAIN_MENU_BG_MALE = Color8(33,132,255)`（`#2184FF`，按 `(v<<3)|(v>>2)` 5bit→8bit）与 `C_MAIN_MENU_BG_FEMALE = Color8(255,24,173)`（`#FF18AD`）；`_refresh_main_menu_bg_gender()` 在 `_enter_main_menu()` / `refresh_main_menu_save()` 时读取 CONTINUE 存档的性别（`_read_save_player_gender()` 支持 JSON 存档、原版 `.sav`、以及 JSON 缺失时回退同名伴随 `.sav`，取顶层 `player_gender` 或 `SaveBlock2.player_gender`；无存档/读取失败按男），`_draw_main_menu()` 用 `get_main_menu_bg_color()` 取底色；`get_main_menu_state()` 增加 `bg_gender` / `bg_color`。
+- **`rival_name` 仍硬编码 `"MAY"`**：原版并没有对手名存档字段，对手名完全由主角性别派生（`string_util.c::ExpandPlaceholder_RivalName`：男→MAY、女→BRENDAN）。修复：`scripts/script_vm.gd` 新增 `static func default_rival_name(gender)` 与 `sync_rival_name()`；`{RIVAL}` 展开改用它；`reset(state)` 改为先解析性别（兼容 `gender` / `player_gender` 键、非 FEMALE 归 MALE）再取 `rival_name`（未显式传入时按性别派生）；`restore()` 旧快照缺 `rival_name` 时同样按性别补默认。`scripts/overworld.gd` 三处把性别同步到 VM 的位置（`_ready` / 读档 / 新游戏）随后调用 `_vm.sync_rival_name()`；`scripts/main.gd` 的脚本运行面板构造 state 时不再传硬编码的 `rival_name`（交给 VM 按性别派生，行为仍默认男 MAY）。
+- **华丽大赛 / easy chat / union room**：核对原版 `contest.c`（仅 `CreateContestMonFromParty` 的 `trainerGfxId` 取 LINK_BRENDAN/LINK_MAY）、`easy_chat.c`（仅 profile 卡对手头像）与 `union_room.c`（联机玩家性别提示文本）；项目内无对应 UI/玩法入口（只有 `GameSystemsScript.contest_run` 无画面数值模拟、`mix_records` 秘密基地混合与 easy chat 存档字段，均无显示性别逻辑），无可改处的性别硬编码。
+- **验证**：`tests/test_save.gd` 主菜单测试新增 2 条断言——女存档 `MAY` → 底色 `Color8(255,24,173)` / `bg_gender=FEMALE`，无存档 → `Color8(33,132,255)` / `bg_gender=MALE`（43→**45 PASS / 0 FAIL**）；`tests/test_vm.gd` 新增 7 条断言（`default_rival_name`、reset FEMALE/player_gender 键/MALE/显式 rival_name、`sync_rival_name`、restore 缺字段按性别补），450→**457 PASS / 0 FAIL**；`test_export.gd` 2042、`test_save_sav.gd` 119、`test_gyms.gd` 64 均 PASS。
+
 ## 2026-12-19（补5）：性别相关 UI 与事件按原版 playerGender 对齐（命名头像 / 文本 / 战斗 / 背包）
 
 用户指出：「输入区人物没考虑到性别，排查跟性别相关的 ui 和事件」。对照 pokeemerald（BPEE）里所有 `playerGender` 依赖点逐项核对，修掉项目里没接性别的几处：

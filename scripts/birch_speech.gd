@@ -52,6 +52,11 @@ const ST_DONE := "done"
 const MALE := 0
 const FEMALE := 1
 
+# 原版 main_menu.c：主菜单底色随存档主角性别——男 RGB(4,16,31) / 女 RGB(31,3,21)，
+# 无存档（存档块清零）默认男。5bit → 8bit 用 (v<<3)|(v>>2)。
+const C_MAIN_MENU_BG_MALE := Color8(33, 132, 255)     # RGB(4,16,31)  → (33,132,255)
+const C_MAIN_MENU_BG_FEMALE := Color8(255, 24, 173)   # RGB(31,3,21)  → (255,24,173)
+
 # 颜色（GBA 5bit 近似 8bit）
 const C_BLACK := Color(0, 0, 0)
 const C_WHITE := Color(1, 1, 1)
@@ -141,6 +146,7 @@ var change_scene_on_start: bool = true
 ## 主菜单（标题 PRESS START 后）：CONTINUE（存在有效存档时）/ NEW GAME。
 var _menu_has_save: bool = false
 var _menu_cursor: int = 0
+var _menu_bg_gender: String = "MALE"   # 主菜单底色取色的性别（男蓝 / 女粉，原版 main_menu.c）
 var save_path_override: String = ""   # 测试用：指定检测 / 读取的存档路径
 
 var _stage: String = ST_INTRO
@@ -407,7 +413,65 @@ func _has_continue_save() -> bool:
 
 func refresh_main_menu_save() -> bool:
     _menu_has_save = _has_continue_save()
+    _refresh_main_menu_bg_gender()
     return _menu_has_save
+
+
+## 读取存档里的主角性别（只关心 FEMALE，其余/失败均按 MALE）。支持 JSON 存档与
+## 原版 .sav（含 JSON 不存在但有伴随 .sav 的情况）。
+func _read_save_player_gender(path: String) -> String:
+    if path == "":
+        return ""
+    var doc: Dictionary = {}
+    if path.to_lower().ends_with(".sav"):
+        var sr = GameSystemsScript.read_sav_file(path)
+        if bool(sr.get("ok", false)) and sr.get("data") is Dictionary:
+            doc = sr["data"] as Dictionary
+    else:
+        var jr = GameSystemsScript.read_save(path)
+        if bool(jr.get("ok", false)) and jr.get("data") is Dictionary:
+            doc = jr["data"] as Dictionary
+        else:
+            var sp: String = GameSystemsScript.sav_path_for(path)
+            if FileAccess.file_exists(sp):
+                var sr2 = GameSystemsScript.read_sav_file(sp)
+                if bool(sr2.get("ok", false)) and sr2.get("data") is Dictionary:
+                    doc = sr2["data"] as Dictionary
+    if doc.is_empty():
+        return ""
+    var g = doc.get("player_gender", "")
+    if (g == null or str(g) == "") and doc.get("SaveBlock2") is Dictionary:
+        g = (doc["SaveBlock2"] as Dictionary).get("player_gender", "")
+    var gs := str(g).to_upper()
+    if gs == "FEMALE" or gs == "1":
+        return "FEMALE"
+    return ""
+
+
+func _continue_save_gender() -> String:
+    if not _has_continue_save():
+        return ""
+    var path := save_path_override
+    if path == "":
+        var saves: Array = GameSystemsScript.list_saves()
+        if saves.is_empty():
+            return ""
+        path = str((saves[0] as Dictionary).get("path", ""))
+        for sv in saves:
+            if sv is Dictionary and int((sv as Dictionary).get("slot", 0)) == 1:
+                path = str((sv as Dictionary).get("path", ""))
+                break
+    return _read_save_player_gender(path)
+
+
+func _refresh_main_menu_bg_gender() -> void:
+    _menu_bg_gender = "FEMALE" if _continue_save_gender() == "FEMALE" else "MALE"
+
+
+## 主菜单底色（原版 main_menu.c sMainMenuBg 性别色：男蓝 / 女粉）。
+func get_main_menu_bg_color() -> Color:
+    return C_MAIN_MENU_BG_FEMALE if _menu_bg_gender == "FEMALE" else C_MAIN_MENU_BG_MALE
+
 
 func _enter_main_menu() -> void:
     _stage = ST_MENU
@@ -425,6 +489,7 @@ func _enter_main_menu() -> void:
     _fade_dir = -1
     _palette_fade = 0.0
     _menu_has_save = _has_continue_save()
+    _refresh_main_menu_bg_gender()
     _menu_cursor = 0
 
 func main_menu_items() -> Array:
@@ -444,6 +509,7 @@ func get_main_menu_state() -> Dictionary:
         "stage": _stage, "has_save": _menu_has_save, "cursor": _menu_cursor,
         "items": main_menu_items(), "fade_alpha": _fade_alpha,
         "scene_switch_scheduled": _scene_switch_scheduled,
+        "bg_gender": _menu_bg_gender, "bg_color": get_main_menu_bg_color(),
     }
 
 func _tick_main_menu() -> void:
@@ -485,10 +551,11 @@ func _continue_game() -> void:
         _scene_switch_scheduled = true
 
 func _draw_main_menu() -> void:
-    # 原版 Task_DisplayMainMenu：纯蓝紫渐变底（本阶段为 #8C94FF），菜单窗口从
+    # 原版 main_menu.c：纯色底随存档性别（男 RGB(4,16,31) 蓝 / 女 RGB(31,3,21) 粉，
+    # 无存档默认男，由 _refresh_main_menu_bg_gender 从存档读取），菜单窗口从
     # tilemapLeft=2/top=1 起（像素 16,8），每项宽 26 tile(208px)、高 2 tile(16px)，
     # 选中项白底、未选中灰底，选中项左侧 ▶ 箭头；无游戏 logo、无底部提示。
-    var bg_top := Color(140.0 / 255.0, 148.0 / 255.0, 255.0 / 255.0, 1.0)
+    var bg_top := get_main_menu_bg_color()
     draw_rect(Rect2(0, 0, GBA_WIDTH, GBA_HEIGHT), bg_top)
     var items := main_menu_items()
     var mx := 16.0

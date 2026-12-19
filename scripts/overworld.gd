@@ -327,6 +327,7 @@ func _ready() -> void:
     _pv_ui.setup(self)
     _vm = ScriptVM.new()
     _vm.player_gender = player_gender
+    _vm.sync_rival_name()
     _vm.player_name = player_name
     _vm.player_trainer_id = player_trainer_id
     # 战斗 / 场景切换前保存的剧情变量、标志、背包与金钱（由 _enter_battle 写入）
@@ -9348,6 +9349,7 @@ func _apply_save_document(data: Dictionary, slot: int, path: String, from_backup
     if _vm != null:
         _vm.player_name = player_name
         _vm.player_gender = player_gender
+        _vm.sync_rival_name()
         _vm.player_trainer_id = player_trainer_id
         _vm.money = money_val
         _vm.coins = coins_val
@@ -10219,6 +10221,7 @@ func system_new_game(opts: Dictionary = {}) -> Dictionary:
     if _vm != null:
         _vm.player_name = player_name
         _vm.player_gender = player_gender
+        _vm.sync_rival_name()
         _vm.player_trainer_id = player_trainer_id
         _vm.money = 3000
     _sync_party_to_vm()
