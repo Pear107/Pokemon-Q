@@ -8722,6 +8722,11 @@ func _test_round51() -> void:
 		"下卡车过场: LittlerootTown_OnFrame 触发 StepOffTruck 状态机（delay 15 起）")
 	_check(int(ics_b.get("player_facing", 0)) == 1,
 		"下车初始朝向: ResetInitialPlayerAvatarState / 普通地面落点 → 候场时玩家朝南（实际 %d，旧实现误为朝东）" % int(ics_b.get("player_facing", 0)))
+	var tr_fr: Dictionary = ow.call("_sprite_frame", "OBJ_EVENT_GFX_TRUCK", 4, false, 0)
+	var boy_fr: Dictionary = ow.call("_sprite_frame", "OBJ_EVENT_GFX_BOY_1", 4, true, 0)
+	_check(int(tr_fr.get("frame", -1)) == 0 and not bool(tr_fr.get("flip", true))
+		and bool(boy_fr.get("flip", false)),
+		"卡车朝向: 原版 inanimate 单帧图形（OBJ_EVENT_GFX_TRUCK 48×48）面朝东不改帧不镜像（车头朝左、车尾蓝色货厢朝右，玩家从右侧车尾跳出）；多帧人物朝东仍用西帧镜像（旧实现在 DIR_E 把卡车镜像成车头朝右，玩家像从车头跳出）")
 	var saw_jump := false
 	var jump_max_height := 0.0
 	var jump_frames := 0

@@ -4573,6 +4573,10 @@ func _sprite_frame(gfx_id: String, facing: int, moving: bool, prog: int) -> Dict
     var frames := int(gi.get("frames", 1))
     var frame := 0
     var flip := false
+    if frames <= 1:
+        # 原版 inanimate 图形（sAnimTable_Inanimate，如 OBJ_EVENT_GFX_TRUCK 48×48）只有静止帧：
+        # 朝向不改帧、也不做水平镜像（旧实现在 DIR_E 时把卡车镜像成车头朝右，车尾在左）。
+        return {"frame": 0, "flip": false, "width": int(gi.get("width", 16)), "height": int(gi.get("height", 32))}
     # 冲浪：帧 0/1=南静止/划水，2/3=北，4/5=西（东向用翻转）
     if gfx_id.ends_with("_SURFING"):
         var base := 0

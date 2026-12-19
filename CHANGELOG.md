@@ -1,3 +1,10 @@
+## 2026-12-19（补11）：修复卡车朝向与“跳跃方向”观感（单帧 inanimate 图形被朝东镜像）
+
+用户复测：卡车朝向和人物跳跃方向还是不对。对照原版 `object_event_graphics_info.h` / `object_event_anims.h` / `sprite.c` 定位到同一根因：
+
+- **单帧静止图形被朝向镜像**：`LittlerootTown` 的 `OBJ_EVENT_GFX_TRUCK`（48×48、`frames=1`、`movement_type=MOVEMENT_TYPE_FACE_RIGHT` → 朝向 `DIR_E`）。原版该图形 `inanimate = TRUE`、动画表为 `sAnimTable_Inanimate`（仅 `ANIM_STAY_STILL` 单帧），`SetObjectEventDirection` / `ObjectEventTurn` 对 `inanimate` 不切动画、不设 `hFlip`；原始 `truck.png` 为**车头朝左**（白色驾驶室在左、蓝色货厢与尾门在右，正对右侧 `(5,8)`/`(14,8)` 的房屋门前）。旧 `_sprite_frame` 把所有图形都按 9 帧行走布局处理：`DIR_E` 时取 `frame=2 + flip=true`，`frames=1` 取模回 0 后 **flip 仍为 true**，把卡车水平镜像成“车头朝右、货厢在左”；于是玩家 (3,10)/(12,10) 从货厢车尾 `jump_right` 向右跳出时看起来像从车头/车前方跳出，被同时反馈为“卡车朝向不对 / 跳跃方向不对”。修复：`_sprite_frame` 对 `frames <= 1` 的精灵（共 22 个：TRUCK、SS_TIDAL、CABLE_CAR、CRAFT 等全部原版 inanimate 物件）直接返回 `frame=0, flip=false`，保持原图朝向不镜像；多帧人物/骑行等仍按 `DIR_E` 用西帧镜像。
+- **验证**：新增开场断言 `OBJ_EVENT_GFX_TRUCK` 面朝东 `frame=0/flip=false` 且多帧人物 `DIR_E` 仍 `flip=true`，`tests/test_export.gd` **2100 PASS / 0 FAIL**；xvfb 逐帧抓取男女双线跳跃 16 帧（`set_process(false)` 保证逐帧无漂移）：t0–t1 玩家在原版层级（卡车 elevation 4 → priority 1 画在玩家 priority 2 之上）中隐于蓝色货厢后，t2 起从**右侧车尾**逐渐探出，面朝右（`pdir=4`），水平 `x=49→64`（原版 `Step1` 首帧 +1px）、高度逐帧严格对应 `sJumpY_Normal = [-2,-4,-6,-8,-9,-10,-10,-10,-9,-8,-6,-5,-3,-2,0,0]`，落点 (4,10)/(13,10)；一并复查候场朝南、妈妈出门在门之上、1F 两段对话位置朝向均正常（预览 `/workspace/preview_truck_orientation_fix.png`、`/workspace/preview_jump_strip_male.png`）。回归 `test_extras` 47 / `test_save` 45 / `test_save_sav` 119 / `test_vm` 457 / `test_gyms` 64 / `full_playthrough2` / `full_playthrough` 全部通过。
+
 ## 2026-12-19（补10）：修复卡车开场四处实机问题（卡车方向反 / 下车跳跃朝向与相机 / NPC 被门遮挡 / 1F 门口对话位置朝向与时机）
 
 用户实机反馈四点：卡车行驶方向反了、人物下车跳跃方向不对、NPC 被门盖住、1F 进屋门口对话时人物位置不对。对照 pokeemerald 逐项定位：
