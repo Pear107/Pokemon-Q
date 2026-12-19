@@ -202,7 +202,8 @@ func _run() -> void:
 	await _save_img("new_game_truck", 4)
 	_check(bool(ng.get("ok", false)) and str(ow.call("get_current_map_name")) == "InsideOfTruck", "新游戏起点 InsideOfTruck")
 	_note("新游戏: map=%s pos=%s party=%s" % [str(ow.call("get_current_map_name")), str(ow.call("get_player_tile")), str(ow.call("get_player_party"))])
-	for i in range(300):
+	# 原版 ExecuteTruckSequence 约 865 帧（黑幕 90 + 行驶 451 + 刹车 95 + 卸载 90 + 开门 120），之后走出卡车
+	for i in range(1100):
 		ow.call("set_held_dir", 4)
 		ow.call("step_frames", 1)
 		if bool(ow.call("is_dialog_open")):

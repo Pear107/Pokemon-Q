@@ -309,6 +309,20 @@ static func scripts_data() -> Dictionary:
 	return _data["scripts"] as Dictionary
 
 
+## 原版 NewGameInitData → RunScriptImmediately(EventScript_ResetAllMapFlags)：
+## 收集该脚本里所有 setflag 作为新游戏初始隐藏旗标（尚未登场的人物 / 物件默认隐藏）。
+static func initial_map_flags() -> Dictionary:
+	ensure_data()
+	var out := {}
+	var rec = (_data["scripts"] as Dictionary).get("EventScript_ResetAllMapFlags")
+	if rec is Dictionary:
+		var cmds: Array = (rec as Dictionary).get("cmds", []) as Array
+		for c in cmds:
+			if c is Array and (c as Array).size() >= 2 and str((c as Array)[0]) == "setflag":
+				out[str((c as Array)[1])] = true
+	return out
+
+
 static func texts_data() -> Dictionary:
 	ensure_data()
 	return _data["texts"] as Dictionary

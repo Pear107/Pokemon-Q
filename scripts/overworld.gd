@@ -108,6 +108,25 @@ var _doors: Dictionary = {}              # doors.json 文档
 var _door_by_mt: Dictionary = {}         # metatile(str) -> 门样式名
 var _door_tex_cache: Dictionary = {}      # 样式名 -> Texture2D
 
+# ---- 新游戏开场（原版 field_special_scene.c / LittlerootTown 开场脚本）----
+# 原版 ExecuteTruckSequence：黑幕 90 帧 → 卡车行驶抖动（箱子跳 + 相机颠簸）150 帧后淡入
+# → 继续抖动 300 帧 → 刹车（Task_Truck2/3 相机横移 19 项 × 6 帧）→ 90 帧卸载 → 120 帧后开门（换 ExitLight 图块）。
+const TRUCK_BOX_BASE_OFFSETS := {
+	"LOCALID_TRUCK_BOX_TOP": Vector2(3, 3),
+	"LOCALID_TRUCK_BOX_BOTTOM_L": Vector2(0, -3),
+	"LOCALID_TRUCK_BOX_BOTTOM_R": Vector2(-3, 0),
+}
+const TRUCK_CAM_X_TABLE := [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 2, -1, -1, -1, 0]
+const TRUCK_DOOR_CLOSED := [525, 533, 541]   # InsideOfTruck_DoorClosedFloor_Top/Mid/Bottom
+const TRUCK_DOOR_LIGHT := [520, 528, 536]    # InsideOfTruck_ExitLight_Top/Mid/Bottom
+# 原版 jump_right（MOVEMENT_ACTION_JUMP_RIGHT / JUMP_TYPE_NORMAL，16 帧 1 格）sJumpY_Normal
+const JUMP_HOP_Y := [-2, -4, -6, -8, -9, -10, -10, -10, -9, -8, -6, -5, -3, -2, 0, 0]
+const INTRO_CUT_WALK_FRAMES := 16            # 正常速度走 1 格 16 帧（1px/帧）
+var _truck_seq: Dictionary = {}              # 卡车坐车动画状态机 {phase,t,...}
+var _cam_pan: Vector2 = Vector2.ZERO         # 原版 SetCameraPanning 像素偏移（叠加到相机）
+var _truck_box_off: Dictionary = {}          # 卡车箱子 local_id -> 像素偏移（SetObjectEventSpritePos）
+var _intro_cut: Dictionary = {}              # 未白镇下车 → 妈妈出门对话 → 一起进屋 过场状态机
+
 # ---- 数据 ----
 var _maps_by_id: Dictionary = {}
 var _map_cache: Dictionary = {}
@@ -859,6 +878,10 @@ func start_map(map_name: String, opts: Dictionary = {}) -> bool:
     _cur_name = map_name
     _reset_map_layout()
     _reset_gym_map_state(map_name)
+    _truck_seq.clear()
+    _cam_pan = Vector2.ZERO
+    _truck_box_off.clear()
+    _intro_cut.clear()
     _build_world()
     _clear_temp_event_data()
     _rng.seed = int(opts.get("seed", 12345))
@@ -2273,6 +2296,11 @@ func _apply_warp() -> void:
     _pprog = 0
     _pmoving = false
     _warp_grace = true
+    if dest_id != "InsideOfTruck" and not _truck_seq.is_empty():
+        # 离开卡车地图时兜底清理坐车状态（正常流程下卡车动画结束后才会走出卡车）
+        _truck_seq.clear()
+        _cam_pan = Vector2.ZERO
+        _truck_box_off.clear()
     # 原版 FieldCB_DefaultWarpExit → SetUpWarpExitTask：
     # 落在门（ANIMATED_DOOR / PETALBURG_GYM_DOOR）上 → 自动向下走一格；NON_ANIMATED_DOOR 系 → 沿当前朝向走一格
     _auto_step_dir = 0
@@ -2288,7 +2316,9 @@ func _apply_warp() -> void:
                 "style": _door_style_for_tile(_ptile), "phase": 2, "timer": 0,
             }
     elif land_beh == _beh("MB_NON_ANIMATED_DOOR") or land_beh == _beh("MB_WATER_DOOR") or land_beh == _beh("MB_DEEP_SOUTH_WARP"):
-        _auto_step_dir = _pdir
+        # 原版 GetAdjustedInitialDirection：楼梯/非动画门落地朝向固定为南，并自动向南走一格离开梯口
+        _pdir = DIR_S
+        _auto_step_dir = DIR_S
     _warp_count += 1
     if run_map_scripts:
         _run_map_scripts(dest_id, ["MAP_SCRIPT_ON_LOAD", "MAP_SCRIPT_ON_TRANSITION", "MAP_SCRIPT_ON_RESUME"])
@@ -3377,6 +3407,12 @@ func _begin_script(label: String, kind: String, target: Dictionary = {}) -> bool
     _vm_waiting_choice = false
     _pending_trainer_battle = {}
     _pending_wild_battle_req = {}
+    if label == "LittlerootTown_EventScript_StepOffTruckMale" or label == "LittlerootTown_EventScript_StepOffTruckFemale":
+        # 原版 GoInsideWithMom（下卡车跳跃 → 妈妈出门 → 对话 → 一起进屋）：需要逐帧动画 / 门开合 /
+        # 对话等待，脚本 VM 同步执行无法表现，交给逐帧过场状态机（流程与标志位与原版一致）。
+        _script_kind = "cutscene"
+        _start_intro_cutscene(label.ends_with("Female"))
+        return true
     var st := _vm_state_for(_cur_name)
     var st_vars: Dictionary = st.get("vars", {}) as Dictionary
     st_vars["VAR_FACING"] = _pdir
@@ -3729,6 +3765,14 @@ func advance_dialog() -> void:
     if _vm_waiting_choice:
         _choice_active = true
         _choice_idx = 0
+        return
+    if not _intro_cut.is_empty() and str(_intro_cut.get("phase", "")) == "talk":
+        # 开场过场的妈妈对话：关闭对话框后继续过场（不结束脚本 / 不触发传送）
+        _dialog_open = false
+        _dialog_pages.clear()
+        _dialog_page_idx = 0
+        _intro_cut["phase"] = "after_talk"
+        _intro_cut["t"] = 0
         return
     _finish_script()
 
@@ -4205,12 +4249,19 @@ func _tick() -> void:
     if _uroom_ui != null and _uroom_ui.is_open():
         _uroom_ui.tick()
         return
+    if not _truck_seq.is_empty():
+        # 原版 ExecuteTruckSequence：坐车动画播放期间锁定玩家操作
+        _tick_truck_sequence()
+        return
     if _fade_mode != "none":
         _process_warp()
         _update_input()
         return
     _update_input()
     if _dialog_open:
+        return
+    if not _intro_cut.is_empty():
+        _tick_intro_cutscene()
         return
     if _script_active:
         return
@@ -4473,11 +4524,16 @@ func _player_pixel() -> Vector2:
         var a := Vector2(_jump["from"]) * TILE
         var b := Vector2(_jump["to"]) * TILE
         var t := clampf(float(int(_jump.get("prog", 0))) / float(maxi(1, int(_jump.get("dur", 16)))), 0.0, 1.0)
-        p = a.lerp(b, t) - Vector2(0, sin(t * PI) * 20.0)  # 抛物线弧顶
+        if str(_jump.get("arc", "")) == "hop":
+            # 原版 jump_right（JUMP_TYPE_NORMAL）：按 sJumpY_Normal 逐帧上抛，16 帧 1 格
+            var ji := clampi(int(_jump.get("prog", 0)), 0, JUMP_HOP_Y.size() - 1)
+            p = a.lerp(b, t) + Vector2(0, float(JUMP_HOP_Y[ji]))
+        else:
+            p = a.lerp(b, t) - Vector2(0, sin(t * PI) * 20.0)  # 抛物线弧顶
     return p
 
 func _camera() -> Vector2:
-    return (_player_pixel() - Vector2(CAM_X, CAM_Y)).floor()
+    return (_player_pixel() - Vector2(CAM_X, CAM_Y)).floor() + _cam_pan
 
 func _sprite_frame(gfx_id: String, facing: int, moving: bool, prog: int) -> Dictionary:
     var gi: Dictionary = _sprite_index.get(gfx_id, {})
@@ -4670,6 +4726,9 @@ func _draw() -> void:
         return
     draw_rect(Rect2(0, 0, VIEW_W, VIEW_H), Color(0, 0, 0, 1))
     var cam := _camera()
+    # 原版 SetCameraPanning：BG 层随 pan 偏移（-pan），对象精灵反向补偿（+pan）。
+    # 因此精灵绘制用 cam_spr = base - pan（cam 已是 base + pan，减 2*pan 即可）。
+    var cam_spr := cam - _cam_pan * 2.0
     var wx0 := int(floor(cam.x / float(TILE))) - 1
     var wy0 := int(floor(cam.y / float(TILE))) - 1
     var wx1 := wx0 + int(VIEW_W / TILE) + 3
@@ -4719,6 +4778,10 @@ func _draw() -> void:
         var nx := int((npc as Dictionary)["x"])
         var ny := int((npc as Dictionary)["y"])
         var world_p := Vector2(nx * TILE, ny * TILE)
+        if not _truck_box_off.is_empty():
+            var blid := str((npc as Dictionary).get("local_id", ""))
+            if _truck_box_off.has(blid):
+                world_p += _truck_box_off[blid] as Vector2
         var prog := 0
         if bool((npc as Dictionary).get("moving", false)):
             prog = int((npc as Dictionary)["move_prog"])
@@ -4748,16 +4811,16 @@ func _draw() -> void:
     for it in sprites_low:
         var kind := str(it["kind"])
         if kind == "player":
-            _draw_player(cam)
+            _draw_player(cam_spr)
         elif kind == "wild":
-            _draw_wild(it["wild"], it["world_px"], cam)
+            _draw_wild(it["wild"], it["world_px"], cam_spr)
         else:
             var npc: Dictionary = it["npc"]
-            if not _draw_rock_break(npc, it["world_px"], cam):
+            if not _draw_rock_break(npc, it["world_px"], cam_spr):
                 var mt := str(npc.get("movement_type", ""))
                 var moving := bool(npc.get("moving", false))
                 var in_place := mt.contains("IN_PLACE") and not moving
-                _draw_actor(str(npc.get("gfx", "")), it["world_px"], cam, int(npc.get("facing", DIR_S)), moving or in_place, int(it["prog"]) if moving else (int(npc.get("anim_t", 0)) % 16))
+                _draw_actor(str(npc.get("gfx", "")), it["world_px"], cam_spr, int(npc.get("facing", DIR_S)), moving or in_place, int(it["prog"]) if moving else (int(npc.get("anim_t", 0)) % 16))
     # ---- 顶层：BG1（NORMAL / SPLIT 的顶层，覆盖普通精灵）----
     for td in top_draws:
         var tex_t: Texture2D = td[2]
@@ -4770,19 +4833,19 @@ func _draw() -> void:
     # 门动画覆盖静态门板后重绘玩家：原版角色是 OAM 精灵，恒定绘制在 BG 门之上。
     # 若不重绘，面朝北紧贴门站立时门板下沿会盖住角色头顶。
     if not _door_anim.is_empty() and bool(_door_anim.get("active", false)):
-        _draw_player(cam)
+        _draw_player(cam_spr)
     # ---- 高优先级精灵（elevation 4/5/7/9/11/13/14，如桥上）----
     sprites_high.sort_custom(func(a, b): return int(a["y"]) < int(b["y"]))
     for it in sprites_high:
         var kind := str(it["kind"])
         if kind == "player":
-            _draw_player(cam)
+            _draw_player(cam_spr)
         elif kind == "wild":
-            _draw_wild(it["wild"], it["world_px"], cam)
+            _draw_wild(it["wild"], it["world_px"], cam_spr)
         else:
             var npc2: Dictionary = it["npc"]
-            if not _draw_rock_break(npc2, it["world_px"], cam):
-                _draw_actor(str(npc2.get("gfx", "")), it["world_px"], cam, int(npc2.get("facing", DIR_S)), bool(npc2.get("moving", false)), int(it["prog"]))
+            if not _draw_rock_break(npc2, it["world_px"], cam_spr):
+                _draw_actor(str(npc2.get("gfx", "")), it["world_px"], cam_spr, int(npc2.get("facing", DIR_S)), bool(npc2.get("moving", false)), int(it["prog"]))
     # ---- 调试覆盖：空气墙 / 事件 / 坐标 ----
     if debug_overlay:
         for r in dbg_imps:
@@ -9022,7 +9085,508 @@ func _on_vm_step_callback(cb: String) -> void:
         "STEP_CB_SECRET_BASE":
             pass
         "STEP_CB_TRUCK":
+            # 原版 EndTruckSequence：坐车动画结束后把三个箱子放回静止偏移（无相机 pan）
+            if _truck_seq.is_empty() and _cur_name == "InsideOfTruck":
+                _truck_boxes_rest()
+        _:
             pass
+
+
+# ---------------------------------------------------------------------------
+# 新游戏卡车开场（原版 field_special_scene.c ExecuteTruckSequence / Task_HandleTruckSequence）
+# ---------------------------------------------------------------------------
+
+func _truck_camera_bob(t: int) -> int:
+    # GetTruckCameraBobbingY：每 120 帧一次 -1 脉冲，其余每 10 帧前 5 帧 +1
+    if t % 120 == 0:
+        return -1
+    if t % 10 <= 4:
+        return 1
+    return 0
+
+func _truck_box_jump(t: int) -> int:
+    # GetTruckBoxYMovement：每 180 帧一次 -1（跳起），其余 0
+    if (t + 120) % 180 == 0:
+        return -1
+    return 0
+
+## 立即写当前地图某格 metatile（保留原碰撞），用于卡车开门图块切换
+func _set_local_metatile(x: int, y: int, mt: int) -> void:
+    var w := int(_cur_data.get("width", 0))
+    var h := int(_cur_data.get("height", 0))
+    if x < 0 or y < 0 or x >= w or y >= h:
+        return
+    var idx := y * w + x
+    if not _tile_overrides.has(_cur_name):
+        _tile_overrides[_cur_name] = {}
+    var ov: Dictionary = _tile_overrides[_cur_name] as Dictionary
+    var cols: Array = _cur_data.get("collisions", []) as Array
+    var coll := int(cols[idx]) if idx < cols.size() else 0
+    ov[idx] = {"mt": mt, "coll": coll}
+    var mts: Array = _cur_data.get("metatiles", []) as Array
+    if idx < mts.size():
+        mts[idx] = mt
+    if _world_maps.size() > 0:
+        (_world_maps[0] as Dictionary)["data"] = _cur_data
+    queue_redraw()
+
+## 卡车门图块：(4,1..3) 行驶中为 DoorClosedFloor，停车后换 ExitLight（原版 Task_HandleTruckSequence 末尾）
+func _truck_set_door(light: bool) -> void:
+    var mts: Array = TRUCK_DOOR_LIGHT if light else TRUCK_DOOR_CLOSED
+    for i in range(3):
+        _set_local_metatile(4, i + 1, int(mts[i]))
+
+func _truck_boxes_rest() -> void:
+    _truck_box_off = {}
+    for k in TRUCK_BOX_BASE_OFFSETS.keys():
+        _truck_box_off[str(k)] = TRUCK_BOX_BASE_OFFSETS[k] as Vector2
+
+func _truck_pose_drive(t: int) -> void:
+    # Task_Truck1：cameraXpan = 0，cameraYpan 颠簸；箱子按 30/0/0 相位跳动（4/2/4 px）
+    var ypan := float(_truck_camera_bob(t + 1))
+    _cam_pan = Vector2(0.0, ypan)
+    var off := {}
+    off["LOCALID_TRUCK_BOX_TOP"] = Vector2(3.0, 3.0 + float(_truck_box_jump(t + 30) * 4))
+    off["LOCALID_TRUCK_BOX_BOTTOM_L"] = Vector2(0.0, -3.0 + float(_truck_box_jump(t) * 2))
+    off["LOCALID_TRUCK_BOX_BOTTOM_R"] = Vector2(-3.0, 0.0 + float(_truck_box_jump(t) * 4))
+    _truck_box_off = off
+
+func _truck_pose_stop(xpan: int, ypan: int, t: int, bob: bool) -> void:
+    # Task_Truck2/3：相机横移（-xpan），箱子 x 反向补偿 -xpan；Task_Truck3 停车后无颠簸、不跳动
+    _cam_pan = Vector2(float(xpan), float(ypan))
+    var j1 := 0.0
+    var j2 := 0.0
+    var j3 := 0.0
+    if bob:
+        j1 = float(_truck_box_jump(t + 30) * 4)
+        j2 = float(_truck_box_jump(t) * 2)
+        j3 = float(_truck_box_jump(t) * 4)
+    var off := {}
+    off["LOCALID_TRUCK_BOX_TOP"] = Vector2(3.0 - float(xpan), 3.0 + j1)
+    off["LOCALID_TRUCK_BOX_BOTTOM_L"] = Vector2(0.0 - float(xpan), -3.0 + j2)
+    off["LOCALID_TRUCK_BOX_BOTTOM_R"] = Vector2(-3.0 - float(xpan), 0.0 + j3)
+    _truck_box_off = off
+
+func _begin_truck_sequence() -> void:
+    _truck_seq = {
+        "phase": "black", "t": 0, "fade_t": -1, "fade_done": false,
+        "stop_h": 0, "stop_v": 0, "stop_i": 0, "stop_t3": false,
+    }
+    _fade_mode = "none"
+    _fade_alpha = 1.0
+    _cam_pan = Vector2.ZERO
+    _pmoving = false
+    _pprog = 0
+    _jump.clear()
+    _held_dir = 0
+    _truck_set_door(false)
+    _truck_boxes_rest()
+    queue_redraw()
+
+func get_truck_sequence_state() -> Dictionary:
+    if _truck_seq.is_empty():
+        return {"active": false}
+    return {
+        "active": true, "phase": str(_truck_seq.get("phase", "")), "t": int(_truck_seq.get("t", 0)),
+        "cam_pan": _cam_pan, "boxes": _truck_box_off.duplicate(),
+        "fade_alpha": _fade_alpha,
+    }
+
+func _tick_truck_sequence() -> void:
+    if _truck_seq.is_empty():
+        return
+    var ph := str(_truck_seq.get("phase", ""))
+    var t := int(_truck_seq.get("t", 0))
+    match ph:
+        "black":
+            # Task_HandleTruckSequence case 0：黑幕等待 90 帧后开始行驶抖动（Task_Truck1）
+            if t >= 89:
+                _truck_seq["phase"] = "drive"
+                _truck_seq["t"] = 0
+                _truck_pose_drive(0)
+            else:
+                _truck_seq["t"] = t + 1
+        "drive":
+            # Task_Truck1：t=0 起算；t=150 开始淡入；淡入结束且 t>450 后进入刹车（Task_Truck2）
+            _truck_pose_drive(t)
+            if t == 150 and int(_truck_seq.get("fade_t", -1)) < 0:
+                _truck_seq["fade_t"] = 0
+            var ft := int(_truck_seq.get("fade_t", -1))
+            if ft >= 0 and not bool(_truck_seq.get("fade_done", false)):
+                var nt := ft + 1
+                _truck_seq["fade_t"] = nt
+                _fade_alpha = clampf(1.0 - float(nt) / 24.0, 0.0, 1.0)
+                if nt >= 24:
+                    _fade_alpha = 0.0
+                    _truck_seq["fade_done"] = true
+            _truck_seq["t"] = t + 1
+            if bool(_truck_seq.get("fade_done", false)) and t > 450:
+                _truck_seq["phase"] = "stop"
+                _truck_seq["stop_h"] = 0
+                _truck_seq["stop_v"] = 0
+                _truck_seq["stop_i"] = 0
+                _truck_seq["stop_t3"] = false
+                _truck_pose_stop(0, 0, 0, false)
+        "stop":
+            # Task_Truck2 → Task_Truck3：19 项横移表、每 6 帧进一格（车停稳的横向晃动）
+            var h := int(_truck_seq.get("stop_h", 0)) + 1
+            var v := int(_truck_seq.get("stop_v", 0)) + 1
+            if h > 5:
+                h = 0
+                _truck_seq["stop_i"] = int(_truck_seq.get("stop_i", 0)) + 1
+            _truck_seq["stop_h"] = h
+            _truck_seq["stop_v"] = v
+            var i := int(_truck_seq.get("stop_i", 0))
+            if i >= TRUCK_CAM_X_TABLE.size():
+                _truck_seq["phase"] = "unload_wait"
+                _truck_seq["t"] = 0
+                _cam_pan = Vector2.ZERO
+                _truck_boxes_rest()
+            else:
+                var xpan := int(TRUCK_CAM_X_TABLE[i])
+                if xpan == 2:
+                    _truck_seq["stop_t3"] = true
+                if bool(_truck_seq.get("stop_t3", false)):
+                    # Task_Truck3：cameraYpan = 0，箱子回到静止 y（只保留 -xpan 偏移）
+                    _truck_pose_stop(xpan, 0, v, false)
+                else:
+                    _truck_pose_stop(xpan, _truck_camera_bob(v), v, true)
+        "unload_wait":
+            # case 4：等待 90 帧（SE_TRUCK_UNLOAD）
+            if t >= 89:
+                _truck_seq["phase"] = "door_wait"
+                _truck_seq["t"] = 0
+            else:
+                _truck_seq["t"] = t + 1
+        "door_wait":
+            # case 5：再等 120 帧 → 开门图块（ExitLight）、播放开门音效、解除锁定
+            if t >= 119:
+                _truck_set_door(true)
+                _truck_seq.clear()
+                _cam_pan = Vector2.ZERO
+                _truck_boxes_rest()
+                _fade_alpha = 0.0
+                _fade_mode = "none"
+                queue_redraw()
+            else:
+                _truck_seq["t"] = t + 1
+
+
+# ---------------------------------------------------------------------------
+# 原版未白镇开场过场：LittlerootTown_EventScript_StepOffTruck → GoInsideWithMom
+#   delay 15 → 玩家 jump_right（原版 sJumpY_Normal 16 帧）+ 48 帧 → 开门 → addobject 妈妈
+#   → 妈妈 walk_down 出门 → 关门 → delay 10 → 妈妈走近并面向玩家 → 对话
+#   → 妈妈/玩家同时走向门口 → 开门 → 两人 walk_up 进屋（妈妈隐形）→ 关门 → 切进屋（1F）
+# ---------------------------------------------------------------------------
+
+func _find_npc_by_local_id(lid: String) -> Dictionary:
+    for npc_v in _npcs:
+        var npc := npc_v as Dictionary
+        if str(npc.get("local_id", "")) == lid:
+            return npc
+    return {}
+
+func _start_intro_cutscene(female: bool) -> void:
+    var door := Vector2i(14, 8) if female else Vector2i(5, 8)
+    var start_tile := Vector2i(12, 10) if female else Vector2i(3, 10)
+    var mom := _find_npc_by_local_id("LOCALID_LITTLEROOT_MOM")
+    if not mom.is_empty():
+        mom["visible"] = false
+        mom["x"] = door.x
+        mom["y"] = door.y
+        mom["home"] = door
+        mom["facing"] = DIR_S
+        mom["moving"] = false
+        mom["move_prog"] = 0
+        mom["anim_t"] = 0
+    _ptile = start_tile
+    _pdir = DIR_E
+    _pmoving = false
+    _pprog = 0
+    _jump.clear()
+    _door_anim.clear()
+    _held_dir = 0
+    _intro_cut = {
+        "active": true, "female": female, "phase": "delay15", "t": 0,
+        "door": door, "mom": mom,
+        "house_map": "LittlerootTown_MaysHouse_1F" if female else "LittlerootTown_BrendansHouse_1F",
+        "house_tile": Vector2i(2, 8) if female else Vector2i(8, 8),
+        "hide_truck_flag": "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_TRUCK" if female else "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_TRUCK",
+        "start_tile": start_tile,
+    }
+    queue_redraw()
+
+func get_intro_cutscene_state() -> Dictionary:
+    if _intro_cut.is_empty():
+        return {"active": false}
+    var mom: Dictionary = _intro_cut.get("mom", {}) as Dictionary
+    return {
+        "active": true, "phase": str(_intro_cut.get("phase", "")), "t": int(_intro_cut.get("t", 0)),
+        "female": bool(_intro_cut.get("female", false)),
+        "door": _intro_cut.get("door", Vector2i.ZERO),
+        "player": _ptile, "player_facing": _pdir, "player_moving": _pmoving, "player_prog": _pprog,
+        "jumping": not _jump.is_empty() and bool(_jump.get("active", false)),
+        "mom_visible": bool(mom.get("visible", false)) if not mom.is_empty() else false,
+        "mom_x": int(mom.get("x", -1)) if not mom.is_empty() else -1,
+        "mom_y": int(mom.get("y", -1)) if not mom.is_empty() else -1,
+        "mom_facing": int(mom.get("facing", 0)) if not mom.is_empty() else 0,
+        "mom_moving": bool(mom.get("moving", false)) if not mom.is_empty() else false,
+        "door_anim": _door_anim.duplicate(true),
+    }
+
+func _cut_door_begin_open(door: Vector2i) -> void:
+    _door_anim = {
+        "active": true, "mode": "open", "tile": door,
+        "style": _door_style_for_tile(door), "phase": 0, "timer": 0,
+    }
+
+func _cut_door_begin_close(door: Vector2i) -> void:
+    _door_anim = {
+        "active": true, "mode": "close", "tile": door,
+        "style": _door_style_for_tile(door), "phase": 2, "timer": 0,
+    }
+
+## 推进过场门动画：open 完成后保留（保持打开状态绘制），close 完成后清除（露出关闭门板）
+func _cut_tick_door() -> bool:
+    if _door_anim.is_empty():
+        return true
+    var t := int(_door_anim.get("timer", 0)) + 1
+    _door_anim["timer"] = t
+    if str(_door_anim.get("mode", "open")) == "open":
+        _door_anim["phase"] = clampi(t / 4, 0, 2)
+        return t >= 12
+    _door_anim["phase"] = clampi(2 - t / 4, 0, 2)
+    if t >= 12:
+        _door_anim.clear()
+        return true
+    return false
+
+func _cut_npc_walk(mom: Dictionary, dir: int, prog: int) -> void:
+    mom["facing"] = dir
+    mom["move_dir"] = dir
+    mom["moving"] = true
+    mom["move_prog"] = prog
+
+func _cut_npc_finish_step(mom: Dictionary, dir: int) -> void:
+    mom["x"] = int(mom.get("x", 0)) + int(DIR_VEC[dir].x)
+    mom["y"] = int(mom.get("y", 0)) + int(DIR_VEC[dir].y)
+    mom["moving"] = false
+    mom["move_prog"] = 0
+    mom["facing"] = dir
+
+func _cut_player_walk(dir: int, prog: int) -> void:
+    _pdir = dir
+    _move_dir = dir
+    _pmoving = true
+    _pprog = prog
+
+func _cut_player_finish_step(dir: int) -> void:
+    _ptile += DIR_VEC[dir]
+    _pmoving = false
+    _pprog = 0
+    _pdir = dir
+
+func _begin_intro_hop() -> void:
+    # 原版 PlayerStepOffTruck: jump_right（JUMP_DISTANCE_NORMAL：右 1 格、16 帧、sJumpY_Normal 弧线）
+    _jump = {
+        "active": true, "dir": DIR_E, "from": _ptile, "to": _ptile + Vector2i(1, 0),
+        "prog": 0, "dur": 16, "arc": "hop",
+    }
+    _pdir = DIR_E
+    _move_dir = DIR_E
+    _pmoving = true
+    _pprog = 0
+
+func _open_intro_dialog() -> void:
+    var pages: Array = []
+    if _vm != null:
+        var raw := _vm._raw_text("LittlerootTown_Text_OurNewHomeLetsGoInside")
+        var text := _vm._format_text(raw)
+        _append_text_pages(pages, text)
+    if pages.is_empty():
+        _intro_cut["phase"] = "after_talk"
+        _intro_cut["t"] = 0
+        return
+    _dialog_pages = pages
+    _dialog_page_idx = 0
+    _dialog_open = true
+    _choice_active = false
+    _vm_waiting_choice = false
+    _intro_cut["phase"] = "talk"
+    _intro_cut["t"] = 0
+    queue_redraw()
+
+func _apply_intro_enter_flags() -> void:
+    # GoInsideWithMom 末尾 + StepOffTruck：隐藏户外妈妈 / 卡车，进入屋内阶段（INTRO_STATE=3）
+    if _vm == null:
+        return
+    _vm.set_var("VAR_LITTLEROOT_INTRO_STATE", 3)
+    _vm.set_flag("FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE", true)
+    var tf := str(_intro_cut.get("hide_truck_flag", ""))
+    if tf != "":
+        _vm.set_flag(tf, true)
+    _vm.set_flag("FLAG_HIDE_LITTLEROOT_TOWN_FAT_MAN", false)
+    _vm.set_flag("FLAG_HIDE_MAP_NAME_POPUP", false)
+    _flags = _vm.flags.duplicate(true)
+    _vars = _vm.vars.duplicate(true)
+
+func _tick_intro_cutscene() -> void:
+    if _intro_cut.is_empty():
+        return
+    var t := int(_intro_cut.get("t", 0))
+    var ph := str(_intro_cut.get("phase", ""))
+    var door: Vector2i = _intro_cut.get("door", Vector2i.ZERO) as Vector2i
+    var mom: Dictionary = _intro_cut.get("mom", {}) as Dictionary
+    match ph:
+        "delay15":
+            # delay 15
+            if t >= 14:
+                _intro_cut["phase"] = "jump"
+                _intro_cut["t"] = 0
+                _begin_intro_hop()
+            else:
+                _intro_cut["t"] = t + 1
+        "jump":
+            # applywaitmovement PLAYER, PlayerStepOffTruck：jump_right + delay_16 × 3
+            if t < 16:
+                _jump["prog"] = t
+                _pprog = t
+                _intro_cut["t"] = t + 1
+            elif t == 16:
+                _ptile = _jump.get("to", _ptile) as Vector2i
+                _jump.clear()
+                _pmoving = false
+                _pprog = 0
+                _pdir = DIR_E
+                _intro_cut["t"] = t + 1
+            elif t < 17 + 48:
+                _intro_cut["t"] = t + 1
+            else:
+                _cut_door_begin_open(door)
+                _intro_cut["phase"] = "open1"
+                _intro_cut["t"] = 0
+        "open1":
+            if _cut_tick_door():
+                # opendoor → waitdooranim → addobject LOCALID_LITTLEROOT_MOM
+                if not mom.is_empty():
+                    mom["visible"] = true
+                    mom["x"] = door.x
+                    mom["y"] = door.y
+                    mom["moving"] = false
+                    mom["move_prog"] = 0
+                    mom["facing"] = DIR_S
+                _intro_cut["phase"] = "mom_exit"
+                _intro_cut["t"] = 0
+            else:
+                _intro_cut["t"] = t + 1
+        "mom_exit":
+            # MomExitHouse: walk_down 1 格
+            if t < INTRO_CUT_WALK_FRAMES:
+                if not mom.is_empty():
+                    _cut_npc_walk(mom, DIR_S, t + 1)
+                _intro_cut["t"] = t + 1
+            else:
+                if not mom.is_empty():
+                    _cut_npc_finish_step(mom, DIR_S)
+                _cut_door_begin_close(door)
+                _intro_cut["phase"] = "close1"
+                _intro_cut["t"] = 0
+        "close1":
+            if _cut_tick_door():
+                _intro_cut["phase"] = "delay10"
+                _intro_cut["t"] = 0
+            else:
+                _intro_cut["t"] = t + 1
+        "delay10":
+            if t >= 9:
+                _intro_cut["phase"] = "mom_approach"
+                _intro_cut["t"] = 0
+            else:
+                _intro_cut["t"] = t + 1
+        "mom_approach":
+            # MomApproachPlayerAtTruck: walk_down 1 格 + walk_in_place_faster_left
+            if t < INTRO_CUT_WALK_FRAMES:
+                if not mom.is_empty():
+                    _cut_npc_walk(mom, DIR_S, t + 1)
+                _intro_cut["t"] = t + 1
+            elif t == INTRO_CUT_WALK_FRAMES:
+                if not mom.is_empty():
+                    _cut_npc_finish_step(mom, DIR_S)
+                _intro_cut["t"] = t + 1
+            elif t < INTRO_CUT_WALK_FRAMES + 8:
+                if not mom.is_empty():
+                    mom["facing"] = DIR_W
+                _intro_cut["t"] = t + 1
+            else:
+                if not mom.is_empty():
+                    mom["facing"] = DIR_W
+                _open_intro_dialog()
+        "talk":
+            pass
+        "after_talk":
+            # closemessage → MomApproachDoor & PlayerApproachDoor 同时执行
+            # delay_16 + delay_8 → mom walk_up / player walk_right → player walk_in_place_faster_up
+            if t < 24:
+                _intro_cut["t"] = t + 1
+            elif t < 24 + INTRO_CUT_WALK_FRAMES:
+                var prog := t - 24 + 1
+                if not mom.is_empty():
+                    _cut_npc_walk(mom, DIR_N, prog)
+                _cut_player_walk(DIR_E, prog)
+                _intro_cut["t"] = t + 1
+            else:
+                if not mom.is_empty():
+                    _cut_npc_finish_step(mom, DIR_N)
+                _cut_player_finish_step(DIR_E)
+                _pdir = DIR_N
+                _cut_door_begin_open(door)
+                _intro_cut["phase"] = "open2"
+                _intro_cut["t"] = 0
+        "open2":
+            if _cut_tick_door():
+                _intro_cut["phase"] = "enter"
+                _intro_cut["t"] = 0
+            else:
+                _intro_cut["t"] = t + 1
+        "enter":
+            # MomEnterHouse: walk_up + set_invisible；PlayerEnterHouse: walk_up × 2
+            if t < INTRO_CUT_WALK_FRAMES:
+                if not mom.is_empty():
+                    _cut_npc_walk(mom, DIR_N, t + 1)
+                _cut_player_walk(DIR_N, t + 1)
+                _intro_cut["t"] = t + 1
+            elif t < INTRO_CUT_WALK_FRAMES * 2:
+                if not mom.is_empty():
+                    if bool(mom.get("moving", false)):
+                        _cut_npc_finish_step(mom, DIR_N)
+                    mom["visible"] = false
+                if t == INTRO_CUT_WALK_FRAMES:
+                    _cut_player_finish_step(DIR_N)
+                _cut_player_walk(DIR_N, t - INTRO_CUT_WALK_FRAMES + 1)
+                _intro_cut["t"] = t + 1
+            else:
+                if not mom.is_empty():
+                    mom["visible"] = false
+                _cut_player_finish_step(DIR_N)
+                _apply_intro_enter_flags()
+                _cut_door_begin_close(door)
+                _intro_cut["phase"] = "close2"
+                _intro_cut["t"] = 0
+        "close2":
+            if _cut_tick_door():
+                # setflag hide truck → warpsilent 1F（8,8 / 2,8）→ waitstate → releaseall → end
+                var hm := str(_intro_cut.get("house_map", ""))
+                var ht: Vector2i = _intro_cut.get("house_tile", Vector2i.ZERO) as Vector2i
+                _intro_cut.clear()
+                _jump.clear()
+                _pmoving = false
+                _pprog = 0
+                _door_anim.clear()
+                _script_active = false
+                _apply_vm_warp({"map": "MAP_" + hm, "a": str(ht.x), "b": str(ht.y), "c": str(DIR_N)})
+                return
+            else:
+                _intro_cut["t"] = t + 1
         _:
             pass
 
@@ -10352,6 +10916,14 @@ func system_new_game(opts: Dictionary = {}) -> Dictionary:
         _vm.money = 3000
     _vars.clear()
     _flags.clear()
+    if _vm != null:
+        # 原版 NewGameInitData → RunScriptImmediately(EventScript_ResetAllMapFlags)：
+        # 初始化 159 个“隐藏”旗标（多位图/小屋入口/二楼的未登场人物物件），否则会出现
+        # 站在门口/楼梯上的“另一个自己”等本应隐藏的 NPC。
+        var init_flags: Dictionary = ScriptVM.initial_map_flags()
+        for fk in init_flags.keys():
+            _vm.flags[fk] = true
+        _flags = _vm.flags.duplicate(true)
     player_party.clear()
     _gs = GameSystemsScript.default_state()
     _init_new_trainer_identity(opts)
@@ -10426,4 +10998,9 @@ func system_new_game(opts: Dictionary = {}) -> Dictionary:
         mo["x"] = int(opts["x"])
         mo["y"] = int(opts["y"])
     start_map(map_name, mo)
-    return {"ok": true, "map": map_name, "x": _ptile.x, "y": _ptile.y, "gender": player_gender}
+    var truck_played := false
+    if map_name == "InsideOfTruck" and bool(opts.get("truck_sequence", true)):
+        # 原版 CB2_NewGame：gFieldCallback = ExecuteTruckSequence（黑幕 → 坐车颠簸 → 刹车 → 开门）
+        _begin_truck_sequence()
+        truck_played = true
+    return {"ok": true, "map": map_name, "x": _ptile.x, "y": _ptile.y, "gender": player_gender, "truck_sequence": truck_played}

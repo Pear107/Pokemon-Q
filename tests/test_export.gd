@@ -8612,6 +8612,210 @@ func _test_round51() -> void:
 	_check(str(ow.call("get_current_map_name")) == "LittlerootTown" and ow.call("get_player_tile") == Vector2i(3, 10),
 		"动态传送: MAP_DYNAMIC 使用 aux_state.dynamic_warp 落到 LittlerootTown (3,10)（实际 %s %s）" % [str(ow.call("get_current_map_name")), str(ow.call("get_player_tile"))])
 
+	# ==== 5b. 新游戏开场：ExecuteTruckSequence / 初始隐藏旗标 / StepOffTruck → GoInsideWithMom ====
+	ow.set("player_gender", "MALE")
+	var ng2: Dictionary = ow.call("system_new_game", {"trainer_id_low": 0x5A3C, "truck_sequence": true})
+	var ts_ng: Dictionary = ow.call("get_truck_sequence_state")
+	_check(bool(ng2.get("truck_sequence", false)) and bool(ts_ng.get("active", false)) and str(ts_ng.get("phase", "")) == "black"
+		and is_equal_approx(float(ts_ng.get("fade_alpha", 0.0)), 1.0),
+		"卡车开场: system_new_game 启动 ExecuteTruckSequence（phase=black / 黑幕 alpha=1）")
+	var fl_new: Dictionary = ow.call("get_flags")
+	_check(fl_new.size() == 159 and bool(fl_new.get("FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_BRENDAN", false))
+		and bool(fl_new.get("FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_MAY", false))
+		and bool(fl_new.get("FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_BEDROOM", false))
+		and bool(fl_new.get("FLAG_HIDE_LITTLEROOT_TOWN_FAT_MAN", false))
+		and bool(fl_new.get("FLAG_HIDE_PLAYERS_HOUSE_DAD", false))
+		and bool(fl_new.get("FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_BEDROOM_MOM", false))
+		and not bool(fl_new.get("FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_TRUCK", false))
+		and not bool(fl_new.get("FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_1", false)),
+		"新游戏: EventScript_ResetAllMapFlags 初始化 159 个隐藏旗标（对手/父亲/二楼对手隐藏；卡车与怪力不隐藏）")
+	var cd_mts: Array = (ow.get("_cur_data") as Dictionary).get("metatiles", []) as Array
+	var cd_w := int((ow.get("_cur_data") as Dictionary).get("width", 0))
+	_check(int(cd_mts[1 * cd_w + 4]) == 525 and int(cd_mts[2 * cd_w + 4]) == 533 and int(cd_mts[3 * cd_w + 4]) == 541,
+		"卡车开场: ExecuteTruckSequence 把 (4,1..3) 换为 DoorClosedFloor 525/533/541")
+	for _i in range(300):
+		ow.call("step_frames", 1)
+		var ts_b: Dictionary = ow.call("get_truck_sequence_state")
+		if str(ts_b.get("phase", "")) == "drive" and int(ts_b.get("t", 0)) >= 60:
+			break
+	var ts_d0: Dictionary = ow.call("get_truck_sequence_state")
+	var boxes0: Dictionary = ts_d0.get("boxes", {}) as Dictionary
+	ow.call("step_frames", 1)
+	var ts_d1: Dictionary = ow.call("get_truck_sequence_state")
+	var boxes1: Dictionary = ts_d1.get("boxes", {}) as Dictionary
+	_check(str(ts_d0.get("phase", "")) == "drive" and str(ts_d1.get("phase", "")) == "drive"
+		and (boxes0.get("LOCALID_TRUCK_BOX_TOP", Vector2.ZERO) as Vector2) == Vector2(3, 3)
+		and (boxes1.get("LOCALID_TRUCK_BOX_BOTTOM_L", Vector2.ZERO) as Vector2) == Vector2(0, -5)
+		and (boxes1.get("LOCALID_TRUCK_BOX_BOTTOM_R", Vector2.ZERO) as Vector2) == Vector2(-3, -4),
+		"卡车行驶: 箱子按 GetTruckBoxYMovement((t+120)%%180==0) 跳起（底左 y-2 / 底右 y-4；实际 %s → %s）" % [str(boxes0), str(boxes1)])
+	_check((ts_d1.get("cam_pan", Vector2.ZERO) as Vector2).y == float(ow.call("_truck_camera_bob", int(ts_d1.get("t", 0)))),
+		"卡车行驶: 相机纵向颠簸取 GetTruckCameraBobbingY(t+1)")
+	var saw_fade := false
+	for _i in range(400):
+		ow.call("step_frames", 1)
+		var ts_f: Dictionary = ow.call("get_truck_sequence_state")
+		if float(ts_f.get("fade_alpha", 1.0)) < 0.99:
+			saw_fade = true
+			break
+	_check(saw_fade and str(ow.call("get_truck_sequence_state").get("phase", "")) == "drive",
+		"卡车行驶: 约第 150 帧开始淡入（FadeInFromBlack）")
+	for _i in range(500):
+		ow.call("step_frames", 1)
+		var ts_s: Dictionary = ow.call("get_truck_sequence_state")
+		if str(ts_s.get("phase", "")) == "stop":
+			break
+	var stop_seen := {"x1": false, "x2": false, "neg1": false, "t3_y0": true}
+	var stop_boxes_ok := true
+	for _i in range(200):
+		ow.call("step_frames", 1)
+		var ts_st: Dictionary = ow.call("get_truck_sequence_state")
+		if str(ts_st.get("phase", "")) != "stop":
+			break
+		var cp: Vector2 = ts_st.get("cam_pan", Vector2.ZERO) as Vector2
+		var bx: Dictionary = ts_st.get("boxes", {}) as Dictionary
+		var topx := (bx.get("LOCALID_TRUCK_BOX_TOP", Vector2.ZERO) as Vector2).x
+		if cp.x == 1.0 and topx == 2.0:
+			stop_seen["x1"] = true
+		if cp.x == 2.0 and topx == 1.0:
+			stop_seen["x2"] = true
+		if cp.x == -1.0 and topx == 4.0:
+			stop_seen["neg1"] = true
+		if bool((ow.get("_truck_seq") as Dictionary).get("stop_t3", false)) and cp.y != 0.0:
+			stop_seen["t3_y0"] = false
+		if not bool((ow.get("_truck_seq") as Dictionary).get("stop_t3", false)) and (topx < 0.0 or topx > 4.0):
+			stop_boxes_ok = false
+	_check(bool(stop_seen["x1"]) and bool(stop_seen["x2"]) and bool(stop_seen["neg1"]) and bool(stop_seen["t3_y0"]) and stop_boxes_ok,
+		"卡车刹车: Task_Truck2/3 按 19 项横移表平移（pan +1/+2/-1，箱子 x=基准-pan，Task3 后 y 颠簸归零）%s" % str(stop_seen))
+	var unload_ok := false
+	for _i in range(400):
+		ow.call("step_frames", 1)
+		var ts_e: Dictionary = ow.call("get_truck_sequence_state")
+		if str(ts_e.get("phase", "")) == "unload_wait":
+			var bx_u: Dictionary = ts_e.get("boxes", {}) as Dictionary
+			unload_ok = (ts_e.get("cam_pan", Vector2.ZERO) as Vector2) == Vector2.ZERO \
+				and (bx_u.get("LOCALID_TRUCK_BOX_TOP", Vector2.ZERO) as Vector2) == Vector2(3, 3) \
+				and (bx_u.get("LOCALID_TRUCK_BOX_BOTTOM_L", Vector2.ZERO) as Vector2) == Vector2(0, -3) \
+				and (bx_u.get("LOCALID_TRUCK_BOX_BOTTOM_R", Vector2.ZERO) as Vector2) == Vector2(-3, 0)
+		if not bool(ts_e.get("active", false)):
+			break
+	_check(unload_ok, "卡车卸载等待: 相机与三个箱子回到静止偏移")
+	var cd_mts2: Array = (ow.get("_cur_data") as Dictionary).get("metatiles", []) as Array
+	var ts_done: Dictionary = ow.call("get_truck_sequence_state")
+	_check(not bool(ts_done.get("active", true)) and int(cd_mts2[1 * cd_w + 4]) == 520 and int(cd_mts2[2 * cd_w + 4]) == 528 and int(cd_mts2[3 * cd_w + 4]) == 536,
+		"卡车结束: Task_HandleTruckSequence 末尾 (4,1..3) 换为 ExitLight 520/528/536 并解锁玩家")
+	# 走出卡车 → LittlerootTown_OnFrame → StepOffTruckMale 过场
+	for _i in range(160):
+		ow.call("set_held_dir", 4)
+		ow.call("step_frames", 1)
+		if str(ow.call("get_current_map_name")) != "InsideOfTruck":
+			break
+	ow.call("set_held_dir", 0)
+	_check(str(ow.call("get_current_map_name")) == "LittlerootTown" and ow.call("get_player_tile") == Vector2i(3, 10),
+		"走出卡车: 动态传送到 LittlerootTown (3,10)（实际 %s %s）" % [str(ow.call("get_current_map_name")), str(ow.call("get_player_tile"))])
+	for _i in range(30):
+		var ics_a: Dictionary = ow.call("get_intro_cutscene_state")
+		if bool(ics_a.get("active", false)):
+			break
+		ow.call("step_frames", 1)
+	var ics_b: Dictionary = ow.call("get_intro_cutscene_state")
+	_check(bool(ics_b.get("active", false)) and str(ics_b.get("phase", "")) == "delay15",
+		"下卡车过场: LittlerootTown_OnFrame 触发 StepOffTruck 状态机（delay 15 起）")
+	var saw_jump := false
+	var jump_max_height := 0.0
+	var saw_door_open := false
+	var saw_mom := false
+	var saw_talk := false
+	var talk_pages_n := 0
+	var talk_dialog_ok := false
+	var talk_player_pos := Vector2i(-1, -1)
+	var saw_after_talk := false
+	var saw_enter := false
+	for _i in range(600):
+		if str(ow.call("get_current_map_name")) != "LittlerootTown":
+			break
+		var ics: Dictionary = ow.call("get_intro_cutscene_state")
+		var ph := str(ics.get("phase", ""))
+		if ph == "jump" and bool(ics.get("jumping", false)):
+			saw_jump = true
+			var pp: Vector2 = ow.call("_player_pixel")
+			var base_y := float(int((ics.get("player", Vector2i.ZERO) as Vector2i).y) * 16)
+			jump_max_height = maxf(jump_max_height, base_y - pp.y)
+			if bool(ow.call("is_dialog_open")):
+				ow.call("advance_dialog")
+			else:
+				ow.call("step_frames", 1)
+			continue
+		if bool(ow.call("is_dialog_open")):
+			if ph == "talk":
+				saw_talk = true
+				talk_pages_n = (ow.get("_dialog_pages") as Array).size()
+				talk_dialog_ok = str(ow.get("_dialog_pages")).contains("go inside")
+				talk_player_pos = ow.call("get_player_tile") as Vector2i
+			ow.call("advance_dialog")
+		else:
+			if ph == "open1" or ph == "open2":
+				var dd: Dictionary = ics.get("door_anim", {}) as Dictionary
+				if str(dd.get("mode", "")) == "open":
+					saw_door_open = true
+			if ph == "mom_exit" or ph == "mom_approach" or ph == "talk":
+				if bool(ics.get("mom_visible", false)):
+					saw_mom = true
+			if ph == "after_talk":
+				saw_after_talk = true
+			if ph == "enter":
+				saw_enter = true
+			ow.call("step_frames", 1)
+	_check(saw_jump and jump_max_height >= 8.0,
+		"下卡车过场: applywaitmovement jump_right 用原版 sJumpY_Normal 16 帧上抛（最大离地 %.0f px）" % jump_max_height)
+	_check(saw_door_open and saw_mom, "下卡车过场: 妈妈开门走出（opendoor/waitdooranim/addobject MOM）")
+	_check(saw_talk and talk_pages_n >= 6 and talk_dialog_ok and talk_player_pos == Vector2i(4, 10),
+		"下卡车过场: 妈妈走到门口对话 OurNewHomeLetsGoInside（%d 页 / 玩家停在 (4,10) 等待确认；实际 saw=%s pages=%d textok=%s pos=%s）" % [talk_pages_n, str(saw_talk), talk_pages_n, str(talk_dialog_ok), str(talk_player_pos)])
+	_check(saw_after_talk and saw_enter, "下卡车过场: 对话后妈妈与玩家并行到门口 → 开门 → 两人 walk_up 进屋")
+	for _i in range(80):
+		if str(ow.call("get_current_map_name")).contains("House_1F"):
+			break
+		ow.call("step_frames", 1)
+	_check(str(ow.call("get_current_map_name")) == "LittlerootTown_BrendansHouse_1F" and ow.call("get_player_tile") == Vector2i(8, 8),
+		"进屋: warpsilent 到 LittlerootTown_BrendansHouse_1F (8,8)（实际 %s %s）" % [str(ow.call("get_current_map_name")), str(ow.call("get_player_tile"))])
+	var fl_in: Dictionary = ow.call("get_flags")
+	_check((ow.call("get_vars") as Dictionary).get("VAR_LITTLEROOT_INTRO_STATE", -1) == 3
+		and bool(fl_in.get("FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE", false))
+		and bool(fl_in.get("FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_TRUCK", false))
+		and not bool(fl_in.get("FLAG_HIDE_LITTLEROOT_TOWN_FAT_MAN", false))
+		and not bool(fl_in.get("FLAG_HIDE_MAP_NAME_POPUP", false)),
+		"进屋标志: INTRO_STATE=3 / 隐藏门外妈妈与卡车 / 清除 FAT_MAN 与 MAP_NAME_POPUP")
+	for _i in range(120):
+		if bool(ow.call("is_dialog_open")):
+			ow.call("advance_dialog")
+		elif bool(ow.call("is_script_active")):
+			ow.call("step_frames", 1)
+		else:
+			ow.call("step_frames", 1)
+		if int((ow.call("get_vars") as Dictionary).get("VAR_LITTLEROOT_INTRO_STATE", 0)) == 4 and not bool(ow.call("is_dialog_open")) and not bool(ow.call("is_script_active")):
+			break
+	var npcs_home: Array = ow.call("get_active_npcs") as Array
+	var home_bad := 0
+	var home_mom := 0
+	for n_v in npcs_home:
+		var n_d: Dictionary = n_v as Dictionary
+		var lid := str(n_d.get("local_id", ""))
+		if lid == "LOCALID_RIVALS_HOUSE_1F_RIVAL" or lid == "LOCALID_PLAYERS_HOUSE_1F_DAD" or str(n_d.get("gfx", "")).contains("RIVAL"):
+			home_bad += 1
+		if lid == "LOCALID_PLAYERS_HOUSE_1F_MOM":
+			home_mom += 1
+	_check(home_bad == 0 and home_mom == 1 and (ow.call("get_vars") as Dictionary).get("VAR_LITTLEROOT_INTRO_STATE", -1) == 4 and ow.call("get_player_tile") == Vector2i(8, 7),
+		"1F 屋内: EnterHouseMovingIn 对话后玩家走到 (8,7) / 无对手父亲等重复人物（可见 %d 人，异常 %d）" % [npcs_home.size(), home_bad])
+	ow.call("start_map", "LittlerootTown_BrendansHouse_2F", {"x": 7, "y": 1, "dir": 1})
+	ow.call("step_frames", 2)
+	var npcs_2f: Array = ow.call("get_active_npcs") as Array
+	var rival_2f := false
+	for n_v in npcs_2f:
+		var n_d2: Dictionary = n_v as Dictionary
+		if str(n_d2.get("local_id", "")).contains("RIVAL") or str(n_d2.get("gfx", "")).contains("RIVAL"):
+			rival_2f = true
+	_check(not rival_2f and (ow.call("get_vars") as Dictionary).get("VAR_LITTLEROOT_INTRO_STATE", -1) == 5,
+		"2F 房间: 对手被 FLAG_HIDE_..._RIVAL_BEDROOM 隐藏、楼梯口 (7,1) 无人堵路，OnTransition 置 INTRO_STATE=5（可见 %d 人）" % npcs_2f.size())
+
 	# ==== 6. 联机对战（单打 / 双打 / 错误分支 / 记录同步）====
 	ow.call("set_player_party", [
 		{"species": "BLAZIKEN", "level": 50, "moves": ["BLAZE_KICK", "EARTHQUAKE"]},

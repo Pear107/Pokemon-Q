@@ -180,7 +180,10 @@ func _pump_ow(ow: Node, max_iter: int = 1200, idle_stop: int = 60, stop_flag: St
 			idle = 0
 		else:
 			ow.call("step_frames", 1)
-			if str(ow.get("_fade_mode")) != "none":
+			var cut_busy := false
+			if ow.has_method("get_intro_cutscene_state"):
+				cut_busy = bool((ow.call("get_intro_cutscene_state") as Dictionary).get("active", false))
+			if str(ow.get("_fade_mode")) != "none" or cut_busy:
 				idle = 0
 			else:
 				idle += 1
@@ -749,7 +752,8 @@ func _run() -> void:
 	_check(int(tc_new.get("money", -1)) == 3000 and int(tc_new.get("play_seconds", 0)) == 0 and str(tc_new.get("play_time", "")) == "0:00"
 		and not bool(tc_new.get("has_pokedex", true)),
 		"新游戏初始化：金钱 3000 / 游戏时间 0:00 / 未获图鉴")
-	for i in range(300):
+	# 原版 ExecuteTruckSequence 约 865 帧（黑幕 90 + 行驶 451 + 刹车 95 + 卸载 90 + 开门 120），之后走出卡车
+	for i in range(1100):
 		ow.call("set_held_dir", 4)
 		ow.call("step_frames", 1)
 		if bool(ow.call("is_dialog_open")):
