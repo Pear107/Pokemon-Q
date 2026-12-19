@@ -106,6 +106,7 @@ func _run() -> void:
 	await _test_key_rotation_and_import()
 	await _test_dual_slot_fallback()
 	await _test_unmodeled_fields()
+	await _test_empty_nickname_raw()
 	await _test_overworld_integration()
 	_clear_engine_metas()
 
@@ -1294,6 +1295,31 @@ func _test_unmodeled_fields() -> void:
 		"_save_build_payload 换图后丢弃旧对象事件并强制 continue_game_warp=true")
 	ow.queue_free()
 	await process_frame
+
+# ---------------------------------------------------------------------------
+# 3.9 空昵称原始字节独立修复（规范 FF 与全 0/非规范 padding 均往返保留）
+# ---------------------------------------------------------------------------
+func _test_empty_nickname_raw() -> void:
+	var canon := SB.encode_box_mon({"species": "TORCHIC", "nickname": "", "level": 5,
+		"personality": 0x12345678, "ot_id": 0x2468ACE0})
+	var dec_canon := SB.decode_box_mon(canon, 0)
+	_check(str(dec_canon.get("nickname", "x")) == "" and not dec_canon.has("nickname_raw")
+		and int(canon[8]) == 0xFF,
+		"空昵称规范编码 FF 00...：解码为空串且无需 raw 回退")
+	var zero := canon.duplicate(true)
+	for i in range(10):
+		zero[8 + i] = 0
+	var dec_zero := SB.decode_box_mon(zero, 0)
+	var enc_zero := SB.encode_box_mon(dec_zero)
+	var same_zero := true
+	for i in range(80):
+		if int(zero[i]) != int(enc_zero[i]):
+			same_zero = false
+			break
+	_check(str(dec_zero.get("nickname", "x")) == ""
+		and str(dec_zero.get("nickname_raw", "")) != ""
+		and enc_zero[8] == 0 and enc_zero[17] == 0 and same_zero,
+		"空昵称原始字节全 0（非规范 padding）：解码仍为空串，重编码按 nickname_raw 逐字节还原且不回退物种名")
 
 # ---------------------------------------------------------------------------
 # 4. 项目运行流程集成：伴随 .sav / 双槽轮转 / 主菜单 CONTINUE 回退 / 导入

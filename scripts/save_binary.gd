@@ -236,6 +236,27 @@ static func _write_decoded_text_lines(buf: Array, off: int, count: int, line_siz
 			var canon := _encode_text_block(txt, line_size)
 			_copy_to(buf, line_off, canon, 0, line_size)
 
+## 宝可梦昵称编码：空昵称若带有导入时保留的原始字节（如全 0 等非规范 pad），原样写回。
+static func _encode_mon_nickname(mon: Dictionary, default_name: String, length: int, with_eos: bool = true) -> Array:
+	var nick := str(mon.get("nickname", default_name))
+	if nick == "":
+		var rawv = mon.get("nickname_raw", "")
+		if (rawv is String and str(rawv) != "") or rawv is Array:
+			var out := _new_buf(length)
+			_write_raw_bytes(out, 0, rawv, length)
+			return out
+	return encode_gba_name(nick, length, with_eos)
+
+## 空昵称原始字节与规范编码（with_eos -> FF 00...，否则全 0）不同时追加 nickname_raw 以保留。
+static func _put_empty_nickname_raw(dst: Dictionary, buf: Array, off: int, length: int, with_eos: bool) -> void:
+	if str(dst.get("nickname", "")) != "":
+		return
+	var canon := encode_gba_name("", length, with_eos)
+	for i in range(length):
+		if int(canon[i]) != (int(buf[off + i]) & 0xFF):
+			dst["nickname_raw"] = _slice_b64(buf, off, length)
+			return
+
 static func _arr_int(src, idx: int, default_val: int = 0) -> int:
 	if src is Array and idx >= 0 and idx < (src as Array).size():
 		return int((src as Array)[idx])
@@ -1326,8 +1347,7 @@ static func encode_box_mon(mon: Dictionary, ctx: Dictionary = {}) -> Array:
 	var otid := int(mon.get("ot_id", ctx.get("player_trainer_id", 0))) & 0xFFFFFFFF
 	_w32(out, 0, pid)
 	_w32(out, 4, otid)
-	var nick := str(mon.get("nickname", sp))
-	var nbuf := encode_gba_name(nick, 10, true)
+	var nbuf := _encode_mon_nickname(mon, sp, 10, true)
 	_copy_to(out, 8, nbuf, 0, 10)
 	_w8(out, 18, 2)  # LANGUAGE_ENGLISH
 	var flags := 0x02  # hasSpecies
@@ -1510,6 +1530,7 @@ static func decode_box_mon(buf: Array, off: int) -> Dictionary:
 		mon["ability_num"] = 1
 	if _r32(misc, 8) != 0:
 		mon["_ribbon_word"] = _r32(misc, 8)
+	_put_empty_nickname_raw(mon, buf, off + 8, 10, true)
 	return mon
 
 static func _growth_rate(sp: String) -> String:
@@ -2701,7 +2722,7 @@ static func _build_blocks(doc: Dictionary, key: int) -> Dictionary:
 				_w16(sb1, mmoff + 0x20, resolve_item_id(str(dcmon.get("item", "ITEM_NONE"))) & 0xFFFF)
 				var onb2 := encode_gba_name(str(dcmon.get("ot_name", name)), 8, true)
 				_copy_to(sb1, mmoff + 0x24, onb2, 0, 8)
-				var mnb2 := encode_gba_name(str(dcmon.get("nickname", str(dcmon.get("species", "")))), 11, true)
+				var mnb2 := _encode_mon_nickname(dcmon, str(dcmon.get("species", "")), 11, true)
 				_copy_to(sb1, mmoff + 0x2C, mnb2, 0, 11)
 				_w8(sb1, mmoff + 0x37, 0x22)  # gameLanguage=2 / monLanguage=2
 				_w32(sb1, dc_base + dci * 0x8C + 0x88, int(dc_src.get("steps", 0)) & 0xFFFFFFFF)
@@ -2839,7 +2860,7 @@ static func _build_blocks(doc: Dictionary, key: int) -> Dictionary:
 			var hsid := int((d["species_ids"] as Dictionary).get(str(hm.get("species", "")).to_upper(), 0)) & 0x1FF
 			var hlv := clampi(int(hm.get("level", 1)), 0, 127) & 0x7F
 			_w16(hof, hoff + 8, hsid | (hlv << 9))
-			var hnb := encode_gba_name(str(hm.get("nickname", hm.get("species", ""))), 10, false)
+			var hnb := _encode_mon_nickname(hm, str(hm.get("species", "")), 10, false)
 			_copy_to(hof, hoff + 10, hnb, 0, 10)
 	if not hof_has and bool(recs.get("game_clear", false)):
 		# 通关后尚无 teams 时，以当前队伍生成第 1 支殿堂队伍
@@ -2854,7 +2875,7 @@ static func _build_blocks(doc: Dictionary, key: int) -> Dictionary:
 			var hsid2 := int((d["species_ids"] as Dictionary).get(str(pm.get("species", "")).to_upper(), 0)) & 0x1FF
 			var hlv2 := clampi(int(pm.get("level", 1)), 0, 127) & 0x7F
 			_w16(hof, hoff2 + 8, hsid2 | (hlv2 << 9))
-			var hnb2 := encode_gba_name(str(pm.get("nickname", pm.get("species", ""))), 10, false)
+			var hnb2 := _encode_mon_nickname(pm, str(pm.get("species", "")), 10, false)
 			_copy_to(hof, hoff2 + 10, hnb2, 0, 10)
 	var blocks := {"sb2": sb2, "sb1": sb1, "st": st, "hof": hof, "hof_has": hof_has, "dex": dex}
 	if doc.get("TrainerHillChallenge") is Dictionary:
@@ -3052,10 +3073,12 @@ static func _read_hof(bytes_arr: Array) -> Array:
 			var hlv := (packed >> 9) & 0x7F
 			if hsid != 0:
 				var hsp := str((d["species_by_id"] as Dictionary).get(hsid, ""))
-				team.append({
+				var hof_ent := {
 					"tid": htid, "personality": hpid, "species": hsp, "level": hlv,
 					"nickname": decode_gba_name(hof, hoff + 10, 10),
-				})
+				}
+				_put_empty_nickname_raw(hof_ent, hof, hoff + 10, 10, false)
+				team.append(hof_ent)
 		if not team.is_empty():
 			out.append(team)
 	if out.size() > HOF_TEAM_COUNT:
