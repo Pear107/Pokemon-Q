@@ -1,5 +1,14 @@
 # 变更说明
 
+## 2026-12-19（画面修复）：开场水滴 / 沙漠蜻蜓剪影过大、裂空座标题画面过浅与波浪斜纹
+
+- **根因 1（开场仿射精灵过大/过小）**：`scripts/intro_screen.gd::_draw_matrix_tex()` 把 GBA OAM 仿射矩阵当作纹理→屏幕的正向缩放使用；实际 GBA 矩阵（PA/PB/PC/PD，8.8 定点）是**屏幕偏移 → 纹理偏移的逆变换**（PA=512=0x200 表示纹理缩小 1/2，而非放大 2 倍）。此前叠加 `DROP_DRAW_SCALE=0.5` 的补丁只把大水滴压到约 1.06×/纵向拉伸，仍是约 26×39px 的大椭圆；沙漠蜻蜓剪影第 1 态（矩阵 128）被错误缩成 0.5×、第 2 态（矩阵 512）被错误放大成 2× 黑块。
+- **修复 1**：`_draw_matrix_tex()` 改为对矩阵求逆构造 Transform2D（`x_axis=(d/det,-c/det)`、`y_axis=(-b/det,a/det)`，纹理以 center 居中），删除 `DROP_DRAW_SCALE` 与 `_scaled_mat()` 补丁；`get_drop_draw_scale()` 按逆矩阵语义返回 `256 / 矩阵缩放`。效果：大水滴约 13×10px 小圆环（与真实 ROM mGBA 抓帧一致），小水滴/涟漪同步恢复原版尺寸；Scene 1 剪影第 1 态显示为约 128×64px 大剪影自底部飞向左上，第 2 态为约 32×16px 小剪影并藏在前景层后，不再出现巨大黑块。
+- **根因 2（裂空座界面颜色太浅）**：原版 `Task_TitleScreenPhase2` 切到最终阶段时设置 `BLDCNT=TGT1_BG1|EFFECT_BLEND|TGT2_BG0|TGT2_BD`、`BLDALPHA=BLDALPHA_BLEND(6,15)`，云层 BG1 以 6/16 权重与 BG0（雷空坐/标记色）或黑色 backdrop 的 15/16 混合；此前 `CLOUD_SHADER_CODE` 直接输出不透明 `bg_clouds.png`（纯白/浅绿），导致白色像素 7298（原版约 1182）与大片浅色云。
+- **修复 2**：`scripts/title_screen.gd` 的云层着色器新增 `ray_tex / ray_mark_tex / marking_color` uniform，按原版公式 `out = floor((cloud*6 + bg0*15)/16)` 混合（云透明像素处显示 BG0 / 黑色 backdrop，标记色随 `_update_visuals` 同步）；`bg_rayquaza` / 标记遮罩 / backdrop 合成与 `BLDCNT` 语义一致，出现原版混合色 `(103,241,195)`、`(95,172,234)` 等，直方图与 mGBA 截图对齐。
+- **修复 3（标题波浪斜纹/歪斜观感）**：扫描线波浪改为原版 `GenerateWave` 公式 `dx = trunc(sin(2π*4*(y+frame)/256) * 4)`（去掉 `round`、使用整数截断；`wave_frame` 每帧推进一条扫描线、周期 64 行、幅度 4px），并修正纹理采样到像素中心 `(coord+0.5)/256`、云层 256×256 回绕；配合半透明混合后不再出现斜向亮白带造成的“标题歪了”观感。
+- **验证与回归**：xvfb 实机截取开场第 205/240/260/280 帧水滴与涟漪、833–855 帧剪影，以及标题 160 帧序列与 mGBA 真实 ROM 帧逐像素对比；`tests/test_export.gd` 更新水滴视觉缩放断言为 `256/576≈0.444×`，**2002 PASS / 0 FAIL**；`tests/test_save_sav.gd` 119 PASS、`tests/test_save.gd` 43 PASS。重建 `/workspace/hoenn_godot.zip` 并干净解压复测。
+
 ## 2026-12-19（实机修复）：标题画面回车黑屏 / 无法进入主菜单与新游戏
 
 - **复现**：实机运行 `intro → 标题（裂空座界面）` 按回车后全黑且不出现主菜单，无法选 NEW GAME / CONTINUE。

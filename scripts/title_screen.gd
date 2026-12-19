@@ -93,15 +93,38 @@ void fragment() {
 
 const CLOUD_SHADER_CODE := """shader_type canvas_item;
 
+// 原版标题画面 BG1（云层）以 BLDCNT=TGT1_BG1|EFFECT_BLEND|TGT2_BG0|TGT2_BD、
+// BLDALPHA_BLEND(6, 15) 半透明叠在 BG0（Rayquaza/标记色）或黑色 backdrop 之上：
+//   out = (cloud * 6 + bg0 * 15) / 16（整数截断）。
+// 扫描线波浪（ScanlineEffect_InitWave(0,160,4,4,0,BG1HOFS)）：
+//   dx(y) = trunc(sin(2π * 4 * (y + frame) / 256) * 4)，每帧相位 +1 扫描线。
 uniform sampler2D cloud_tex : repeat_enable, filter_nearest;
+uniform sampler2D ray_tex : repeat_enable, filter_nearest;
+uniform sampler2D ray_mark_tex : repeat_enable, filter_nearest;
+uniform vec3 marking_color = vec3(0.0, 0.2903226, 0.3870968);
 uniform float scroll_y = 0.0;
 uniform float wave_frame = 0.0;
 
 void fragment() {
-    vec2 px = UV * vec2(240.0, 160.0);
-    float dx = round(sin((px.y + wave_frame) * 0.09817477) * 4.0);
-    vec2 tuv = vec2(px.x + dx, px.y + scroll_y) / 256.0;
-    COLOR = texture(cloud_tex, tuv);
+    vec2 px = floor(UV * vec2(240.0, 160.0));
+    // BG0：Rayquaza 远景 + 索引 15 标记色（透明处为黑色 backdrop）
+    vec2 bg_uv = (mod(px, 256.0) + 0.5) / 256.0;
+    vec4 ray = texture(ray_tex, bg_uv);
+    vec4 mark = texture(ray_mark_tex, bg_uv);
+    vec3 bg0 = ray.a > 0.5 ? ray.rgb : vec3(0.0);
+    if (mark.a > 0.5) {
+        bg0 = marking_color;
+    }
+    // BG1：云层（256×256 回绕）+ BG1HOFS 扫描线波浪 + BG1VOFS 垂直滚动
+    float dx = trunc(sin((px.y + wave_frame) * 0.09817477) * 4.0);
+    vec2 tuv = vec2(mod(px.x + dx, 256.0), mod(px.y + scroll_y, 256.0));
+    vec4 cl = texture(cloud_tex, (tuv + 0.5) / 256.0);
+    if (cl.a > 0.5) {
+        vec3 mixed = floor((cl.rgb * 6.0 + bg0 * 15.0) / 16.0 * 255.0 + 0.001) / 255.0;
+        COLOR = vec4(mixed, 1.0);
+    } else {
+        COLOR = vec4(bg0, 1.0);
+    }
 }
 """
 
@@ -271,6 +294,9 @@ func _build_nodes() -> void:
 	cloud_sh.code = CLOUD_SHADER_CODE
 	_cloud_mat.shader = cloud_sh
 	_cloud_mat.set_shader_parameter("cloud_tex", _tex_clouds)
+	_cloud_mat.set_shader_parameter("ray_tex", _tex_ray)
+	_cloud_mat.set_shader_parameter("ray_mark_tex", _tex_ray_mark)
+	_cloud_mat.set_shader_parameter("marking_color", Vector3(_marking_color.r, _marking_color.g, _marking_color.b))
 	_cloud_mat.set_shader_parameter("scroll_y", 0.0)
 	_cloud_mat.set_shader_parameter("wave_frame", 0.0)
 	_cloud_rect.material = _cloud_mat
@@ -548,6 +574,7 @@ func _update_visuals() -> void:
 		if _cloud_mat != null:
 			_cloud_mat.set_shader_parameter("scroll_y", float(_cloud_scroll))
 			_cloud_mat.set_shader_parameter("wave_frame", float(_cloud_frame))
+			_cloud_mat.set_shader_parameter("marking_color", Vector3(_marking_color.r, _marking_color.g, _marking_color.b))
 	if _logo_rect != null:
 		_logo_rect.visible = _phase != PHASE_FADE_IN
 		_logo_rect.position = Vector2(float(LOGO_X), _logo_shift)

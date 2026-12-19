@@ -2385,7 +2385,7 @@ func _test_intro_screen() -> void:
 	_check(str(intro3.call("get_drop_state", 0)) == "reach" and is_equal_approx(drop_reach_pos.x, 116.0) and drop_reach_pos.y >= 36.0 and drop_reach_pos.y <= 50.0, "滑到叶尖（x≤116）转入 SpriteCB_WaterDrop_ReachLeafEnd（x=120+x2=-4 → 116，y≈%.0f）" % drop_reach_pos.y)
 	_intro_step_to(intro3, 207)
 	_check(str(intro3.call("get_drop_state", 0)) == "dangle" and is_equal_approx(float(intro3.call("get_drop_scale", 0)), 2.25), "叶尖挂滴（SpriteCB_WaterDrop_DangleFromLeaf）：缩放 576/256 = 2.25× 并轻微摆动")
-	_check(is_equal_approx(float(intro3.call("get_drop_draw_scale", 0)), 1.125), "水滴实际绘制缩放 = 逻辑 2.25 × DROP_DRAW_SCALE 0.5 = 1.125×（修复水滴过大）")
+	_check(is_equal_approx(float(intro3.call("get_drop_draw_scale", 0)), 1.0 / 2.25), "水滴实际绘制缩放 = 256/576 ≈ 0.444×（GBA 仿射矩阵为屏幕→纹理逆变换，32×32 素材缩为约 15px 小水滴）")
 	_intro_step_to(intro3, 252)
 	_check(str(intro3.call("get_drop_state", 0)) == "fall", "第 251 帧（TIMER_BIG_DROP_FALLS，sState=2）大水滴从叶尖坠落")
 	var drop_land_guard := 0

@@ -68,9 +68,8 @@ const DROP_SMALL_1 := [48, 0, 0x400, 5, 0x70, true]
 const DROP_SMALL_2 := [200, 60, 0x400, 9, 0x80, true]
 const DROP_RIPPLE_DELAYS := [8, 16, 24]
 const DROP_RIPPLE_SCALE := 1024
-# 绘制缩放系数：GBA OAM 原版矩阵为 2.125×（大水滴）/ 4.125×（小水滴），在 240×160 上偏大；
-# 状态机与逻辑缩放保持不变，仅渲染时按此系数缩小（大水滴 ≈1.06×，小水滴 ≈2.06×，涟漪 2×）
-const DROP_DRAW_SCALE := 0.5
+# GBA 仿射 OAM 矩阵是“屏幕偏移 → 纹理偏移”的逆变换（PA=512 表示纹理缩小为 1/2，
+# 不是放大 2 倍）；_draw_matrix_tex 已按逆矩阵绘制，无需额外绘制缩放。
 
 # 水面闪光（sSparkleCoords；16×16 精灵中心坐标）
 const SPARKLE_COORDS := [
@@ -2752,12 +2751,19 @@ func _tick_pan() -> void:
 func _draw_matrix_tex(ci: Control, tex: Texture2D, center: Vector2, m: Array, hw: float, hh: float, alpha: float) -> void:
 	if tex == null:
 		return
+	# m = GBA OAM 仿射矩阵 PA/PB/PC/PD（8.8 定点），把屏幕偏移映射到纹理偏移：
+	#   [tx]   [a b] [sx]
+	#   [ty] = [c d] [sy]
+	# 绘制时需要其逆矩阵（纹理坐标 → 屏幕坐标），纹理以 (center) 为中心。
 	var a := float(m[0]) / 256.0
 	var b := float(m[1]) / 256.0
 	var c := float(m[2]) / 256.0
 	var dd := float(m[3]) / 256.0
-	var x_axis := Vector2(a, c)
-	var y_axis := Vector2(b, dd)
+	var det := a * dd - b * c
+	if absf(det) < 1e-6:
+		return
+	var x_axis := Vector2(dd / det, -c / det)
+	var y_axis := Vector2(-b / det, a / det)
 	var origin := center - x_axis * hw - y_axis * hh
 	ci.draw_set_transform_matrix(Transform2D(x_axis, y_axis, origin))
 	ci.draw_texture_rect(tex, Rect2(0, 0, tex.get_width(), tex.get_height()), false, Color(1, 1, 1, alpha))
@@ -2800,16 +2806,13 @@ func _draw_drops(ci: Control) -> void:
 			for r_v in d["ripples"] as Array:
 				var r: Dictionary = r_v as Dictionary
 				if bool(r["alive"]) and bool(r["visible"]):
-					var d2 := float(int(r["data2"])) * DROP_DRAW_SCALE
+					var d2 := float(int(r["data2"]))
 					var alpha := clampf((float(int(r["pal"])) - 8.0) / 7.0, 0.0, 1.0)
 					_draw_matrix_tex(ci, _tex_drop_ripple, Vector2(cx, cy), [d2, 0.0, 0.0, d2], 32.0, 16.0, alpha)
 		else:
-			_draw_matrix_tex(ci, _tex_drop_refl, Vector2(cx, cy), _scaled_mat(d["refl"] as Array), 16.0, 16.0, 1.0)
-			_draw_matrix_tex(ci, _tex_drop_upper, Vector2(cx, cy), _scaled_mat(d["upper"] as Array), 16.0, 16.0, 1.0)
-			_draw_matrix_tex(ci, _tex_drop_lower, Vector2(cx, cy), _scaled_mat(d["lower"] as Array), 16.0, 16.0, 1.0)
-
-func _scaled_mat(m: Array, k: float = DROP_DRAW_SCALE) -> Array:
-	return [float(m[0]) * k, float(m[1]) * k, float(m[2]) * k, float(m[3]) * k]
+			_draw_matrix_tex(ci, _tex_drop_refl, Vector2(cx, cy), d["refl"] as Array, 16.0, 16.0, 1.0)
+			_draw_matrix_tex(ci, _tex_drop_upper, Vector2(cx, cy), d["upper"] as Array, 16.0, 16.0, 1.0)
+			_draw_matrix_tex(ci, _tex_drop_lower, Vector2(cx, cy), d["lower"] as Array, 16.0, 16.0, 1.0)
 
 func _draw_flygon(ci: Control) -> void:
 	if not bool(_flygon.get("alive", false)) or not bool(_flygon.get("visible", false)):
@@ -3087,9 +3090,10 @@ func get_drop_scale(i: int) -> float:
 	var m: Array = d["upper"] as Array
 	return sqrt(float(int(m[0]) * int(m[0]) + int(m[1]) * int(m[1]))) / 256.0
 
-## 实际渲染到屏幕的视觉缩放（逻辑缩放 × DROP_DRAW_SCALE）
+## 实际渲染到屏幕的视觉缩放：GBA 矩阵为逆变换，显示缩放 = 256 / 矩阵缩放
 func get_drop_draw_scale(i: int) -> float:
-	return get_drop_scale(i) * DROP_DRAW_SCALE
+	var s := get_drop_scale(i)
+	return 1.0 / s if s > 0.0001 else 1.0
 
 func get_drop_ripple_visible_count(i: int) -> int:
 	if i < 0 or i >= _drops.size():
