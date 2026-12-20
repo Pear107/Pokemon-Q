@@ -277,6 +277,23 @@ var _choice_active: bool = false
 var _choice_options: Array = []
 var _choice_idx: int = 0
 var _vm_waiting_choice: bool = false
+var _vm_waiting_special: bool = false
+# ---- 挂钟设置 / 查看界面（原版 src/wallclock.c）----
+var _wall_clock_open: bool = false
+var _wall_clock_mode: String = "set"        # set=首次设置(10:00) / view=查看当前时间
+var _wall_clock_gender: String = "MALE"
+var _wall_clock_confirm: bool = false       # 设置模式下的「Is this the correct time?」YES/NO
+var _wall_clock_confirm_idx: int = 0        # 0=YES 1=NO
+var _wall_clock_hours: int = 10
+var _wall_clock_minutes: int = 0
+var _wall_clock_move_dir: int = 0           # 0 none / 1 backward / 2 forward
+var _wall_clock_move_speed: int = 0
+var _wall_clock_min_angle: int = 0
+var _wall_clock_hour_angle: int = 300
+var _wall_clock_period: int = 0             # 0=AM 1=PM
+var _wall_clock_pm_angle: int = 45         # PM 指示图标角度（原版 SpriteCB_PMIndicator，0..359）
+var _wall_clock_am_angle: int = 90         # AM 指示图标角度（原版 SpriteCB_AMIndicator）
+var _wall_clock_pending_kind: String = ""   # 等待打开界面的类型（set/view）
 var _pending_after_dialog: String = ""
 var _trainers_by_id: Dictionary = {}
 var _pending_trainer_battle: Dictionary = {}
@@ -295,6 +312,10 @@ var _sav_bag_snapshot: Dictionary = {}
 var _sav_trainer_hill_challenge = null
 var _sav_recorded_battle = null
 var _continue_game_warp: bool = true          # specialSaveWarpFlags.continue_game_warp（原版正常存档为 false）
+var _continue_warp_map: String = ""           # SaveBlock1.continueGameWarp：读档时使用的地图/坐标（通关 GameClear 写入自家 2F (4,2)）
+var _continue_warp_x: int = 0
+var _continue_warp_y: int = 0
+var _last_heal_location: String = ""          # setrespawn 记录的最后回复点 HEAL_LOCATION_*
 var _trainers_defeated_count: int = 0        # 训练家击败计数（本次运行内累计）
 # 初始宝可梦选择层（Route101 的 BirchsBag → special ChooseStarter）
 var _starter_select_active: bool = false
@@ -1018,6 +1039,11 @@ func _sync_vm_state() -> void:
     current_weather = str(_vm.weather)
     if _vm.player_pos != Vector2i.ZERO and _vm.player_pos != _ptile:
         _ptile = _vm.player_pos
+        # 脚本 applymovement 已同步移动玩家：取消自动步/普通步残留，避免脚本结束后又多走一格
+        _pmoving = false
+        _pprog = 0
+        _auto_step_dir = 0
+        _jump.clear()
     if _vm.player_facing != 0:
         _pdir = _vm.player_facing
     if _vm.step_callback != "":
@@ -1778,6 +1804,13 @@ func _check_on_frame_scripts() -> void:
     if not run_map_scripts or _vm == null:
         return
     if _script_active or _dialog_open or _fade_mode != "none":
+        return
+    # 楼梯/门落地后会自动走离入口一格（_auto_step_dir → _start_step）；原版输入处理在玩家
+    # 完成这一步之后才 TryRunOnFrameMapScript。若在 _pmoving 中途提前触发 OnFrame，
+    # _apply_movement 会把玩家瞬移且残留自动步，导致对话在移动中弹出、人物偏离/跑到电视上。
+    if _pmoving or _pprog != 0 or _auto_step_dir != 0:
+        return
+    if not _jump.is_empty() and bool(_jump.get("active", false)):
         return
     _run_map_script_table(_cur_name, "MAP_SCRIPT_ON_FRAME_TABLE")
 
@@ -3409,6 +3442,7 @@ func _begin_script(label: String, kind: String, target: Dictionary = {}) -> bool
     _dialog_page_idx = 0
     _choice_active = false
     _vm_waiting_choice = false
+    _vm_waiting_special = false
     _pending_trainer_battle = {}
     _pending_wild_battle_req = {}
     if label == "LittlerootTown_EventScript_StepOffTruckMale" or label == "LittlerootTown_EventScript_StepOffTruckFemale":
@@ -3482,6 +3516,17 @@ func _run_vm_session() -> void:
             new_pages.append(["..."])
     if _vm.status == "waiting_input":
         waiting_choice = true
+    if _vm.status == "waiting_special":
+        if new_pages.is_empty():
+            _dialog_open = false
+            _open_wall_clock_pending()
+        else:
+            _dialog_pages = new_pages
+            _dialog_page_idx = 0
+            _dialog_open = true
+            _vm_waiting_choice = false
+            _vm_waiting_special = true
+        return
     if new_pages.is_empty():
         if waiting_choice:
             _show_choices_from_vm()
@@ -3549,6 +3594,8 @@ func _finish_script() -> void:
     _script_active = false
     _dialog_open = false
     _choice_active = false
+    _vm_waiting_choice = false
+    _vm_waiting_special = false
     _dialog_pages.clear()
     _pending_after_dialog = ""
     # 初始宝可梦选择后的第一战（原版 CB2_StartFirstBattle：野生 ZIGZAGOON Lv.2），战后继续执行脚本 warp
@@ -3776,6 +3823,13 @@ func advance_dialog() -> void:
     if _vm_waiting_choice:
         _choice_active = true
         _choice_idx = 0
+        return
+    if _vm_waiting_special:
+        _dialog_open = false
+        _dialog_pages.clear()
+        _dialog_page_idx = 0
+        _vm_waiting_special = false
+        _open_wall_clock_pending()
         return
     if not _intro_cut.is_empty() and str(_intro_cut.get("phase", "")) == "talk":
         # 开场过场的妈妈对话：关闭对话框后继续过场（不结束脚本 / 不触发传送）
@@ -4205,6 +4259,9 @@ func run_script(label: String) -> bool:
     return _begin_script(label, "debug", {})
 
 func press_action() -> void:
+    if _wall_clock_open:
+        _wall_clock_confirm_action()
+        return
     if _starter_select_active:
         starter_select_confirm()
         return
@@ -4246,6 +4303,9 @@ func _tick() -> void:
         return
     if _save_result_frames > 0:
         _save_result_frames -= 1
+        return
+    if _wall_clock_open:
+        _wall_clock_tick()
         return
     if _starter_select_active:
         return
@@ -4343,6 +4403,10 @@ func _unhandled_input(event: InputEvent) -> void:
         if _save_result_frames > 0:
             if k.keycode in [KEY_Z, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_X, KEY_ESCAPE]:
                 _save_result_frames = 0
+            accept_event()
+            return
+        if _wall_clock_open:
+            _wall_clock_handle_key(k.keycode)
             accept_event()
             return
         if k.keycode == KEY_F5:
@@ -4778,6 +4842,9 @@ func _draw_npcs_over_door(cam: Vector2) -> void:
         _draw_actor(str(npc2.get("gfx", "")), it["world_px"], cam, int(npc2.get("facing", DIR_S)), moving2 or in_place2, int(it["prog"]) if moving2 else (int(npc2.get("anim_t", 0)) % 16))
 
 func _draw() -> void:
+    if _wall_clock_open:
+        _draw_wall_clock()
+        return
     if _starter_select_active:
         _draw_starter_select()
         return
@@ -8088,6 +8155,9 @@ func _bind_gs_hooks() -> void:
     _vm.set_special_handler("CableCarWarp", Callable(self, "_vm_special_cablecar_warp"))
     _vm.set_special_handler("CableCar", Callable(self, "_vm_special_cablecar"))
     _vm.set_special_handler("StartWallClock", Callable(self, "_vm_special_start_wall_clock"))
+    _vm.set_special_handler("Special_ViewWallClock", Callable(self, "_vm_special_view_wall_clock"))
+    _vm.set_special_handler("ViewWallClock", Callable(self, "_vm_special_view_wall_clock"))
+    _vm.set_command_handler("setrespawn", Callable(self, "_vm_cmd_setrespawn"))
     _vm.set_special_handler("DoInGameTradeScene", Callable(self, "_vm_special_ingame_trade_scene"))
     _vm.set_special_handler("GetTradeSpecies", Callable(self, "_vm_special_trade_species"))
     _vm.set_special_handler("GetInGameTradeSpeciesInfo", Callable(self, "_vm_special_trade_species_info"))
@@ -9038,10 +9108,291 @@ func _vm_special_cablecar(vm) -> int:
     return 0
 
 
+func _vm_cmd_setrespawn(vm, c) -> int:
+    var heal := str(c[1]) if c.size() > 1 else ""
+    _last_heal_location = heal
+    vm.aux_state["last_heal_location"] = heal
+    vm._emit_log({"kind": "info", "text": "设置最后回复点（setrespawn %s）" % heal})
+    return 0
+
+
 func _vm_special_start_wall_clock(vm) -> int:
+    # 原版 CB2_StartWallClock：挂起脚本直到玩家确认时间（返回后脚本继续置 INTRO_STATE=6 等）
+    _wall_clock_pending_kind = "set"
+    vm.special_wait = "wall_clock"
     vm.aux_state["wall_clock_open"] = true
     vm._emit_log({"kind": "clock", "text": "打开挂钟时间设置（%s）" % GameSystemsScript.clock_text(_gs)})
     return 0
+
+
+func _vm_special_view_wall_clock(vm) -> int:
+    # 原版 CB2_ViewWallClock：显示当前时间，A/B 退出后脚本继续 releaseall/end
+    _wall_clock_pending_kind = "view"
+    vm.special_wait = "wall_clock"
+    vm.aux_state["wall_clock_view"] = true
+    vm._emit_log({"kind": "clock", "text": "查看挂钟时间"})
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# 挂钟界面（原版 src/wallclock.c：clock_start/clock_view + 指针旋转 + YES/NO 确认）
+# ---------------------------------------------------------------------------
+
+func _open_wall_clock_pending() -> void:
+    var kind := _wall_clock_pending_kind
+    if kind == "":
+        kind = "set"
+    _wall_clock_pending_kind = ""
+    _wall_clock_mode = kind
+    var v := 0
+    if _vm != null:
+        v = int(_vm.get_var("VAR_0x8004"))
+    _wall_clock_gender = "FEMALE" if v == 1 else "MALE"
+    _wall_clock_confirm = false
+    _wall_clock_confirm_idx = 0
+    _wall_clock_move_dir = 0
+    _wall_clock_move_speed = 0
+    if kind == "view":
+        var t := system_clock_time()
+        _wall_clock_hours = int(t.get("hour", 0))
+        _wall_clock_minutes = int(t.get("minute", 0))
+        _wall_clock_min_angle = _wall_clock_minutes * 6
+        _wall_clock_hour_angle = (_wall_clock_hours % 12) * 30 + int(_wall_clock_minutes / 10) * 5
+        _wall_clock_period = 0 if _wall_clock_hours < 12 else 1
+        # 原版 CB2_ViewWallClock：按当前时段直接放置 AM/PM 指示图标（PM=45/AM=90 或 PM=90/AM=135）
+        if _wall_clock_period == 0:
+            _wall_clock_pm_angle = 45
+            _wall_clock_am_angle = 90
+        else:
+            _wall_clock_pm_angle = 90
+            _wall_clock_am_angle = 135
+    else:
+        _wall_clock_hours = 10
+        _wall_clock_minutes = 0
+        _wall_clock_min_angle = 0
+        _wall_clock_hour_angle = 300
+        _wall_clock_period = 0
+        _wall_clock_pm_angle = 45
+        _wall_clock_am_angle = 90
+    _wall_clock_open = true
+    queue_redraw()
+
+
+func _wall_clock_update_period_indicators() -> void:
+    # 原版 SpriteCB_PMIndicator / SpriteCB_AMIndicator：时段变化时沿表盘弧线平滑移动
+    if _wall_clock_period != 0:
+        if _wall_clock_pm_angle >= 60 and _wall_clock_pm_angle < 90:
+            _wall_clock_pm_angle += 5
+        if _wall_clock_pm_angle < 60:
+            _wall_clock_pm_angle += 1
+        if _wall_clock_am_angle >= 105 and _wall_clock_am_angle < 135:
+            _wall_clock_am_angle += 5
+        if _wall_clock_am_angle < 105:
+            _wall_clock_am_angle += 1
+    else:
+        if _wall_clock_pm_angle >= 46 and _wall_clock_pm_angle < 76:
+            _wall_clock_pm_angle -= 5
+        if _wall_clock_pm_angle > 75:
+            _wall_clock_pm_angle -= 1
+        if _wall_clock_am_angle >= 91 and _wall_clock_am_angle < 121:
+            _wall_clock_am_angle -= 5
+        if _wall_clock_am_angle > 120:
+            _wall_clock_am_angle -= 1
+
+
+func _wall_clock_tick() -> void:
+    if _wall_clock_open:
+        _wall_clock_update_period_indicators()
+    if _wall_clock_open and _wall_clock_mode == "set" and not _wall_clock_confirm:
+        var dir := 0
+        if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A):
+            dir = 1
+        elif Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D):
+            dir = 2
+        if _wall_clock_min_angle % 6 != 0:
+            _wall_clock_min_angle = _wall_clock_calc_angle(_wall_clock_min_angle, _wall_clock_move_dir, _wall_clock_move_speed)
+        else:
+            _wall_clock_min_angle = _wall_clock_minutes * 6
+            _wall_clock_hour_angle = (_wall_clock_hours % 12) * 30 + int(_wall_clock_minutes / 10) * 5
+            if dir != 0:
+                _wall_clock_move_dir = dir
+                if _wall_clock_move_speed < 255:
+                    _wall_clock_move_speed += 1
+                _wall_clock_min_angle = _wall_clock_calc_angle(_wall_clock_min_angle, _wall_clock_move_dir, _wall_clock_move_speed)
+                _wall_clock_advance(dir)
+            else:
+                _wall_clock_move_dir = 0
+                _wall_clock_move_speed = 0
+        queue_redraw()
+
+
+func _wall_clock_calc_angle(angle: int, direction: int, speed: int) -> int:
+    var delta := 1
+    if speed > 60:
+        delta = 6
+    elif speed > 30:
+        delta = 3
+    elif speed > 10:
+        delta = 2
+    if direction == 1:
+        return posmod(angle - delta, 360)
+    if direction == 2:
+        return posmod(angle + delta, 360)
+    return angle
+
+
+func _wall_clock_advance(direction: int) -> void:
+    if direction == 1:
+        if _wall_clock_minutes > 0:
+            _wall_clock_minutes -= 1
+        else:
+            _wall_clock_minutes = 59
+            if _wall_clock_hours > 0:
+                _wall_clock_hours -= 1
+            else:
+                _wall_clock_hours = 23
+            if _wall_clock_hours == 11:
+                _wall_clock_period = 0
+            elif _wall_clock_hours == 23:
+                _wall_clock_period = 1
+    elif direction == 2:
+        if _wall_clock_minutes < 59:
+            _wall_clock_minutes += 1
+        else:
+            _wall_clock_minutes = 0
+            if _wall_clock_hours < 23:
+                _wall_clock_hours += 1
+            else:
+                _wall_clock_hours = 0
+            if _wall_clock_hours == 0:
+                _wall_clock_period = 0
+            elif _wall_clock_hours == 12:
+                _wall_clock_period = 1
+
+
+func _wall_clock_handle_key(keycode: int) -> void:
+    if _wall_clock_mode == "view":
+        if keycode in [KEY_Z, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_X, KEY_BACKSPACE, KEY_ESCAPE]:
+            _wall_clock_close()
+        return
+    if _wall_clock_confirm:
+        match keycode:
+            KEY_UP, KEY_W:
+                _wall_clock_confirm_idx = 0
+                queue_redraw()
+            KEY_DOWN, KEY_S:
+                _wall_clock_confirm_idx = 1
+                queue_redraw()
+            KEY_Z, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+                _wall_clock_confirm_action()
+            KEY_X, KEY_BACKSPACE, KEY_ESCAPE:
+                _wall_clock_cancel_action()
+    else:
+        if keycode in [KEY_Z, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+            _wall_clock_confirm_action()
+
+
+func _wall_clock_confirm_action() -> void:
+    if not _wall_clock_open:
+        return
+    if _wall_clock_mode == "view":
+        _wall_clock_close()
+        return
+    if not _wall_clock_confirm:
+        _wall_clock_confirm = true
+        _wall_clock_confirm_idx = 0
+        queue_redraw()
+        return
+    if _wall_clock_confirm_idx == 0:
+        var day := 0
+        if _gs.get("clock") is Dictionary:
+            day = int((_gs["clock"] as Dictionary).get("day", 0))
+        system_clock_set(_wall_clock_hours, _wall_clock_minutes, day)
+        if _vm != null:
+            _vm._emit_log({"kind": "clock", "text": "挂钟时间已确认：%s" % system_clock_text()})
+        _wall_clock_close()
+    else:
+        _wall_clock_confirm = false
+        queue_redraw()
+
+
+func _wall_clock_cancel_action() -> void:
+    if not _wall_clock_open:
+        return
+    if _wall_clock_mode == "view":
+        _wall_clock_close()
+        return
+    if _wall_clock_confirm:
+        _wall_clock_confirm = false
+        queue_redraw()
+
+
+func _wall_clock_close() -> void:
+    _wall_clock_open = false
+    _wall_clock_confirm = false
+    _wall_clock_move_dir = 0
+    _wall_clock_move_speed = 0
+    queue_redraw()
+    if _vm != null:
+        _vm.special_wait = ""
+        if _vm.status == "waiting_special":
+            _vm.status = "running"
+            _run_vm_session()
+
+
+func _draw_wall_clock() -> void:
+    var is_female := _wall_clock_gender == "FEMALE"
+    var base := OVERWORLD_ASSET_DIR + "wallclock/"
+    var bg_name := ("clock_view_" if _wall_clock_mode == "view" else "clock_setup_") + ("female" if is_female else "male") + ".png"
+    var bg := _get_tex(base + bg_name)
+    if bg != null:
+        draw_texture(bg, Vector2.ZERO)
+    # 原版 AM/PM 指示精灵：均位于表盘中心 (120,80) 半径 30 的圆上；处于 90° 的当前时段落入底部胶囊窗
+    var icol := Color(255.0 / 255.0, 197.0 / 255.0, 255.0 / 255.0, 1.0) if is_female else Color(164.0 / 255.0, 180.0 / 255.0, 255.0 / 255.0, 1.0)
+    var pm_icon := _get_tex(base + "clock_pm.png")
+    var am_icon := _get_tex(base + "clock_am.png")
+    var indicators := [[pm_icon, _wall_clock_pm_angle], [am_icon, _wall_clock_am_angle]]
+    for ind in indicators:
+        var iang := float(int(ind[1])) * PI / 180.0
+        var ioff := Vector2(float(int(cos(iang) * 30.0)), float(int(sin(iang) * 30.0)))
+        var it: Texture2D = ind[0] as Texture2D
+        if it != null:
+            draw_texture_rect(it, Rect2(120.0 + ioff.x - 8.0, 80.0 + ioff.y - 8.0, 16, 16), false, icol)
+    # 指针：sClockHandCoords 半径 24 圆轨迹偏移 + 绕指针图中心旋转
+    var min_tex := _get_tex(base + "hand_minute.png")
+    var hour_tex := _get_tex(base + "hand_hour.png")
+    var hands := [[min_tex, _wall_clock_min_angle], [hour_tex, _wall_clock_hour_angle]]
+    for h in hands:
+        var ang := float(int(h[1])) * PI / 180.0
+        var off := Vector2(round(sin(ang) * 24.0), round(-cos(ang) * 24.0))
+        draw_set_transform(Vector2(120.0, 80.0) + off, ang, Vector2.ONE)
+        var ht: Texture2D = h[0] as Texture2D
+        if ht != null:
+            draw_texture_rect(ht, Rect2(-32, -32, 64, 64), false)
+    draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+    # 原版窗口模板定义的是文字内框，窗口边框绘制在内框外侧 8px（menu.c WindowFunc_DrawStandardFrame）
+    var label_text := "CONFIRM" if _wall_clock_mode == "set" else "CANCEL"
+    _draw_border(Rect2(184, 120, 64, 32))
+    _gba_draw_text(Vector2(192, 129), label_text, C_TEXT)
+    if _wall_clock_mode == "set" and _wall_clock_confirm:
+        _draw_border(Rect2(16, 128, 208, 32))
+        _gba_draw_text(Vector2(24, 137), "Is this the correct time?", C_TEXT)
+        _draw_border(Rect2(184, 64, 56, 48))
+        var opts := ["YES", "NO"]
+        for i in range(2):
+            var y := 72 + 1 + i * 16
+            if i == _wall_clock_confirm_idx:
+                draw_colored_polygon(PackedVector2Array([Vector2(193, y + 3), Vector2(193, y + 11), Vector2(198, y + 7)]), Color(0.86, 0.2, 0.2))
+            _gba_draw_text(Vector2(200, y), opts[i], C_TEXT)
+
+
+func get_wall_clock_state() -> Dictionary:
+    return {
+        "open": _wall_clock_open, "mode": _wall_clock_mode, "gender": _wall_clock_gender,
+        "confirm": _wall_clock_confirm, "confirm_idx": _wall_clock_confirm_idx,
+        "hours": _wall_clock_hours, "minutes": _wall_clock_minutes, "period": _wall_clock_period,
+        "min_angle": _wall_clock_min_angle, "hour_angle": _wall_clock_hour_angle,
+    }
 
 
 func _apply_vm_warp(wreq: Dictionary) -> void:
@@ -10053,6 +10404,10 @@ func _save_build_payload(slot: int) -> Dictionary:
         "bag": bag_copy, "money": money_now, "coins": coins_now, "starter_choice": starter_choice,
         "pc_items": vm_pc_items, "decorations": vm_decorations,
         "systems": sb1_systems,
+        "continue_game_warp": {
+            "map": _continue_warp_map, "x": _continue_warp_x, "y": _continue_warp_y,
+        },
+        "last_heal_location": _last_heal_location,
     }
     # 导入卡带 .sav 的其余 SaveBlock1 区段原样透传；运行期改过背包时对账槽位，
     # 保留未被触碰空槽的 quantity 残留密文语义（未改动时逐字节原样保留）
@@ -10187,6 +10542,7 @@ func system_load_sav(sav_path: String, slot: int = 1, enter_map: bool = true) ->
     out["source"] = "gba_sav"
     out["counter"] = int(imp.get("counter", 0))
     out["sav_encryption_key"] = int(imp.get("encryption_key", 0))
+    out = _apply_continue_warp_if_needed(out)
     var target_map := str(out.get("map", ""))
     if enter_map and target_map != "":
         var mopts := {"run_scripts": true, "dir": int(out.get("dir", DIR_S))}
@@ -10295,6 +10651,15 @@ func _apply_save_document(data: Dictionary, slot: int, path: String, from_backup
         var recs_for_warp: Dictionary = (_gs.get("records", {}) as Dictionary)
         _champion_savewarp = bool(recs_for_warp.get("champion_savewarp", false))
     _continue_game_warp = bool(special.get("continue_game_warp", true))
+    _continue_warp_map = ""
+    _continue_warp_x = 0
+    _continue_warp_y = 0
+    if sb1.get("continue_game_warp") is Dictionary:
+        var cw_src := sb1["continue_game_warp"] as Dictionary
+        _continue_warp_map = str(cw_src.get("map", ""))
+        _continue_warp_x = int(cw_src.get("x", 0))
+        _continue_warp_y = int(cw_src.get("y", 0))
+    _last_heal_location = str(sb1.get("last_heal_location", ""))
     var oe_val = sb1.get("object_events", data.get("object_events", null))
     if oe_val is Array:
         _sav_object_events = (oe_val as Array).duplicate(true)
@@ -10374,6 +10739,26 @@ func _apply_save_document(data: Dictionary, slot: int, path: String, from_backup
         "x": sx, "y": sy, "dir": sdir, "money": money_val, "coins": coins_val}
 
 
+## 原版 UseContinueGameWarp：读档时若继续游戏 warp 标志置位，则落到 continueGameWarp 指定的地图/坐标，
+## 并清除该标志（GameClear 用它把通关后的 CONTINUE 送回自家 2F (4,2)）。
+func _apply_continue_warp_if_needed(out: Dictionary) -> Dictionary:
+    if _continue_game_warp and _continue_warp_map != "":
+        out["stored_map"] = str(out.get("map", ""))
+        out["stored_x"] = int(out.get("x", -1))
+        out["stored_y"] = int(out.get("y", -1))
+        out["map"] = _continue_warp_map
+        out["x"] = _continue_warp_x
+        out["y"] = _continue_warp_y
+        out["dir"] = DIR_S
+        out["continue_warp_applied"] = true
+        _continue_game_warp = false
+        # 消费后清空 continueGameWarp 坐标，避免存档再读时重复传送到旧继续点
+        _continue_warp_map = ""
+        _continue_warp_x = 0
+        _continue_warp_y = 0
+    return out
+
+
 func system_load_game(slot: int = 1, path: String = "", enter_map: bool = true) -> Dictionary:
     var p := path if path != "" else GameSystemsScript.save_path(slot)
     var r: Dictionary = {}
@@ -10399,6 +10784,7 @@ func system_load_game(slot: int = 1, path: String = "", enter_map: bool = true) 
         out["from_sav"] = true
     if r.has("counter"):
         out["counter"] = int(r.get("counter", 0))
+    out = _apply_continue_warp_if_needed(out)
     var target_map := str(out.get("map", ""))
     if enter_map and target_map != "":
         var opts := {"run_scripts": true, "dir": int(out.get("dir", DIR_S))}
@@ -11020,6 +11406,13 @@ func _vm_special_game_clear(vm) -> int:
             hof_teams.pop_front()
         _gs["hall_of_fame"] = hof_teams
     _vm._emit_log({"kind": "info", "text": "GAME CLEAR：冠军殿堂记录完成（FLAG_SYS_GAME_CLEAR=1%s）" % ("，队伍获得 CHAMPION_RIBBON" if ribbon_got else "")})
+    # 原版 GameClear：SetContinueGameWarpStatus + 按性别 SetContinueGameWarpToHealLocation(自家 2F)，
+    # 通关后 CONTINUE 直接回到主角家 2F (4,2)，再从 2F 楼梯下楼触发 ReadyReceiveSSTicket 的 Lati 事件。
+    _continue_game_warp = true
+    _continue_warp_map = "LittlerootTown_BrendansHouse_2F" if player_gender == "MALE" else "LittlerootTown_MaysHouse_2F"
+    _continue_warp_x = 4
+    _continue_warp_y = 2
+    _vm._emit_log({"kind": "info", "text": "继续游戏重生点：%s (4,2)" % _continue_warp_map})
     # 原版 HallOfFame 在展示后保存（TrySavingData(SAVE_HALL_OF_FAME)）；真实运行链路同步写通关存档。
     if change_scene_on_close and auto_save_on_hof:
         var hres := system_save_game(1, save_auto_path_override)
@@ -11205,6 +11598,14 @@ func system_new_game(opts: Dictionary = {}) -> Dictionary:
     _sav_trainer_hill_challenge = null
     _sav_recorded_battle = null
     _continue_game_warp = true
+    _continue_warp_map = ""
+    _continue_warp_x = 0
+    _continue_warp_y = 0
+    _last_heal_location = ""
+    _wall_clock_open = false
+    _wall_clock_confirm = false
+    _wall_clock_pending_kind = ""
+    _vm_waiting_special = false
     _encryption_key = 0
     _save_menu_active = false
     _save_menu_cursor = 0

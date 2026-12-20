@@ -408,13 +408,19 @@ func _test_hall_of_fame_save() -> void:
 	_check(FileAccess.file_exists(sp), "通关（GameClear）在真实运行链路自动写入存档（HallOfFame 保存）")
 	var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(sp)) as Dictionary
 	var sb2: Dictionary = doc.get("SaveBlock2", {}) as Dictionary
+	var sb1: Dictionary = doc.get("SaveBlock1", {}) as Dictionary
+	var cw: Dictionary = sb1.get("continue_game_warp", {}) as Dictionary
 	var hof: Dictionary = doc.get("HallOfFame", {}) as Dictionary
 	var recs: Dictionary = (hof.get("records", {}) as Dictionary)
 	_check(int(doc.get("version", -1)) == 2 and int(doc.get("checksum", -1)) == GS.save_checksum(doc)
 		and bool(((sb2.get("special_save_warp_flags", {}) as Dictionary).get("champion_savewarp", false)))
+		and bool(((sb2.get("special_save_warp_flags", {}) as Dictionary).get("continue_game_warp", false)))
 		and bool(hof.get("flag_game_clear", false)) and bool(recs.get("game_clear", false))
 		and int(recs.get("game_clear_count", 0)) == 1 and int(recs.get("champion_ribbons", 0)) == 1,
-		"通关存档内容：v2 校验 / champion_savewarp / HallOfFame.flag_game_clear / records（clear=1, ribbons=1）")
+		"通关存档内容：v2 校验 / champion_savewarp / continue_game_warp / HallOfFame.flag_game_clear / records（clear=1, ribbons=1）")
+	_check(str(cw.get("map", "")) == "LittlerootTown_BrendansHouse_2F" and int(cw.get("x", -1)) == 4 and int(cw.get("y", -1)) == 2
+		and sb1.has("last_heal_location"),
+		"通关存档写入 continue_game_warp=自家 2F (4,2)（男）与 last_heal_location")
 	var party_arr: Array = (doc.get("SaveBlock1", {}) as Dictionary).get("party", []) as Array
 	var has_rib := party_arr.size() == 1 and ((party_arr[0] as Dictionary).get("ribbons", []) as Array).has("CHAMPION_RIBBON")
 	_check(has_rib, "通关存档队伍已带 CHAMPION_RIBBON")
@@ -438,6 +444,48 @@ func _test_hall_of_fame_save() -> void:
 		and party2.size() == 1 and ((party2[0] as Dictionary).get("ribbons", []) as Array).has("CHAMPION_RIBBON")
 		and int(tc2.get("badges", -1)) == 0,
 		"通关存档重启读档：FLAG_SYS_GAME_CLEAR / FLAG_SYS_RIBBON_GET / 冠军存档点 / records / 冠军缎带保留")
+	_check(str(ow2.call("get_current_map_name")) == "LittlerootTown_BrendansHouse_2F" and ow2.call("get_player_tile") == Vector2i(4, 2)
+		and not bool(ow2.get("_continue_game_warp")) and str(ow2.get("_continue_warp_map")) == "",
+		"通关后 CONTINUE 读档按继续 warp 落自家 2F (4,2)，并消费清空继续点")
+	# 继续点消费后再存档不得残留旧 continueGameWarp
+	var sp_after := "/tmp/hoenn_save_hof_after.json"
+	_clean(sp_after)
+	ow2.call("system_save_game", 2, sp_after)
+	if not FileAccess.file_exists(sp_after):
+		await process_frame
+		ow2.call("system_save_game", 2, sp_after)
+	if FileAccess.file_exists(sp_after):
+		var doc_after: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(sp_after)) as Dictionary
+		var cw_after: Dictionary = ((doc_after.get("SaveBlock1", {}) as Dictionary).get("continue_game_warp", {}) as Dictionary)
+		_check(str(cw_after.get("map", "x")) == "", "继续 warp 消费后再存档 continue_game_warp.map 为空（不残留）")
+	else:
+		_check(false, "继续 warp 消费后再存档应成功落盘")
+	_clean(sp_after)
 	ow2.queue_free()
 	await process_frame
+
+	# 女性通关：继续 warp 指向主角家 MaysHouse 2F (4,2)
+	var spf := "/tmp/hoenn_save_hof_f.json"
+	_clean(spf)
+	_clear_engine_metas()
+	var owf := _spawn_ow()
+	await process_frame
+	await process_frame
+	owf.set("player_gender", "FEMALE")
+	owf.call("system_new_game", {"trainer_id_low": 0x2468, "map": "LittlerootTown", "x": 6, "y": 5, "dir": 2})
+	owf.call("step_frames", 10)
+	owf.call("system_gain_mon", "BLAZIKEN", 60, {"source": "starter"})
+	owf.set("save_auto_path_override", spf)
+	owf.set("auto_save_on_hof", true)
+	owf.set("change_scene_on_close", true)
+	owf.call("_vm_special_game_clear", owf.get("_vm") as Object)
+	owf.set("change_scene_on_close", false)
+	var docf: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(spf)) as Dictionary
+	var cwf: Dictionary = ((docf.get("SaveBlock1", {}) as Dictionary).get("continue_game_warp", {}) as Dictionary)
+	_check(FileAccess.file_exists(spf) and str(cwf.get("map", "")) == "LittlerootTown_MaysHouse_2F"
+		and int(cwf.get("x", -1)) == 4 and int(cwf.get("y", -1)) == 2,
+		"女性通关存档 continue_game_warp=主角家 MaysHouse 2F (4,2)")
+	owf.queue_free()
+	await process_frame
+	_clean(spf)
 	_clean(sp)

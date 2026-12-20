@@ -592,6 +592,30 @@ func _test_trainers_and_specials() -> void:
 	# 内置 special
 	_run_blocks(vm, {"Main": [["specialvar", "VAR_0x8000", "CalculatePlayerPartyCount"], ["special", "HealPlayerParty"], ["end"]]}, "Main", {"party": [{"species": "SPECIES_PIKACHU", "level": 10}]})
 	_check(vm.get_var("VAR_0x8000") == 1 and _has_log(vm, "info", "队伍已回复"), "内置 special：CalculatePlayerPartyCount / HealPlayerParty")
+	# special_wait：special 设置等待标记后 VM 挂起为 waiting_special，外部清空并恢复后从下一条指令继续
+	vm.set_special_handler("WaitForExternalUI", func(v):
+		v.special_wait = "wall_clock"
+		return 0)
+	_run_blocks(vm, {"Main": [["special", "WaitForExternalUI"], ["setvar", "VAR_0x8000", "1"], ["end"]]}, "Main")
+	_check(vm.status == "waiting_special" and vm.special_wait == "wall_clock" and vm.get_var("VAR_0x8000") == 0,
+		"special 设置 special_wait 后 VM 挂起为 waiting_special，后续指令暂不执行")
+	vm.special_wait = ""
+	vm.status = "running"
+	vm.run()
+	_check(vm.status == "finished" and vm.get_var("VAR_0x8000") == 1, "清空 special_wait 并恢复运行后脚本继续执行剩余指令")
+	# setrespawn 指令：默认记录到 aux_state（原版 setrespawn）；注册外部钩子时由钩子接管
+	vm.clear_custom()
+	_run_blocks(vm, {"Main": [["setrespawn", "HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F"], ["end"]]}, "Main")
+	_check(str(vm.aux_state.get("last_heal_location", "")) == "HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F",
+		"setrespawn 未注册钩子时写入 aux_state.last_heal_location")
+	var respawn_hook := {"heal": ""}
+	vm.set_command_handler("setrespawn", func(_v, cmd):
+		respawn_hook["heal"] = str(cmd[1]) if cmd.size() > 1 else ""
+		return 0)
+	_run_blocks(vm, {"Main": [["setrespawn", "HEAL_LOCATION_LITTLEROOT_TOWN_MAYS_HOUSE_2F"], ["end"]]}, "Main")
+	_check(str(respawn_hook["heal"]) == "HEAL_LOCATION_LITTLEROOT_TOWN_MAYS_HOUSE_2F" and not vm.aux_state.has("last_heal_location"),
+		"setrespawn 注册钩子后由钩子接管（不写 aux_state）")
+	vm.clear_command_handler("setrespawn")
 	# 真实脚本里 checkplayergender：未白镇妈妈？直接用合成 + 读取常量
 	_run_blocks(vm, {"Main": [["checkplayergender"], ["goto_if_eq", "VAR_RESULT", "MALE", "Boy"], ["goto", "Girl"]], "Boy": [["setvar", "VAR_0x8000", "1"], ["end"]], "Girl": [["setvar", "VAR_0x8000", "2"], ["end"]]}, "Main")
 	_check(vm.get_var("VAR_0x8000") == 1, "checkplayergender 默认 MALE=0 走 Boy 分支")
@@ -677,6 +701,17 @@ func _test_movement_and_world() -> void:
 	# 物件显隐
 	_run_blocks(vm, {"Main": [["setobjectxy", "X", "1", "1"], ["removeobject", "X"], ["addobject", "X"], ["hideplayer"], ["showplayer"], ["end"]]}, "Main")
 	_check(bool(vm.objects["X"]["visible"]) and vm.player_visible, "removeobject/addobject/showplayer/hideplayer 切换可见性")
+	# removeobject 复刻原版 RemoveObjectEventByLocalIdAndMap：移除对象同时置对象模板隐藏 flag
+	vm.start_commands([["removeobject", "LOCALID_PLAYERS_HOUSE_1F_DAD"], ["end"]], {"map": "LittlerootTown_BrendansHouse_1F"})
+	vm.run()
+	_check(vm.status == "finished" and not bool((vm.objects["LOCALID_PLAYERS_HOUSE_1F_DAD"] as Dictionary).get("visible", true))
+		and bool(vm.flags.get("FLAG_HIDE_PLAYERS_HOUSE_DAD", false)),
+		"removeobject 同时置对象模板隐藏 flag（FLAG_HIDE_PLAYERS_HOUSE_DAD）")
+	vm.start_commands([["hideobjectat", "LOCALID_PLAYERS_HOUSE_1F_MOM", "MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F"], ["end"]], {"map": "LittlerootTown_BrendansHouse_1F"})
+	vm.run()
+	_check(vm.status == "finished" and not bool((vm.objects["LOCALID_PLAYERS_HOUSE_1F_MOM"] as Dictionary).get("visible", true))
+		and not bool(vm.flags.get("FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_MOM", false)),
+		"hideobjectat 仅隐藏对象不写隐藏 flag（与 removeobject 区分）")
 	# face_player / face_away_player 方向动作与 faceplayer 指令（原版 GetDirectionToFace / ScrCmd_faceplayer）
 	vm.clear_custom()
 	vm.define_movement("MOVE_FACE_PLAYER", [["face_player"], ["step_end"]])

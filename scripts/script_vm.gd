@@ -196,6 +196,7 @@ var touched_flags: Dictionary = {}
 
 var input_options: Array = []        # 等待选择时的按钮选项 [{text, value}]
 var pending_input: Dictionary = {}
+var special_wait: String = ""      # 非空时 special 执行后挂起 VM（如挂钟界面），等待外部恢复
 
 # ---- 调试：断点 / 单步 / 快照 ----
 var breakpoints: Dictionary = {}     # "label"（标签入口）或 "label:pc"（指令下标）-> true
@@ -701,6 +702,7 @@ func reset(state: Dictionary = {}) -> void:
 	player_pos = Vector2i.ZERO
 	player_facing = DIR_S
 	player_visible = true
+	special_wait = ""
 	player_gender = "MALE"
 	player_name = "BRENDAN"
 	rival_name = "MAY"
@@ -824,6 +826,7 @@ func _load_map_context(map_name: String) -> void:
 			var o := objs[i] as Dictionary
 			var rec := {
 				"x": int(o.get("x", 0)), "y": int(o.get("y", 0)), "visible": true, "name": str(o.get("local_id", "")),
+				"flag": str(o.get("flag", "0")),
 			}
 			objects[str(i + 1)] = rec
 			if str(o.get("local_id", "")) != "":
@@ -2235,8 +2238,14 @@ func _exec(c: Array, op: String) -> void:
 			aux_state["dynamic_warp"] = {
 				"map": _arg(c, 1), "x": _value_text(_arg(c, 2, "0")), "y": _value_text(_arg(c, 3, "0")),
 			}
-		"setwarpdestination", "setdivewarp", "setescapewarp", "setholewarp", "setrespawn":
+		"setwarpdestination", "setdivewarp", "setescapewarp", "setholewarp":
 			handled_ops[op] = true
+		"setrespawn":
+			handled_ops[op] = true
+			if command_hooks.has("setrespawn"):
+				int((command_hooks["setrespawn"] as Callable).call(self, c))
+			else:
+				aux_state["last_heal_location"] = _arg(c, 1)
 		"setweather":
 			handled_ops[op] = true
 			weather = _arg(c, 1)
@@ -2271,11 +2280,15 @@ func _exec(c: Array, op: String) -> void:
 			# 只有注册了钩子或已知输出结果的 special 才写 VAR_RESULT；无返回值的 special 不覆盖 VAR_RESULT
 			if special_hooks.has(sname) or special_hooks.has(snorm) or RESULT_SPECIALS.has(snorm):
 				set_var("VAR_RESULT", sres)
+			if special_wait != "":
+				status = "waiting_special"
 		"specialvar":
 			handled_ops[op] = true
 			var outv := _arg(c, 1)
 			var sres2 := _call_special(_arg(c, 2))
 			set_var(outv, sres2)
+			if special_wait != "":
+				status = "waiting_special"
 
 		# ---- 声音 / 画面 / 其它（无画面模拟） ----
 		"playse", "waitse", "playfanfare", "waitfanfare", "playbgm", "savebgm", "fadedefaultbgm", "fadenewbgm", "fadeoutbgm", "fadeinbgm", "playmoncry", "waitmoncry", "fadescreen", "fadescreenspeed", "fadescreenswapbuffers", "opendoor", "closedoor", "waitdooranim", "animateflash", "setflashlevel", "playslotmachine", "showmonpic", "hidemonpic", "showcontestpainting", "dofieldeffectsparkle", "incrementgamestat", "showmoneybox", "updatemoneybox", "hidemoneybox", "showcoinsbox", "updatecoinsbox", "hidecoinsbox", "erasebox", "hidebox", "createvobject_at", "destroyvobject", "register_matchcall", "setmonmetlocation", "seteventmon":
@@ -3284,7 +3297,14 @@ func _set_object_visible(op: String, c: Array) -> void:
 			var lid := _object_key(_arg(c, 1))
 			if not objects.has(lid):
 				objects[lid] = {"x": 0, "y": 0, "visible": true, "name": lid}
-			(objects[lid] as Dictionary)["visible"] = (op == "addobject" or op == "showobjectat")
+			var vis_rec: Dictionary = objects[lid] as Dictionary
+			vis_rec["visible"] = (op == "addobject" or op == "showobjectat")
+			# 原版 RemoveObjectEventByLocalIdAndMap：移除对象时同时置该对象模板的隐藏 flag，
+			# 否则离开再进入地图（OnLoad 重建对象）时被移除的 NPC 会重新出现。
+			if op == "removeobject":
+				var hflag := str(vis_rec.get("flag", "0")).strip_edges()
+				if hflag != "" and hflag != "0":
+					set_flag(hflag, true)
 
 
 func _copy_object_xy_to_perm(local_id: String) -> void:

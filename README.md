@@ -687,16 +687,19 @@ python3 tools/export_pokeemerald.py --src /tmp/pokeemerald --out data --only scr
 
 ```bash
 godot --headless --path . --script res://tests/test_export.gd
-# 结果: 2002 PASS / 0 FAIL
+# 结果: 2127 PASS / 0 FAIL
 
 godot --headless --path . --script res://tests/test_vm.gd
-# 结果: 450 PASS / 0 FAIL
+# 结果: 465 PASS / 0 FAIL
 
 xvfb-run -a godot --path . --script res://tests/test_gyms.gd
 # 结果: 64 PASS / 0 FAIL
 
 godot --headless --path . --script res://tests/test_save.gd
-# 结果: 43 PASS / 0 FAIL（存档 v2 / F5 菜单 / 主菜单启动 / 同进程存读档 / 殿堂存档）
+# 结果: 49 PASS / 0 FAIL（存档 v2 / F5 菜单 / 主菜单启动 / 同进程存读档 / 殿堂存档与 continue warp）
+
+godot --headless --path . --script res://tests/test_extras.gd
+# 结果: 47 PASS / 0 FAIL
 
 godot --headless --path . --script res://tests/test_save_restart.gd -- write
 # 结果: PHASE WRITE: 2 PASS / 0 FAIL（独立进程写 /tmp/hoenn_restart_save.json）

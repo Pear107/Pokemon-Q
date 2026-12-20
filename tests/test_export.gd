@@ -70,6 +70,7 @@ func _run() -> void:
 	await _test_battle_ext()
 	await _test_battle_menu_ui()
 	await _test_gender_ui()
+	await _test_wall_clock_special()
 	await _test_title_screen()
 	await _test_ui()
 	print("结果: %d PASS / %d FAIL" % [_pass, _fail])
@@ -9580,3 +9581,67 @@ func _test_gender_ui() -> void:
 	_check(pm_img != null and pf_img != null and pm_img.get_size() == Vector2i(64, 320) and pf_img.get_size() == Vector2i(64, 320)
 		and pm_img.get_data() != pf_img.get_data(),
 		"battle-menu: 女版背包 64×320 与男版不同（原版 bag_female.png 绿色款）")
+
+
+# ---- 挂钟 special：StartWallClock / ViewWallClock 挂起恢复 + 设置确认写回 + 时段指示动画 ----
+func _test_wall_clock_special() -> void:
+	for g in ["MALE", "FEMALE"]:
+		var ow: Node = (load("res://scenes/overworld.tscn") as PackedScene).instantiate()
+		ow.set("use_input", false)
+		ow.set("change_scene_on_close", false)
+		ow.set("player_gender", g)
+		root.add_child(ow)
+		await process_frame
+		await process_frame
+		ow.call("system_new_game", {"trainer_id_low": 0x1111, "map": "LittlerootTown_BrendansHouse_2F", "x": 5, "y": 2, "dir": 2})
+		await process_frame
+		var vm: Object = ow.get("_vm") as Object
+		var v8004 := "1" if g == "FEMALE" else "0"
+		vm.call("start_commands", [["setvar", "VAR_0x8004", v8004], ["special", "StartWallClock"], ["setvar", "VAR_TEMP_1", "9"], ["end"]], {"map": "LittlerootTown_BrendansHouse_2F"})
+		ow.call("_run_vm_session")
+		var wc: Dictionary = ow.call("get_wall_clock_state") as Dictionary
+		_check(bool(wc.get("open", false)) and str(wc.get("mode", "")) == "set" and str(wc.get("gender", "")) == g
+			and int(wc.get("hours", -1)) == 10 and int(wc.get("minutes", -1)) == 0 and int(wc.get("period", -1)) == 0,
+			"[%s] StartWallClock 挂起脚本并打开设置界面（初始 10:00 AM）" % g)
+		_check(int(vm.call("get_var", "VAR_TEMP_1")) != 9, "[%s] 挂钟打开期间后续指令尚未执行" % g)
+		# 时段指示角度：AM 初始 pm=45 / am=90；拨到 PM 后应随 tick 向 90/135 移动
+		_check(int(ow.get("_wall_clock_pm_angle")) == 45 and int(ow.get("_wall_clock_am_angle")) == 90,
+			"[%s] 设置界面初始时段指示角度 AM(45/90)" % g)
+		ow.set("_wall_clock_hours", 13)
+		ow.set("_wall_clock_period", 1)
+		for i in 40:
+			ow.call("_wall_clock_tick")
+		_check(int(ow.get("_wall_clock_pm_angle")) == 90 and int(ow.get("_wall_clock_am_angle")) == 135,
+			"[%s] 时段切换 PM 后指示图标平滑转到 (90/135)（实际 %s/%s）" % [g, str(ow.get("_wall_clock_pm_angle")), str(ow.get("_wall_clock_am_angle"))])
+		ow.set("_wall_clock_hours", 10)
+		ow.set("_wall_clock_period", 0)
+		# A/Z 弹确认框；选 NO 返回设置；设 10:30 后选 YES 写回并恢复脚本
+		ow.call("_wall_clock_handle_key", KEY_Z)
+		_check(bool((ow.call("get_wall_clock_state") as Dictionary).get("confirm", false)), "[%s] 设置模式 A/Z 弹出 Is this the correct time? 确认框" % g)
+		ow.call("_wall_clock_handle_key", KEY_DOWN)
+		ow.call("_wall_clock_handle_key", KEY_Z)
+		_check(not bool((ow.call("get_wall_clock_state") as Dictionary).get("confirm", false)) and bool((ow.call("get_wall_clock_state") as Dictionary).get("open", false)),
+			"[%s] 确认框选 NO 返回设置界面" % g)
+		ow.set("_wall_clock_minutes", 30)
+		ow.call("_wall_clock_confirm_action")
+		ow.call("_wall_clock_confirm_action")
+		_check(not bool((ow.call("get_wall_clock_state") as Dictionary).get("open", false)), "[%s] 选 YES 后挂钟界面关闭" % g)
+		_check(str(ow.call("system_clock_text")) == "10:30", "[%s] 挂钟确认写回系统时钟 10:30（实际 %s）" % [g, str(ow.call("system_clock_text"))])
+		for i in 12:
+			ow.call("step_frames", 1)
+		_check(int(vm.call("get_var", "VAR_TEMP_1")) == 9, "[%s] 挂钟关闭后 VM 从等待点恢复执行后续指令" % g)
+		# 查看模式：ViewWallClock 打开 view，按当前 RTC 摆好指示角度，A/B 退出后脚本继续
+		vm.call("start_commands", [["special", "ViewWallClock"], ["setvar", "VAR_TEMP_1", "7"], ["end"]], {"map": "LittlerootTown_BrendansHouse_2F"})
+		ow.call("_run_vm_session")
+		var wc2: Dictionary = ow.call("get_wall_clock_state") as Dictionary
+		_check(bool(wc2.get("open", false)) and str(wc2.get("mode", "")) == "view"
+			and int(wc2.get("hours", -1)) == 10 and int(wc2.get("minutes", -1)) == 30
+			and int(ow.get("_wall_clock_pm_angle")) == 45 and int(ow.get("_wall_clock_am_angle")) == 90,
+			"[%s] ViewWallClock 打开查看界面显示 10:30 AM 并按原版放置指示图标(45/90)" % g)
+		ow.call("_wall_clock_handle_key", KEY_Z)
+		for i in 12:
+			ow.call("step_frames", 1)
+		_check(not bool((ow.call("get_wall_clock_state") as Dictionary).get("open", false)) and int(vm.call("get_var", "VAR_TEMP_1")) == 7,
+			"[%s] 查看界面 A/B 退出后脚本继续执行" % g)
+		ow.queue_free()
+		await process_frame

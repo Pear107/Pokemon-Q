@@ -1,3 +1,14 @@
+## 2026-12-20（补16）：修复进屋挂钟事件 / 房间莫名对话与瞬移电视格 / 二周目继续游戏错乱
+
+用户实机反馈：进屋没触发挂钟时间事件；男女主角事件疑似混用；房间移动时莫名其妙弹出对话；出来时和二周目事件混乱、莫名跑到电视机上。逐项对照原版并补全自动化回归：
+
+- **进屋挂钟时间事件（`StartWallClock` / `ViewWallClock`）**：`ScriptVM` 新增 `special_wait`，special 置位后 VM 进入 `waiting_special` 挂起等待外部 UI；`overworld` 在对话/过场播完后打开挂钟界面，确认后清空 `special_wait` 恢复脚本继续执行（设置 `INTRO_STATE=6`、`FLAG_SET_WALL_CLOCK` 并触发妈妈上楼对话）。
+  - 按原版 `wallclock.c` 复刻界面与操作：`clock_setup_male/female`、`clock_view_male/female` 背景、`hand_minute/hour` 指针、`clock_am/pm` 16×16 指示图标（新增 `assets/gba/overworld/wallclock/` 素材）；设置模式初始 10:00、左右键调时且速度递增（1/2/3/6°）、仅当分针角为 6° 倍数时允许 A 确认；弹出 `Is this the correct time?` YES/NO，NO 返回设置、YES 调 `system_clock_set` 写回系统时钟；查看模式按 RTC 摆指针与时段；AM/PM 指示图标按原版 `SpriteCB_PMIndicator/AMIndicator` 绕表盘中心半径 30 平滑移动（AM 45/90，PM 90/135）；窗口按原版 tile 像素尺寸修正（消息框 `208×32@16,128`、`CONFIRM/CANCEL` `64×32@184,120`、YES/NO 框 `56×48@184,64`）。
+- **房间移动莫名对话 / 莫名瞬移到电视格**：根因是楼梯落地后的自动步未完成时，1F `MAP_SCRIPT_ON_FRAME_TABLE` 事件被提前判定触发，脚本从错误起点瞬移玩家并残留自动步。`_check_on_frame_scripts()` 增加自动步/进度/跳跃守卫，`_sync_vm_state()` 在脚本移动玩家时清理残留步进与跳跃状态；修复后男女 2F 下楼、1F 报告事件（新游戏 `PetalburgGymReport` 与二周目 `GetSSTicketAndSeeLatiTV`）终点均正确为男 `(4,5)` 朝东 / 女 `(6,5)` 朝西，不再落到电视格 `(4,4)/(6,4)`。
+- **二周目继续游戏错乱（`GameClear` continue warp）**：`GameClear` 按性别设置继续点（男 `LittlerootTown_BrendansHouse_2F`、女 `LittlerootTown_MaysHouse_2F`，均 `(4,2)` 朝南）；存档 `SaveBlock1` 写入 `continue_game_warp` 与 `last_heal_location`，`SaveBlock2.special_save_warp_flags.continue_game_warp` 同步；读档 `_apply_continue_warp_if_needed()` 应用落点并消费清空坐标，之后再次存档不残留继续点。主菜单 CONTINUE → 2F `(4,2)` → 真实下楼触发 1F Lati 事件 → 爸爸送礼并退场、妈妈让位、选项决定 `VAR_ROAMER_POKEMON` → `HOUSES_STATE=4` → 出门箭头 warp `LittlerootTown` 置 5 → 再进屋不重复触发。男女分支核对：`VAR_0x8008` 与性别一致、台词/走位/终点朝向各自正确，未串用。
+- **`removeobject` 未写隐藏 flag**：`script_vm._load_map_context()` 对象记录保存对象模板 `flag`；`removeobject` 复刻原版 `RemoveObjectEventByLocalIdAndMap` 同时置该 flag（`showobjectat/hideobjectat` 仅切换可见性不写 flag），修复爸爸退场后离图再进 1F 又重新出现的问题。
+- **自动化回归**：`test_vm` 增补 `special_wait/waiting_special` 挂起恢复、`setrespawn` 默认/钩子、`removeobject` 写隐藏 flag 与 `hideobjectat` 区分（465 PASS）；`test_save` 增补通关存档 `continue_game_warp`/`last_heal_location`、读档落 2F `(4,2)` 及消费后再存档不残留、女性通关继续点（49 PASS）；`test_export` 增补 `StartWallClock/ViewWallClock` 集成、确认写回、时段指示角度动画与查看模式（2127 PASS）。新探针 `probe_full`（男女新游戏全流程，含挂钟 10:30 写回、1F TV 报告、出门箭头 warp、对手家 1F/2F）与 `probe_continue_ng`（男女二周目全链路）均 ALL PASS。
+
 ## 2026-12-20（补15）：重做主菜单 + 按原版复刻博士精灵球释放莲叶童子动画（60fps 逐帧对齐）
 
 用户实机反馈：PRESS START 后的主菜单非常简陋；博士放出莲叶童子的精灵球动画像用错了素材、观感很怪（末尾“人物shuo”按对白一并排查）。本轮逐步与 mGBA 真机 60fps 同步抓帧对比修正：
