@@ -1,3 +1,15 @@
+## 2026-12-20（补15）：重做主菜单 + 按原版复刻博士精灵球释放莲叶童子动画（60fps 逐帧对齐）
+
+用户实机反馈：PRESS START 后的主菜单非常简陋；博士放出莲叶童子的精灵球动画像用错了素材、观感很怪（末尾“人物shuo”按对白一并排查）。本轮逐步与 mGBA 真机 60fps 同步抓帧对比修正：
+
+- **主菜单（`main_menu.c` 复刻）**：替换旧简陋菜单为原版画面——背景真机色 `#8C94FF`（`main_menu_bg.pal[0]`），窗口用 `window/1.png` 九宫格窗框（`bs_menu_frame.png`），未选中窗按 `BLDY=7` 压暗、选中窗不压暗；标题字 `(99,99,99)`/阴影 `(214,214,206)`；有存档显示 `CONTINUE` 及两行摘要（`PLAYER`/`TIME`、`POKéDEX`/`BADGES`，信息字按存档性别男蓝 `#2184FF`/女粉 `#FF18AD` 着色），无存档仅 `NEW GAME`；`CONTINUE`/`NEW GAME` 交互与读档逻辑不变。与真机无存档菜单帧逐像素对比 mean≈0.062、>20 色差像素 0。
+- **精灵球释放莲叶童子（`pokeball.c::CreatePokeballSpriteToReleaseMon` 全链路替换旧实现）**：
+  - 删除误用的 `battle_transitions/pokeball.png` 与自造抛物线/旋转压扁 tween，改用原版素材：`bs_pokeball.png`（`balls/poke.png` 16×48 闭合/张开/空白三帧）、`bs_ball_particles.png`（`particles.png` + `circle_impact.png` 调色板三帧 8×8）、`bs_lotad.png`/`bs_lotad_2.png`（`lotad/anim_front.png` 两帧本体）。
+  - 时间轴逐帧对齐（显示帧 `t`，真机同步状态见 `IDX=t+160`）：`t=0` 仍为释放前闭合球；`t=1..5` 球张开帧、`t=6..11` 空白帧；开球粒子自 `t=2` 每帧生成 1 个共 16 个，角度 `(i%8)*32`、半径 `r=max(0,(age-1)*2)`、`gSineTable` 8.8 整数 `Sin/Cos`、帧序 `0,1,2,0(hflip),2,1`；莲叶童子 `t=1` 起 `BATTLER_AFFINE_EMERGE`（0x28→1.0 ×12 帧）弹出并沿 `trig=(t-2)*4` 弧线飞 32 帧到 `(100,75)`；`t>=34` 落地接 `ANIM_V_SQUISH_AND_BOUNCE`（`k=t-35=0..48`，`a=256-Sin(8k,32)`、`d=256+Sin(8k,32)`、`data3` 弧线、`y2` 修正、两帧动画 `t=57..111` 切第二帧）。
+  - **关键修正**：① 粒子/球/莲叶童子按原版 `BuildOamBuffer→SortSprites` 排序——三者 OAM priority 与 subpriority 均为 0，退化为按 OAM Y 越大越靠前、同 Y 保持低槽位在前，故粒子按 Y 升序、同 Y `i` 降序绘制（彻底消除重叠处 2~9px 橙白互换残差，并保证粒子压在球与莲叶童子之上）；② 白闪改为 BG 调色板 5bit `BlendPalette` 逐色预混（只洗黑底/天空/平台/对话框/文字/箭头，OBJ 不洗白）；③ 莲叶童子粉白复色系数实证为 `clamp(39-t,0,15)`（5bit 混合系数 15 已把 31 映到目标通道，旧 0..16 多一档）；④ 落地压扁弹跳与飞行均按 GBA 仿射矩阵“屏幕→纹理”逆映射逐像素预渲染（避免 Godot `draw_texture_rect` NEAREST 与真机采样错位）。
+- **对白句末箭头**：按原版 `text.c::DrawDownArrow` 修正——首现时机 `_pokeball_frame>=99`（`{PAUSE 96}` 结束后，`t=67` 首现，旧实现在 `t=65` 早 2 帧）；步长 `DLG_ARROW_DELAY=9`（原版 counter=8→9 帧一档，旧 8）；x 坐标 `TEXT_X+行宽+1`（红芯 bbox 对齐真机 `x=187..191`，旧左偏 1px）；`{0,1,2,1}` 四档弹跳周期 36 帧不变。对白文字颜色 `(99,99,99)`/阴影 `(214,214,206)`、红 `(231,8,8)` 与 9-slice 边框 5bit 展开同步核准。
+- **验证**：原版 60fps 同步抓帧序列 vs 我方 xvfb 抓帧，`t=0..107` 每帧 >20 色差像素数全为 0（含粒子重叠区、白闪、落地待机、箭头四档弹跳；`t=108` 仅因我方自动翻页早于原版等键）；`tests/test_export.gd` 更新素材数 24→27 并回归 **2105 PASS / 0 FAIL**；`test_vm` 459、`test_extras` 47、`test_save` 45、`test_save_sav` 119、`test_gyms` 64、`test_save_restart` WRITE 2 / READ 7、`full_playthrough2.gd` 38 SNAPS / 0 FAIL 全部通过。
+
 ## 2026-12-20（补14）：修复跳跃动画误用 FIELD_MOVE（密传机取精灵球）动作
 
 用户实机反馈：跳跃动画压根不对，用的是密传机取精灵球那一瞬间。定位到玩家跳跃时贴图/帧号选择错误：

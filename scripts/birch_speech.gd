@@ -56,16 +56,38 @@ const FEMALE := 1
 # 无存档（存档块清零）默认男。5bit → 8bit 用 (v<<3)|(v>>2)。
 const C_MAIN_MENU_BG_MALE := Color8(33, 132, 255)     # RGB(4,16,31)  → (33,132,255)
 const C_MAIN_MENU_BG_FEMALE := Color8(255, 24, 173)   # RGB(31,3,21)  → (255,24,173)
+# 主菜单画面（原版 main_menu.c InitMainMenu/Task_DisplayMainMenu）：
+#   - 背景不是性别色，而是 backdrop = palette 0 颜色 0 = main_menu_bg.pal[0] (139,148,255)；
+#     性别色 (RGB(4,16,31) 蓝 / RGB(31,3,21) 粉) 只用于存档信息行文字（BG_PLTT 15 + 1）。
+#   - 菜单窗口用默认边框 window/1.png（24×24 九宫格）+ 白底；GI 调色板向白过渡后的
+#     亮度由 BLDY=7 压暗（out = c - (c+1)*7/16），选中窗口位于 WIN0 内不受压暗。
+#   - 标题文字 sTextColor_Headers：白底索引 0xA（白）+ 字色索引 0xB (12,12,12) + 阴影 0xC (26,26,25)。
+#   - 存档信息 sTextColor_MenuInfo：字色索引 0x1（性别蓝/粉）+ 阴影索引 0xC。
+const C_MENU_BACKDROP := Color8(140, 148, 255)
+const C_MENU_FILL := Color8(255, 255, 255)
+const C_MENU_HEAD_FG := Color8(99, 99, 99)        # RGB(12,12,12) → (99,99,99)
+const C_MENU_HEAD_SHADOW := Color8(214, 214, 206) # RGB(26,26,25) → (214,214,206)
+const MENU_LEFT_TILE := 2
+const MENU_WIDTH_TILE := 26
+const MENU_BLDY := 7
+const MENU_TEXT_PLAYER := "PLAYER"
+const MENU_TEXT_TIME := "TIME"
+const MENU_TEXT_POKEDEX := "POKéDEX"
+const MENU_TEXT_BADGES := "BADGES"
 
 # 颜色（GBA 5bit 近似 8bit）
 const C_BLACK := Color(0, 0, 0)
 const C_WHITE := Color(1, 1, 1)
-# 原版对话框是白底深字：字体图集是白字，绘制时调制为深蓝黑色。
-const C_TEXT := Color(0.11, 0.16, 0.32)       # 深蓝黑字（白底 message box）
-const C_TEXT_SHADOW := Color(0.75, 0.80, 0.90)
-const C_WIN_BG := Color(1, 1, 1, 1)            # 原版 message box 白底
-const C_WIN_BORDER := Color(0.19, 0.32, 0.80)  # 深蓝外框
-const C_CURSOR := Color(0.86, 0.20, 0.20)      # 原版光标是红色手指/三角
+# 原版 message_box.pal：索引2=(99,99,99) 主字、索引3=(214,214,206) 阴影、索引4=(231,8,8) 红。
+const C_TEXT := Color8(99, 99, 99)
+const C_TEXT_SHADOW := Color8(214, 214, 206)
+const C_WIN_BG := Color(1, 1, 1, 1)            # 原版 message box 白底（palette 15 索引1）
+const C_WIN_BORDER := Color8(0, 255, 156)      # message_box.pal 索引13 薄荷绿
+const C_CURSOR := Color8(231, 8, 8)            # message_box.pal 索引4 红（箭头/选中项）
+const DLG_ARROW_OFFSETS := [0, 1, 2, 1]        # sDownArrowYCoords
+const DLG_ARROW_DELAY := 9                     # 原版 downArrowDelay=8 → 每 9 帧换相位
+const DLG_ARROW_Y_OFFSET := 5                  # 16px 条带中箭头起始行
+const DLG_ARROW_PATTERN := ["ggggggg", "gRRRRRg", "gRRRRRg", "gRRRRRg", ".gRRRg.", "..gRg..", "...g..."]
 
 # 对话窗口：原版 sNewGameBirchSpeechTextWindows[0]（left=2 top=15 width=27 height=4）。
 # 边框向外扩 2 tile，实际框体 = (x-2, y-1) 起、宽 width+3、高 height+2 tile →
@@ -75,7 +97,7 @@ const DLG_Y := 112
 const DLG_W := 240
 const DLG_H := 48
 const TEXT_X := 16             # 框内 1 tile 边距
-const TEXT_Y := 120            # 上边框 8px 后
+const TEXT_Y := 121            # 窗口 y=120 + 文本 y 偏移 1（原版真机字形顶 y=122）
 const TEXT_CHARS_PER_LINE := 34
 const TEXT_LINES := 2
 const TEXT_DELAY_FRAMES := 1   # 逐字打印速度（帧/字，贴近原版 GBA）
@@ -105,6 +127,30 @@ const SPRITE_Y := 60
 const BIRCH_X := 136
 const LOTAD_X := 100
 const LOTAD_Y := 75
+# 精灵球释放莲叶童子（pokeball.c CreatePokeballSpriteToReleaseMon + SpriteCB_PokeballReleaseMon +
+# SpriteCB_ReleasedMonFlyOut + AnimateBallOpenParticles + LaunchBallFadeMonTask）：
+#   球 (112,58) 静止 32 帧（闭合帧）→ 张开（帧 4 ×5 tick → 帧 8 透明 ×5 tick）；
+#   同时开球粒子 16 帧内每帧生成 1 只（8×8，8 方向扩容到半径 48）；BG 调色板向白闪 16 帧、
+#   保持后 16 帧恢复；莲叶童子从球位 (112,58) 以缩放 0x28/256→1.0 弹出并沿正弦弧线飞到
+#   (100,75)（32 帧，因 x2=y2=-32·sin(πt/128) 先向左上飞再落回）；调色板先全混向
+#   gBallOpenFadeColors[POKE]=RGB(31,22,30) 粉白，再随闪光淡出 16 帧恢复原色。
+const BALL_X := 112
+const BALL_Y := 58
+const BALL_DELAY_FRAMES := 32
+const BALL_PARTICLE_X := 112
+const BALL_PARTICLE_Y := 53          # 调用处 y - 5
+const BALL_OPEN_PINK := Color8(255, 181, 247)  # RGB(31,22,30) → (255,181,247)
+const BALL_OPEN_ANIM_FRAMES := 10    # sBallAnimSeq1: FRAME(4,5)+FRAME(8,5)
+const BALL_FLASH_UP_END := 16        # BG 调色板隔帧更新(deltaY=2)：t=0..16 → y=0..16
+const BALL_FLASH_DOWN_START := 24    # 全白保持到 t=23（原版截帧 b90..b93），t=24 起隔帧回落
+const BALL_FLASH_END_T := 40         # t=38 起已回 y=0，t>=40 白闪结束
+const BALL_PINK_FADE_END := 39       # Task_FadeMon_ToNormal：coeff=clamp(39-t,0,15)，t<=24 全粉，t=25..39 逐帧 -1（实测真机 60fps）
+const BALL_EMERGE_FRAMES := 12       # BATTLER_AFFINE_EMERGE: 40→256 step 18 ×12 帧
+const BALL_FLYOUT_FRAMES := 32       # sTrigIdx 每帧 +4，128/4=32 帧飞到 (100,75)
+const BALL_PARTICLE_COUNT := 16      # PokeBallOpenParticleAnimation 每帧生成 1 个共 16 帧
+const BALL_PARTICLE_MAX_AGE := 24    # Step2 可见 age 0..24（半径 0..46）；age 25 半径 48 时销毁不显示
+const BALL_RELEASE_END_T := 42       # 最后粒子 t=16 生成、可见到 t=40；t>=42 演出结束
+const POKEMON_PAUSE_FRAMES := 96     # 原文 {PAUSE 96}（在"This is what we call a POKéMON."之后）
 const SHRINK_FRAMES := 48
 const FADE_OUT_FRAMES := 24
 
@@ -221,8 +267,24 @@ var _player_scale: float = 1.0
 var _shrink_t: int = 0
 
 # 精灵球释放莲叶童子
-var _pokeball_active: bool = false
-var _pokeball_t: float = 0.0
+var _pokemon_triggered: bool = false   # 本页文字打印完、{PAUSE 96} 已触发球任务
+var _pokemon_pause: int = 0            # {PAUSE 96} 剩余帧（期间不翻页、不显示箭头）
+var _pokemon_page_hold: int = 0        # PAUSE 结束后本页等待自动翻页的剩余帧（按键可立即翻页）
+var _pokeball_frame: int = -1          # 触发后经过帧（-1=未触发；全局持续递增以驱动落地后待机动画）
+var _dlg_arrow_t: int = 0              # 对话页尾箭头显示后经过帧（驱动 8 帧一档的弹跳相位）
+var _bg_flash_k: int = 0               # BG 调色板向白混合系数 0..16（BLDY 风格）
+var _lotad_release_done: bool = false  # 释放演出结束（由静态莲叶童子接管）
+var _lotad_pink_tex: Texture2D = null  # coeff=16 全粉白混合贴图（兼容旧接口）
+var _lotad_blend_tex_cache: Dictionary = {}  # coeff 0..16 → 按 GBA BlendPalette(5bit) 预生成的 bs_lotad 混合贴图
+var _lotad_blend_bytes: Dictionary = {}      # coeff 0..16 → 混合后 bs_lotad RGBA 字节（待机仿射逐像素采样用）
+var _lotad_f1_bytes: PackedByteArray = PackedByteArray()  # bs_lotad_2（anim_front）RGBA 字节
+var _lotad_idle_tex_cache: Dictionary = {}   # "f_k_coeff" → 按 GBA 仿射采样预渲染的待机帧贴图
+var _lotad_fly_tex_cache: Dictionary = {}    # "t" → 飞行/出场阶段按 GBA 仿射矩阵采样预渲染的贴图
+var _flash_tex_cache: Dictionary = {}        # "name_y" → 5bit 向白混合后的 BG 贴图
+var _menu_frame_dim_tex: Texture2D = null  # window/1.png 的 BLDY=7 压暗版
+var _menu_info_cache: Dictionary = {}
+var _crisp_glyph_cache: Dictionary = {}
+var _crisp_src_img: Image = null
 
 # 对话逐字打印（原版分页：\p 翻页、\n 换行、\l 上滚一行）
 var _dialog_text: String = ""
@@ -326,16 +388,20 @@ func _load_tex(file_name: String) -> Texture2D:
     return null
 
 func _load_assets() -> void:
-    for n in ["bs_sky", "bs_platform", "bs_birch", "bs_brendan", "bs_may", "bs_lotad", "bs_pokeball",
+    for n in ["bs_sky", "bs_platform", "bs_birch", "bs_brendan", "bs_may", "bs_lotad", "bs_lotad_2", "bs_pokeball",
+              "bs_ball_particles", "bs_menu_frame",
               "gba_font", "ui_border", "ns_background", "ns_background_female", "ui_cursor", "ui_ok", "ui_back", "ui_underscore",
               "ns_kb_page0", "ns_kb_page1", "ns_kb_page2",
               "ns_kb_edge0", "ns_kb_edge1", "ns_kb_edge2"]:
         _textures[n] = _load_tex(n)
     _font_tex = _textures.get("gba_font")
+    _build_menu_frame_dim()
+    _build_lotad_pink_tex()
 
 func get_asset_paths() -> Array[String]:
     var out: Array[String] = []
-    for n in ["bs_sky", "bs_platform", "bs_birch", "bs_brendan", "bs_may", "bs_lotad", "bs_pokeball",
+    for n in ["bs_sky", "bs_platform", "bs_birch", "bs_brendan", "bs_may", "bs_lotad", "bs_lotad_2", "bs_pokeball",
+              "bs_ball_particles", "bs_menu_frame",
               "gba_font", "ui_border", "ns_background", "ns_background_female", "ui_cursor", "ui_ok", "ui_back", "ui_underscore",
               "ns_kb_page0", "ns_kb_page1", "ns_kb_page2",
               "ns_kb_edge0", "ns_kb_edge1", "ns_kb_edge2"]:
@@ -346,11 +412,97 @@ func get_asset_paths() -> Array[String]:
     return out
 
 func assets_loaded_ok() -> bool:
-    for n in ["bs_sky", "bs_platform", "bs_birch", "bs_brendan", "bs_may", "bs_lotad", "bs_pokeball",
+    for n in ["bs_sky", "bs_platform", "bs_birch", "bs_brendan", "bs_may", "bs_lotad", "bs_lotad_2", "bs_pokeball",
+              "bs_ball_particles", "bs_menu_frame",
               "gba_font", "ui_border", "ns_background"]:
         if _textures.get(n) == null:
             return false
     return _font_widths.size() > 0 and _charmap.size() > 0
+
+## 原版 BLDY=7 压暗：out = c - (c+1)*7/16（8bit 近似，已与真机帧采样核对）。
+func _dim8(v: int) -> int:
+    return maxi(0, v - ((v + 1) * MENU_BLDY) / 16)
+
+func _menu_dim_color(c: Color) -> Color:
+    return Color8(_dim8(c.r8), _dim8(c.g8), _dim8(c.b8), c.a8)
+
+## 预生成主菜单窗框（window/1.png 24×24）的压暗版贴图，未选中的窗口用它绘制。
+func _build_menu_frame_dim() -> void:
+    _menu_frame_dim_tex = null
+    var tex: Texture2D = _textures.get("bs_menu_frame")
+    if tex == null:
+        return
+    var img := tex.get_image()
+    if img == null:
+        return
+    if img.is_compressed():
+        img.decompress()
+    img.convert(Image.FORMAT_RGBA8)
+    for y in range(img.get_height()):
+        for x in range(img.get_width()):
+            var c := img.get_pixel(x, y)
+            img.set_pixel(x, y, Color8(_dim8(c.r8), _dim8(c.g8), _dim8(c.b8), c.a8))
+    _menu_frame_dim_tex = ImageTexture.create_from_image(img)
+
+## 预生成莲叶童子的纯粉白剪影贴图（保留 bs_lotad 的 alpha，颜色全部替换为
+## gBallOpenFadeColors[POKE]=(31,22,30) 的 8bit 展开值），用 alpha 叠加模拟 BlendPalette。
+## GBA BlendPalette(OBJ, 16, coeff, gBallOpenFadeColors[POKE]):
+##   r' = r + ((31 - r) * coeff >> 4)（5bit 整数运算，负数算术右移即 floor），再 5bit→8bit。
+func _gba_blend5(c: int, target: int, coeff: int) -> int:
+    return clampi(c + int(floor(float((target - c) * coeff) / 16.0)), 0, 31)
+
+func _gba_expand5(q: int) -> int:
+    return (q << 3) | (q >> 2)
+
+func _build_lotad_pink_tex() -> void:
+    _lotad_pink_tex = null
+    _lotad_blend_tex_cache.clear()
+    _lotad_blend_bytes.clear()
+    _lotad_idle_tex_cache.clear()
+    _lotad_fly_tex_cache.clear()
+    var tex: Texture2D = _textures.get("bs_lotad")
+    if tex == null:
+        return
+    var img := tex.get_image()
+    if img == null:
+        return
+    if img.is_compressed():
+        img.decompress()
+    img.convert(Image.FORMAT_RGBA8)
+    var w := img.get_width()
+    var h := img.get_height()
+    var src := img.get_data()
+    var target_r := 31   # BALL_OPEN_PINK = RGB(31,22,30)
+    var target_g := 22
+    var target_b := 30
+    for coeff in range(17):
+        var out := PackedByteArray()
+        out.resize(src.size())
+        for i in range(0, src.size(), 4):
+            var a := src[i + 3]
+            if a == 0:
+                continue
+            var r5 := clampi(int(float(src[i]) * 31.0 / 255.0 + 0.5), 0, 31)
+            var g5 := clampi(int(float(src[i + 1]) * 31.0 / 255.0 + 0.5), 0, 31)
+            var b5 := clampi(int(float(src[i + 2]) * 31.0 / 255.0 + 0.5), 0, 31)
+            out[i] = _gba_expand5(_gba_blend5(r5, target_r, coeff))
+            out[i + 1] = _gba_expand5(_gba_blend5(g5, target_g, coeff))
+            out[i + 2] = _gba_expand5(_gba_blend5(b5, target_b, coeff))
+            out[i + 3] = a
+        var bimg := Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, out)
+        var btex := ImageTexture.create_from_image(bimg)
+        _lotad_blend_tex_cache[coeff] = btex
+        _lotad_blend_bytes[coeff] = out
+        if coeff == 16:
+            _lotad_pink_tex = btex
+    var tex_f1: Texture2D = _textures.get("bs_lotad_2")
+    if tex_f1 != null:
+        var img_f1 := tex_f1.get_image()
+        if img_f1 != null:
+            if img_f1.is_compressed():
+                img_f1.decompress()
+            img_f1.convert(Image.FORMAT_RGBA8)
+            _lotad_f1_bytes = img_f1.get_data()
 
 func _load_meta() -> void:
     var f := FileAccess.open(META_PATH, FileAccess.READ)
@@ -405,6 +557,8 @@ func _tick() -> void:
     _frame += 1
     _stage_frame += 1
     _tick_fade()
+    if _pokemon_triggered and _pokeball_frame >= 0:
+        _pokeball_frame += 1
     match _stage:
         ST_MENU:
             _tick_main_menu()
@@ -412,19 +566,13 @@ func _tick() -> void:
             _tick_intro()
         ST_WELCOME:
             if _advance_typing():
-                _pokeball_active = true
-                _pokeball_t = 0.0
+                _pokemon_triggered = false
+                _pokemon_pause = 0
+                _pokeball_frame = -1
+                _lotad_alpha = 0.0
                 _goto(ST_POKEMON, _txt("this_is_pokemon"))
         ST_POKEMON:
-            if _pokeball_active:
-                _pokeball_t = minf(_pokeball_t + 1.0 / 60.0, 1.0)
-            # 精灵球释放完成后，莲叶童子常驻显示在博士身旁（原版 lotad invisible=FALSE）
-            if _pokeball_t >= 1.0:
-                _lotad_alpha = 1.0
-            if _advance_typing():
-                _pokeball_active = false
-                _lotad_alpha = 1.0
-                _goto(ST_MAIN_SPEECH, _txt("main_speech"))
+            _tick_pokemon_stage()
         ST_MAIN_SPEECH:
             if _advance_typing():
                 _goto(ST_AND_YOU, _txt("and_you_are"))
@@ -448,6 +596,125 @@ func _tick() -> void:
             _tick_fade_out()
         ST_DONE:
             pass
+    _tick_dialogue_arrow()
+
+## 原版 {PAUSE 96} + CreatePokeballSpriteToReleaseMon：
+## 本页文字打印完（This is what we call a “POKéMON.”）的同一帧触发球任务，
+## 先等 32 帧（球闭合悬在 (112,58)），再开球 + 粒子 + 白闪，莲叶童子以
+## BATTLER_AFFINE_EMERGE 弹出并沿弧线飞到 (100,75)；PAUSE 96 结束后才翻到主演讲页。
+func _tick_pokemon_stage() -> void:
+    if not _pokemon_triggered:
+        _lotad_alpha = 0.0
+        var done := _advance_typing()
+        if done:
+            _pokemon_triggered = true
+            _pokeball_frame = 0
+            _pokemon_pause = POKEMON_PAUSE_FRAMES
+            _pokemon_page_hold = 0
+            _lotad_release_done = false
+        return
+    if _pokemon_pause > 0:
+        _pokemon_pause -= 1
+        if _pokemon_pause == 0:
+            # PAUSE 96 结束：本页完成，显示句末弹跳箭头等待按键（自动模式下停留 PAGE_HOLD_FRAMES）。
+            _pokemon_page_hold = PAGE_HOLD_FRAMES
+    var t := _pokeball_frame - BALL_DELAY_FRAMES
+    if t >= 0:
+        _lotad_alpha = 1.0
+    if _pokemon_pause <= 0 and _pokeball_frame >= 99:
+        if _pokemon_page_hold > 0:
+            _pokemon_page_hold -= 1
+        if _pokemon_page_hold <= 0:
+            _finish_pokemon_page()
+
+func _finish_pokemon_page() -> void:
+    if _stage != ST_POKEMON:
+        return
+    _pokemon_page_hold = 0
+    _lotad_release_done = true
+    _lotad_alpha = 1.0
+    _goto(ST_MAIN_SPEECH, _txt("main_speech"))
+
+func _tick_dialogue_arrow() -> void:
+    var show := false
+    if _dialog_visible and not _pages.is_empty():
+        var pg: Dictionary = _pages[clampi(_page_index, 0, _pages.size() - 1)]
+        var flat := _page_flat(pg)
+        show = _page_typed >= flat.length()
+        if _stage == ST_POKEMON and _pokemon_triggered:
+            show = _pokemon_pause <= 0 and _pokeball_frame >= 99
+    if show:
+        _dlg_arrow_t += 1
+    else:
+        _dlg_arrow_t = 0
+
+## GBA BLDY 风格 5bit 混合：y=0..16 向纯白混合，返回 8bit 展开后的 alpha。
+## y=2→(3<<3)|0=24、y=4→57、y=16→255，与真机帧采样逐值一致。
+func _gba_white_alpha_from_y(y: int) -> float:
+    var v5 := (31 * clampi(y, 0, 16)) / 16
+    var c8 := (v5 << 3) | (v5 >> 2)
+    return float(c8) / 255.0
+
+## 原版 BlendPalette 白闪（gPaletteFade.blendColor=RGB_WHITE）：逐通道 5bit
+## out5 = c5 + ((31 - c5) * y >> 4)，再展开成 8bit。用于 BG 调色板元素（天空/平台/对话框/文字/箭头）。
+func _white_blend8(c: Color, y: int) -> Color:
+    if y <= 0:
+        return c
+    var r5 := _gba_blend5(c.r8 >> 3, 31, y)
+    var g5 := _gba_blend5(c.g8 >> 3, 31, y)
+    var b5 := _gba_blend5(c.b8 >> 3, 31, y)
+    return Color8(_gba_expand5(r5), _gba_expand5(g5), _gba_expand5(b5), c.a8)
+
+## 生成/缓存 5bit 向白混合后的 BG 贴图（bs_sky / bs_platform / ui_border 等）。
+func _flash_tex(name: String, y: int) -> Texture2D:
+    if y <= 0:
+        return _textures.get(name)
+    var key := "%s_%d" % [name, y]
+    if _flash_tex_cache.has(key):
+        return _flash_tex_cache[key] as Texture2D
+    var tex: Texture2D = _textures.get(name)
+    if tex == null:
+        return null
+    var img := tex.get_image()
+    if img == null:
+        return tex
+    if img.is_compressed():
+        img.decompress()
+    img.convert(Image.FORMAT_RGBA8)
+    var data := img.get_data()
+    for i in range(0, data.size(), 4):
+        if data[i + 3] == 0:
+            continue
+        data[i] = _gba_expand5(_gba_blend5(data[i] >> 3, 31, y))
+        data[i + 1] = _gba_expand5(_gba_blend5(data[i + 1] >> 3, 31, y))
+        data[i + 2] = _gba_expand5(_gba_blend5(data[i + 2] >> 3, 31, y))
+    var bimg := Image.create_from_data(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8, data)
+    var btex := ImageTexture.create_from_image(bimg)
+    _flash_tex_cache[key] = btex
+    return btex
+
+## BeginNormalPaletteFade(selectedPalettes=PALETTES_BG, 0, 0, 16, RGB_WHITE) 的 y 值：
+## BG/OBJ 调色板隔帧交替更新（deltaY=2）→ 白闪上升约 16 帧、保持 8 帧、回落 16 帧。
+func _release_flash_y(t: int) -> int:
+    if t < 0:
+        return 0
+    if t < BALL_FLASH_UP_END:
+        return mini(16, 2 * (t / 2))
+    if t < BALL_FLASH_DOWN_START:
+        return 16
+    var d := (t - BALL_FLASH_DOWN_START) / 2 + 1
+    return maxi(0, 16 - 2 * d)
+
+## 白闪强度 0..1（BG 调色板向 RGB_WHITE 混合）。
+func _release_flash_alpha(t: int) -> float:
+    return _gba_white_alpha_from_y(_release_flash_y(t))
+
+## 莲叶童子调色板混向 gBallOpenFadeColors[POKE] 的比例：开球瞬间全粉白（BlendPalette 16），
+## 全白结束后由 Task_FadeMon_ToNormal 每帧 -1 恢复本色（t=23..38 共 16 帧）。
+func _release_pink_mix(t: int) -> float:
+    if t < 0:
+        return 0.0
+    return clampf(float(BALL_PINK_FADE_END - t) / 16.0, 0.0, 1.0)
 
 func _goto(stage: String, dialogue: String = "") -> void:
     _stage = stage
@@ -480,26 +747,28 @@ func refresh_main_menu_save() -> bool:
     return _menu_has_save
 
 
-## 读取存档里的主角性别（只关心 FEMALE，其余/失败均按 MALE）。支持 JSON 存档与
-## 原版 .sav（含 JSON 不存在但有伴随 .sav 的情况）。
-func _read_save_player_gender(path: String) -> String:
+## 读取存档文档（JSON 存档或原版 .sav；JSON 主不存在时回落到同名 .sav）。失败返回 {}。
+func _read_save_doc(path: String) -> Dictionary:
     if path == "":
-        return ""
-    var doc: Dictionary = {}
+        return {}
     if path.to_lower().ends_with(".sav"):
         var sr = GameSystemsScript.read_sav_file(path)
         if bool(sr.get("ok", false)) and sr.get("data") is Dictionary:
-            doc = sr["data"] as Dictionary
-    else:
-        var jr = GameSystemsScript.read_save(path)
-        if bool(jr.get("ok", false)) and jr.get("data") is Dictionary:
-            doc = jr["data"] as Dictionary
-        else:
-            var sp: String = GameSystemsScript.sav_path_for(path)
-            if FileAccess.file_exists(sp):
-                var sr2 = GameSystemsScript.read_sav_file(sp)
-                if bool(sr2.get("ok", false)) and sr2.get("data") is Dictionary:
-                    doc = sr2["data"] as Dictionary
+            return sr["data"] as Dictionary
+        return {}
+    var jr = GameSystemsScript.read_save(path)
+    if bool(jr.get("ok", false)) and jr.get("data") is Dictionary:
+        return jr["data"] as Dictionary
+    var sp: String = GameSystemsScript.sav_path_for(path)
+    if FileAccess.file_exists(sp):
+        var sr2 = GameSystemsScript.read_sav_file(sp)
+        if bool(sr2.get("ok", false)) and sr2.get("data") is Dictionary:
+            return sr2["data"] as Dictionary
+    return {}
+
+## 读取存档里的主角性别（只关心 FEMALE，其余/失败均按 MALE）。
+func _read_save_player_gender(path: String) -> String:
+    var doc := _read_save_doc(path)
     if doc.is_empty():
         return ""
     var g = doc.get("player_gender", "")
@@ -510,31 +779,84 @@ func _read_save_player_gender(path: String) -> String:
         return "FEMALE"
     return ""
 
+func _continue_save_path() -> String:
+    var path := save_path_override
+    if path != "":
+        return path
+    var saves: Array = GameSystemsScript.list_saves()
+    if saves.is_empty():
+        return ""
+    for sv in saves:
+        if sv is Dictionary and int((sv as Dictionary).get("slot", 0)) == 1:
+            return str((sv as Dictionary).get("path", ""))
+    return str((saves[0] as Dictionary).get("path", ""))
 
 func _continue_save_gender() -> String:
     if not _has_continue_save():
         return ""
-    var path := save_path_override
-    if path == "":
-        var saves: Array = GameSystemsScript.list_saves()
-        if saves.is_empty():
-            return ""
-        path = str((saves[0] as Dictionary).get("path", ""))
-        for sv in saves:
-            if sv is Dictionary and int((sv as Dictionary).get("slot", 0)) == 1:
-                path = str((sv as Dictionary).get("path", ""))
-                break
-    return _read_save_player_gender(path)
-
+    return _read_save_player_gender(_continue_save_path())
 
 func _refresh_main_menu_bg_gender() -> void:
     _menu_bg_gender = "FEMALE" if _continue_save_gender() == "FEMALE" else "MALE"
+    _menu_info_cache = _read_main_menu_save_info()
 
-
-## 主菜单底色（原版 main_menu.c sMainMenuBg 性别色：男蓝 / 女粉）。
+## 主菜单里的"性别色"（原版 BG_PLTT 15 + 1：男 RGB(4,16,31) 蓝 / 女 RGB(31,3,21) 粉），
+## 用于存档信息行文字（PLAYER/TIME/POKéDEX/BADGES 的数值）；无存档默认男。
 func get_main_menu_bg_color() -> Color:
     return C_MAIN_MENU_BG_FEMALE if _menu_bg_gender == "FEMALE" else C_MAIN_MENU_BG_MALE
 
+## 主菜单背景（backdrop = main_menu_bg.pal[0] = RGB(139,148,255)，男女相同）。
+func get_main_menu_backdrop_color() -> Color:
+    return C_MENU_BACKDROP
+
+## 读取主菜单 CONTINUE 窗口里显示的存档摘要（原版 MainMenu_FormatSavegame*）：
+##   玩家名 / 游戏时间 H:MM / 图鉴（已开启 FLAG_SYS_POKEDEX_GET 时显示已捕获数）/ 徽章数（0..8）。
+func _read_main_menu_save_info() -> Dictionary:
+    var info := {"name": "", "hours": 0, "minutes": 0, "dex": -1, "badges": 0}
+    if not _has_continue_save():
+        return info
+    var doc := _read_save_doc(_continue_save_path())
+    if doc.is_empty():
+        return info
+    var sb2: Dictionary = {}
+    if doc.get("SaveBlock2") is Dictionary:
+        sb2 = doc["SaveBlock2"] as Dictionary
+    var nm = doc.get("player_name", "")
+    if (nm == null or str(nm) == "") and sb2.has("player_name"):
+        nm = sb2.get("player_name", "")
+    info["name"] = str(nm)
+    var pt = sb2.get("play_time", null)
+    if pt is Dictionary:
+        info["hours"] = int((pt as Dictionary).get("hours", 0))
+        info["minutes"] = int((pt as Dictionary).get("minutes", 0))
+    elif doc.get("play_time") is String:
+        var parts := str(doc.get("play_time", "0:00")).split(":")
+        if parts.size() >= 2:
+            info["hours"] = int(parts[0])
+            info["minutes"] = int(parts[1])
+    var flags: Dictionary = {}
+    if doc.get("flags") is Dictionary:
+        flags = doc["flags"] as Dictionary
+    elif sb2.get("flags") is Dictionary:
+        flags = sb2["flags"] as Dictionary
+    if bool(flags.get("FLAG_SYS_POKEDEX_GET", false)):
+        var owned := 0
+        if sb2.get("pokedex") is Dictionary:
+            var dex: Dictionary = sb2["pokedex"] as Dictionary
+            if dex.get("owned") is Dictionary:
+                owned = (dex["owned"] as Dictionary).size()
+            elif dex.get("owned") is Array:
+                owned = (dex["owned"] as Array).size()
+        info["dex"] = owned
+    var badges := 0
+    for bi in range(1, 9):
+        if bool(flags.get("FLAG_BADGE%02d_GET" % bi, false)):
+            badges += 1
+    info["badges"] = badges
+    return info
+
+func get_main_menu_info() -> Dictionary:
+    return _menu_info_cache.duplicate(true)
 
 func _enter_main_menu() -> void:
     _stage = ST_MENU
@@ -573,10 +895,11 @@ func get_main_menu_state() -> Dictionary:
         "items": main_menu_items(), "fade_alpha": _fade_alpha,
         "scene_switch_scheduled": _scene_switch_scheduled,
         "bg_gender": _menu_bg_gender, "bg_color": get_main_menu_bg_color(),
+        "backdrop_color": C_MENU_BACKDROP, "info": _menu_info_cache.duplicate(true),
     }
 
 func _tick_main_menu() -> void:
-    # 仅等待淡入完成与按键；光标闪烁由绘制时读取帧号
+    # 仅等待淡入完成与按键；选中高亮由 _draw_main_menu 按 _menu_cursor 直接绘制
     pass
 
 func move_main_menu(d: int) -> void:
@@ -613,41 +936,105 @@ func _continue_game() -> void:
         _stage = ST_DONE
         _scene_switch_scheduled = true
 
+## 原版主菜单窗口布局（sWindowTemplates_MainMenu，tile 单位）：
+##   有存档：CONTINUE(top=1,h=6) / NEW GAME(top=9,h=2) / OPTION(top=13,h=2)
+##   无存档：NEW GAME(top=1,h=2) / OPTION(top=5,h=2)
+##   tilemapLeft=2（x=16），width=26（208px）；边框 1 tile（8px）画在窗口外侧。
+func _menu_windows() -> Array:
+    if _menu_has_save:
+        return [
+            {"label": "CONTINUE", "top": 1, "h": 6, "selectable": true, "item": 0},
+            {"label": "NEW GAME", "top": 9, "h": 2, "selectable": true, "item": 1},
+            {"label": "OPTION", "top": 13, "h": 2, "selectable": false, "item": -1},
+        ]
+    return [
+        {"label": "NEW GAME", "top": 1, "h": 2, "selectable": true, "item": 0},
+        {"label": "OPTION", "top": 5, "h": 2, "selectable": false, "item": -1},
+    ]
+
+## 主菜单单窗口绘制：原版窗口内像素缓冲先 PIXEL_FILL(0xA)（白底），再画 8px 窗框
+## （window/1.png 九宫格：四角原样、四边 8px 重复平铺），再在窗口内画文字。
+## dim=true 用于未选中窗口（BLDY=7 压暗）；选中窗口在 WIN0 内保持原色。
+func _draw_menu_window(win: Dictionary, dim: bool) -> void:
+    var top: int = int(win.get("top", 1))
+    var h: int = int(win.get("h", 2))
+    var label := str(win.get("label", ""))
+    var ix := MENU_LEFT_TILE * 8                  # 16
+    var iy := top * 8                             # 窗口内部顶
+    var iw := MENU_WIDTH_TILE * 8                 # 208
+    var ih := h * 8
+    var ox := ix - 8                              # 外框左上 (8, top*8-8)
+    var oy := iy - 8
+    # 1) 内部白底（未选中被压暗成灰）
+    var fill := C_MENU_FILL
+    if dim:
+        fill = _menu_dim_color(fill)
+    draw_rect(Rect2(ix, iy, iw, ih), fill)
+    # 2) 九宫格窗框（24×24 素材的 3×3 个 8×8 切片）
+    var ftex: Texture2D = _menu_frame_dim_tex if dim else _textures.get("bs_menu_frame")
+    if ftex != null:
+        var sx := ox
+        while sx < ox + iw + 16:
+            var seg := mini(8, ox + iw + 16 - sx)
+            var is_left := sx == ox
+            var is_right := sx >= ox + iw + 8
+            var src_x := 0
+            if not is_left and not is_right:
+                src_x = 8
+            elif is_right:
+                src_x = 16
+            # 顶边 / 底边
+            draw_texture_rect_region(ftex, Rect2(sx, oy, seg, 8), Rect2(src_x, 0, seg, 8))
+            draw_texture_rect_region(ftex, Rect2(sx, oy + ih + 8, seg, 8), Rect2(src_x, 16, seg, 8))
+            sx += seg
+        # 左右边（中间段 8px 平铺）
+        var sy := iy
+        while sy < iy + ih:
+            var seg_h := mini(8, iy + ih - sy)
+            draw_texture_rect_region(ftex, Rect2(ox, sy, 8, seg_h), Rect2(0, 8, 8, seg_h))
+            draw_texture_rect_region(ftex, Rect2(ox + iw + 8, sy, 8, seg_h), Rect2(16, 8, 8, seg_h))
+            sy += seg_h
+    # 3) 文字（原版 AddTextPrinterParameterized3 的 x/y 相对窗口左上 (16, top*8)）
+    var head_fg := _menu_dim_color(C_MENU_HEAD_FG) if dim else C_MENU_HEAD_FG
+    var head_sh := _menu_dim_color(C_MENU_HEAD_SHADOW) if dim else C_MENU_HEAD_SHADOW
+    _gba_draw_text_crisp(Vector2(ix, iy + 1), label, head_fg, head_sh)
+    if label == "CONTINUE" and _menu_has_save:
+        var info := _menu_info_cache
+        var info_col := get_main_menu_bg_color()
+        if dim:
+            info_col = _menu_dim_color(info_col)
+        var info_sh := head_sh
+        # 第一行 y=17：PLAYER 左对齐；玩家名右对齐到窗口内 x=100；TIME 左对齐 x=0x6C；时间右对齐 x=0xD0
+        var pname := str(info.get("name", ""))
+        _gba_draw_text_crisp(Vector2(ix, iy + 17), MENU_TEXT_PLAYER, info_col, info_sh)
+        _gba_draw_text_crisp(Vector2(ix + 100 - _text_px_width(pname), iy + 17), pname, info_col, info_sh)
+        _gba_draw_text_crisp(Vector2(ix + 108, iy + 17), MENU_TEXT_TIME, info_col, info_sh)
+        var tstr := "%d:%02d" % [int(info.get("hours", 0)), int(info.get("minutes", 0))]
+        _gba_draw_text_crisp(Vector2(ix + 208 - _text_px_width(tstr), iy + 17), tstr, info_col, info_sh)
+        # 第二行 y=33：POKéDEX（仅在已获得图鉴时）+ 已捕获数 3 位；BADGES 左对齐 + 徽章数右对齐
+        var dex_n := int(info.get("dex", -1))
+        if dex_n >= 0:
+            _gba_draw_text_crisp(Vector2(ix, iy + 33), MENU_TEXT_POKEDEX, info_col, info_sh)
+            var dstr := str(dex_n)
+            _gba_draw_text_crisp(Vector2(ix + 100 - _text_px_width(dstr), iy + 33), dstr, info_col, info_sh)
+        _gba_draw_text_crisp(Vector2(ix + 108, iy + 33), MENU_TEXT_BADGES, info_col, info_sh)
+        var bstr := str(int(info.get("badges", 0)))
+        _gba_draw_text_crisp(Vector2(ix + 208 - _text_px_width(bstr), iy + 33), bstr, info_col, info_sh)
+
 func _draw_main_menu() -> void:
-    # 原版 main_menu.c：纯色底随存档性别（男 RGB(4,16,31) 蓝 / 女 RGB(31,3,21) 粉，
-    # 无存档默认男，由 _refresh_main_menu_bg_gender 从存档读取），菜单窗口从
-    # tilemapLeft=2/top=1 起（像素 16,8），每项宽 26 tile(208px)、高 2 tile(16px)，
-    # 选中项白底、未选中灰底，选中项左侧 ▶ 箭头；无游戏 logo、无底部提示。
-    var bg_top := get_main_menu_bg_color()
-    draw_rect(Rect2(0, 0, GBA_WIDTH, GBA_HEIGHT), bg_top)
-    var items := main_menu_items()
-    var mx := 16.0
-    var my := 8.0
-    var mw := 208.0
-    var mh := 24.0
-    var gap := 4.0
-    # 原版无存档时菜单为 NEW GAME / OPTION；有存档为 CONTINUE / NEW GAME / OPTION / MYSTERY GIFT
-    var labels_full := ["CONTINUE", "NEW GAME", "OPTION", "MYSTERY GIFT"]
-    var shown: Array = []
-    for it in items:
-        shown.append(str(it))
-    shown.append("OPTION")  # 原版视觉项，灰色不可选
-    for i in range(shown.size()):
-        var label := str(shown[i])
-        var yy := my + i * (mh + gap)
-        var selected := (i == _menu_cursor and i < items.size())
-        # 外框（深蓝灰阴影）+ 内底（选中白、未选中灰）
-        draw_rect(Rect2(mx - 2, yy - 2, mw + 4, mh + 4), Color(0.20, 0.20, 0.42, 1.0))
-        draw_rect(Rect2(mx - 1, yy - 1, mw + 2, mh + 2), Color(0.55, 0.55, 0.68, 1.0))
-        if selected:
-            draw_rect(Rect2(mx, yy, mw, mh), Color(1, 1, 1, 1.0))
-            _draw_triangle(Vector2(mx + 4, yy + 9), C_CURSOR)
-            _gba_draw_text(Vector2(mx + 16, yy + 5), label, C_TEXT)
-        else:
-            draw_rect(Rect2(mx, yy, mw, mh), Color(0.55, 0.55, 0.55, 1.0))
-            _gba_draw_text(Vector2(mx + 16, yy + 5), label, Color(0.18, 0.18, 0.22, 1.0))
+    # 原版 main_menu.c InitMainMenu / Task_DisplayMainMenu / DrawMainMenuWindowBorder：
+    #   - backdrop 固定 main_menu_bg.pal[0] = RGB(139,148,255)；
+    #   - 所有窗口/文字在 BG0 原色绘制后，除 WIN0（选中窗口区域）外整体 BLDY=7 压暗；
+    #   - 选中窗口左侧/顶部外沿 1px 仍在 WIN0 之外（WIN_RANGE 从 +1 起）保持压暗。
+    draw_rect(Rect2(0, 0, GBA_WIDTH, GBA_HEIGHT), C_MENU_BACKDROP)
+    var wins := _menu_windows()
+    for i in range(wins.size()):
+        var win: Dictionary = wins[i]
+        var selected := bool(win.get("selectable", false)) and int(win.get("item", -1)) == _menu_cursor
+        _draw_menu_window(win, not selected)
     if _fade_alpha > 0.001:
-        draw_rect(Rect2(0, 0, GBA_WIDTH, GBA_HEIGHT), Color(0, 0, 0, _fade_alpha))
+        # 原版 InitMainMenu: BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_WHITEALPHA) → 白幕淡入
+        draw_rect(Rect2(0, 0, GBA_WIDTH, GBA_HEIGHT), Color(1, 1, 1, _fade_alpha))
 
 # ---- 阶段：黑幕淡入 --------------------------------------------------------
 func _enter_intro() -> void:
@@ -807,6 +1194,11 @@ func advance_dialogue_input() -> bool:
         return true
     if _page_index < _pages.size() - 1:
         _next_page()
+        return true
+    if _stage == ST_POKEMON and _pokemon_triggered:
+        if _pokemon_pause > 0:
+            return true
+        _finish_pokemon_page()
         return true
     return false
 
@@ -1257,20 +1649,33 @@ func _draw() -> void:
     if _stage == ST_MENU:
         _draw_main_menu()
         return
-    draw_rect(Rect2(0, 0, GBA_WIDTH, GBA_HEIGHT), C_BLACK)
+    var release_on := _stage == ST_POKEMON and _pokemon_triggered
+    var rel_t := -9999
+    if _pokemon_triggered and _pokeball_frame >= 0:
+        rel_t = _pokeball_frame - BALL_DELAY_FRAMES
+    var flash_y := _release_flash_y(rel_t) if rel_t > -9000 else 0
+    # 白闪只洗 BG 调色板（黑底/天空/平台/对话框/文字/箭头），按原版 BlendPalette 5bit 逐色混合；
+    # 博士/莲叶童子/球/粒子为 OBJ 不被洗白（莲叶童子只有自己的粉色混合任务）。
+    if flash_y > 0:
+        draw_rect(Rect2(0, 0, GBA_WIDTH, GBA_HEIGHT), _white_blend8(C_BLACK, flash_y))
+    else:
+        draw_rect(Rect2(0, 0, GBA_WIDTH, GBA_HEIGHT), C_BLACK)
     var dim := _palette_fade
-    _draw_tex("bs_sky", Vector2(0, 0), _sky_alpha * dim)
-    _draw_tex("bs_platform", Vector2(_platform_x, 0), _platform_alpha * dim)
+    _draw_tex("bs_sky", Vector2(0, 0), _sky_alpha * dim, flash_y)
+    _draw_tex("bs_platform", Vector2(_platform_x, 0), _platform_alpha * dim, flash_y)
     _draw_tex("bs_birch", Vector2(BIRCH_X - 32, SPRITE_Y - 32), _birch_alpha * dim)
-    if _pokeball_active and _pokeball_t < 1.0:
-        _draw_pokeball()
+    if release_on:
+        _draw_pokemon_release(rel_t, dim)
     elif _lotad_alpha > 0.0:
-        _draw_tex("bs_lotad", Vector2(LOTAD_X - 32, LOTAD_Y - 32), _lotad_alpha * dim)
+        if _pokemon_triggered and rel_t >= BALL_FLYOUT_FRAMES + 2:
+            _draw_lotad_idle(rel_t, _lotad_alpha * dim)
+        else:
+            _draw_tex("bs_lotad", Vector2(LOTAD_X - 32, LOTAD_Y - 32), _lotad_alpha * dim)
     if _player_alpha > 0.0:
         var pname := "bs_brendan" if _gender_cursor == MALE else "bs_may"
         _draw_player(pname)
     if _dialog_visible:
-        _draw_dialogue()
+        _draw_dialogue(flash_y)
     if _gender_menu_visible:
         _draw_gender_menu()
     if _stage == ST_NAMING:
@@ -1282,9 +1687,11 @@ func _draw() -> void:
         fc.a = _fade_alpha
         draw_rect(Rect2(0, 0, GBA_WIDTH, GBA_HEIGHT), fc)
 
-func _draw_tex(name: String, pos: Vector2, alpha: float) -> void:
-    var tex: Texture2D = _textures.get(name)
-    if tex == null or alpha <= 0.001:
+func _draw_tex(name: String, pos: Vector2, alpha: float, flash_y: int = 0) -> void:
+    if alpha <= 0.001:
+        return
+    var tex: Texture2D = _flash_tex(name, flash_y) if flash_y > 0 else _textures.get(name)
+    if tex == null:
         return
     var c := Color(1, 1, 1, clampf(alpha, 0.0, 1.0))
     draw_texture_rect(tex, Rect2(pos, tex.get_size()), false, c)
@@ -1300,57 +1707,240 @@ func _draw_player(name: String) -> void:
     var c := Color(1, 1, 1, clampf(_player_alpha, 0.0, 1.0))
     draw_texture_rect(tex, Rect2(pos, sz), false, c)
 
-func _draw_pokeball() -> void:
-    # 原版 CreatePokeballSpriteToReleaseMon(spriteId, ..., 112, 58, 0, 0, 32, ...)：
-    # 精灵球 OAM 为 16×16（sBallOamData SPRITE_SIZE(16x16)），从博士手 (112,58) 抛物线
-    # 抛到莲叶童子处 (100,75)，旋转后在目标点开合，精灵以 BATTLER_AFFINE_EMERGE 弹出。
-    var tex: Texture2D = _textures.get("bs_pokeball")
-    var t := clampf(_pokeball_t, 0.0, 1.0)
-    var BALL_FROM := Vector2(112.0, 58.0)   # 原版抛出点
-    var BALL_TO := Vector2(100.0, 75.0)     # 原版落点（lotad 位置）
-    var T_FLIGHT := 0.55
-    var T_OPEN := 0.78
-    var BALL_SIZE := 16.0                    # 原版精灵球 16×16（此前误用 32）
-    if t < T_OPEN and tex != null:
-        var px: float
-        var py: float
-        var ball_scale := 1.0
-        var ball_squash := 1.0
-        var ball_alpha := 1.0
-        if t < T_FLIGHT:
-            var ft := t / T_FLIGHT
-            px = lerpf(BALL_FROM.x, BALL_TO.x, ft)
-            py = lerpf(BALL_FROM.y, BALL_TO.y, ft) - sin(ft * PI) * 22.0
-            ball_squash = 0.35 + 0.65 * absf(cos(ft * PI * 3.0))  # GBA 球绕轴旋转压扁
-        else:
-            var ot := (t - T_FLIGHT) / (T_OPEN - T_FLIGHT)
-            px = BALL_TO.x
-            py = BALL_TO.y
-            ball_scale = 1.0 + ot * 0.5
-            ball_alpha = 1.0 if int(ot * 8.0) % 2 == 0 else 0.35
-        var bw := BALL_SIZE * ball_scale * ball_squash
-        var bh := BALL_SIZE * ball_scale
-        draw_texture_rect(tex, Rect2(Vector2(px - bw / 2.0, py - bh / 2.0), Vector2(bw, bh)),
-                          false, Color(1, 1, 1, ball_alpha))
-    # 莲叶童子：球开启后以缩放弹出（scale 0.3→1.0）
-    if t >= T_FLIGHT:
-        var et := clampf((t - T_FLIGHT) / (1.0 - T_FLIGHT), 0.0, 1.0)
-        var emerge := clampf(et * 1.5, 0.0, 1.0)
-        var sc := 0.3 + 0.7 * ease_out_back(emerge)
-        var rise := (1.0 - emerge) * 8.0
-        var lotex: Texture2D = _textures.get("bs_lotad")
-        if lotex != null:
-            var lw := 64.0 * sc
-            var lh := 64.0 * sc
-            var lx := LOTAD_X - lw / 2.0
-            var ly := LOTAD_Y - lh / 2.0 - rise
-            draw_texture_rect(lotex, Rect2(Vector2(lx, ly), Vector2(lw, lh)), false,
-                              Color(1, 1, 1, clampf(emerge * 2.0, 0.0, 1.0)))
+func _gba_sin(angle: int, amp: float) -> float:
+    return sin(float(angle) * TAU / 256.0) * amp
 
-func ease_out_back(x: float) -> float:
-    var c1 := 1.70158
-    var c3 := c1 + 1.0
-    return 1.0 + c3 * pow(x - 1.0, 3.0) + c1 * pow(x - 1.0, 2.0)
+func _gba_cos(angle: int, amp: float) -> float:
+    return cos(float(angle) * TAU / 256.0) * amp
+
+## 原版 CreatePokeballSpriteToReleaseMon + SpriteCB_PokeballReleaseMon +
+## SpriteCB_ReleasedMonFlyOut + PokeBallOpenParticleAnimation：
+##   t = _pokeball_frame - BALL_DELAY_FRAMES（t<0 为 32 帧等待期，球闭合悬在 (112,58)）
+##   t=1 起（t=0 画面仍为释放前）：球播 sBallAnimSeq1（张开帧 5 帧 + 空白帧 5 帧）、16 个开球粒子逐帧生成、
+##           BG 白闪约 40 帧（隔帧 5bit 混合）、莲叶童子粉白剪影以 affine 0.156→1.0（12 帧）
+##           弹出并沿 32 帧弧线飞向 (100,75)，全白结束后 16 帧恢复本色。
+func _draw_pokemon_release(t: int, dim: float) -> void:
+    var ball_tex: Texture2D = _textures.get("bs_pokeball")
+    # 实测 60fps 帧对齐：t=0 画面仍是释放前（闭合球、莲叶童子隐藏）；
+    # t=1 起球张开、莲叶童子可见并播放 emerge(12 帧)+飞入(trig 每帧 +4)；
+    # t=34 落地到 (100,75) 后由待机压扁弹跳接管（k=t-35）。
+    # 真机叠放实测：开球粒子盖在莲叶童子与球之上；莲叶童子先画，球次之，粒子最后。
+    if t >= BALL_FLYOUT_FRAMES + 2:
+        _draw_lotad_idle(t, dim)
+    elif t >= 1:
+        _draw_released_lotad(t, dim)
+    if t <= 5 and ball_tex != null:
+        # 球：t<=0 闭合帧；t=1..5 张开帧（tile260 / 素材 y=16..32）；t=6..11 透明空白帧。
+        var src_y := 0 if t <= 0 else 16
+        draw_texture_rect_region(ball_tex, Rect2(BALL_X - 8, BALL_Y - 8, 16, 16),
+                                 Rect2(0, src_y, 16, 16), Color(1, 1, 1, dim))
+    if t >= 1:
+        _draw_ball_open_particles(t, dim)
+
+func _gba_sine_q8(idx: int) -> int:
+    # gSineTable[idx] = Q_8_8(sin(idx*π/128))，原表向零截断（正负半周均同）。
+    return int(sin(float(idx) * PI / 128.0) * 256.000001)
+
+func _gba_sin_amp(angle: int, amp: int) -> int:
+    # 原版 Sin(angle, amp) = (gSineTable[(u8)angle] * amp) >> 8（算术右移 = floor）。
+    return int(floor(float(_gba_sine_q8(angle & 0xFF) * amp) / 256.0))
+
+func _draw_lotad_idle(t: int, alpha: float) -> void:
+    # 两帧本体动画 sAnim_Lotad_1：落地后帧0×22（t=34..55）→ 帧1×55（t=56..110）→ 帧0×22（t=111..132）。
+    var use_f1 := t >= 57 and t <= 111
+    if alpha <= 0.001:
+        return
+    var col := Color(1, 1, 1, clampf(alpha, 0.0, 1.0))
+    # 莲叶童子 OBJ 调色板由 Task_FadeMon_ToNormal 逐帧 -1 恢复：t<=23 全粉，t=24..39 由 16 降到 0。
+    var coeff := clampi(BALL_PINK_FADE_END - t, 0, 15)
+    # 原版落地后 DoMonFrontSpriteAnimation(ANIM_V_SQUISH_AND_BOUNCE → Anim_VerticalSquishBounce)：
+    # 60fps 逐帧实测：t=35 起为 data[2]=k=0..48（data[0]=16）：
+    #   矩阵 a(xScale) = 256 - Sin((8k)&0xFF, 32)，d(yScale) = 256 + Sin((8k)&0xFF, 32)；
+    #   GBA 仿射精灵以该矩阵直接把屏幕像素映射回纹理（u = floor(a*(X-cx)/256)+32），
+    #   因此 a<256 时横向拉伸、d>256 时纵向压扁；
+    #   k=17..31 时 data[3] 每帧 +8（最高 120）产生向上弧线；
+    #   yScale>256 时 posY=(256-yScale)/8（C 向零截断），y2=-Sin(data[3],10)-posY。
+    # t=84（data[2]=49>data[0]*3=48）恢复 256/256、y2=0 并 WaitAnimEnd。
+    var k := t - 35
+    if k < 0 or k > 48:
+        var tex: Texture2D = _textures.get("bs_lotad_2") if use_f1 else _lotad_blend_tex_cache.get(coeff, _lotad_blend_tex_cache.get(0, _textures.get("bs_lotad")))
+        if tex != null:
+            draw_texture_rect(tex, Rect2(float(LOTAD_X) - 32.0, float(LOTAD_Y) - 32.0, 64.0, 64.0), false, col)
+        return
+    var idtex := _lotad_idle_tex(use_f1, k, coeff)
+    if idtex != null:
+        draw_texture(idtex, Vector2(LOTAD_IDLE_RECT.position.x, LOTAD_IDLE_RECT.position.y), col)
+
+const LOTAD_IDLE_RECT := Rect2i(58, 28, 84, 90)
+
+## 按 GBA 仿射精灵硬件采样规则（直接以 OAM 矩阵作屏幕→纹理映射，8.8 定点向零/floor 右移）
+## 把落地压扁弹跳帧逐像素预渲染成 84×90 贴图（缓存），避免 Godot 缩放采样与真机错位。
+func _lotad_idle_tex(use_f1: bool, k: int, coeff: int) -> Texture2D:
+    var key := "%d_%d_%d" % [1 if use_f1 else 0, k, coeff]
+    if _lotad_idle_tex_cache.has(key):
+        return _lotad_idle_tex_cache[key] as Texture2D
+    var src: PackedByteArray = _lotad_f1_bytes if use_f1 else _lotad_blend_bytes.get(coeff, PackedByteArray())
+    if src.size() < 64 * 64 * 4:
+        return null
+    var sin4 := _gba_sin_amp((k * 8) & 0xFF, 32)
+    var a := 256 - sin4
+    var d := 256 + sin4
+    var y_scale := 256 + sin4
+    var pos_y := 0
+    if y_scale > 256:
+        pos_y = int(float(256 - y_scale) / 8.0)
+    var data3 := 0
+    if k > 16:
+        data3 = (mini(k, 31) - 16) * 8
+    var y2 := -_gba_sin_amp(data3, 10) - pos_y
+    var cx := float(LOTAD_X)
+    var cy := float(LOTAD_Y + y2)
+    var rx: int = LOTAD_IDLE_RECT.position.x
+    var ry: int = LOTAD_IDLE_RECT.position.y
+    var rw: int = LOTAD_IDLE_RECT.size.x
+    var rh: int = LOTAD_IDLE_RECT.size.y
+    var buf := PackedByteArray()
+    buf.resize(rw * rh * 4)
+    for yy in range(rh):
+        var sy := ry + yy
+        var v := int(floor(float(d * (float(sy) - cy)) / 256.0)) + 32
+        if v < 0 or v >= 64:
+            continue
+        var row_src := v * 64
+        var row_dst := yy * rw
+        for xx in range(rw):
+            var sx := rx + xx
+            var u := int(floor(float(a * (float(sx) - cx)) / 256.0)) + 32
+            if u < 0 or u >= 64:
+                continue
+            var si := (row_src + u) * 4
+            var al := src[si + 3]
+            if al == 0:
+                continue
+            var di := (row_dst + xx) * 4
+            buf[di] = src[si]
+            buf[di + 1] = src[si + 1]
+            buf[di + 2] = src[si + 2]
+            buf[di + 3] = al
+    var img := Image.create_from_data(rw, rh, false, Image.FORMAT_RGBA8, buf)
+    var out_tex := ImageTexture.create_from_image(img)
+    _lotad_idle_tex_cache[key] = out_tex
+    return out_tex
+
+const LOTAD_FLY_RECT := Rect2i(40, 0, 106, 110)
+
+func _draw_released_lotad(t: int, dim: float) -> void:
+    if dim <= 0.001:
+        return
+    var tex := _lotad_fly_tex(t)
+    if tex != null:
+        draw_texture(tex, Vector2(LOTAD_FLY_RECT.position.x, LOTAD_FLY_RECT.position.y),
+                     Color(1, 1, 1, clampf(dim, 0.0, 1.0)))
+
+## t=1..33：莲叶童子以仿射精灵面板（矩阵为屏幕→纹理逆缩放）从球心弹出并飞向 (100,75)。
+## 实测逐帧：
+##   emerge 12 帧：ma = floor(65536/(40+18*(t-1)))，t>=14 后 256；
+##   SpriteCB_ReleasedMonFlyOut：trig=clamp((t-2)*4,0,128)，
+##     x = 112 + (100-112)*trig/128、y = 58 + (75-58)*trig/128（C 向零截断）；
+##     trig<128 时 x2=y2=-(gSineTable[trig]/8)（向零截断），trig>=128 置 (100,75)、x2=y2=0。
+func _lotad_fly_tex(t: int) -> Texture2D:
+    var key := str(t)
+    if _lotad_fly_tex_cache.has(key):
+        return _lotad_fly_tex_cache[key] as Texture2D
+    var coeff := clampi(BALL_PINK_FADE_END - t, 0, 15)
+    var src: PackedByteArray = _lotad_blend_bytes.get(coeff, PackedByteArray())
+    if src.size() < 64 * 64 * 4:
+        return null
+    var n := t - 1
+    var ma := 256
+    if n < 13:
+        ma = int(65536.0 / float(40 + 18 * n))
+    var trig := (t - 2) * 4
+    trig = clampi(trig, 0, 128)
+    var px := BALL_X
+    var py := BALL_Y
+    var x2 := 0
+    var y2 := 0
+    if trig < 128:
+        px = BALL_X + int(float((LOTAD_X - BALL_X) * trig) / 128.0)
+        py = BALL_Y + int(float((LOTAD_Y - BALL_Y) * trig) / 128.0)
+        var sine := -int(float(_gba_sine_q8(trig)) / 8.0)
+        x2 = sine
+        y2 = sine
+    else:
+        px = LOTAD_X
+        py = LOTAD_Y
+    var cx := float(px + x2)
+    var cy := float(py + y2)
+    var rx: int = LOTAD_FLY_RECT.position.x
+    var ry: int = LOTAD_FLY_RECT.position.y
+    var rw: int = LOTAD_FLY_RECT.size.x
+    var rh: int = LOTAD_FLY_RECT.size.y
+    var buf := PackedByteArray()
+    buf.resize(rw * rh * 4)
+    for yy in range(rh):
+        var sy := ry + yy
+        var v := int(floor(float(ma * (float(sy) - cy)) / 256.0)) + 32
+        if v < 0 or v >= 64:
+            continue
+        var row_src := v * 64
+        var row_dst := yy * rw
+        for xx in range(rw):
+            var sx := rx + xx
+            var u := int(floor(float(ma * (float(sx) - cx)) / 256.0)) + 32
+            if u < 0 or u >= 64:
+                continue
+            var si := (row_src + u) * 4
+            var al := src[si + 3]
+            if al == 0:
+                continue
+            var di := (row_dst + xx) * 4
+            buf[di] = src[si]
+            buf[di + 1] = src[si + 1]
+            buf[di + 2] = src[si + 2]
+            buf[di + 3] = al
+    var img := Image.create_from_data(rw, rh, false, Image.FORMAT_RGBA8, buf)
+    var out_tex := ImageTexture.create_from_image(img)
+    _lotad_fly_tex_cache[key] = out_tex
+    return out_tex
+
+func _draw_ball_open_particles(t: int, dim: float) -> void:
+    var tex: Texture2D = _textures.get("bs_ball_particles")
+    if tex == null:
+        return
+    # sAnim_RegularBall: 帧 0,1,2,0(hflip),2,1 每帧切换；16 个粒子自 t=2 起每帧生成 1 个，
+    # 位置：x2=Sin(angle,r)、y2=Cos(angle,r)（8.8 定点整数），r 从 0 起每帧 +2 至 46（第 25 帧后销毁）。
+    var seq := [0, 1, 2, 0, 2, 1]
+    var col := Color(1, 1, 1, clampf(dim, 0.0, 1.0))
+    # 原版 BuildOamBuffer→SortSprites：粒子与莲叶童子/球同为 subpriority 0、oam.priority 0，
+    # 排序键退化为 OAM Y（top-left，越大越靠前），Y 相同保持原槽位顺序（低索引在前）。
+    # 故后→前绘制 = Y 升序、同 Y 时 i 降序（i 小者后画压在上面）。
+    var items: Array = []
+    for i in range(BALL_PARTICLE_COUNT):
+        var age := t - (i + 2)
+        if age < 0 or age > BALL_PARTICLE_MAX_AGE:
+            continue
+        var angle := (i % 8) * 32
+        var r := maxi(0, (age - 1) * 2)
+        var x2 := _gba_sin_amp(angle, r)
+        var y2 := _gba_sin_amp((angle + 64) & 0xFF, r)
+        var si := age % 6
+        items.append([49 + y2, i, 108 + x2, si])
+    items.sort_custom(func(a, b):
+        if a[0] != b[0]:
+            return a[0] < b[0]
+        return a[1] > b[1])
+    for it in items:
+        var si: int = int(it[3])
+        var frame: int = int(seq[si])
+        var dst := Rect2(float(it[2]), float(it[0]), 8.0, 8.0)
+        var src := Rect2(0, frame * 8, 8, 8)
+        if si == 3:
+            draw_set_transform(Vector2(dst.position.x + 8.0, dst.position.y), 0.0, Vector2(-1, 1))
+            draw_texture_rect_region(tex, Rect2(0, 0, 8, 8), src, col)
+            draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+        else:
+            draw_texture_rect_region(tex, dst, src, col)
 
 # ---- 原版 GBA 像素字体绘制 ------------------------------------------------
 ## 取单个字符的 GBA code（来自 charmap），未知字符回退空格。
@@ -1388,10 +1978,44 @@ func _text_px_width(s: String) -> int:
 
 ## 用原版字体逐字绘制。字体图集是白字，col 为调制色；白底窗口默认用深色字。
 ## shadow 非透明时先在 (x+1,y+1) 画一次描边，用于红底反白字增强可读性。
-func _gba_draw_text(pos: Vector2, text: String, col: Color = C_TEXT,
-                    shadow: Color = Color(0, 0, 0, 0)) -> void:
-    if _font_tex == null:
-        return
+## 菜单等需要逐像素还原的 2bpp 字体：原版字形像素只有 主笔画(fg)/阴影(shadow)/透明
+## 三种（gba_font 图集里 alpha=255 为主笔画、alpha=96 为阴影），按 alpha 阈值还原成
+## 两色贴图直接绘制，避免半透明混合出原版不存在的中间色。
+func _crisp_glyph_texture(ch: String, fg: Color, shadow: Color) -> Texture2D:
+    var code := _char_code(ch)
+    if code < 0 or code >= 512:
+        return null
+    var key := "%d_%d_%d_%d_%d_%d_%d" % [code, fg.r8, fg.g8, fg.b8, shadow.r8, shadow.g8, shadow.b8]
+    if _crisp_glyph_cache.has(key):
+        return _crisp_glyph_cache[key] as Texture2D
+    var out_tex: Texture2D = null
+    if _font_tex != null:
+        if _crisp_src_img == null:
+            _crisp_src_img = _font_tex.get_image()
+            if _crisp_src_img != null and _crisp_src_img.is_compressed():
+                _crisp_src_img.decompress()
+        if _crisp_src_img != null:
+            var fw := clampi(_char_width(ch), 1, FONT_CELL)
+            var img := Image.create(fw, FONT_GLYPH_H, false, Image.FORMAT_RGBA8)
+            img.fill(Color(0, 0, 0, 0))
+            var sx := (code % 16) * FONT_CELL
+            var sy := (code / 16) * FONT_CELL
+            var iw := _crisp_src_img.get_width()
+            var ih := _crisp_src_img.get_height()
+            for yy in range(FONT_GLYPH_H):
+                for xx in range(fw):
+                    if sx + xx >= iw or sy + yy >= ih:
+                        continue
+                    var a := _crisp_src_img.get_pixel(sx + xx, sy + yy).a
+                    if a <= 0.05:
+                        continue
+                    var c: Color = fg if a > 0.6 else shadow
+                    img.set_pixel(xx, yy, c)
+            out_tex = ImageTexture.create_from_image(img)
+    _crisp_glyph_cache[key] = out_tex
+    return out_tex
+
+func _gba_draw_text_crisp(pos: Vector2, text: String, fg: Color, shadow: Color) -> void:
     var x := pos.x
     var y := pos.y
     for ch in text:
@@ -1401,17 +2025,18 @@ func _gba_draw_text(pos: Vector2, text: String, col: Color = C_TEXT,
         if code < 0 or code >= 512:
             x += 6
             continue
-        var col_idx := code % 16
-        var row_idx := code / 16
-        var cw := 6
-        if code < _font_widths.size():
-            cw = int(_font_widths[code])
-        cw = clampi(cw, 1, FONT_CELL)
-        var src := Rect2(col_idx * FONT_CELL, row_idx * FONT_CELL, cw, FONT_GLYPH_H)
-        if shadow.a > 0.001:
-            draw_texture_rect_region(_font_tex, Rect2(x + 1, y + 1, cw, FONT_GLYPH_H), src, shadow, false)
-        draw_texture_rect_region(_font_tex, Rect2(x, y, cw, FONT_GLYPH_H), src, col, false)
+        var cw := clampi(_char_width(ch), 1, FONT_CELL)
+        var tex := _crisp_glyph_texture(ch, fg, shadow)
+        if tex != null:
+            draw_texture(tex, Vector2(x, y))
         x += cw
+
+## 原版 FONT_NORMAL 是 2bpp 双色字形（主笔画 + 阴影，无半透明混合）：
+## 直接从 gba_font 图集按 alpha 阈值拆成主色/阴影两色不透明贴图绘制，
+## 逐像素还原 (99,99,99)/(214,214,206)（主菜单、对话、YES/NO、性别菜单共用）。
+func _gba_draw_text(pos: Vector2, text: String, col: Color = C_TEXT,
+                    shadow: Color = C_TEXT_SHADOW) -> void:
+    _gba_draw_text_crisp(pos, text, col, shadow)
 
 ## 命名区专用字形贴图：从 gba_font 图集拆出双色 RGBA。
 ## 原版 FONT_NORMAL 字形是 2bpp：主笔画色 + 右下阴影色（图集里阴影 alpha=96/255、主笔画 255）。
@@ -1459,8 +2084,8 @@ func _ns_draw_char(pos: Vector2, ch: String) -> void:
 ## 原版 message_box 边框（ui_border.png 40×24）：
 ##   [0..16 左角][16..24 顶/底中段][24..40 右角] × [0..8 上][8..16 中][16..24 下]
 ## 圆角宽 16px，侧边厚 8px，内部白底（与原版 NewGameBirchSpeech_CreateDialogueWindowBorder 一致）。
-func _draw_border(rect: Rect2) -> void:
-    var tex: Texture2D = _textures.get("ui_border")
+func _draw_border(rect: Rect2, flash_y: int = 0) -> void:
+    var tex: Texture2D = _flash_tex("ui_border", flash_y) if flash_y > 0 else _textures.get("ui_border")
     if tex == null:
         draw_rect(rect, C_WIN_BG)
         return
@@ -1487,8 +2112,27 @@ func _draw_triangle(pos: Vector2, col: Color) -> void:
     var pts := PackedVector2Array([pos, pos + Vector2(6, 0), pos + Vector2(3, 5)])
     draw_colored_polygon(pts, col)
 
-func _draw_dialogue() -> void:
-    _draw_border(Rect2(DLG_X, DLG_Y, DLG_W, DLG_H))
+func _draw_dialogue_arrow(pos: Vector2, fg: Color = C_TEXT, cur: Color = C_CURSOR) -> void:
+    # 原版 graphics/fonts/down_arrow.png 合成帧：7×7 灰边红芯下指三角，每 9 帧换档按 {0,1,2,1} 上下弹跳（周期 36 帧）。
+    for yy in range(DLG_ARROW_PATTERN.size()):
+        var row: String = DLG_ARROW_PATTERN[yy]
+        var xx := 0
+        while xx < row.length():
+            var ch := row[xx]
+            if ch == ".":
+                xx += 1
+                continue
+            var run := 1
+            while xx + run < row.length() and row[xx + run] == ch:
+                run += 1
+            draw_rect(Rect2(pos.x + xx, pos.y + yy, run, 1), cur if ch == "R" else fg)
+            xx += run
+
+func _draw_dialogue(flash_y: int = 0) -> void:
+    _draw_border(Rect2(DLG_X, DLG_Y, DLG_W, DLG_H), flash_y)
+    var fg := _white_blend8(C_TEXT, flash_y)
+    var sh := _white_blend8(C_TEXT_SHADOW, flash_y)
+    var cur := _white_blend8(C_CURSOR, flash_y)
     if _pages.is_empty():
         return
     var pg: Dictionary = _pages[clampi(_page_index, 0, _pages.size() - 1)]
@@ -1496,14 +2140,23 @@ func _draw_dialogue() -> void:
     var shown := flat.substr(0, mini(_page_typed, flat.length()))
     # 按 \n 分段（每页 ≤ 2 行），超宽行按像素裁切
     var segs := shown.split("\n", true)
-    for i in range(mini(segs.size(), TEXT_LINES)):
+    var nlines := mini(segs.size(), TEXT_LINES)
+    for i in range(nlines):
         var line: String = segs[i]
         while _text_px_width(line) > DLG_W - 32 and line.length() > 0:
             line = line.substr(0, line.length() - 1)
         var ty := TEXT_Y + i * GBA_LINE_H
-        _gba_draw_text(Vector2(TEXT_X, ty), line)
-    if _page_typed >= flat.length():
-        _draw_triangle(Vector2(DLG_X + DLG_W - 14, DLG_Y + DLG_H - 11), C_CURSOR)
+        _gba_draw_text(Vector2(TEXT_X, ty), line, fg, sh)
+    var arrow_ok := _page_typed >= flat.length()
+    if _stage == ST_POKEMON and _pokemon_triggered:
+        arrow_ok = _pokemon_pause <= 0 and _pokeball_frame >= 99
+    if arrow_ok and nlines > 0 and _dlg_arrow_t > 0:
+        var last_line: String = segs[nlines - 1]
+        var idx := int((_dlg_arrow_t - 1) / DLG_ARROW_DELAY) % DLG_ARROW_OFFSETS.size()
+        # 实测原版箭头 currentX 比字宽累计多 1px（字形 advance 末尾 1px），红芯落在 x=187..191。
+        var ax := float(TEXT_X + _text_px_width(last_line) + 1)
+        var ay := float(TEXT_Y + (nlines - 1) * GBA_LINE_H + DLG_ARROW_Y_OFFSET - int(DLG_ARROW_OFFSETS[idx]))
+        _draw_dialogue_arrow(Vector2(ax, ay), fg, cur)
 
 func _draw_gender_menu() -> void:
     var labels := ["BOY", "GIRL"]
@@ -1768,6 +2421,21 @@ func is_naming_done() -> bool:
 
 func is_yesno_visible() -> bool:
     return _yesno_visible
+
+func get_pokeball_frame() -> int:
+    return _pokeball_frame
+
+func is_pokemon_triggered() -> bool:
+    return _pokemon_triggered
+
+func get_pokemon_pause() -> int:
+    return _pokemon_pause
+
+func get_lotad_alpha() -> float:
+    return _lotad_alpha
+
+func get_ball_release_t() -> int:
+    return _pokeball_frame - BALL_DELAY_FRAMES
 
 func get_main_scene_path() -> String:
     return MAIN_SCENE

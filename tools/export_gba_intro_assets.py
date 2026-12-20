@@ -744,8 +744,12 @@ def export_birch_speech(root, out, src_out):
         (os.path.join(tr, "palettes", "brendan.pal"), "brendan.pal"),
         (os.path.join(tr, "palettes", "may.pal"), "may.pal"),
         (os.path.join(root, "graphics", "pokemon", "lotad", "front.png"), "lotad_front.png"),
+        (os.path.join(root, "graphics", "pokemon", "lotad", "anim_front.png"), "lotad_anim_front.png"),
         (os.path.join(root, "graphics", "pokemon", "lotad", "normal.pal"), "lotad_normal.pal"),
-        (os.path.join(root, "graphics", "battle_transitions", "pokeball.png"), "pokeball.png"),
+        (os.path.join(root, "graphics", "balls", "poke.png"), "ball_poke.png"),
+        (os.path.join(root, "graphics", "battle_anims", "sprites", "particles.png"), "particles.png"),
+        (os.path.join(root, "graphics", "battle_anims", "sprites", "circle_impact.png"), "circle_impact.png"),
+        (os.path.join(root, "graphics", "text_window", "1.png"), "window_frame1.png"),
     ]:
         shutil.copyfile(src, os.path.join(bs_src, "bs_" + name))
 
@@ -755,12 +759,19 @@ def export_birch_speech(root, out, src_out):
     def pal(p):
         return parse_jasc_pal(p)
 
-    def sprite_rgba(path, pal_rgb=None):
+    def sprite_rgba(path, pal_rgb=None, gba_quant=False, crop_box=None):
         im = Image.open(path)
+        if crop_box is not None:
+            im = im.crop(crop_box)
         idx = np.array(im)
         if pal_rgb is None:
             p = im.getpalette()
             pal_rgb = np.array(p[:16 * 3], dtype=np.uint8).reshape(16, 3)
+        if gba_quant:
+            # GBA 调色板为 5bit/通道：PNG 里的 8bit 值先量化到 5bit 再按硬件方式展开，
+            # 与真机/mGBA 输出逐通道一致（例：98→99、106→107、213→214）。
+            q5 = (pal_rgb.astype(np.int32) * 31 + 127) // 255
+            pal_rgb = ((q5 * 255 + 15) // 31).astype(np.uint8)
         out = np.zeros((idx.shape[0], idx.shape[1], 4), dtype=np.uint8)
         out[..., :3] = pal_rgb[np.clip(idx, 0, len(pal_rgb) - 1)]
         out[..., 3] = np.where(idx != 0, 255, 0)
@@ -806,8 +817,23 @@ def export_birch_speech(root, out, src_out):
     save(sprite_rgba(os.path.join(bs, "birch.png")), "bs_birch.png")
     save(sprite_rgba(os.path.join(tr, "front_pics", "brendan.png")), "bs_brendan.png")
     save(sprite_rgba(os.path.join(tr, "front_pics", "may.png")), "bs_may.png")
-    save(sprite_rgba(os.path.join(root, "graphics", "pokemon", "lotad", "front.png")), "bs_lotad.png")
-    save(sprite_rgba(os.path.join(root, "graphics", "battle_transitions", "pokeball.png")), "bs_pokeball.png")
+    # 莲叶童子是两帧动画物种（HasTwoFramesAnimation）：第 0 帧 = lotad/front.png，
+    # 第 1 帧 = lotad/anim_front.png 的下半 64×64（落地后 StartSpriteAnim(1) 播
+    # sAnim_Lotad_1：帧0×22 → 帧1×55 → 帧0×22，原版 b124..b137 即帧1姿态）。
+    save(sprite_rgba(os.path.join(root, "graphics", "pokemon", "lotad", "front.png"), gba_quant=True), "bs_lotad.png")
+    save(sprite_rgba(os.path.join(root, "graphics", "pokemon", "lotad", "anim_front.png"),
+                     gba_quant=True, crop_box=(0, 64, 64, 128)), "bs_lotad_2.png")
+    # 精灵球：开场用 gBallSpriteSheets[BALL_POKE]（graphics/balls/poke.png，16×48 三帧：
+    # 闭合 / 张开 / 透明），不是战斗转场用的 battle_transitions/pokeball.png（32×32）。
+    save(sprite_rgba(os.path.join(root, "graphics", "balls", "poke.png"), gba_quant=True), "bs_pokeball.png")
+    # 开球粒子：gBattleAnimSpriteGfx_Particles（particles.png 8×64，8 帧 8×8）+ CircleImpact 调色板。
+    imp_im = Image.open(os.path.join(root, "graphics", "battle_anims", "sprites", "circle_impact.png"))
+    imp_pal = np.array(imp_im.getpalette()[:16 * 3], dtype=np.uint8).reshape(16, 3)
+    save(sprite_rgba(os.path.join(root, "graphics", "battle_anims", "sprites", "particles.png"), imp_pal, gba_quant=True),
+         "bs_ball_particles.png")
+    # 主菜单窗口边框：LoadMainMenuWindowFrameTiles(0, ...) 取默认 optionsWindowFrameType=0
+    # 的 graphics/text_window/1.png（24×24 九宫格图块 + 自带调色板）。
+    save(sprite_rgba(os.path.join(root, "graphics", "text_window", "1.png"), gba_quant=True), "bs_menu_frame.png")
 
     # ---- 元数据（文本 / 预设名 / 时序 / 调色板）----
     meta = {
@@ -918,7 +944,16 @@ def export_birch_ui(root, out, src_out):
     mb_im = Image.open(os.path.join(gfx, "text_window", "message_box.png"))
     mb = np.array(mb_im)
     mb_pal_raw = mb_im.getpalette()[:48]
-    mb_pal = [tuple(mb_pal_raw[i * 3:i * 3 + 3]) for i in range(16)]
+    # JASC 调色板为 8bit 近似值（如 (248,248,248)/(0,248,152)），GBA 硬件按 5bit 加载：
+    #   q = v >> 3，显示值 = (q << 3) | (q >> 2)（白→255，薄荷绿→(0,255,156)，高光→(231,239,231)）。
+    mb_pal = []
+    for i in range(16):
+        raw = mb_pal_raw[i * 3:i * 3 + 3]
+        exp = []
+        for v in raw:
+            q = v >> 3
+            exp.append((q << 3) | (q >> 2))
+        mb_pal.append(tuple(exp))
     mb_tiles = [mb[(i // 7) * 8:(i // 7) * 8 + 8, (i % 7) * 8:(i % 7) * 8 + 8]
                 for i in range(14)]
 

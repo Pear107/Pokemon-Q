@@ -2117,6 +2117,9 @@ func _test_birch_speech() -> void:
 		"assets/gba/intro/birch_speech/bs_birch.png", "assets/gba/intro/birch_speech/bs_brendan.png",
 		"assets/gba/intro/birch_speech/bs_may.png", "assets/gba/intro/birch_speech/bs_lotad.png",
 		"assets/gba/intro/birch_speech/bs_pokeball.png",
+		"assets/gba/intro/birch_speech/bs_lotad_2.png",
+		"assets/gba/intro/birch_speech/bs_ball_particles.png",
+		"assets/gba/intro/birch_speech/bs_menu_frame.png",
 	]
 	var bs_missing := 0
 	for f in bs_files:
@@ -2134,7 +2137,7 @@ func _test_birch_speech() -> void:
 	await process_frame
 	bs.set("change_scene_on_start", false)
 	bs.set_process(false)
-	_check(bs.call("assets_loaded_ok") and bs.call("get_asset_paths").size() == 24, "载入 21 张原版素材（含原版像素字体/9-slice 白色边框/命名画面米黄横纹背景（男/女两版头像）/命名按钮/三页真机键盘素材/三页键盘左边框条）+ 3 份元数据（get_asset_paths 24 项）全部成功")
+	_check(bs.call("assets_loaded_ok") and bs.call("get_asset_paths").size() == 27, "载入 24 张原版素材（含原版像素字体/主菜单九宫格窗框/精灵球开球粒子与第二帧莲叶童子/9-slice 白色边框/命名画面米黄横纹背景（男/女两版头像）/命名按钮/三页真机键盘素材/三页键盘左边框条）+ 3 份元数据（get_asset_paths 27 项）全部成功")
 	_check(str(bs.call("get_stage")) == "intro" and int(bs.call("get_frame")) == 0, "初始阶段为黑幕淡入（intro）")
 
 	# 黑幕淡入 → 平台/博士显现 → welcome 对话
