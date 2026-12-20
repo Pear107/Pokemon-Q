@@ -914,6 +914,13 @@ func start_map(map_name: String, opts: Dictionary = {}) -> bool:
     _script_active = false
     _dialog_open = false
     _choice_active = false
+    # 换图/重开时清理挂钟与 special 挂起状态，避免残留界面卡住新地图脚本
+    _wall_clock_open = false
+    _wall_clock_confirm = false
+    _wall_clock_pending_kind = ""
+    _vm_waiting_special = false
+    if _vm != null:
+        _vm.special_wait = ""
     _warp_count = 0
     _fade_mode = "in"
     _fade_alpha = 1.0
@@ -2284,6 +2291,29 @@ func _tick_door_anim() -> void:
             _door_anim.clear()
             _finish_fade_in()
 
+## 原版 FieldCB_DefaultWarpExit → SetUpWarpExitTask：根据落地格的 behavior 设置初始朝向与离入口自动步
+## （玩家走门/楼梯的 _apply_warp 与脚本 warp 命令的 _apply_vm_warp 共用）。
+func _setup_warp_exit_landing() -> void:
+    _auto_step_dir = 0
+    _door_close_on_enter = false
+    var land_beh := int(_cell_at(_ptile.x, _ptile.y).get("behavior", 0))
+    if land_beh == _beh("MB_ANIMATED_DOOR") or land_beh == _beh("MB_PETALBURG_GYM_DOOR"):
+        # 原版 GetAdjustedInitialDirection：门落地朝南；自动向下走一格并播关门动画
+        _pdir = DIR_S
+        _auto_step_dir = DIR_S
+        # 进门落地后播放关门动画（原版 FieldSetDoorClosed + Task_AnimateDoor 关门）
+        if door_animation_enabled:
+            _door_close_on_enter = true
+            _door_anim = {
+                "active": true, "mode": "close", "tile": _ptile,
+                "style": _door_style_for_tile(_ptile), "phase": 2, "timer": 0,
+            }
+    elif land_beh == _beh("MB_NON_ANIMATED_DOOR") or land_beh == _beh("MB_WATER_DOOR") or land_beh == _beh("MB_DEEP_SOUTH_WARP"):
+        # 原版 GetAdjustedInitialDirection：楼梯/非动画门落地朝向固定为南，并自动向南走一格离开梯口
+        _pdir = DIR_S
+        _auto_step_dir = DIR_S
+
+
 func _apply_warp() -> void:
     var raw_dest := str(_pending_warp.get("dest_map", ""))
     var dest_id := ""
@@ -2338,24 +2368,8 @@ func _apply_warp() -> void:
         _truck_seq.clear()
         _cam_pan = Vector2.ZERO
         _truck_box_off.clear()
-    # 原版 FieldCB_DefaultWarpExit → SetUpWarpExitTask：
-    # 落在门（ANIMATED_DOOR / PETALBURG_GYM_DOOR）上 → 自动向下走一格；NON_ANIMATED_DOOR 系 → 沿当前朝向走一格
-    _auto_step_dir = 0
-    _door_close_on_enter = false
-    var land_beh := int(_cell_at(_ptile.x, _ptile.y).get("behavior", 0))
-    if land_beh == _beh("MB_ANIMATED_DOOR") or land_beh == _beh("MB_PETALBURG_GYM_DOOR"):
-        _auto_step_dir = DIR_S
-        # 进门落地后播放关门动画（原版 FieldSetDoorClosed + Task_AnimateDoor 关门）
-        if door_animation_enabled:
-            _door_close_on_enter = true
-            _door_anim = {
-                "active": true, "mode": "close", "tile": _ptile,
-                "style": _door_style_for_tile(_ptile), "phase": 2, "timer": 0,
-            }
-    elif land_beh == _beh("MB_NON_ANIMATED_DOOR") or land_beh == _beh("MB_WATER_DOOR") or land_beh == _beh("MB_DEEP_SOUTH_WARP"):
-        # 原版 GetAdjustedInitialDirection：楼梯/非动画门落地朝向固定为南，并自动向南走一格离开梯口
-        _pdir = DIR_S
-        _auto_step_dir = DIR_S
+    # 原版 FieldCB_DefaultWarpExit → SetUpWarpExitTask：落地在门/楼梯格时按格子 behavior 自动走离入口
+    _setup_warp_exit_landing()
     _warp_count += 1
     if run_map_scripts:
         _run_map_scripts(dest_id, ["MAP_SCRIPT_ON_LOAD", "MAP_SCRIPT_ON_TRANSITION", "MAP_SCRIPT_ON_RESUME"])
@@ -3443,6 +3457,11 @@ func _begin_script(label: String, kind: String, target: Dictionary = {}) -> bool
     _choice_active = false
     _vm_waiting_choice = false
     _vm_waiting_special = false
+    _wall_clock_open = false
+    _wall_clock_confirm = false
+    _wall_clock_pending_kind = ""
+    if _vm != null:
+        _vm.special_wait = ""
     _pending_trainer_battle = {}
     _pending_wild_battle_req = {}
     if label == "LittlerootTown_EventScript_StepOffTruckMale" or label == "LittlerootTown_EventScript_StepOffTruckFemale":
@@ -4260,7 +4279,7 @@ func run_script(label: String) -> bool:
 
 func press_action() -> void:
     if _wall_clock_open:
-        _wall_clock_confirm_action()
+        _wall_clock_handle_key(KEY_Z)
         return
     if _starter_select_active:
         starter_select_confirm()
@@ -9138,6 +9157,14 @@ func _vm_special_view_wall_clock(vm) -> int:
 # 挂钟界面（原版 src/wallclock.c：clock_start/clock_view + 指针旋转 + YES/NO 确认）
 # ---------------------------------------------------------------------------
 
+# 原版 clock_start/clock_view tilemap 中胶囊窗的透明像素横向范围（x 闭区间），
+# 对应 OBJ 优先级 3 的 AM/PM 指示精灵只在窗内可见（BG3 优先级 2 会遮住表盘其他区域）
+const WALL_CLOCK_WINDOW_TOP := 105
+const WALL_CLOCK_WINDOW_ROWS := [
+    [111, 128], [110, 129], [110, 129], [109, 130], [109, 130],
+    [109, 130], [109, 130], [110, 129], [110, 129], [111, 128],
+]
+
 func _open_wall_clock_pending() -> void:
     var kind := _wall_clock_pending_kind
     if kind == "":
@@ -9153,12 +9180,7 @@ func _open_wall_clock_pending() -> void:
     _wall_clock_move_dir = 0
     _wall_clock_move_speed = 0
     if kind == "view":
-        var t := system_clock_time()
-        _wall_clock_hours = int(t.get("hour", 0))
-        _wall_clock_minutes = int(t.get("minute", 0))
-        _wall_clock_min_angle = _wall_clock_minutes * 6
-        _wall_clock_hour_angle = (_wall_clock_hours % 12) * 30 + int(_wall_clock_minutes / 10) * 5
-        _wall_clock_period = 0 if _wall_clock_hours < 12 else 1
+        _wall_clock_refresh_from_rtc()
         # 原版 CB2_ViewWallClock：按当前时段直接放置 AM/PM 指示图标（PM=45/AM=90 或 PM=90/AM=135）
         if _wall_clock_period == 0:
             _wall_clock_pm_angle = 45
@@ -9176,6 +9198,16 @@ func _open_wall_clock_pending() -> void:
         _wall_clock_am_angle = 90
     _wall_clock_open = true
     queue_redraw()
+
+
+# 原版 InitClockWithRtc：按 RTC 刷新时/分/指针角度/时段（查看模式每帧调用）
+func _wall_clock_refresh_from_rtc() -> void:
+    var t := system_clock_time()
+    _wall_clock_hours = int(t.get("hour", 0))
+    _wall_clock_minutes = int(t.get("minute", 0))
+    _wall_clock_min_angle = _wall_clock_minutes * 6
+    _wall_clock_hour_angle = (_wall_clock_hours % 12) * 30 + int(_wall_clock_minutes / 10) * 5
+    _wall_clock_period = 0 if _wall_clock_hours < 12 else 1
 
 
 func _wall_clock_update_period_indicators() -> void:
@@ -9201,14 +9233,21 @@ func _wall_clock_update_period_indicators() -> void:
 
 
 func _wall_clock_tick() -> void:
-    if _wall_clock_open:
+    if not _wall_clock_open:
+        return
+    if _wall_clock_mode == "view":
+        # 原版 Task_ViewClock_HandleInput 每帧 InitClockWithRtc（实时显示 RTC 走时）
+        _wall_clock_refresh_from_rtc()
         _wall_clock_update_period_indicators()
-    if _wall_clock_open and _wall_clock_mode == "set" and not _wall_clock_confirm:
+        queue_redraw()
+        return
+    if _wall_clock_mode == "set" and not _wall_clock_confirm:
         var dir := 0
-        if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A):
-            dir = 1
-        elif Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D):
+        # 原版先判 LEFT 再判 RIGHT，同时按住时 RIGHT 生效
+        if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D):
             dir = 2
+        elif Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A):
+            dir = 1
         if _wall_clock_min_angle % 6 != 0:
             _wall_clock_min_angle = _wall_clock_calc_angle(_wall_clock_min_angle, _wall_clock_move_dir, _wall_clock_move_speed)
         else:
@@ -9223,7 +9262,9 @@ func _wall_clock_tick() -> void:
             else:
                 _wall_clock_move_dir = 0
                 _wall_clock_move_speed = 0
-        queue_redraw()
+    # 原版 RunTasks 之后 AnimateSprites：时段变更的同一帧指示图标就按新 tPeriod 移动
+    _wall_clock_update_period_indicators()
+    queue_redraw()
 
 
 func _wall_clock_calc_angle(angle: int, direction: int, speed: int) -> int:
@@ -9288,7 +9329,8 @@ func _wall_clock_handle_key(keycode: int) -> void:
             KEY_X, KEY_BACKSPACE, KEY_ESCAPE:
                 _wall_clock_cancel_action()
     else:
-        if keycode in [KEY_Z, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+        # 原版 Task_SetClock_HandleInput：JOY_NEW(A) 仅在分针角度为 6° 整数倍（整分钟对齐）时生效
+        if keycode in [KEY_Z, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE] and _wall_clock_min_angle % 6 == 0:
             _wall_clock_confirm_action()
 
 
@@ -9353,11 +9395,7 @@ func _draw_wall_clock() -> void:
     var am_icon := _get_tex(base + "clock_am.png")
     var indicators := [[pm_icon, _wall_clock_pm_angle], [am_icon, _wall_clock_am_angle]]
     for ind in indicators:
-        var iang := float(int(ind[1])) * PI / 180.0
-        var ioff := Vector2(float(int(cos(iang) * 30.0)), float(int(sin(iang) * 30.0)))
-        var it: Texture2D = ind[0] as Texture2D
-        if it != null:
-            draw_texture_rect(it, Rect2(120.0 + ioff.x - 8.0, 80.0 + ioff.y - 8.0, 16, 16), false, icol)
+        _draw_wall_clock_indicator(ind[0] as Texture2D, int(ind[1]), icol)
     # 指针：sClockHandCoords 半径 24 圆轨迹偏移 + 绕指针图中心旋转
     var min_tex := _get_tex(base + "hand_minute.png")
     var hour_tex := _get_tex(base + "hand_hour.png")
@@ -9386,6 +9424,26 @@ func _draw_wall_clock() -> void:
             _gba_draw_text(Vector2(200, y), opts[i], C_TEXT)
 
 
+# 原版 SpriteCB_PMIndicator/AMIndicator：16×16 精灵以 (120,80) 为圆心半径 30 放置；
+# OAM 优先级 3 低于 BG3（优先级 2），因此只在 BG3 透明胶囊窗内可见，逐行裁剪绘制。
+func _draw_wall_clock_indicator(tex: Texture2D, angle: int, tint: Color) -> void:
+    if tex == null:
+        return
+    var rad := float(angle) * PI / 180.0
+    var left := 120 + int(cos(rad) * 30.0) - 8
+    var top := 80 + int(sin(rad) * 30.0) - 8
+    for row in range(WALL_CLOCK_WINDOW_ROWS.size()):
+        var y := WALL_CLOCK_WINDOW_TOP + row
+        if y < top or y >= top + 16:
+            continue
+        var span: Array = WALL_CLOCK_WINDOW_ROWS[row] as Array
+        var x0 := maxi(left, int(span[0]))
+        var x1 := mini(left + 16, int(span[1]) + 1)
+        if x1 <= x0:
+            continue
+        draw_texture_rect_region(tex, Rect2(x0, y, x1 - x0, 1), Rect2(x0 - left, y - top, x1 - x0, 1), tint)
+
+
 func get_wall_clock_state() -> Dictionary:
     return {
         "open": _wall_clock_open, "mode": _wall_clock_mode, "gender": _wall_clock_gender,
@@ -9409,7 +9467,9 @@ func _apply_vm_warp(wreq: Dictionary) -> void:
         opts["y"] = y
     if d >= 1 and d <= 4:
         opts["dir"] = d
-    start_map(map_name, opts)
+    # 原版 ScrCmd_warp → DoWarp：走 FieldCB_DefaultWarpExit，落地在楼梯/门格时同样要面朝南并自动走离入口
+    if start_map(map_name, opts):
+        _setup_warp_exit_landing()
 
 
 func _warp_int(v, fallback: int) -> int:

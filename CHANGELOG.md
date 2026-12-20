@@ -1,3 +1,18 @@
+## 2026-12-20（补17）：继续排查修复挂钟指示图标层次 / 查看模式刷新 / 脚本 warp 落地自动离梯口 / VM 快照
+
+在补16基础上继续对照原版 `wallclock.c`、`overworld.c`、`field_specials.c` 主动排查遗漏缺陷：
+
+- **挂钟 AM/PM 指示图标漂浮在表盘上（视觉缺陷）**：原版 `sOam_PeriodIndicator` 优先级 3 高于 BG3 表盘（priority 2），但 BG3 tilemap（`clock_start/view.bin`）只在表盘下方留出一块 22×10 的胶囊透明窗（屏幕坐标 x=109..130、y=105..114，逐行透明区间 `y105:[111,128]` … `y114:[111,128]`）。此前实现把 AM/PM 图标直接画在整张表盘上，未激活的另一个指示图标会以半透明字样漂浮在表盘右侧。`overworld.gd` 新增 `WALL_CLOCK_WINDOW_TOP` / `WALL_CLOCK_WINDOW_ROWS` 与 `_draw_wall_clock_indicator()`，按胶囊窗逐行裁剪绘制指示图标：图标仅在滑入窗内时可见，表盘上不再出现漂浮字样（新增 `/tmp/probe_clock_pm.gd` 截图复核，预览图 `/workspace/preview_wall_clock_ui.png` 已更新）。
+- **挂钟界面交互与原版对齐**：
+  - 设置模式 `A` 确认增加整分钟对齐门控（原版 `Task_SetClock_HandleInput` 仅当 `tMinuteHandAngle % 6 == 0` 时才处理 `JOY_NEW(A_BUTTON)`）；`press_action()` 挂钟打开时改为走 `_wall_clock_handle_key(KEY_Z)`，不再绕过门控直接确认。
+  - 左右键同时按住时改为 RIGHT 优先（原版先判 `DPAD_LEFT` 再判 `DPAD_RIGHT`，后赋值的 RIGHT 生效）。
+  - 声明时段变更后同一帧 `SpriteCB_PMIndicator/AMIndicator` 即按新时段目标移动（`RunTasks()` 后同帧 `AnimateSprites()`），`_wall_clock_tick()` 中时段指示更新移到分支外每帧执行。
+  - 查看模式每帧调用 `InitClockWithRtc`（抽出 `_wall_clock_refresh_from_rtc()`），打开查看界面时及停留期间指针/时段随系统 RTC 实时刷新。
+  - `start_map()` / `_begin_script()` 清理挂钟打开状态、确认状态与 `special_wait`，避免中途换图或重入脚本残留旧挂钟 UI。
+- **脚本 `warp` / `warpsilent` 落在楼梯口或门格后不再自动离开（真实缺陷）**：原版 `ScrCmd_warp` 与走门/楼梯同样执行 `FieldCB_DefaultWarpExit → SetUpWarpExitTask`，落地格为 `MB_ANIMATED_DOOR` / `MB_NON_ANIMATED_DOOR` / `MB_WATER_DOOR` / `MB_DEEP_SOUTH_WARP` / `MB_PETALBURG_GYM_DOOR` 时按 `GetAdjustedInitialDirection` 朝南并自动走离入口一格。此前 `_apply_vm_warp()` 仅 `start_map()`，玩家停在梯口格上（如未设时钟直接下楼被妈妈 `GoUpstairsToSetClock` 推回 2F 后仍停在 `(7,1)/(1,1)`）。抽出 `_setup_warp_exit_landing()` 并让 `_apply_warp()` 与 `_apply_vm_warp()` 共用；修复后脚本 warp 回 2F 自动走到男 `(7,2)` / 女 `(1,2)`，继续设时钟 → TV 报告全链路正常。
+- **VM 快照补 `special_wait`**：`ScriptVM.snapshot()/restore()` 之前遗漏 `special_wait`，读档/回退后等待中的 special 会丢失挂起态，现已纳入快照。
+- **测试**：`tests/test_export.gd` 增补挂钟整分钟门控 / 查看模式 RTC 刷新 / 换图清理 / `special_wait` 快照断言与 `_test_script_warp_landing()`（男/女 2F 脚本 warp 后 `_pdir==DIR_S`、`_auto_step_dir==DIR_S` 并自动走到 `(7,2)/(1,2)`），`test_export.gd` 2141 PASS / 0 FAIL；新增边界探针 `/tmp/probe_backdown.gd`（女/男：新游戏 → 上楼 → 不设时钟直接下楼被推回 2F → 自动离梯口 → 设 10:30 → 下楼触发 TV 报告，ALL PASS）；`probe_full` / `probe_continue_ng` / `probe_descent` 及 `test_vm` 465 / `test_save` 49 / `test_save_sav` 119 / `test_save_restart` 2+7 / `test_extras` 47 / `test_gyms` 64 / `full_playthrough2` 38 SNAPS 0 FAIL 全部通过。
+
 ## 2026-12-20（补16）：修复进屋挂钟事件 / 房间莫名对话与瞬移电视格 / 二周目继续游戏错乱
 
 用户实机反馈：进屋没触发挂钟时间事件；男女主角事件疑似混用；房间移动时莫名其妙弹出对话；出来时和二周目事件混乱、莫名跑到电视机上。逐项对照原版并补全自动化回归：

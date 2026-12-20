@@ -973,7 +973,7 @@ func snapshot() -> Dictionary:
 		"special_calls": special_calls.duplicate(true), "stub_calls": stub_calls.duplicate(true),
 		"handled_ops": handled_ops.duplicate(true), "touched_vars": touched_vars.duplicate(true),
 		"touched_flags": touched_flags.duplicate(true), "input_options": input_options.duplicate(true),
-		"pending_input": pending_input.duplicate(true), "rng_state": rng.state,
+		"pending_input": pending_input.duplicate(true), "special_wait": special_wait, "rng_state": rng.state,
 	}
 
 
@@ -1034,6 +1034,7 @@ func restore(snap: Dictionary) -> void:
 	touched_flags = _dup_dict(snap.get("touched_flags", {}))
 	input_options = _dup_array(snap.get("input_options", []))
 	pending_input = _dup_dict(snap.get("pending_input", {}))
+	special_wait = str(snap.get("special_wait", ""))
 	if snap.has("rng_state"):
 		rng.state = int(snap["rng_state"])
 	_bp_armed_label = ""

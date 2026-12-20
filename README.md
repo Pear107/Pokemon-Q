@@ -480,8 +480,8 @@ hoenn_godot/
 ├── tools/export_door_anims.py        # 导出 51 种门开合动画（16×96 六帧）与 metatile→样式映射 doors.json
 ├── scenes/battle.tscn            # 战斗场景（进场转场 / 战斗 UI / 流程状态机，240×160）
 ├── scripts/battle.gd             # 战斗场景逻辑（复用 BattleCalc/BattleSim，进场 / 菜单 / 招式 / 捕获 / 逃跑 / 胜负 / 返回）
-├── tests/test_export.gd          # 数据完整性与界面交互测试（2002 项）
-├── tests/test_vm.gd              # 脚本解释器测试（450 项：单元 / 真实脚本 / 指令钩子 / GBA 字符集 / 调试器 / 全量冒烟 / 界面）
+├── tests/test_export.gd          # 数据完整性与界面交互测试（2141 项）
+├── tests/test_vm.gd              # 脚本解释器测试（465 项：单元 / 真实脚本 / 指令钩子 / GBA 字符集 / 调试器 / 全量冒烟 / 界面）
 ├── tests/test_gyms.gd            # 道馆机关 / 道馆训练家 / 对手外观专项测试（64 项）
 ├── tests/test_save_sav.gd        # 原版卡带 .sav 二进制/加密/扩展字段/对象事件模板/剩余区段与真实 ROM 实机验证测试（119 项）
 ├── screenshots/                  # 309 张运行截图（306 张 PNG + 3 张动画 GIF；311–314 为 mGBA+真实 ROM 实机截图）
@@ -687,7 +687,7 @@ python3 tools/export_pokeemerald.py --src /tmp/pokeemerald --out data --only scr
 
 ```bash
 godot --headless --path . --script res://tests/test_export.gd
-# 结果: 2127 PASS / 0 FAIL
+# 结果: 2141 PASS / 0 FAIL
 
 godot --headless --path . --script res://tests/test_vm.gd
 # 结果: 465 PASS / 0 FAIL

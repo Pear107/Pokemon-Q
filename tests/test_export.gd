@@ -71,6 +71,7 @@ func _run() -> void:
 	await _test_battle_menu_ui()
 	await _test_gender_ui()
 	await _test_wall_clock_special()
+	await _test_script_warp_landing()
 	await _test_title_screen()
 	await _test_ui()
 	print("结果: %d PASS / %d FAIL" % [_pass, _fail])
@@ -9630,6 +9631,21 @@ func _test_wall_clock_special() -> void:
 		for i in 12:
 			ow.call("step_frames", 1)
 		_check(int(vm.call("get_var", "VAR_TEMP_1")) == 9, "[%s] 挂钟关闭后 VM 从等待点恢复执行后续指令" % g)
+		# 原版 Task_SetClock_HandleInput：JOY_NEW(A) 仅在分针角为 6° 整数倍（整分钟对齐）时生效
+		vm.call("start_commands", [["special", "StartWallClock"], ["end"]], {"map": "LittlerootTown_BrendansHouse_2F"})
+		ow.call("_run_vm_session")
+		ow.set("_wall_clock_min_angle", 3)
+		ow.call("_wall_clock_handle_key", KEY_Z)
+		_check(not bool((ow.call("get_wall_clock_state") as Dictionary).get("confirm", false)),
+			"[%s] 分针转到整分钟之间时 A 不弹确认框（原版仅在角度%%6==0 生效）" % g)
+		ow.set("_wall_clock_min_angle", 0)
+		ow.call("_wall_clock_handle_key", KEY_Z)
+		_check(bool((ow.call("get_wall_clock_state") as Dictionary).get("confirm", false)),
+			"[%s] 分针对齐整分钟后 A 弹出确认框" % g)
+		ow.set("_wall_clock_confirm", false)
+		ow.call("_wall_clock_close")
+		for i in 6:
+			ow.call("step_frames", 1)
 		# 查看模式：ViewWallClock 打开 view，按当前 RTC 摆好指示角度，A/B 退出后脚本继续
 		vm.call("start_commands", [["special", "ViewWallClock"], ["setvar", "VAR_TEMP_1", "7"], ["end"]], {"map": "LittlerootTown_BrendansHouse_2F"})
 		ow.call("_run_vm_session")
@@ -9643,5 +9659,55 @@ func _test_wall_clock_special() -> void:
 			ow.call("step_frames", 1)
 		_check(not bool((ow.call("get_wall_clock_state") as Dictionary).get("open", false)) and int(vm.call("get_var", "VAR_TEMP_1")) == 7,
 			"[%s] 查看界面 A/B 退出后脚本继续执行" % g)
+		# 查看模式每帧按 RTC 刷新（原版 Task_ViewClock_HandleInput → InitClockWithRtc 每帧）
+		vm.call("start_commands", [["special", "ViewWallClock"], ["end"]], {"map": "LittlerootTown_BrendansHouse_2F"})
+		ow.call("_run_vm_session")
+		ow.call("system_clock_set", 14, 45, 0)
+		ow.call("_wall_clock_tick")
+		var wc3: Dictionary = ow.call("get_wall_clock_state") as Dictionary
+		_check(int(wc3.get("hours", -1)) == 14 and int(wc3.get("minutes", -1)) == 45
+			and int(wc3.get("period", -1)) == 1 and int(wc3.get("min_angle", -1)) == 270
+			and int(wc3.get("hour_angle", -1)) == 80,
+			"[%s] 查看模式随 RTC 实时刷新（14:45 PM / 分针 270° / 时针 80°，实际 %s）" % [g, str(wc3)])
+		ow.call("_wall_clock_handle_key", KEY_Z)
+		for i in 6:
+			ow.call("step_frames", 1)
+		# 换图（start_map）清理挂钟界面与 special 挂起残留
+		ow.call("start_map", "LittlerootTown_BrendansHouse_2F", {"x": 5, "y": 2, "run_scripts": false})
+		vm.call("start_commands", [["special", "StartWallClock"], ["end"]], {"map": "LittlerootTown_BrendansHouse_2F"})
+		ow.call("_run_vm_session")
+		_check(bool((ow.call("get_wall_clock_state") as Dictionary).get("open", false)) and str(vm.get("special_wait")) == "wall_clock",
+			"[%s] 准备：挂钟打开且 VM special_wait 置位" % g)
+		ow.call("start_map", "LittlerootTown_BrendansHouse_1F", {"run_scripts": false})
+		_check(not bool(ow.get("_wall_clock_open")) and str(ow.get("_wall_clock_pending_kind")) == ""
+			and not bool(ow.get("_vm_waiting_special")) and str(vm.get("special_wait")) == "",
+			"[%s] start_map 清理挂钟界面与 special_wait 残留" % g)
+		ow.queue_free()
+		await process_frame
+
+func _test_script_warp_landing() -> void:
+	# 原版 ScrCmd_warp → DoWarp → FieldCB_DefaultWarpExit：脚本 warp 落在楼梯/非动画门格时
+	# 同样要按 GetAdjustedInitialDirection 朝南并自动走离梯口（此前直接 start_map 会停在楼梯格上）
+	for t in [["LittlerootTown_BrendansHouse_2F", "7", "1", Vector2i(7, 2)],
+			["LittlerootTown_MaysHouse_2F", "1", "1", Vector2i(1, 2)]]:
+		var map_name := str(t[0])
+		var tx := str(t[1])
+		var ty := str(t[2])
+		var expect := t[3] as Vector2i
+		var ow: Node = (load("res://scenes/overworld.tscn") as PackedScene).instantiate()
+		ow.set("use_input", false)
+		ow.set("change_scene_on_close", false)
+		root.add_child(ow)
+		await process_frame
+		await process_frame
+		ow.call("start_map", "InsideOfTruck", {"run_scripts": false})
+		ow.call("_apply_vm_warp", {"map": "MAP_" + map_name, "a": tx, "b": ty, "c": "0"})
+		_check(str(ow.call("get_current_map_name")) == map_name and ow.call("get_player_tile") == Vector2i(int(tx), int(ty))
+			and int(ow.get("_pdir")) == 1 and int(ow.get("_auto_step_dir")) == 1,
+			"脚本 warp 落到 %s (%s,%s) 楼梯格：落点 / 朝南 / 自动步状态正确" % [map_name, tx, ty])
+		for i in 70:
+			ow.call("step_frames", 1)
+		_check(ow.call("get_player_tile") == expect and not bool(ow.call("is_fading")),
+			"脚本 warp 落到 %s 楼梯口后淡入并自动向南离开梯口到 %s（实际 %s）" % [map_name, str(expect), str(ow.call("get_player_tile"))])
 		ow.queue_free()
 		await process_frame
